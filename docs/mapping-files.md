@@ -1,6 +1,6 @@
 # Mapping files
 
-A mapping file tells [Import…](import.md) how to read another tool's JSON or YAML: how to recognise the file, where its records are, and which of its fields go into which of ours. Write one when a tool you use exports a format Ember Vault doesn't read yet. You don't need to change any code or wait for an update.
+A mapping file tells [Import…](import.md) how to read another tool's JSON or YAML: how to recognise the file, where its records are, and which of its fields go into which of ours. Write one when a tool you use exports a format Ember Vault doesn't read yet. YAML has to come as a `.yaml` or `.yml` file; JSON can be pasted too. You don't need to change any code or wait for an update.
 
 Put mapping files in your content folder's **Importers** folder (`Ember Vault/Content/Importers` by default). Ember Vault reads them as soon as they're saved. **Settings → Ember Vault → Content packs → Mapping files** lists each one, and says what's wrong with any it can't use.
 
