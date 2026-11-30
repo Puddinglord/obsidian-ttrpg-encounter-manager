@@ -114,6 +114,10 @@ describe('5e monsters, converted to Nimble on the GM Guide\'s numbers', () => {
 		expect(attacksIn('The dragon makes three attacks: one with its bite and two with its claws.')).toBe(3);
 		expect(attacksIn('The bear makes one Bite attack and two Claw attacks.')).toBe(3);
 		expect(attacksIn('The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting.')).toBe(3);
+		expect(attacksIn('The kraken makes three tentacle attacks, each of which it can replace with one use of Fling.')).toBe(3);
+		expect(attacksIn('The dryad makes one Vine Lash or Thorn Burst attack, and it can use Spellcasting to cast Charm Monster.')).toBe(1);
+		expect(attacksIn('The marilith makes seven attacks: six with its longswords and one with its tail.')).toBe(7);
+		expect(attacksIn('The hag makes two Claw attacks or it makes three Bite attacks.')).toBe(3);
 		for (const n of ['Scout', 'Wight']) expect(creatureOut5e(srd(n, '2014'))!.attacksPerTurn).toBe(2);
 	});
 
@@ -129,6 +133,18 @@ describe('5e monsters, converted to Nimble on the GM Guide\'s numbers', () => {
 		const conv = convertBundle(emptyBundle({ system: 'dnd5e', content: [{ kind: 'monster', name: 'Broken', ac: 10, hp: 5, cr: '1', actions: [{ desc: 'x' }] }, { kind: 'monster', ...srd('Goblin', '2014'), name: 'Goblin' }] }), toNimble);
 		expect(conv.bundle.content!.map(e => e.name)).toEqual(['Goblin']);
 		expect(conv.failed.map(e => e.name)).toEqual(['Broken']);
+	});
+
+	it('an attack roll whose hit is only a saving throw keeps its words: it isn\'t an attack here', () => {
+		expect(attackOf({ name: 'Spit Poison', desc: 'Ranged Weapon Attack: +8 to hit, range 15/30 ft., one creature. Hit: The target must make a DC 15 Constitution saving throw, taking 45 (10d8) poison damage on a failed save, or half as much damage on a successful one.' } as never)).toBeNull();
+		expect(attackOf({ name: 'Claw', desc: 'Melee Attack Roll: +5, reach 5 feet. Hit: 7 (1d8 + 3) Slashing damage.' } as never)?.reach).toBe(5);
+		// Over the whole SRD: an attack that asks for a save in its words still asks for one.
+		const lost: string[] = [];
+		for (const ed of ['2014', '2024'] as const) for (const m of bundledMonsters(ed)) for (const f of (m.monster as { actions?: { name: string; desc: string }[] }).actions ?? []) {
+			const a = attackOf(f as never);
+			if (a && /saving throw/i.test(f.desc) && !a.save && !/saving throw/i.test(a.rider ?? '')) lost.push(`${m.name} ${f.name}`);
+		}
+		expect(lost).toEqual([]);
 	});
 
 	it('80/320 ft. is two distances', () => {

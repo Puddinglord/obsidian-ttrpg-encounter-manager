@@ -10,7 +10,7 @@ import { evIcon } from '../icons';
 import { confirmAction } from '../touch';
 import { blockHash } from './plan';
 import { fencedBlocks } from '../content/blocks';
-import { ORIGINAL_LANG, originalAt, readOriginal, replaceConverted } from './original';
+import { convertedBlock, ORIGINAL_LANG, originalAt, readOriginal, replaceConverted } from './original';
 
 export function registerOriginalBlocks(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownCodeBlockProcessor(ORIGINAL_LANG, (source, el, ctx) => {
@@ -64,7 +64,13 @@ export async function convertAgain(plugin: EmberVaultPlugin, path: string, line?
 	const c = out({ statblock: o.body });
 	if (!c) { new Notice('The original couldn\'t be read.'); return false; }
 	const built = into(c);
-	const written = dst.content?.writeEntry?.('monster', built.value);
+	// Under the name it has now: a copy, or one you renamed, keeps its own.
+	const named = (value: Record<string, unknown>) => {
+		const first = dst.content?.writeEntry?.('monster', value);
+		const now = first ? /^name:[ \t]*(.+?)[ \t]*$/im.exec(convertedBlock(text, first.lang, line)?.body ?? '')?.[1] : undefined;
+		return now && now !== value.name ? dst.content?.writeEntry?.('monster', { ...value, name: now }) : first;
+	};
+	const written = named(built.value);
 	if (!written) { new Notice(`${dst.name} can't write this yet.`); return false; }
 	const ok = await confirmAction(plugin.app, 'Convert again?', `The ${dst.name} stat block is built again from the original, with the converter as it is now. Changes you made to it are replaced.`, 'Convert again', true);
 	if (!ok) return false;

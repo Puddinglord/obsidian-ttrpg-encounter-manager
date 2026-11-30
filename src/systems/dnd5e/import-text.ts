@@ -10,7 +10,7 @@
 import { emptyBundle, BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
-import { startsFeature } from '../../core/import/wrapped';
+import { pageWidth, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock5e } from './parser';
 
 const SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan';
@@ -59,6 +59,7 @@ export function read5eText(text: string): { entry: BundleEntry; notes: string[] 
 	if (!lines.length) return null;
 	const out: BundleEntry = { kind: 'monster', name: lines[0].replace(/^#+\s*/, '') };
 	const notes: string[] = [];
+	const width = pageWidth(lines);
 	let i = 1;
 	const typeLine = new RegExp(`^(${SIZES})(?:\\s+or\\s+(?:${SIZES}))?\\s+(.+?)(?:,\\s*(.+))?$`, 'i').exec(lines[1] ?? '');
 	if (typeLine) { out.size = cap(typeLine[1].toLowerCase()); out.type = typeLine[2]; if (typeLine[3]) out.alignment = typeLine[3]; i = 2; }
@@ -119,7 +120,7 @@ export function read5eText(text: string): { entry: BundleEntry; notes: string[] 
 		}
 		const f = FEATURE.exec(line);
 		const into = section || 'traits';
-		if (f && startsFeature(f[1], last ? lines[i - 1] : undefined) && (section || !/^(Armor|Hit|Speed|Skills|Senses|Languages|Challenge)\b/.test(f[1]))) {
+		if (f && startsFeature(f[1], last ? lines[i - 1] : undefined, width) && (section || !/^(Armor|Hit|Speed|Skills|Senses|Languages|Challenge)\b/.test(f[1]))) {
 			last = { name: f[1].trim(), desc: f[2].trim() };
 			((out[into] as { name: string; desc: string }[] | undefined) ?? (out[into] = [])).push(last);
 			continue;

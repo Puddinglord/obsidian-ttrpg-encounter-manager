@@ -73,3 +73,10 @@ describe('a Nimble stat block pasted as text', () => {
 		expect(textNimbleImporter.detect({ files: [], text: 'Level 3 of the dungeon has a hag.' })).toBe(0);
 	});
 });
+
+describe('actions with no full stop', () => {
+	it('stay apart', () => {
+		const r = readNimbleText('Cave Rat\nLvl 2 Small Beast\n[HP] 20 [AR] M [MV] 6\nActions: choose one\nBite: 1d6+2\nClaw: 2d4\nKeen Nose: advantage to find hidden things')!;
+		expect((r.entry.actions as { name: string }[]).map(a => a.name)).toEqual(['Bite', 'Claw', 'Keen Nose']);
+	});
+});

@@ -7889,7 +7889,7 @@ test('import: a bundle brings a monster, an NPC with its card, a place and a map
 
 		const hag = `${C}/Monsters/Mire Hag.md`;
 		await o.waitFor(() => exists(o, hag), { what: 'the monster note' });
-		assert.match(await read(o, hag), /^---\nnimble: monster\nlevel: "3"\nimported: Test Tool\nimportId: "test:mire-hag"\nimportHash: [\w.]+\n---\n\n```nimble\nname: Mire Hag\n[\s\S]*Claw/);
+		assert.match(await read(o, hag), /^---\nnimble: monster\nlevel: "3"\nimported: Test Tool\nimportId: "test:mire-hag"\nimportGame: nimble\nimportHash: [\w.]+\n---\n\n```nimble\nname: Mire Hag\n[\s\S]*Claw/);
 		const npc = `${C}/NPCs/Irinia.md`;
 		await o.waitFor(() => exists(o, npc), { what: 'the NPC note' });
 		await o.waitFor(async () => (await o.eval((app, _p, p) => app.metadataCache.getCache(p)?.frontmatter?.importId, npc)) === 'test:irinia', { what: 'the NPC\'s properties' });
@@ -8104,6 +8104,72 @@ test('import: a preview loads nothing, the same record twice is written once, an
 		assert.equal(await exists(o, `${D}/Locations/The Trap.md`), false);
 	} finally {
 		o.page.off('request', onReq);
+		await clean();
+	}
+});
+
+test('import: another monster by the same name is never replaced by default; the 5e form comes in beside the converted one; Convert again keeps the note\'s name', async (o) => {
+	const C = 'Campaigns/Namesake Vale';
+	const M = '.modal.ev-import';
+	const mon = (hp) => `Cave Rat\nLvl 2 Small Beast\n[HP] ${hp} [AR] M [MV] 6\nActions: choose one\nBite: 1d6+2\nClaw: 2d4`;
+	const goblin = 'Gob\nSmall humanoid, neutral evil\nArmor Class 15\nHit Points 7 (2d6)\nSpeed 30 ft.\nSTR DEX CON INT WIS CHA\n8 (−1) 14 (+2) 10 (+0) 10 (+0) 8 (−1) 8 (−1)\nChallenge 1/4 (50 XP)\nActions\nScimitar. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.';
+	const open = async (text) => {
+		await o.eval((app) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} textarea`).fill(text);
+		await o.page.locator(`${M} .ev-import-group`).first().waitFor();
+	};
+	const status = () => o.page.locator(`${M} .ev-import-group`).first().getAttribute('data-status');
+	const clean = () => o.eval(async (app, plugin, C) => {
+		document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+		const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
+		await plugin.campaigns.setActive(null);
+	}, C);
+	const ready = (p) => o.waitFor(async () => !!(await o.eval((app, _p, p) => app.metadataCache.getCache(p)?.frontmatter?.importHash, p)), { what: `${p} read` });
+	try {
+		await clean();
+		await o.eval(async (app, plugin) => { await plugin.campaigns.createCampaign({ name: 'Namesake Vale', level: 1, heroes: 4, starter: false }); });
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === C, { what: 'the campaign active' });
+		// Two pasted rats with one name: the second is unticked, and comes in beside the first as a copy.
+		const rat = `${C}/Monsters/Cave Rat.md`;
+		await open(mon(20));
+		await importAndClose(o, M);
+		await ready(rat);
+		const before = await read(o, rat);
+		assert.match(before, /Bite[\s\S]*Claw/);
+		await open(mon(90));
+		assert.equal(await status(), 'update');
+		assert.equal(await o.page.locator(`${M} .ev-import-row input`).first().isChecked(), false);
+		assert.match(await o.page.locator(`${M} .ev-import-pane`).innerText(), /Matched by its name/);
+		await o.page.locator(`${M} .ev-import-as-copy input`).click();
+		await importAndClose(o, M);
+		const copy = `${C}/Monsters/Cave Rat (Pasted text).md`;
+		await o.waitFor(() => exists(o, copy), { what: 'the copy' });
+		assert.match(await read(o, copy), /name: Cave Rat \(Pasted text\)[\s\S]*hp: 90/);
+		assert.equal(await read(o, rat), before);
+		// Converted, then as 5e: the converted one stays, and the 5e one is offered as a copy.
+		const gob = `${C}/Monsters/Gob.md`;
+		await open(goblin);
+		await importAndClose(o, M);
+		await ready(gob);
+		const conv = await read(o, gob);
+		await open(goblin);
+		await o.page.locator(`${M} .ev-import-convert input`).click();
+		await o.page.locator(`${M} .ev-import-group[data-status="yours"]`).waitFor();
+		// Adding a file keeps Convert off.
+		await o.page.locator(`${M} .ev-import-file`).setInputFiles([{ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'ember-vault-bundle', version: 1, notes: [{ kind: 'location', name: 'Elsewhere' }] })) }]);
+		await o.page.locator(`${M} .ev-import-row[data-name="Elsewhere"]`).waitFor();
+		assert.equal(await o.page.locator(`${M} .ev-import-convert input`).isChecked(), false);
+		assert.equal(await read(o, gob), conv);
+		// Renamed in its block: Convert again keeps the name it has.
+		await o.eval(async (app, _p, p) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); const f = app.vault.getAbstractFileByPath(p); await app.vault.process(f, t => t.replace('```nimble\nname: Gob\n', '```nimble\nname: Old Gob\n').replace(/^hp: .*$/m, 'hp: 999')); }, gob);
+		await o.openFile(gob, 'preview');
+		await o.page.locator(`${R} .ev-original-more`).click();
+		await o.page.locator('.menu .menu-item', { hasText: 'Convert again' }).click();
+		await o.page.locator('.modal-container .modal button.mod-warning, .modal-container .modal button.mod-cta').last().click();
+		await o.waitFor(async () => !/hp: 999/.test(await read(o, gob)), { what: 'converted again' });
+		assert.match(await read(o, gob), /```nimble\nname: Old Gob\n/);
+	} finally {
 		await clean();
 	}
 });

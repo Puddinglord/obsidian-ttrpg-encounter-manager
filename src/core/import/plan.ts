@@ -29,6 +29,10 @@ export interface Have {
 	edited?: boolean;
 	/** Its block now, for what an update changes. */
 	block?: string;
+	/** The name its block says, when the note has been renamed. */
+	also?: string;
+	/** The game its block is for, when that's known: another game's is never brought up to date from this one. */
+	game?: string;
 }
 
 export interface PlanItem {
@@ -42,6 +46,12 @@ export interface PlanItem {
 	before?: string;
 	/** For an update: you've changed the vault's copy since it was imported. */
 	edited?: boolean;
+	/** Matched by name alone, so it may be another thing by that name: an update starts unticked, and a copy is offered. */
+	byName?: boolean;
+	/** Left as it is, but a copy can be imported beside it. */
+	canCopy?: boolean;
+	/** It repeats something earlier in the list: what it was planned as before that was seen. */
+	repeat?: { status: PlanStatus; on: boolean };
 	/** Yours: written as a copy under another name ("Mire Hag (Nimble Nexus)"), when ticked. */
 	copy?: boolean;
 	/** A map: a location note for each pin with text, the pin linking to it (instead of the map's key). */
@@ -88,10 +98,10 @@ export const blockHash = (body: string): string => hashText(body.replace(/\r\n?/
 const sameGroup = (r: CheckedRecord, h: Have) => r.type === h.type && (r.type === 'map' || key(r.kind) === key(h.kind));
 
 /**
- * Each record's plan. `from`: where the whole import came from, for records that don't say. Only content is ever
+ * Each record's plan. `from`: where the whole import came from, for records that don't say; `system`: its game's id. Only content is ever
  * updated: an NPC or a map imported before is left as it is (you may have written in it since).
  */
-export function planRecords(records: readonly CheckedRecord[], have: readonly Have[], from?: string): PlanItem[] {
+export function planRecords(records: readonly CheckedRecord[], have: readonly Have[], from?: string, system?: string): PlanItem[] {
 	const seen = new Set<string>();
 	return records.map((record): PlanItem => {
 		if (!record.value) return { record, status: 'unusable', on: false };
@@ -101,14 +111,18 @@ export function planRecords(records: readonly CheckedRecord[], have: readonly Ha
 		if (seen.has(self)) return { record, status: 'unusable', on: false };
 		seen.add(self);
 		const group = have.filter(h => sameGroup(record, h));
-		const named = group.filter(h => key(h.name) === key(record.name));
+		const named = group.filter(h => [h.name, h.also].some(n => n !== undefined && key(n) === key(record.name)));
 		const place = key(sourceName(record, from));
 		// By id; by name only among imports from the same place that one of the two has no id for.
-		const earlier = (id ? group.find(h => h.importId === id) : undefined)
-			?? named.find(h => h.imported && key(h.from ?? '') === place && (!id || !h.importId));
+		const byId = id ? group.find(h => h.importId === id) : undefined;
+		const earlier = byId ?? named.find(h => h.imported && key(h.from ?? '') === place && (!id || !h.importId));
+		// Imported before as another game's (converted, or not): that one stays, and this can come in beside it.
+		if (earlier?.game && system && earlier.game !== system) return { record, status: 'yours', file: earlier.file, on: false };
 		if (earlier) {
-			if (record.type !== 'content' || !earlier.sourceHash || earlier.sourceHash === sourceHash(record)) return { record, status: 'same', file: earlier.file, on: false };
-			return { record, status: 'update', file: earlier.file, on: !earlier.edited, before: earlier.block, ...(earlier.edited ? { edited: true } : {}) };
+			const name = byId ? {} : { byName: true };
+			if (record.type !== 'content') return { record, status: 'same', file: earlier.file, on: false, ...name, ...(byId ? {} : { canCopy: true }) };
+			if (!earlier.sourceHash || earlier.sourceHash === sourceHash(record)) return { record, status: 'same', file: earlier.file, on: false };
+			return { record, status: 'update', file: earlier.file, on: !!byId && !earlier.edited, before: earlier.block, ...name, ...(earlier.edited ? { edited: true } : {}) };
 		}
 		// A copy of it, made beside yours before.
 		const copied = id ? group.find(h => h.importId === `${id}#copy`) : undefined;
@@ -124,4 +138,19 @@ export function planResultText(r: { added: number; updated: number }): string {
 	if (!parts.length) return 'Nothing was added.';
 	const s = parts.join(', ');
 	return `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
+}
+
+/** The same thing from two sources (a collection and one of its monsters): the first that can be imported counts. */
+export function markRepeats(lists: readonly { items: PlanItem[]; from?: string; system?: string }[]): void {
+	const seen = new Set<string>();
+	for (const l of lists) for (const p of l.items) {
+		if (p.repeat) { p.status = p.repeat.status; p.on = p.repeat.on; p.repeat = undefined; }
+		if (p.status !== 'new' && p.status !== 'update' && p.status !== 'yours') continue;
+		const k = `${l.system ?? ''}|${recordKey(p.record, l.from)}`;
+		if (!seen.has(k)) { seen.add(k); continue; }
+		p.repeat = { status: p.status, on: p.on };
+		p.status = 'unusable';
+		p.on = false;
+		p.copy = false;
+	}
 }

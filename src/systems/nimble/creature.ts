@@ -88,7 +88,7 @@ export function creatureInNimble(c: NeutralCreature): { value: Record<string, un
 		if (perTurn > 1) value.actionsIntro = solo ? 'After each hero\'s turn, choose one:' : `It makes ${perTurn} attacks a turn:`;
 		else if (solo) value.actionsIntro = 'After each hero\'s turn, choose one:';
 		const was = c.attacks.map(a => a.avg).filter((n): n is number => n !== undefined);
-		notes.push(`${lesser !== undefined ? `${hardest.name} does about ${Math.round(perAttack)} and its other attacks about ${Math.round(lesser)}, the legendary table's big and small damage` : `Each attack does about ${Math.round(perAttack)} (${diceFor(perAttack, c.attacks[0].dice)}), the table's damage for ${perTurn === 1 ? 'one attack' : `${perTurn} attacks`} a turn`}${was.length ? ` (the 5e attacks did ${was.join(', ')})` : ''}.`);
+		notes.push(`${lesser !== undefined ? `${hardest.name} does about ${Math.round(perAttack)} and its other attacks about ${Math.round(lesser)}, the legendary table's big and small damage` : `Each attack does about ${Math.round(perAttack)} (${diceFor(perAttack, c.attacks[0].dice)}), the table's damage for ${perTurn === 1 ? 'one attack' : `${perTurn} attacks`} a turn`}${was.length ? ` (the 5e attacks did ${was.join(', ')})` : ''}${c.attacks.some(a => /\d+d\d+/.test(a.rider ?? '')) ? '. Extra damage in an attack\'s text is on top of that, as 5e has it' : ''}.`);
 		if (c.attacks.some(a => a.save)) notes.push(`Saving throws are DC ${dc}, the table's for its level.`);
 	} else notes.push('It has no attacks the converter could read: give it one from its abilities.');
 	const traits = c.abilities.map(a => ({

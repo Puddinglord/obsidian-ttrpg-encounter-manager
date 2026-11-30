@@ -41,7 +41,7 @@ A tool that isn't here can be taught with a [mapping file](mapping-files.md), wi
 Everything it found is listed, grouped by what will happen:
 
 - **New:** ticked. Untick what you don't want.
-- **Updates:** you imported it before, and it has changed where it came from. Ticked. **Changes** shows what changes, field by field; anything else in the note stays as it is. If you've changed your copy since, it says so and starts unticked, because the update replaces your changes to the stat block or card.
+- **Updates:** you imported it before, and it has changed where it came from. Ticked. **Changes** shows what changes, field by field; your own text and properties stay as they are. If you've changed your copy since, it says so and starts unticked, because the update replaces your changes to the stat block or card.
 - **Already imported:** imported before, and unchanged. Left alone. NPCs, places, quests and maps you imported before are always left alone: you may have written in them.
 - **Already yours:** you have your own by that name. It's never changed. Tick **Import as a copy** to add this one beside it, named after where it came from: `Mire Hag (Nimble Nexus)`.
 - **Left out:** something it can't use, with the reason: `"hp" should be a number`. The same thing from two files counts once.
@@ -52,7 +52,7 @@ Select any row to see it the way the vault will show it: a monster's stat block,
 
 Choose **Import 7** (the count is what's ticked). The window then lists every note it wrote, with **Open**. Monsters go in the campaign's **Monsters** folder, NPCs in **NPCs**, places in **Locations**, maps in **Maps**, and spells, items and classes in your content folder, where the compendium finds them.
 
-Each one says where it was imported from (`imported: Nimble Nexus`, and the source's `importId`). Import the same file again and what changed is offered as an update instead of a second copy, so keep those properties (and `importHash`, which tells a change at the source from a change of yours) if you edit the note. A thing by the same name from somewhere else is **Already yours**, never an update.
+Each one says where it was imported from (`imported: Nimble Nexus`, and the source's `importId`). Import the same file again and what changed is offered as an update instead of a second copy, so keep those properties (and `importHash`, which tells a change at the source from a change of yours) if you edit the note. A thing by the same name from somewhere else is **Already yours**, never an update. Pasted text, Nimbrew and Fantasy Statblocks give no id, so those match by name: an update starts unticked, and **Import as a copy** adds it beside the one you have.
 
 ## Maps
 
@@ -78,7 +78,7 @@ Lines the PDF broke in the middle are joined back onto the feature they belong t
 Import 5e monsters into a Nimble campaign and **Convert to Nimble** is on. Each monster is rebuilt on the GM Guide's numbers:
 
 - **Level:** its CR. A monster with legendary actions becomes a solo (legendary) monster.
-- **HP and damage:** the Monster Builder table for that level (the legendary table for a solo, with HP per hero, one big attack, smaller others and a Last Stand).
+- **HP and damage:** the Monster Builder table for that level (the legendary table for a solo, with HP per hero, one big attack, smaller others and a Last Stand). Extra damage in an attack's text stays on top of that.
 - **Armor:** from its AC. 14 to 16 is medium and 17 or more heavy, a step lower where the GM Guide says that armor comes too early for the level.
 - **Attacks:** kept by name, with everything else a hit does. Reach and range become spaces (5 feet is 1 space), the dice are remade to the table's damage, and saving throws use the table's DC.
 - **Everything else** keeps its words, with distances in spaces.

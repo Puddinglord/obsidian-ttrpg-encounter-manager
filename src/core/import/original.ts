@@ -51,16 +51,21 @@ export function readOriginal(source: string): Original | null {
  * telling which, or none.
  */
 export function replaceConverted(content: string, lang: string, fenced: string, line?: number): string | null {
+	const b = convertedBlock(content, lang, line);
+	if (!b) return null;
+	const lines = content.split('\n');
+	const end = b.line + (b.body ? b.body.split('\n').length : 0) + 1;
+	return [...lines.slice(0, b.line), ...fenced.split('\n'), ...lines.slice(end + 1)].join('\n');
+}
+
+/** The converted block an ```ev-original belongs to (see replaceConverted). */
+export function convertedBlock(content: string, lang: string, line?: number): { line: number; body: string } | null {
 	const originals = fencedBlocks(content, new Set([ORIGINAL_LANG]));
 	const o = line === undefined ? (originals.length === 1 ? originals[0] : undefined) : originalAt(content, line);
 	if (!o) return null;
 	// Above it, and below the original before it (which has its own block).
 	const prev = originals.filter(x => x.line < o.line).pop()?.line ?? -1;
-	const b = fencedBlocks(content, new Set([lang])).filter(x => x.line < o.line && x.line > prev).pop();
-	if (!b) return null;
-	const lines = content.split('\n');
-	const end = b.line + (b.body ? b.body.split('\n').length : 0) + 1;
-	return [...lines.slice(0, b.line), ...fenced.split('\n'), ...lines.slice(end + 1)].join('\n');
+	return fencedBlocks(content, new Set([lang])).filter(x => x.line < o.line && x.line > prev).pop() ?? null;
 }
 
 /** The ```ev-original block a line is in. */

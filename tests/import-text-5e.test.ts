@@ -1,3 +1,4 @@
+import { bundledMonsters } from '../src/systems/dnd5e/bestiary';
 import { describe, expect, it } from 'vitest';
 import { checkBundle } from '../src/core/import/bundle';
 import { KINDS_5E } from '../src/systems/dnd5e/content';
@@ -94,5 +95,41 @@ describe('a 5e stat block pasted as text', () => {
 
 	it('plain notes aren\'t a stat block', () => {
 		expect(text5eImporter.detect({ files: [], text: 'The goblins attack at dawn. Bring rope.' })).toBe(0);
+	});
+});
+
+describe('the SRD, pasted as a page prints it', () => {
+	type F = { name: string; desc: string };
+	const SECTIONS = [['', 'traits'], ['Actions', 'actions'], ['Bonus Actions', 'bonusActions'], ['Reactions', 'reactions']] as const;
+	const wrap = (t: string, n: number) => t.split(' ').reduce<string[]>((a, w) => { const l = a[a.length - 1]; if (l !== undefined && `${l} ${w}`.length <= n) a[a.length - 1] = `${l} ${w}`; else a.push(w); return a; }, []).join('\n');
+	/** Sections whose features don't come back by name, of how many. */
+	const wrong = (ed: '2014' | '2024', cols: number) => {
+		let bad = 0, n = 0;
+		for (const { monster } of bundledMonsters(ed)) {
+			const m = monster as unknown as Record<string, unknown>;
+			const lines = [String(m.name), 'Medium beast, neutral', 'Armor Class 12', 'Hit Points 10 (2d8)', 'Speed 30 ft.', 'Challenge 1 (200 XP)'];
+			for (const [head, k] of SECTIONS) {
+				const fs = m[k] as F[] | undefined;
+				if (!fs?.length) continue;
+				if (head) lines.push(head);
+				for (const f of fs) { const t = `${f.name}. ${f.desc.replace(/\s+/g, ' ')}`; lines.push(cols ? wrap(t, cols) : t); }
+			}
+			const got = read5eText(lines.join('\n'))?.entry ?? {};
+			for (const [, k] of SECTIONS) {
+				const fs = m[k] as F[] | undefined;
+				if (!fs?.length) continue;
+				n++;
+				if (((got as Record<string, unknown>)[k] as F[] | undefined)?.map(f => f.name).join('|') !== fs.map(f => f.name).join('|')) bad++;
+			}
+		}
+		return { bad, n };
+	};
+	it('comes back, unwrapped and wrapped', () => {
+		const r = Object.fromEntries((['2014', '2024'] as const).flatMap(ed => [0, 60, 90].map(c => [`${ed}@${c}`, wrong(ed, c)])));
+		for (const [k, v] of Object.entries(r)) {
+			expect(v.n, k).toBeGreaterThan(600);
+			// A line each: every one. Wrapped by a page: a few can't be told from the line above.
+			expect(v.bad, k).toBeLessThanOrEqual(k.endsWith('@0') ? 0 : 15);
+		}
 	});
 });

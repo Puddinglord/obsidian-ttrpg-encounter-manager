@@ -9,7 +9,7 @@
 import { emptyBundle, BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
-import { startsFeature } from '../../core/import/wrapped';
+import { pageWidth, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock } from './parser';
 
 const SIZE = /\b(tiny|small|medium|large|huge|gargantuan)\b/i;
@@ -44,6 +44,7 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 	if (size) out.size = cap(size[1]);
 	const rest = header.replace(/^(?:lvl|level)\s*[\d/.]+x?(\s*\([^)]*\))?|\bminion\b|\b(legendary|solo)\b|,/gi, ' ').replace(SIZE, ' ').replace(/\s+/g, ' ').trim();
 	if (rest) out.type = rest;
+	const width = pageWidth(lines);
 	const traits: Feature[] = [];
 	const actions: Feature[] = [];
 	let inActions = false;
@@ -79,7 +80,7 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 		const bullet = /^[•·\-*▸►]\s*(.*)$/.exec(line);
 		const body = bullet ? bullet[1] : line;
 		let f = /^([A-Z][^.:]{0,60}?)[.:]\s+(\S.*)$/.exec(body);
-		if (f && !bullet && !startsFeature(f[1], last || lastField ? before : undefined)) f = null;
+		if (f && !bullet && !startsFeature(f[1], last || lastField ? before : undefined, width)) f = null;
 		if (f || bullet) {
 			const feat = f ? { name: f[1].trim(), text: f[2].trim() } : { name: `Action ${actions.length + 1}`, text: body };
 			(bullet || inActions ? actions : traits).push(feat);

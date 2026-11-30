@@ -16,6 +16,7 @@ import { NPC_CARD_BLOCK } from '../npc-card-def';
 import { toYaml } from '../yaml-lite';
 import { ORIGINAL_LANG, originalBody } from './original';
 import type { BundleFile, BundlePin, CheckedBundle, CheckedRecord } from './bundle';
+import { blockFields } from './facts';
 import { blockHash, sourceHash, sourceName } from './plan';
 import type { Have, PlanItem } from './plan';
 
@@ -65,6 +66,8 @@ export async function vaultHave(plugin: EmberVaultPlugin, system: string | undef
 			have.sourceHash = sh;
 			have.block = importedBlock(await app.vault.cachedRead(f));
 			have.edited = have.block === undefined || blockHash(have.block) !== bh;
+			have.also = /^name:[ \t]*["']?(.*?)["']?[ \t]*$/im.exec(have.block ?? '')?.[1] || undefined;
+			have.game = str(fm.importGame);
 		}
 		out.push(have);
 		if (shared) taken.add(f.path);
@@ -140,7 +143,7 @@ export async function writePlan(plugin: EmberVaultPlugin, bundle: CheckedBundle,
 	for (const [k, v] of o.files ?? []) if (!files.has(k)) files.set(k, v);
 	for (let item of items) {
 		// Yours, as a copy: the same record under a name that says where it's from.
-		const r = item.status === 'yours' && item.copy ? copyOf(item.record, bundle) : item.record;
+		const r = item.copy ? copyOf(item.record, bundle) : item.record;
 		item = r === item.record ? item : { ...item, record: r, status: 'new' };
 		try {
 			let file: TFile | null = null;
@@ -196,7 +199,7 @@ async function writeContent(plugin: EmberVaultPlugin, bundle: CheckedBundle, ite
 	const conv = r.convertedFrom ? { convertedFrom: r.convertedFrom, convertedTo: game.id } : {};
 	const all: Record<string, unknown> = {
 		...(monster ? { nimble: 'monster', ...(written.props ?? {}) } : {}), ...meta,
-		...(monster ? {} : { importKind: r.kind, importGame: game.id }), importHash: `${sourceHash(r)}.${blockHash(written.body)}`, ...conv,
+		...(monster ? {} : { importKind: r.kind }), importGame: game.id, importHash: `${sourceHash(r)}.${blockHash(written.body)}`, ...conv,
 	};
 	const props = Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined && v !== ''));
 	const original = originalOf(plugin, r);
@@ -212,7 +215,14 @@ async function writeContent(plugin: EmberVaultPlugin, bundle: CheckedBundle, ite
 			return next ?? text;
 		});
 		if (!done) throw new Error(`its block wasn't found in ${old.basename}, so the note was left alone`);
-		await app.fileManager.processFrontMatter(old, (fm: Record<string, unknown>) => { Object.assign(fm, props); });
+		await app.fileManager.processFrontMatter(old, (fm: Record<string, unknown>) => {
+			const was = blockFields(item.before ?? '');
+			for (const [k, v] of Object.entries(props)) {
+				// A property of the game's (cr, level, source) that isn't what the block said is yours.
+				if (written.props && k in written.props && fm[k] !== undefined && str(fm[k]) !== was[k]) continue;
+				fm[k] = v;
+			}
+		});
 		return old;
 	}
 	const front = Object.entries(props).map(([k, v]) => `${k}: ${typeof v === 'string' ? yamlValue(v) : JSON.stringify(v)}`).join('\n');

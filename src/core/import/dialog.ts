@@ -19,7 +19,7 @@ import { BundleEntry, bundleSummary, CheckedBundle, checkBundle, CheckedRecord, 
 import { convertBundle, Converted } from './convert';
 import { blockFields, changedFields, recordFact } from './facts';
 import { detectImporters, extOf, Importer, ImportRead, linkImporter } from './importer';
-import { planRecords, recordKey, PlanItem, PlanStatus } from './plan';
+import { markRepeats, planRecords, recordKey, PlanItem, PlanStatus } from './plan';
 import { blockFor, drawChanges, drawCode, drawPreview, jsonErrorLine, PreviewContext } from './preview';
 import { httpsLink } from './quiet';
 import { groupSources, isPicture, Source, SourceGroup, sourceId, sizeText } from './sources';
@@ -72,8 +72,10 @@ type Tab = 'preview' | 'changes' | 'original' | 'source';
 
 const hostOf = (url: string) => { try { return new URL(url).host; } catch { return url; } };
 
-const ticked = (it: PlanItem, picked: ReadonlySet<PlanItem>) => picked.has(it) && (it.status !== 'yours' || !!it.copy);
-const offerable = (it: PlanItem) => it.status === 'new' || it.status === 'update' || it.status === 'yours';
+/** Only a copy of it can be imported. */
+const copyOnly = (it: PlanItem) => it.status === 'yours' || (it.status === 'same' && !!it.canCopy);
+const ticked = (it: PlanItem, picked: ReadonlySet<PlanItem>) => picked.has(it) && (!copyOnly(it) || !!it.copy);
+const offerable = (it: PlanItem) => it.status === 'new' || it.status === 'update' || copyOnly(it);
 
 export class ImportDialog extends Modal {
 	private sources: Source[] = [];
@@ -301,7 +303,10 @@ export class ImportDialog extends Modal {
 			const candidates = want && found.includes(want) ? [want, ...found.filter(i => i !== want)] : found;
 			// Opened for one format and nothing fits: that format says what's wrong with it.
 			const first = candidates[0] ?? (this.preferred && groups.length === 1 ? this.preferred : null);
-			reads.push(await this.readGroup({ group, candidates, importer: first, read: null, plan: [] }));
+			// Read before: as it was chosen to be read, converted or not.
+			const before = this.reads.find(r => r.group.sources[0]?.id === group.sources[0]?.id);
+			const chosen = before?.importer && candidates.includes(before.importer) ? before.importer : candidates.find(i => i.id === before?.importer?.id);
+			reads.push(await this.readGroup({ group, candidates, importer: (!prefer && chosen) || first, read: null, plan: [], convert: before?.convert }));
 			if (n !== this.reading) return;
 		}
 		if (n !== this.reading) return;
@@ -311,7 +316,7 @@ export class ImportDialog extends Modal {
 		this.picked = new Set();
 		for (const r of reads) for (const p of r.plan.filter(offerable)) {
 			const old = was.get(keyOf(r, p));
-			if (old?.copy && p.status === 'yours') p.copy = true;
+			if (old?.copy && (copyOnly(p) || p.byName)) p.copy = true;
 			if (old?.on ?? p.on) this.picked.add(p);
 		}
 		this.dropRepeats();
@@ -374,18 +379,13 @@ export class ImportDialog extends Modal {
 			}
 		}
 		next.bundle = bundle;
-		next.plan = bundle.error ? [] : planRecords(bundle.records, await vaultHave(plugin, bundle.system, this.campaign), bundle.source?.name);
+		next.plan = bundle.error ? [] : planRecords(bundle.records, await vaultHave(plugin, bundle.system, this.campaign), bundle.source?.name, bundle.system);
 	}
 
 	/** The same thing from two sources (a collection and one of its monsters): the first counts. */
 	private dropRepeats(): void {
-		const seen = new Set<string>();
-		for (const r of this.reads) for (const p of r.plan) {
-			if (!offerable(p)) continue;
-			const k = `${r.bundle?.system ?? ''}|${recordKey(p.record, r.bundle?.source?.name)}`;
-			if (seen.has(k)) { p.status = 'unusable'; p.on = false; p.copy = false; this.picked.delete(p); }
-			else seen.add(k);
-		}
+		markRepeats(this.reads.map(r => ({ items: r.plan, from: r.bundle?.source?.name, system: r.bundle?.system })));
+		for (const r of this.reads) for (const p of r.plan) if (p.repeat) this.picked.delete(p);
 	}
 
 	/** After a group is read again: its new records ticked as they start, the selection on its first. */
@@ -763,7 +763,7 @@ export class ImportDialog extends Modal {
 		const on = ticked(it, this.picked);
 		const el = parent.createDiv({ cls: `ev-import-row${selected ? ' is-selected' : ''}${on ? '' : ' is-off'}`, attr: { role: 'option', tabindex: selected ? '0' : '-1', 'aria-selected': String(selected), 'data-kind': r.kind, 'data-name': r.name } });
 		if (offerable(it)) {
-			const box = el.createEl('input', { type: 'checkbox', attr: { 'data-kind': r.kind, 'data-name': r.name, 'aria-label': it.status === 'yours' ? `Import ${r.name} as a copy` : `Import ${r.name}` } });
+			const box = el.createEl('input', { type: 'checkbox', attr: { 'data-kind': r.kind, 'data-name': r.name, 'aria-label': copyOnly(it) ? `Import ${r.name} as a copy` : `Import ${r.name}` } });
 			box.checked = on;
 			box.addEventListener('click', (e) => e.stopPropagation());
 			box.addEventListener('change', () => this.tick(it, box.checked));
@@ -773,7 +773,7 @@ export class ImportDialog extends Modal {
 		setIcon(el.createSpan({ cls: 'ev-import-row-icon' }), evIcon(ICON[r.kind] ?? 'note'));
 		const text = el.createDiv({ cls: 'ev-import-row-text' });
 		text.createDiv({ cls: 'ev-import-row-name', text: r.name || r.at });
-		const fact = it.status === 'update' ? `${this.label(row)} · ${it.edited ? 'You\'ve changed yours' : changesText(...this.beforeAfter(row))}`
+		const fact = it.status === 'update' ? `${this.label(row)} · ${it.edited ? 'You\'ve changed yours' : it.byName ? 'Same name' : changesText(...this.beforeAfter(row))}`
 			: it.status === 'unusable' ? `${this.label(row)} · ${r.errors[0] ?? 'In this import twice'}`
 				: recordFact(r, this.label(row));
 		text.createDiv({ cls: 'ev-import-row-meta', text: fact });
@@ -797,7 +797,7 @@ export class ImportDialog extends Modal {
 
 	private tick(it: PlanItem, on: boolean): void {
 		if (on) this.picked.add(it); else this.picked.delete(it);
-		if (it.status === 'yours') it.copy = on;
+		if (copyOnly(it)) it.copy = on;
 		this.drawBody();
 		this.drawFoot();
 		this.bodyEl.querySelector<HTMLElement>('.ev-import-row.is-selected')?.focus();
@@ -830,7 +830,7 @@ export class ImportDialog extends Modal {
 			const box = tick.createEl('input', { type: 'checkbox' });
 			box.checked = ticked(it, this.picked);
 			box.addEventListener('change', () => this.tick(it, box.checked));
-			tick.createSpan({ text: it.status === 'yours' ? 'Import as a copy' : 'Import' });
+			tick.createSpan({ text: copyOnly(it) ? 'Import as a copy' : 'Import' });
 		}
 		const tabs = el.createDiv({ cls: 'ev-import-tabs' }).createDiv({ cls: 'ev-import-seg', attr: { role: 'tablist' } });
 		const avail: { id: Tab; label: string; icon: EvIconName }[] = [
@@ -852,7 +852,15 @@ export class ImportDialog extends Modal {
 		if (it.status === 'unusable') this.note(pane, 'prohibit', 'Left out', r.errors.join('; ') || 'It\'s in this import twice; the first one counts.', 'is-bad');
 		const license = r.source?.license;
 		if (license && license !== row.read.bundle?.source?.license) this.note(pane, 'scales', 'License', license);
-		if (it.status === 'same') this.note(pane, 'check-circle', 'Imported before', 'Unchanged, so it\'s left as it is.', '', it.file);
+		if (it.status === 'same') this.note(pane, 'check-circle', 'Imported before', r.type === 'content' ? 'Unchanged, so it\'s left as it is.' : `It's left as it is: you may have written in it.${it.canCopy ? ' If this is another by the same name, tick Import as a copy to add it beside it.' : ''}`, '', it.file);
+		if (it.status === 'update' && it.byName) {
+			this.note(pane, 'warning', 'Matched by its name', 'Where it\'s from gives it no id, so this may be another by the same name. Importing it replaces the one you have, unless you import it as a copy.', 'is-look', it.file);
+			const sw = pane.createEl('label', { cls: 'ev-import-switch ev-import-as-copy' });
+			const box = sw.createEl('input', { type: 'checkbox' });
+			box.checked = !!it.copy;
+			box.addEventListener('change', () => { it.copy = box.checked; this.tick(it, true); });
+			sw.createSpan({ text: 'Import as a copy' });
+		}
 		if (it.edited) this.note(pane, 'warning', 'You\'ve changed yours since', 'Importing it replaces the stat block or card in the note, and your changes to it. The rest of the note stays.', 'is-look', it.file);
 		if (it.status === 'yours') this.note(pane, 'lock-simple', 'The vault has its own', `Yours is never changed. Tick Import as a copy to add this one beside it, as "${r.name} (${from})".`, '', it.file);
 		if (r.value && r.warnings.length) this.note(pane, 'warning', 'Worth a look', r.warnings, 'is-look');

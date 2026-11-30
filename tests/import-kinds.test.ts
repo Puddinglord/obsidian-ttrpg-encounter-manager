@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkBundle, emptyBundle } from '../src/core/import/bundle';
-import { KINDS_5E } from '../src/systems/dnd5e/content';
+import { BLOCKS_5E, KINDS_5E } from '../src/systems/dnd5e/content';
 import { parseSpell5e, parseItem5e } from '../src/systems/dnd5e/homebrew';
 import { writeEntry5e } from '../src/systems/dnd5e/import-write';
 import { toolsSpell } from '../src/systems/dnd5e/import-5etools';
-import { KINDS_NIMBLE } from '../src/systems/nimble/content';
+import { KINDS_NIMBLE, NIMBLE_BLOCKS } from '../src/systems/nimble/content';
 import { writeEntryNimble } from '../src/systems/nimble/import-write';
 
 type Field = { type: string; required?: boolean; enum?: readonly string[]; min?: number; fields?: Record<string, Field>; of?: Record<string, Field> };
@@ -27,14 +27,16 @@ function least(f: Field): unknown {
 /** What a kind needs that its fields alone don't say (its `check`). */
 const MORE: Record<string, Record<string, unknown>> = { 'nimble:monster': { hp: 5 }, 'nimble:class': { keyStats: ['STR'] }, 'dnd5e:monster': { ac: 10, hp: 5, abilities: [10, 10, 10, 10, 10, 10], cr: '1' } };
 
-describe.each([['dnd5e', KINDS_5E, writeEntry5e], ['nimble', KINDS_NIMBLE, writeEntryNimble]] as const)('%s: every kind with only what it needs', (id, kinds, write) => {
+describe.each([['dnd5e', KINDS_5E, writeEntry5e, BLOCKS_5E], ['nimble', KINDS_NIMBLE, writeEntryNimble, NIMBLE_BLOCKS]] as const)('%s: every kind with only what it needs', (id, kinds, write, blocks) => {
 	const games = { resolve: (g: string) => (g === id ? { id, kinds: kinds as never } : undefined) };
 	it.each((kinds as readonly { kind: string; fields: Record<string, Field> }[]).map(k => [k.kind, k] as const))('%s', (kind, spec) => {
 		const entry = { ...leastOf(spec.fields), ...MORE[`${id}:${kind}`] };
 		const r = checkBundle(emptyBundle({ system: id, content: [{ ...entry, kind, name: 'Least' }] }), games).records[0];
 		expect(r.errors).toEqual([]);
 		const w = write(kind, r.value!);
+		// Written by the game, or as core's own content block: nothing the check takes has nowhere to go.
 		if (w) expect(w.body).toContain('Least');
+		else expect(blocks.kinds).toContain(kind);
 	});
 });
 

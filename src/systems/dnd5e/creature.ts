@@ -8,7 +8,7 @@ import { fraction, NeutralAttack, NeutralCreature } from '../../core/import/crea
 import { parseStatblock5e } from './parser';
 import type { Dnd5eMonster, Feature5e } from './types';
 
-const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const ABILITY: Record<string, string> = { strength: 'str', dexterity: 'dex', constitution: 'con', intelligence: 'int', wisdom: 'wis', charisma: 'cha' };
 
 /** A monster entry's value (fields, or a ```5e block's text) as the 5e monster. */
@@ -33,12 +33,12 @@ export function attackOf(f: Feature5e): NeutralAttack | null {
 	const d = f.desc;
 	const uses = /\(([^)]*(?:recharge|\/day)[^)]*)\)/i.exec(f.name)?.[1];
 	const name = f.name.replace(/\s*\([^)]*\)\s*$/, '').trim();
-	const hit = /(?:Hit:|Failure:|taking)\s*(\d+)\s*\(([^)]+)\)\s*([A-Za-z]+)?\s*damage/i.exec(d);
 	const isAttack = /attack roll|weapon attack|spell attack|to hit/i.test(d);
+	const hit = (isAttack ? /(?:Hit:|Failure:)\s*(\d+)\s*\(([^)]+)\)\s*([A-Za-z]+)?\s*damage/i : /(?:Hit:|Failure:|taking)\s*(\d+)\s*\(([^)]+)\)\s*([A-Za-z]+)?\s*damage/i).exec(d);
 	const save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC\s*(\d+)/i.exec(d) ?? /DC\s*(\d+)\s+(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(d);
 	if (!hit || (!isAttack && !save)) return null;
-	const reach = /reach\s+(\d+)\s*ft/i.exec(d);
-	const range = /range\s+(\d+)(?:\/\d+)?\s*ft/i.exec(d);
+	const reach = /reach\s+(\d+)\s*(?:ft|feet|foot)/i.exec(d);
+	const range = /range\s+(\d+)(?:\/\d+)?\s*(?:ft|feet|foot)/i.exec(d);
 	const area = /(\d+-foot[- ](?:cone|line|cube|sphere|emanation|radius|cylinder)(?:[^.,;]*)?)/i.exec(d)?.[1];
 	// Every other word is kept: what comes before the damage (who it can hit), and what else a hit does.
 	const before = d.slice(0, hit.index)
@@ -71,15 +71,17 @@ export function attackOf(f: Feature5e): NeutralAttack | null {
 
 /** How many attacks a Multiattack makes: the most of its choices ("two melee attacks or two ranged attacks" is two). */
 export function attacksIn(desc: string): number {
-	const count = (t: string) => [...t.matchAll(/\b(one|two|three|four|five|six|\d)\b\s+(?:[A-Za-z][\w'’-]*\s+){0,4}?attacks?\b/gi)].reduce((n, x) => n + (WORDS[x[1].toLowerCase()] ?? Number(x[1])), 0);
+	const N = '(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
+	const re = new RegExp(`\\b(${N})\\b\\s+(?:(?!${N}\\b)[A-Za-z][\\w'’-]*\\s+){0,6}?attacks?\\b`, 'gi');
+	const count = (t: string) => [...t.matchAll(re)].reduce((n, x) => n + (WORDS[x[1].toLowerCase()] ?? Number(x[1])), 0);
 	let most = 0;
 	for (const sentence of desc.split(/\.(?:\s+|$)/)) {
-		// "It can replace one attack with…" makes no more of them.
-		if (/\breplace\b|in place of|instead of/i.test(sentence)) continue;
+		// "It can replace one attack with…", "three attacks, each of which it can replace…": no more of them.
+		const said = sentence.replace(/,?\s*(?:(?:each|any|one) of which )?(?:it|he|she|they|the [\w ]+?) (?:can|may) replace\b.*$/i, '');
 		// "three attacks: one with its bite and two with its claws": the total is before the colon.
-		const head = sentence.split(':')[0];
-		const said = count(head) ? head : sentence;
-		for (const choice of said.split(/\bor\b/i)) most = Math.max(most, count(choice));
+		const head = said.split(':')[0];
+		// "two melee attacks or two ranged attacks" is a choice; "one Vine Lash or Thorn Burst attack" is one attack.
+		for (const choice of (count(head) ? head : said).split(new RegExp(`\\bor\\s+(?=(?:(?:it )?makes?\\s+)?${N}\\b)`, 'i'))) most = Math.max(most, count(choice));
 	}
 	return Math.max(1, most || 2);
 }

@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { bundleSchema, bundleSummary, checkBundle, emptyBundle, safeAssetName, BundleGames } from '../src/core/import/bundle';
 import { detectImporters, Importer, linkImporter } from '../src/core/import/importer';
-import { blockHash, planRecords, recordKey, sourceHash, stableText, Have } from '../src/core/import/plan';
+import { blockHash, markRepeats, planRecords, recordKey, sourceHash, stableText, Have } from '../src/core/import/plan';
+import { portraitLink } from '../src/core/npc-card-def';
 import { httpsLink, quietFields, quietMarkdown } from '../src/core/import/quiet';
 import { groupSources, Source } from '../src/core/import/sources';
 import { replaceConverted } from '../src/core/import/original';
@@ -147,6 +148,15 @@ describe('previews of text from outside', () => {
 	it('pictures from the network are left out of a card; a vault picture stays', () => {
 		expect(quietFields({ image: 'https://t.example/x.png', banner: '//t.example/x.png', portrait: '![](https://t.example/z.png)', art: '[[inn.png]]', region: 'The Vale' })).toEqual({ image: '', banner: '', portrait: '', art: '[[inn.png]]', region: 'The Vale' });
 	});
+	it('no shape of picture gets to the network', () => {
+		for (const v of ['[[https://t.example/x.png]]', '![[https://t.example/x.png]]', ['https://t.example/x.png'], { src: 'https://t.example/x.png' }, '//t.example/x.png', 'https&#58;//t.example/x.png', 'data:image/png;base64,AA', '\\\\t.example\\x.png']) {
+			const q = quietFields({ image: v, banner: v });
+			expect(portraitLink(q.image) ?? '').toBe('');
+			expect(portraitLink(q.banner) ?? '').toBe('');
+		}
+		expect(quietFields({ image: 'Art/inn.png' }).image).toBe('Art/inn.png');
+		expect(quietMarkdown('text ```inline``` and `x` = 5')).toBe('text ```inline``` and `x` = 5');
+	});
 	it('only https addresses become links', () => {
 		expect(httpsLink('https://a.example/x')).toBe('https://a.example/x');
 		for (const bad of ['javascript:alert(1)', 'file:///etc/passwd', 'http://a.example', 'nope', undefined]) expect(httpsLink(bad)).toBeUndefined();
@@ -174,7 +184,10 @@ describe('text a page wrapped', () => {
 		expect(startsFeature('Wisdom saving throw or be charmed for 1 minute', 'must succeed on a DC 12')).toBe(false);
 		expect(startsFeature('The target can repeat the saving throw', 'It is charmed.')).toBe(false);
 		expect(startsFeature('Breath of the Deep (Recharge 5-6)', 'Hit: 5 (1d6 + 2) slashing damage.')).toBe(true);
-		expect(startsFeature('Scimitar', '1/day each: fly, light')).toBe(true);
+		// A short line can't be a wrapped one.
+		expect(startsFeature('Scimitar', '1/day each: fly, light', 90)).toBe(true);
+		expect(startsFeature('Claw', 'Bite: 1d6+2', 50)).toBe(true);
+		expect(startsFeature('Wisdom saving throw or be charmed', 'The target must succeed on a DC 12', 40)).toBe(false);
 		expect(startsFeature('Anything at all', undefined)).toBe(true);
 	});
 });
@@ -201,7 +214,26 @@ describe('matching an earlier import', () => {
 	it('the same name from somewhere else is yours, never an update', () => {
 		expect(status(one({ from: 'Elsewhere', id: 'else:1' }), [have()])).toEqual(['yours', false]);
 		expect(status(one({ from: 'Elsewhere' }), [have({ importId: undefined })])).toEqual(['yours', false]);
-		expect(status(one(), [have({ importId: undefined, sourceHash: 'old' })])).toEqual(['update', true]);
+		expect(status(one(), [have({ importId: undefined, sourceHash: 'old' })])).toEqual(['update', false]);
+		// Matched by name alone: it may be another, so it says so.
+		expect(planRecords(one(), [have({ importId: undefined, sourceHash: 'old' })])[0].byName).toBe(true);
+		// Renamed: found by the name its block says.
+		expect(status(one(), [have({ importId: undefined, name: 'My Wisp', also: 'Bog Wisp', sourceHash: 'old' })])).toEqual(['update', false]);
+		// Imported as another game's: a copy is offered, never an update of it.
+		expect(planRecords(one({ id: 'tool:wisp', statblock: `${WISP}\nsize: Huge` }), [have({ game: 'nimble' })], undefined, 'dnd5e')[0]).toMatchObject({ status: 'yours', on: false });
+	});
+
+	it('a picture or place of the same name and no id can come in as a copy', () => {
+		const r = checkBundle(emptyBundle({ source: { name: 'image.png' }, maps: [{ name: 'Image', pins: [] }] }), games).records;
+		expect(planRecords(r, [{ type: 'map', kind: 'map', name: 'Image', imported: true, from: 'image.png', file: 'Maps/Image.md' }], 'image.png')[0]).toMatchObject({ status: 'same', on: false, canCopy: true });
+	});
+
+	it('repeats across sources: the first counts, and the second comes back when the first goes', () => {
+		const a = planRecords(one({ id: 'x' }), []), b = planRecords(one({ id: 'x' }), []);
+		markRepeats([{ items: a }, { items: b }]);
+		expect([a[0].status, b[0].status]).toEqual(['new', 'unusable']);
+		markRepeats([{ items: b }]);
+		expect([b[0].status, b[0].on]).toEqual(['new', true]);
 	});
 
 	it('a copy made before is not made again', () => {
