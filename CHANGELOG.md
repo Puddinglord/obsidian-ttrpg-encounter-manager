@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-30
+
 Import from anywhere: Nimble Nexus, 5etools, Open5e, dungeon generators and pasted stat blocks, with 5e monsters converted to Nimble
 
 ### Added
