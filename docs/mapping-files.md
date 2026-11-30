@@ -70,7 +70,7 @@ The full example, with more fields and a link it can fetch, is [lantern-forge-ma
 | `system` | The game its content is for: `"nimble"` or `"5e"`. Not needed if it only makes notes. |
 | `license` | The licence the content comes under. Import… shows it before anything is written. |
 | `detect` | How to recognise the file. `all` lists paths every record has, `any` lists paths it has at least one of, and `files` limits it to some file extensions. `score` (0.7 if you leave it out) decides which importer wins when two fit. |
-| `links` | Links it can fetch when one is pasted into Import…: `match` is a pattern for the link, and `data` is the https address of its data (`{url}` is the link). Import… asks before it fetches anything. |
+| `links` | Links it can fetch when one is pasted into Import…: `match` is the link, with `*` for the part that changes (`https://site.com/monsters/*`), and `data` is the https address of its data (`{url}` is the link). Import… asks before it fetches anything. |
 | `records` | One entry for each kind of thing in the file. With only one kind, put `each`, `kind` and `fields` at the top instead. |
 
 Each entry in `records` has:

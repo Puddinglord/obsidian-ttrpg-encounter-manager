@@ -34,8 +34,17 @@ let next = 0;
 /** A new source's id. */
 export const sourceId = (): string => `s${++next}`;
 
+/** The pictures a bundle's maps name, lower case. */
+export function picturesNamed(text: string | undefined): string[] {
+	if (!text || !/"ember-vault-bundle"/.test(text.slice(0, 2000))) return [];
+	try {
+		const maps = (JSON.parse(text) as { maps?: { image?: { file?: unknown } }[] }).maps;
+		return (Array.isArray(maps) ? maps : []).map(m => m?.image?.file).filter((f): f is string => typeof f === 'string').map(f => f.replace(/^.*[\\/]/, '').toLowerCase());
+	} catch { return []; }
+}
+
 /**
- * Sources into groups. A picture goes with the data file of the same base name; else, when there's exactly one data
+ * Sources into groups. A picture goes with the bundle whose map names it, else the data file of the same base name; else, when there's exactly one data
  * file that takes pictures (`takesPicture`: a dungeon's JSON does, a Nexus monster doesn't) and it has none yet, with
  * that; the rest go together as pictures.
  */
@@ -44,10 +53,12 @@ export function groupSources(sources: readonly Source[], takesPicture: (s: Sourc
 	const pics = sources.filter(isPicture);
 	const others = sources.filter(s => !isData(s) && !isPicture(s));
 	const paired = new Map<Source, Source[]>(data.map(d => [d, []]));
+	const named = new Map(data.map(d => [d, picturesNamed(d.text)]));
 	const loose: Source[] = [];
 	for (const p of pics) {
 		const base = baseName(p.name).toLowerCase();
-		const d = data.find(x => x.kind === 'file' && baseName(x.name).toLowerCase() === base);
+		const file = p.name.replace(/^.*[\\/]/, '').toLowerCase();
+		const d = data.find(x => named.get(x)!.includes(file)) ?? data.find(x => x.kind === 'file' && baseName(x.name).toLowerCase() === base);
 		if (d) paired.get(d)!.push(p); else loose.push(p);
 	}
 	const hosts = data.filter(d => takesPicture(d) && !paired.get(d)!.length);

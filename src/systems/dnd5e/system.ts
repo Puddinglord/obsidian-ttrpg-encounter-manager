@@ -40,7 +40,12 @@ export const dnd5eSystem: GameSystem = {
 	attribution: DND5E_ATTRIBUTION,
 	vocabulary: { defense: 'AC' },
 	// A block's pencil opens 5e's builder on the fields that checked out (content-builders.ts keeps the rest as written).
-	content: { kinds: KINDS_5E, blocks: BLOCKS_5E, card: draw5eContent, writeEntry: writeEntry5e, creatures: { out: creatureOut5e }, editSeed: (e) => ({ entry: e.value }) },
+	content: { kinds: KINDS_5E, blocks: BLOCKS_5E, card: draw5eContent, writeEntry: writeEntry5e,
+		mine: () => [
+			...dnd5e().homebrew.spells.every().map(e => ({ kind: 'spell', name: e.name, file: e.filePath })),
+			...dnd5e().homebrew.items.every().map(e => ({ kind: e.item.item ? 'item' : 'equipment', name: e.name, file: e.filePath })),
+		],
+		 creatures: { out: creatureOut5e }, editSeed: (e) => ({ entry: e.value }) },
 	importers: [ddbImporter, fantasyStatblocksImporter, toolsImporter, open5eImporter, text5eImporter],
 	slashCommands: dnd5eSlashCommands,
 	omnisearch: dnd5eOmnisearch,

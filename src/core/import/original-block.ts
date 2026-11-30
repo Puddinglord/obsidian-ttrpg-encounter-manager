@@ -8,7 +8,9 @@ import type EmberVaultPlugin from '../../../main';
 import { fence } from '../builder/frame';
 import { evIcon } from '../icons';
 import { confirmAction } from '../touch';
-import { ORIGINAL_LANG, readOriginal, replaceConverted } from './original';
+import { blockHash } from './plan';
+import { fencedBlocks } from '../content/blocks';
+import { ORIGINAL_LANG, originalAt, readOriginal, replaceConverted } from './original';
 
 export function registerOriginalBlocks(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownCodeBlockProcessor(ORIGINAL_LANG, (source, el, ctx) => {
@@ -16,6 +18,8 @@ export function registerOriginalBlocks(plugin: EmberVaultPlugin): void {
 		const box = el.createDiv({ cls: 'ev-original' });
 		if (!o) { box.createDiv({ cls: 'ev-original-head', text: 'An original from a conversion, but it can\'t be read.' }); return; }
 		const from = plugin.systems.get(o.game);
+		// Only that game's own blocks are drawn: what it says it's written in came from a file.
+		const own = !!from && [from.id, ...(from.aliases ?? [])].some(a => o.lang === a || o.lang.startsWith(`${a}-`));
 		const child = new MarkdownRenderChild(box);
 		ctx.addChild(child);
 		// One quiet line, folded: what it was converted from. Opened, the original as its own game draws it.
@@ -32,25 +36,26 @@ export function registerOriginalBlocks(plugin: EmberVaultPlugin): void {
 			body.toggle(open);
 			toggle.setAttr('aria-expanded', String(open));
 			box.toggleClass('is-open', open);
-			if (open && !body.childElementCount) void MarkdownRenderer.render(plugin.app, fence(o.lang, o.body), body, ctx.sourcePath, child);
+			if (open && !body.childElementCount) void MarkdownRenderer.render(plugin.app, fence(own ? o.lang : 'text', o.body), body, ctx.sourcePath, child);
 		};
 		toggle.addEventListener('click', () => setOpen(!body.isShown()));
 		more.addEventListener('click', (e) => {
 			const menu = new Menu();
 			menu.addItem(i => i.setTitle(body.isShown() ? 'Hide the original' : 'Show the original').setIcon(evIcon('eye')).onClick(() => setOpen(!body.isShown())));
-			menu.addItem(i => i.setTitle('Convert again').setIcon(evIcon('arrows-clockwise')).onClick(() => { void convertAgain(plugin, ctx.sourcePath); }));
+			menu.addItem(i => i.setTitle('Convert again').setIcon(evIcon('arrows-clockwise')).onClick(() => { void convertAgain(plugin, ctx.sourcePath, ctx.getSectionInfo(el)?.lineStart); }));
 			menu.showAtMouseEvent(e);
 		});
 	});
 }
 
 /** Rebuild a note's converted block from its original, for the note's campaign's game. */
-export async function convertAgain(plugin: EmberVaultPlugin, path: string): Promise<boolean> {
+export async function convertAgain(plugin: EmberVaultPlugin, path: string, line?: number): Promise<boolean> {
 	const file = plugin.app.vault.getFileByPath(path);
 	if (!file) return false;
 	const text = await plugin.app.vault.read(file);
-	const block = /^ {0,3}(`{3,}|~{3,})\s*ev-original\s*\n([\s\S]*?)\n {0,3}\1\s*$/m.exec(text);
-	const o = block ? readOriginal(block[2]) : null;
+	const all = fencedBlocks(text, new Set([ORIGINAL_LANG]));
+	const block = line !== undefined ? originalAt(text, line) : all.length === 1 ? all[0] : undefined;
+	const o = block ? readOriginal(block.body) : null;
 	const src = o ? plugin.systems.get(o.game) : undefined;
 	const dst = plugin.system(path);
 	const out = src?.content?.creatures?.out;
@@ -65,10 +70,16 @@ export async function convertAgain(plugin: EmberVaultPlugin, path: string): Prom
 	if (!ok) return false;
 	let done = false;
 	await plugin.app.vault.process(file, t => {
-		const next = replaceConverted(t, written.lang, fence(written.lang, written.body));
+		const next = replaceConverted(t, written.lang, fence(written.lang, written.body), line);
 		done = next !== null;
 		return next ?? t;
 	});
-	new Notice(done ? `Converted again. ${built.notes.length ? built.notes[0] : ''}`.trim() : 'There was no stat block to replace.');
+	// Its block is as the converter writes it again, so a later import doesn't take it for your own change.
+	if (done) {
+		await plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+			if (typeof fm.importHash === 'string') fm.importHash = `${fm.importHash.split('.')[0]}.${blockHash(written.body)}`;
+		});
+	}
+	new Notice(done ? `Converted again. ${built.notes.length ? built.notes[0] : ''}`.trim() : 'There was no stat block above it to replace.');
 	return done;
 }

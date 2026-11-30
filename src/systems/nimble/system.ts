@@ -101,7 +101,12 @@ export const nimbleSystem: GameSystem = {
 	omnisearch: nimbleOmnisearch,
 	vocabulary: { defense: 'DEF' },
 	content: {
-		kinds: KINDS_NIMBLE, blocks: NIMBLE_BLOCKS, card: drawNimbleContent, writeEntry: writeEntryNimble, creatures: { in: creatureInNimble },
+		kinds: KINDS_NIMBLE, blocks: NIMBLE_BLOCKS, card: drawNimbleContent, writeEntry: writeEntryNimble,
+		mine: () => {
+			const h = nimble().index.homebrew();
+			return [...h.spells.map(x => ({ kind: 'spell', name: x.name, file: x.filePath ?? '' })), ...h.items.map(x => ({ kind: 'item', name: x.name, file: x.filePath ?? '' }))];
+		},
+		 creatures: { in: creatureInNimble },
 		// A class, subclass, option, ancestry, background or boon block opens in its guided builder (entity-content-ui.ts).
 		editSeed: (e) => ((CONTENT_KINDS as readonly string[]).includes(e.kind) ? { entry: e.value, editing: true } : undefined),
 	},

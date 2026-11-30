@@ -13,14 +13,17 @@ import type EmberVaultPlugin from '../../../main';
 import { dialogFoot, gameDialog } from '../dialog';
 import { evIcon, EvIconName } from '../icons';
 import { pill } from '../pill';
-import { bundleSummary, CheckedBundle, checkBundle, CheckedRecord } from './bundle';
+import type { GameSystem } from '../../systems/contract';
+import type { Campaign } from '../campaign-model';
+import { BundleEntry, bundleSummary, CheckedBundle, checkBundle, CheckedRecord, ImportBundle } from './bundle';
 import { convertBundle, Converted } from './convert';
-import { changedFields, recordFact } from './facts';
+import { blockFields, changedFields, recordFact } from './facts';
 import { detectImporters, extOf, Importer, ImportRead, linkImporter } from './importer';
-import { planRecords, PlanItem, PlanStatus } from './plan';
+import { planRecords, recordKey, PlanItem, PlanStatus } from './plan';
 import { blockFor, drawChanges, drawCode, drawPreview, jsonErrorLine, PreviewContext } from './preview';
+import { httpsLink } from './quiet';
 import { groupSources, isPicture, Source, SourceGroup, sourceId, sizeText } from './sources';
-import { vaultHave, writePlan, WriteResult } from './write';
+import { contentBlock, vaultHave, writePlan, WriteResult } from './write';
 
 export interface ImportDialogOptions {
 	/** An importer's id to read with (a command for one format): its hint shows, and it's tried first. */
@@ -53,17 +56,21 @@ interface Read {
 	plan: PlanItem[];
 	/** It's another game's content that the campaign's game can convert: the two games' names. */
 	canConvert?: { from: string; to: string; fromName: string; toName: string };
-	/** Convert it (on unless switched off). */
+	/** Convert it (on in a campaign, unless switched off). */
 	convert?: boolean;
+	/** Counts its reads, so only the latest is kept. */
+	turn?: number;
 	converted?: Converted;
 }
 
 /** A row of the list: a plan item and the read it came from. */
 interface Row { item: PlanItem; read: Read }
 
-interface PendingLink { url: string; host: string; importer?: Importer; dataUrl?: string; state: 'ready' | 'fetching' | 'failed'; error?: string }
+interface PendingLink { url: string; /** The site the link is on. */ host: string; /** The site that's asked for its data (open5e.com's is api.open5e.com). */ dataHost?: string; importer?: Importer; dataUrl?: string; state: 'ready' | 'fetching' | 'failed'; error?: string }
 
 type Tab = 'preview' | 'changes' | 'original' | 'source';
+
+const hostOf = (url: string) => { try { return new URL(url).host; } catch { return url; } };
 
 const ticked = (it: PlanItem, picked: ReadonlySet<PlanItem>) => picked.has(it) && (it.status !== 'yours' || !!it.copy);
 const offerable = (it: PlanItem) => it.status === 'new' || it.status === 'update' || it.status === 'yours';
@@ -81,6 +88,10 @@ export class ImportDialog extends Modal {
 	private done: WriteResult | null = null;
 	private reading = 0;
 	private sourcePath: string;
+	private campaign: Campaign | undefined;
+	private game: GameSystem;
+	/** Writing: nothing can be ticked, added or imported again until it's done. */
+	private importing = false;
 	private urls = new Map<string, string>();
 	private preview = new Component();
 	private pasteText = '';
@@ -98,6 +109,9 @@ export class ImportDialog extends Modal {
 	constructor(private plugin: EmberVaultPlugin, private o: ImportDialogOptions = {}) {
 		super(plugin.app);
 		this.sourcePath = plugin.app.workspace.getActiveFile()?.path ?? plugin.campaigns.active?.home.path ?? '';
+		// Decided once: what's reviewed for one campaign is written into it, even if Open makes another the active one.
+		this.campaign = plugin.campaigns.active ?? plugin.campaigns.of(this.sourcePath);
+		this.game = plugin.system(this.campaign?.home.path ?? this.sourcePath);
 	}
 
 	private get preferred(): Importer | undefined {
@@ -106,7 +120,7 @@ export class ImportDialog extends Modal {
 
 	onOpen(): void {
 		const pref = this.preferred;
-		gameDialog(this, this.plugin.system(this.sourcePath).id, { cls: 'nimble-import-content ev-import' });
+		gameDialog(this, this.game.id, { cls: 'nimble-import-content ev-import' });
 		this.modalEl.toggleClass('dnd5e-import', pref?.system === 'dnd5e');
 		this.titleEl.setText(pref ? `Import ${/^(a|an|the) /i.test(pref.label) ? pref.label : `from ${pref.label}`}` : 'Import');
 		const el = this.contentEl;
@@ -194,6 +208,7 @@ export class ImportDialog extends Modal {
 	}
 
 	private async addFiles(list: File[]): Promise<void> {
+		if (this.importing) return;
 		for (const f of list) {
 			const textual = /\.(json|ya?ml|md|txt|html?|csv|xml|dd2vtt|uvtt|df2vtt)$/i.test(f.name) || f.type.startsWith('text/') || f.type === 'application/json';
 			const name = f.name || (f.type.startsWith('image/') ? `pasted.${f.type.slice(6).replace('jpeg', 'jpg')}` : 'file');
@@ -212,14 +227,15 @@ export class ImportDialog extends Modal {
 
 	/** Pasted text: a link waits for Fetch; anything else is read as it's typed. */
 	private setPaste(text: string): void {
+		if (this.importing) return;
 		this.pasteText = text;
 		this.sources = this.sources.filter(s => s.kind !== 'text');
 		this.link = null;
 		const t = text.trim();
 		if (/^https?:\/\/\S+$/i.test(t)) {
-			const host = (() => { try { return new URL(t).host; } catch { return t; } })();
+			const host = hostOf(t);
 			const hit = linkImporter(t, allImporters(this.plugin));
-			this.link = { url: t, host, state: 'ready', ...(hit ? { importer: hit.importer, dataUrl: hit.dataUrl } : {}) };
+			this.link = { url: t, host, state: 'ready', ...(hit ? { importer: hit.importer, dataUrl: hit.dataUrl, dataHost: hostOf(hit.dataUrl) } : {}) };
 		} else if (t) {
 			const lines = text.split('\n').length;
 			this.sources.push({ id: sourceId(), kind: 'text', name: `Pasted text · ${lines} line${lines === 1 ? '' : 's'}`, text, size: text.length });
@@ -279,7 +295,7 @@ export class ImportDialog extends Modal {
 		const reads: Read[] = [];
 		for (const group of groups) {
 			// Equally sure: the campaign's own game first.
-			const game = this.plugin.system(this.sourcePath).id;
+			const game = this.game.id;
 			const found = detectImporters(group.input, importers).sort((a, b) => b.score - a.score || Number(b.importer.system === game) - Number(a.importer.system === game)).map(d => d.importer);
 			const want = prefer ?? this.preferred;
 			const candidates = want && found.includes(want) ? [want, ...found.filter(i => i !== want)] : found;
@@ -289,10 +305,16 @@ export class ImportDialog extends Modal {
 			if (n !== this.reading) return;
 		}
 		if (n !== this.reading) return;
-		const keyOf = (p: PlanItem) => `${p.record.type}|${p.record.kind}|${p.record.name}`;
-		const was = new Map(this.reads.flatMap(r => r.plan.map(p => [keyOf(p), this.picked.has(p)] as const)));
+		const keyOf = (r: Read, p: PlanItem) => `${r.group.sources[0]?.id}|${recordKey(p.record, r.bundle?.source?.name)}`;
+		const was = new Map(this.reads.flatMap(r => r.plan.filter(offerable).map(p => [keyOf(r, p), { on: this.picked.has(p), copy: p.copy }] as const)));
 		this.reads = reads;
-		this.picked = new Set(reads.flatMap(r => r.plan).filter(p => was.get(keyOf(p)) ?? p.on));
+		this.picked = new Set();
+		for (const r of reads) for (const p of r.plan.filter(offerable)) {
+			const old = was.get(keyOf(r, p));
+			if (old?.copy && p.status === 'yours') p.copy = true;
+			if (old?.on ?? p.on) this.picked.add(p);
+		}
+		this.dropRepeats();
 		const rows = this.rows();
 		this.selected = rows.find(r => r.item.status === 'new' || r.item.status === 'update') ?? rows[0] ?? null;
 		this.tab = this.defaultTab();
@@ -301,53 +323,74 @@ export class ImportDialog extends Modal {
 
 	private async readGroup(r: Read): Promise<Read> {
 		if (!r.importer) return r;
+		// Read into one side and put in place together: a slower earlier read never mixes with a later one.
+		const turn = r.turn = (r.turn ?? 0) + 1;
+		const next: Pick<Read, 'read' | 'bundle' | 'plan' | 'canConvert' | 'converted'> = { read: null, bundle: undefined, plan: [], canConvert: undefined, converted: undefined };
 		try {
-			r.read = await r.importer.read(r.group.input, { plugin: this.plugin, sourcePath: this.sourcePath });
-			r.bundle = undefined;
-			r.plan = [];
-			r.canConvert = undefined;
-			r.converted = undefined;
-			if ('bundle' in r.read) {
-				const plugin = this.plugin;
-				// Another game's monsters, in a campaign of a game that can build them: converted unless switched off.
-				const src = r.read.bundle.system ? plugin.systems.get(r.read.bundle.system) : undefined;
-				const dst = plugin.system(this.sourcePath);
-				const out = src?.content?.creatures?.out;
-				const into = dst.content?.creatures?.in;
-				let raw = r.read.bundle;
-				if (src && src.id !== dst.id && out && into && (raw.content ?? []).some(e => e.kind === 'monster')) {
-					r.canConvert = { from: src.id, to: dst.id, fromName: src.name, toName: dst.name };
-					if (r.convert !== false) {
-						r.converted = convertBundle(raw, { from: src.id, to: dst.id, out, in: into });
-						raw = r.converted.bundle;
-					}
-				}
-				r.bundle = checkBundle(raw, {
-					resolve: (id) => {
-						const g = plugin.systems.get(id);
-						return g ? { id: g.id, kinds: g.content?.kinds ?? [], editions: g.editions?.map(e => e.id) } : undefined;
-					},
-				});
-				if (r.converted) {
-					// What the conversion changed, first among what's worth a look.
-					for (const rec of r.bundle.records) rec.warnings = [...(r.converted.notes.get(rec.name) ?? []), ...rec.warnings];
-					// What can't be converted yet is listed as coming soon, never dropped without a word.
-					const label = (k: string) => (src?.content?.kinds.find(x => x.kind === k)?.label ?? k).toLowerCase();
-					for (const e of r.converted.waiting) {
-						r.bundle.records.push({ type: 'content', kind: e.kind, name: e.name, at: e.name, soon: true, errors: [`Converting a ${label(e.kind)} to ${dst.name} is coming soon. Switch off Convert to ${dst.name} to import it as it is.`], warnings: [] });
-					}
-				}
-				r.plan = r.bundle.error ? [] : planRecords(r.bundle.records, vaultHave(plugin, r.bundle.system));
-			}
+			next.read = await r.importer.read(r.group.input, { plugin: this.plugin, sourcePath: this.sourcePath });
+			if ('bundle' in next.read) await this.readBundle(r, next.read.bundle, next);
 		} catch (e) {
 			console.error('Ember Vault: could not read the import', e);
-			r.read = { error: e instanceof Error ? e.message : 'Couldn\'t read that.' };
+			next.read = { error: e instanceof Error ? e.message : 'Couldn\'t read that.' };
+			next.bundle = undefined;
+			next.plan = [];
 		}
+		if (r.turn === turn) Object.assign(r, next);
 		return r;
+	}
+
+	private async readBundle(r: Read, given: ImportBundle, next: Pick<Read, 'bundle' | 'plan' | 'canConvert' | 'converted'>): Promise<void> {
+		const plugin = this.plugin;
+		const resolve = (id: string) => {
+			const g = plugin.systems.get(id);
+			return g ? { id: g.id, kinds: g.content?.kinds ?? [], editions: g.editions?.map(e => e.id) } : undefined;
+		};
+		const src = given.system ? plugin.systems.get(given.system) : undefined;
+		const dst = this.game;
+		let bundle = checkBundle(given, { resolve });
+		// Another game's content: in a campaign it's converted to the campaign's game (what can't be yet is coming
+		// soon) unless switched off. Outside any campaign there's no game to convert to unless asked.
+		if (src && src.id !== dst.id && !bundle.error && bundle.records.some(x => x.type === 'content')) {
+			next.canConvert = { from: src.id, to: dst.id, fromName: src.name, toName: dst.name };
+			r.convert ??= !!this.campaign;
+			if (r.convert) {
+				// Checked as its own game's first: one broken record is left out, and the rest still convert.
+				const bad = bundle.records.filter(x => x.type === 'content' && !x.value);
+				const entries = bundle.records.filter(x => x.type === 'content' && x.value).map((x): BundleEntry => ({ kind: x.kind, ...x.value!, name: x.name, ...(x.source ? { importedFrom: x.source } : {}) }));
+				const conv = convertBundle({ ...given, content: entries }, { from: src.id, to: dst.id, out: src.content?.creatures?.out, in: dst.content?.creatures?.in });
+				next.converted = conv;
+				const warnings = bundle.warnings;
+				bundle = checkBundle(conv.bundle, { resolve });
+				bundle.warnings.unshift(...warnings.filter(w => !bundle.warnings.includes(w)));
+				// What the conversion changed, first among what's worth a look.
+				for (const rec of bundle.records) rec.warnings = [...(conv.notes.get(rec.source?.id ?? rec.name) ?? []), ...rec.warnings];
+				// What can't be converted yet is listed as coming soon, never dropped without a word.
+				const label = (k: string) => (src.content?.kinds.find(x => x.kind === k)?.label ?? k).toLowerCase();
+				for (const e of conv.waiting) {
+					bundle.records.push({ type: 'content', kind: e.kind, name: e.name, at: e.name, soon: true, errors: [`Converting a ${label(e.kind)} to ${dst.name} is coming soon. Switch off Convert to ${dst.name} to import it as it is.`], warnings: [] });
+				}
+				for (const e of conv.failed) bundle.records.push({ type: 'content', kind: e.kind, name: e.name, at: e.name, errors: [`It couldn't be converted to ${dst.name}. Switch off Convert to ${dst.name} to import it as it is.`], warnings: [] });
+				bundle.records.push(...bad);
+			}
+		}
+		next.bundle = bundle;
+		next.plan = bundle.error ? [] : planRecords(bundle.records, await vaultHave(plugin, bundle.system, this.campaign), bundle.source?.name);
+	}
+
+	/** The same thing from two sources (a collection and one of its monsters): the first counts. */
+	private dropRepeats(): void {
+		const seen = new Set<string>();
+		for (const r of this.reads) for (const p of r.plan) {
+			if (!offerable(p)) continue;
+			const k = `${r.bundle?.system ?? ''}|${recordKey(p.record, r.bundle?.source?.name)}`;
+			if (seen.has(k)) { p.status = 'unusable'; p.on = false; p.copy = false; this.picked.delete(p); }
+			else seen.add(k);
+		}
 	}
 
 	/** After a group is read again: its new records ticked as they start, the selection on its first. */
 	private refreshPicks(read: Read): void {
+		this.dropRepeats();
 		this.picked = new Set([...this.picked].filter(p => this.reads.some(r => r.plan.includes(p))));
 		for (const p of read.plan) if (p.on) this.picked.add(p);
 		this.selected = this.rows()[0] ?? null;
@@ -359,6 +402,7 @@ export class ImportDialog extends Modal {
 		read.candidates = list;
 		read.importer = list.find(i => i.id === id) ?? null;
 		await this.readGroup(read);
+		this.dropRepeats();
 		this.picked = new Set([...this.picked].filter(p => this.reads.some(r => r.plan.includes(p))));
 		for (const p of read.plan) if (p.on) this.picked.add(p);
 		this.selected = this.rows()[0] ?? null;
@@ -495,18 +539,19 @@ export class ImportDialog extends Modal {
 			bit(b?.system ? this.plugin.systems.get(b.system)?.name : undefined);
 			bit(b?.edition ? `${b.edition} rules` : undefined);
 			bit(b?.source?.license, 'scales');
-			const url = b?.source?.url ?? one.group.input.url;
+			const url = httpsLink(b?.source?.url ?? one.group.input.url);
 			if (url) bit(url.replace(/^https:\/\//, '').replace(/\/$/, ''), 'link', url);
 		} else {
 			bit(cap(bundleSummary(this.rows().map(r => r.item.record))));
 			bit([...new Set(reads.map(r => r.importer?.label.replace(/^(a|an) /i, '')))].join(', '));
+			for (const l of new Set(reads.map(r => r.bundle?.source?.license).filter(Boolean))) bit(l, 'scales');
 		}
 		const tools = el.createDiv({ cls: 'ev-import-read-tools' });
 		if (one && one.candidates.length > 1) this.readAsChoice(tools, one);
 		for (const r of reads.filter(x => x.canConvert)) {
 			const sw = tools.createEl('label', { cls: 'ev-import-switch ev-import-convert' });
 			const box = sw.createEl('input', { type: 'checkbox' });
-			box.checked = r.convert !== false;
+			box.checked = !!r.convert;
 			sw.createSpan({ text: `Convert to ${r.canConvert!.toName}` });
 			box.addEventListener('change', () => { r.convert = box.checked; void this.readGroup(r).then(() => { this.refreshPicks(r); }); });
 		}
@@ -603,17 +648,17 @@ export class ImportDialog extends Modal {
 		}
 		if (l.state === 'fetching') {
 			wrap.addClass('is-fetching');
-			const actions = this.card(wrap, 'circle-notch', `Fetching from ${l.host}…`, { url: l.url });
+			const actions = this.card(wrap, 'circle-notch', `Fetching from ${l.dataHost ?? l.host}…`, { url: l.url });
 			const stop = pill(actions, { tag: 'button', cls: 'ev-import-btn', text: 'Stop' });
 			stop.addEventListener('click', () => { l.state = 'ready'; this.render(); });
 			return;
 		}
 		const failed = l.state === 'failed';
 		const actions = this.card(wrap, failed ? 'warning' : 'globe-simple', failed ? 'Couldn\'t fetch it' : `A ${l.importer?.label ?? 'supported'} link`, {
-			url: l.url, bad: failed,
-			text: failed ? l.error : `Ember Vault asks ${l.host} for it once, when you choose Fetch.`,
+			url: l.dataUrl, bad: failed,
+			text: failed ? l.error : `Ember Vault asks ${l.dataHost ?? l.host} for it once, when you choose Fetch.`,
 		});
-		const go = pill(actions, { tag: 'button', cls: 'ev-import-fetch mod-cta', icon: evIcon(failed ? 'arrows-clockwise' : 'arrow-square-out'), text: failed ? 'Try again' : `Fetch from ${l.host}` });
+		const go = pill(actions, { tag: 'button', cls: 'ev-import-fetch mod-cta', icon: evIcon(failed ? 'arrows-clockwise' : 'arrow-square-out'), text: failed ? 'Try again' : `Fetch from ${l.dataHost ?? l.host}` });
 		go.addEventListener('click', () => this.fetchLink());
 		back(actions);
 	}
@@ -728,7 +773,7 @@ export class ImportDialog extends Modal {
 		setIcon(el.createSpan({ cls: 'ev-import-row-icon' }), evIcon(ICON[r.kind] ?? 'note'));
 		const text = el.createDiv({ cls: 'ev-import-row-text' });
 		text.createDiv({ cls: 'ev-import-row-name', text: r.name || r.at });
-		const fact = it.status === 'update' && it.before && r.value ? `${this.label(row)} · ${changesText(it.before, r.value)}`
+		const fact = it.status === 'update' ? `${this.label(row)} · ${it.edited ? 'You\'ve changed yours' : changesText(...this.beforeAfter(row))}`
 			: it.status === 'unusable' ? `${this.label(row)} · ${r.errors[0] ?? 'In this import twice'}`
 				: recordFact(r, this.label(row));
 		text.createDiv({ cls: 'ev-import-row-meta', text: fact });
@@ -805,10 +850,13 @@ export class ImportDialog extends Modal {
 		// Notes first: why it was left out, what's already there, what's worth a look.
 		const from = r.source?.name ?? row.read.bundle?.source?.name ?? 'Imported';
 		if (it.status === 'unusable') this.note(pane, 'prohibit', 'Left out', r.errors.join('; ') || 'It\'s in this import twice; the first one counts.', 'is-bad');
+		const license = r.source?.license;
+		if (license && license !== row.read.bundle?.source?.license) this.note(pane, 'scales', 'License', license);
 		if (it.status === 'same') this.note(pane, 'check-circle', 'Imported before', 'Unchanged, so it\'s left as it is.', '', it.file);
+		if (it.edited) this.note(pane, 'warning', 'You\'ve changed yours since', 'Importing it replaces the stat block or card in the note, and your changes to it. The rest of the note stays.', 'is-look', it.file);
 		if (it.status === 'yours') this.note(pane, 'lock-simple', 'The vault has its own', `Yours is never changed. Tick Import as a copy to add this one beside it, as "${r.name} (${from})".`, '', it.file);
 		if (r.value && r.warnings.length) this.note(pane, 'warning', 'Worth a look', r.warnings, 'is-look');
-		if (this.tab === 'changes' && it.before && r.value) drawChanges(pane, it.before, r.value);
+		if (this.tab === 'changes' && it.before) drawChanges(pane, ...this.beforeAfter(row));
 		else if (this.tab === 'preview') drawPreview(pane, r, this.previewContext(row));
 		else if (this.tab === 'original') this.drawOriginal(pane, row);
 		else this.drawSource(pane, row);
@@ -820,6 +868,13 @@ export class ImportDialog extends Modal {
 			box.addEventListener('change', () => { it.roomNotes = box.checked; });
 			sw.createSpan({ text: 'A location note for each room, linked from its pin' });
 		}
+	}
+
+	/** An update's block as it is and as the import would write it, field by field. */
+	private beforeAfter(row: Row): [Record<string, unknown>, Record<string, unknown>] {
+		const b = row.read.bundle;
+		const after = b ? contentBlock(this.plugin, b, row.item.record)?.body : undefined;
+		return [blockFields(row.item.before ?? ''), blockFields(after ?? '')];
 	}
 
 	/** A converted record as its own game drew it. */
@@ -939,10 +994,17 @@ export class ImportDialog extends Modal {
 		this.render();
 	}
 
+	/** While it writes, the dialog takes nothing: a second click, a tick or ⌘↵ can't start it again. */
+	private setImporting(on: boolean): void {
+		this.importing = on;
+		this.modalEl.toggleClass('is-importing', on);
+		this.contentEl.toggleAttribute('inert', on);
+	}
+
 	private async importChosen(): Promise<void> {
 		const main = this.footEl.querySelector<HTMLButtonElement>('.ev-import-main');
-		if (!main || main.disabled || this.done) return;
-		main.disabled = true;
+		if (!main || main.disabled || this.done || this.importing) return;
+		this.setImporting(true);
 		const custom = this.custom();
 		try {
 			if (custom) {
@@ -956,7 +1018,7 @@ export class ImportDialog extends Modal {
 				const items = read.plan.filter(p => offerable(p) && ticked(p, this.picked));
 				if (!items.length) continue;
 				const pictures = new Map(read.group.sources.filter(s => s.data).map(s => [s.name.replace(/^.*[\\/]/, '').toLowerCase(), s.data!]));
-				const res = await writePlan(this.plugin, read.bundle, items, { files: pictures });
+				const res = await writePlan(this.plugin, read.bundle, items, { files: pictures, campaign: this.campaign });
 				total.added += res.added;
 				total.updated += res.updated;
 				total.files.push(...res.files);
@@ -970,6 +1032,8 @@ export class ImportDialog extends Modal {
 			console.error('Ember Vault: import failed', e);
 			new Notice('Couldn\'t finish the import.');
 			this.drawFoot();
+		} finally {
+			this.setImporting(false);
 		}
 	}
 

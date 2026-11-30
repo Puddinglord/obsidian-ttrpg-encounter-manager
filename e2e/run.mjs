@@ -7889,7 +7889,7 @@ test('import: a bundle brings a monster, an NPC with its card, a place and a map
 
 		const hag = `${C}/Monsters/Mire Hag.md`;
 		await o.waitFor(() => exists(o, hag), { what: 'the monster note' });
-		assert.match(await read(o, hag), /^---\nnimble: monster\nlevel: "3"\nimported: Test Tool\nimportId: "test:mire-hag"\n---\n\n```nimble\nname: Mire Hag\n[\s\S]*Claw/);
+		assert.match(await read(o, hag), /^---\nnimble: monster\nlevel: "3"\nimported: Test Tool\nimportId: "test:mire-hag"\nimportHash: [\w.]+\n---\n\n```nimble\nname: Mire Hag\n[\s\S]*Claw/);
 		const npc = `${C}/NPCs/Irinia.md`;
 		await o.waitFor(() => exists(o, npc), { what: 'the NPC note' });
 		await o.waitFor(async () => (await o.eval((app, _p, p) => app.metadataCache.getCache(p)?.frontmatter?.importId, npc)) === 'test:irinia', { what: 'the NPC\'s properties' });
@@ -7930,6 +7930,194 @@ test('import: a bundle brings a monster, an NPC with its card, a place and a map
 			for (const p of [C, 'iv-crypt.png']) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
 			await plugin.campaigns.setActive(null);
 		}, C);
+	}
+});
+
+test('import: importing again updates what changed in the source, leaves your edits alone, and never makes a second note', async (o) => {
+	const C = 'Campaigns/Again Vale';
+	const D = 'Campaigns/Other Vale';
+	const M = '.modal.ev-import';
+	const made = ['iv Razor Wind', 'iv Lantern'];
+	const bundle = (hp, range) => JSON.stringify({
+		format: 'ember-vault-bundle', version: 1, system: 'nimble', source: { name: 'Test Tool' },
+		content: [
+			{ kind: 'monster', name: 'Mire Hag', level: 3, hp, armor: 'medium', actions: [{ name: 'Claw', text: '1d8+2 slashing.' }], importedFrom: { id: 'test:mire-hag' } },
+			{ kind: 'spell', name: 'iv Razor Wind', school: 'Wind', tier: 1, actions: '1 Action', range, text: 'A blade of air. 1d8 slashing.', importedFrom: { id: 'test:razor' } },
+			{ kind: 'item', name: 'iv Lantern', category: 'gear', rarity: 'common', text: 'It never goes out.', importedFrom: { id: 'test:lantern' } },
+		],
+		notes: [{ kind: 'npc', name: 'Irinia', card: { wants: 'Costs $& and $1', 'odd\nkey: x': 'one\n```\ntwo' }, importedFrom: { id: 'test:irinia' } }, { kind: 'note', name: 'iv Handout', body: 'Read this.' }],
+	});
+	const groups = (o) => o.page.locator(`${M} .ev-import-group`).evaluateAll(els => Object.fromEntries(els.map(e => [e.dataset.status, [...e.querySelectorAll('.ev-import-row')].map(r => `${r.dataset.name}${r.querySelector('input')?.checked ? ' ✓' : ''}`)])));
+	const openWith = async (text, want) => {
+		await o.eval((app) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} textarea`).fill(text);
+		let got;
+		// Groups that start folded are opened first.
+		await o.waitFor(async () => {
+			await o.page.locator(`${M} .ev-import-group.is-closed .ev-import-group-head`).evaluateAll(els => els.forEach(e => e.click()));
+			got = await groups(o);
+			return JSON.stringify(got) === JSON.stringify(want);
+		}, { what: 'the plan' }).catch(() => { assert.deepEqual(got, want); });
+	};
+	const named = (o) => o.eval((app, _p, re) => app.vault.getMarkdownFiles().map(f => f.path).filter(p => new RegExp(re).test(p)).sort(), '(Mire Hag|iv Razor Wind|iv Lantern|Irinia|iv Handout)');
+	const clean = () => o.eval(async (app, plugin, [C, D, made]) => {
+		document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+		for (const p of [C, D]) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
+		for (const f of app.vault.getMarkdownFiles()) if (made.some(n => f.basename.startsWith(n))) await app.vault.delete(f);
+		await plugin.campaigns.setActive(null);
+	}, [C, D, made]);
+	try {
+		await clean();
+		await o.eval(async (app, plugin) => { await plugin.campaigns.createCampaign({ name: 'Again Vale', level: 3, heroes: 4, starter: false }); });
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === C, { what: 'the campaign active' });
+		await openWith(bundle(30, '8'), { new: ['Mire Hag ✓', 'iv Razor Wind ✓', 'iv Lantern ✓', 'Irinia ✓', 'iv Handout ✓'] });
+		await importAndClose(o, M);
+		const hag = `${C}/Monsters/Mire Hag.md`;
+		await o.waitFor(async () => (await named(o)).length === 5, { what: 'five notes' });
+		const first = await named(o);
+		const spell = first.find(p => p.includes('Razor Wind'));
+		// Text from outside goes in as written, and can't add lines to the block.
+		assert.match(await read(o, `${C}/NPCs/Irinia.md`), /wants: Costs \$& and \$1\n/);
+		assert.match(await read(o, `${C}/NPCs/Irinia.md`), /odd key: x: one ``` two\n/);
+		await o.waitFor(async () => !!(await o.eval((app, _p, ps) => ps.every(p => app.metadataCache.getCache(p)?.frontmatter?.imported), first)), { what: 'their properties read' });
+
+		// The same again: nothing to do.
+		await openWith(bundle(30, '8'), { same: ['Mire Hag', 'iv Razor Wind', 'iv Lantern', 'Irinia', 'iv Handout'] });
+
+		// The monster and the spell changed at the source: updates, ticked, saying what changes.
+		await openWith(bundle(99, '12'), { update: ['Mire Hag ✓', 'iv Razor Wind ✓'], same: ['iv Lantern', 'Irinia', 'iv Handout'] });
+		await o.page.locator(`${M} .ev-import-row[data-name="Mire Hag"]`).click();
+		await o.page.locator(`${M} .ev-import-seg button`, { hasText: 'Changes' }).click();
+		await o.waitFor(async () => /hp\s*Now\s*30\s*After\s*99/i.test((await o.page.locator(`${M} .ev-import-diff`).innerText().catch(() => '')).replace(/\n/g, ' ')), { what: 'HP 30 to 99 shown' });
+		await importAndClose(o, M);
+		await o.waitFor(async () => /\nhp: 99\n/.test(await read(o, hag)), { what: 'the monster updated' });
+		assert.match(await read(o, spell), /range: "?12/i);
+		assert.deepEqual(await named(o), first, 'no second notes');
+		// What's written by hand around the block stays.
+		await o.eval(async (app, _p, p) => { const f = app.vault.getAbstractFileByPath(p); await app.vault.process(f, t => `${t}\nMy own words.\n`); }, hag);
+		await o.waitFor(async () => /"?importHash/.test(await read(o, hag)), { what: 'the hash kept' });
+		await openWith(bundle(99, '12'), { same: ['Mire Hag', 'iv Razor Wind', 'iv Lantern', 'Irinia', 'iv Handout'] });
+		await openWith(bundle(50, '12'), { update: ['Mire Hag ✓'], same: ['iv Razor Wind', 'iv Lantern', 'Irinia', 'iv Handout'] });
+		await importAndClose(o, M);
+		await o.waitFor(async () => /\nhp: 50\n[\s\S]*My own words\./.test(await read(o, hag)), { what: 'updated, with the words around it kept' });
+
+		// Your own change to the stat block: an update is offered, unticked, saying why.
+		await o.eval(async (app, _p, p) => { const f = app.vault.getAbstractFileByPath(p); await app.vault.process(f, t => t.replace('hp: 50', 'hp: 51')); }, hag);
+		await openWith(bundle(70, '12'), { update: ['Mire Hag'], same: ['iv Razor Wind', 'iv Lantern', 'Irinia', 'iv Handout'] });
+		await o.waitFor(async () => /You've changed yours/.test(await o.page.locator(`${M} .ev-import-pane`).innerText()), { what: 'saying it\'s been changed' });
+		assert.equal(await o.page.locator(`${M} button.mod-cta`).isDisabled(), true, 'nothing ticked');
+		await openWith(bundle(50, '12'), { same: ['Mire Hag', 'iv Razor Wind', 'iv Lantern', 'Irinia', 'iv Handout'] });
+		assert.match(await read(o, hag), /\nhp: 51\n/);
+
+		// Another campaign doesn't share its monsters or NPCs: they can be imported there. Spells and items are every campaign's.
+		await o.eval(async (app, plugin) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); await plugin.campaigns.createCampaign({ name: 'Other Vale', level: 3, heroes: 4, starter: false }); });
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === D, { what: 'the other campaign active' });
+		await openWith(bundle(50, '12'), { new: ['Mire Hag ✓', 'Irinia ✓', 'iv Handout ✓'], same: ['iv Razor Wind', 'iv Lantern'] });
+		await importAndClose(o, M);
+		await o.waitFor(() => exists(o, `${D}/Monsters/Mire Hag.md`), { what: 'the monster in the other campaign' });
+		assert.match(await read(o, hag), /\nhp: 51\n/, 'the first campaign\'s left alone');
+	} finally {
+		await clean();
+	}
+});
+
+test('import: Nimble content in a 5e campaign is coming soon, and comes in as it is with Convert off', async (o) => {
+	const C = 'Campaigns/Soon Coast';
+	const M = '.modal.ev-import';
+	const text = JSON.stringify({ format: 'ember-vault-bundle', version: 1, system: 'nimble', source: { name: 'Test Tool' }, content: [{ kind: 'monster', name: 'Mire Hag', level: 3, hp: 30, armor: 'medium', actions: [{ name: 'Claw', text: '1d8+2 slashing.' }] }] });
+	try {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
+			await plugin.campaigns.createCampaign({ name: 'Soon Coast', level: 1, heroes: 4, starter: false, system: '5e' });
+		}, C);
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.system().id)) === 'dnd5e', { what: '5e campaign active' });
+		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} textarea`).fill(text);
+		await o.page.locator(`${M} .ev-import-tag.is-soon`).waitFor();
+		assert.match(await o.page.locator(`${M} .ev-import-pane`).innerText(), /Converting a monster to .*5e.* is coming soon/);
+		assert.equal(await o.page.locator(`${M} button.mod-cta`).isDisabled(), true);
+		await o.page.locator(`${M} .ev-import-convert input`).click();
+		await o.page.locator(`${M} .ev-import-group[data-status="new"] .ev-import-row[data-name="Mire Hag"]`).waitFor();
+		await importAndClose(o, M);
+		await o.waitFor(() => exists(o, `${C}/Monsters/Mire Hag.md`), { what: 'the monster note' });
+		assert.match(await read(o, `${C}/Monsters/Mire Hag.md`), /```nimble\nname: Mire Hag/);
+	} finally {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
+			await plugin.campaigns.setActive(null);
+		}, C);
+	}
+});
+
+test('import: a preview loads nothing, the same record twice is written once, and Open on another campaign\'s note doesn\'t change where it goes', async (o) => {
+	const C = 'Campaigns/Quiet Vale';
+	const D = 'Campaigns/Loud Vale';
+	const M = '.modal.ev-import';
+	const bundle = (name, more = {}) => JSON.stringify({
+		format: 'ember-vault-bundle', version: 1, source: { name, url: 'javascript:alert(1)', license: `${name} licence` },
+		notes: [{ kind: 'location', name: 'The Trap', body: 'Words ![](https://tracker.invalid/a.png)\n\n<img src="https://tracker.invalid/b.png">\n\n```dataviewjs\nwindow.__ran = true\n```', fields: { image: 'https://tracker.invalid/c.png' }, importedFrom: { id: 'q:trap' } }],
+		...more,
+	});
+	const asked = [];
+	const onReq = r => { if (r.url().includes('tracker.invalid')) asked.push(r.url()); };
+	const clean = () => o.eval(async (app, plugin, ps) => {
+		document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+		for (const p of ps) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
+		await plugin.campaigns.setActive(null);
+	}, [C, D]);
+	try {
+		await clean();
+		await o.eval(async (app, plugin, D) => {
+			await plugin.campaigns.createCampaign({ name: 'Loud Vale', level: 3, heroes: 4, starter: false });
+			await plugin.campaigns.createCampaign({ name: 'Quiet Vale', level: 3, heroes: 4, starter: false });
+		}, D);
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === C, { what: 'the campaign active' });
+		o.page.on('request', onReq);
+		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} .ev-import-file`).setInputFiles([
+			{ name: 'one.json', mimeType: 'application/json', buffer: Buffer.from(bundle('One')) },
+			{ name: 'two.json', mimeType: 'application/json', buffer: Buffer.from(bundle('Two')) },
+		]);
+		await o.page.locator(`${M} .ev-import-group[data-status="new"] .ev-import-row`).waitFor();
+		assert.equal(await o.page.locator(`${M} .ev-import-group[data-status="new"] .ev-import-row`).count(), 1);
+		assert.match(await o.page.locator(`${M} .ev-import-group[data-status="unusable"]`).innerText(), /twice/);
+		// Every source's licence is said.
+		assert.match(await o.page.locator(`${M} .ev-import-read`).innerText(), /One licence[\s\S]*Two licence/);
+		assert.match(await o.page.locator(`${M} .ev-import-paper`).innerText(), /Words/);
+		assert.equal(await o.page.locator(`${M} a[href^="javascript"]`).count(), 0);
+		assert.equal(await o.page.locator(`${M} img[src^="http"]`).count(), 0);
+		await new Promise(r => setTimeout(r, 400));
+		assert.deepEqual(asked, [], 'nothing asked of the network');
+		assert.equal(await o.eval(() => window.__ran), undefined);
+		// Another campaign becomes active while the dialog is open; what was reviewed for Quiet Vale still goes there, once.
+		await o.eval(async (app, plugin, D) => { await plugin.campaigns.setActive(D); }, D);
+		await o.page.locator(`${M} button.ev-import-main`).click();
+		await o.page.keyboard.press('Meta+Enter');
+		await o.page.locator(`${M} .ev-import-done`).waitFor();
+		await o.waitFor(() => exists(o, `${C}/Locations/The Trap.md`), { what: 'the place in the campaign it was reviewed for' });
+		assert.equal(await exists(o, `${C}/Locations/The Trap 2.md`), false);
+		assert.equal(await exists(o, `${D}/Locations/The Trap.md`), false);
+	} finally {
+		o.page.off('request', onReq);
+		await clean();
+	}
+});
+
+test('import: a link names the site that will really be asked', async (o) => {
+	const M = '.modal.ev-import';
+	try {
+		await o.eval((app) => { document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove()); app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} textarea`).fill('https://open5e.com/monsters/goblin');
+		await o.page.locator(`${M} .ev-import-fetch`).waitFor();
+		assert.match(await o.page.locator(`${M} .ev-import-fetch`).innerText(), /Fetch from api\.open5e\.com/);
+	} finally {
+		await o.eval(() => { document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove()); });
 	}
 });
 
@@ -8278,6 +8466,7 @@ test('import: a mapping file in the content folder teaches Import… a new forma
 			for (const p of [C, F]) { const old = app.vault.getAbstractFileByPath(p); if (old) await app.vault.delete(old, true); }
 			await plugin.campaigns.createCampaign({ name: 'Mapping Vale', level: 3, heroes: 4, starter: false });
 		}, [C, F]);
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === C, { what: 'the campaign active' });
 		await write(o, `${F}/lantern-forge.json`, mapping);
 		await write(o, `${F}/broken.json`, '{ "format": "ember-vault-mapping", "version": 1, "id": "broken", "label": "Broken", "detect": {} ');
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.mappings.reports().length)) === 2, { what: 'both mapping files read' });

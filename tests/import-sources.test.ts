@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedFields, recordFact } from '../src/core/import/facts';
+import { blockFields, changedFields, recordFact } from '../src/core/import/facts';
 import { groupSources, sizeText, Source } from '../src/core/import/sources';
 import type { CheckedRecord } from '../src/core/import/bundle';
 
@@ -36,5 +36,9 @@ describe('the fact under each row', () => {
 	});
 	it('what an update changes, without its import fields', () => {
 		expect(changedFields({ name: 'A', hp: 9, imported: 'X' }, { name: 'A', hp: 12, speed: 6, importId: 'y' })).toEqual([{ key: 'hp', before: 9, after: 12 }, { key: 'speed', before: undefined, after: 6 }]);
+	});
+
+	it('a block\'s fields, with what is under one part of it', () => {
+		expect(blockFields('name: Goblin\nhp: 30\nactions:\n  - name: Stab\n    damage: 1d6\n')).toEqual({ name: 'Goblin', hp: '30', actions: '- name: Stab damage: 1d6' });
 	});
 });

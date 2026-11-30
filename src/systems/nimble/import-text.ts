@@ -9,6 +9,7 @@
 import { emptyBundle, BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
+import { startsFeature } from '../../core/import/wrapped';
 import { parseStatblock } from './parser';
 
 const SIZE = /\b(tiny|small|medium|large|huge|gargantuan)\b/i;
@@ -48,7 +49,8 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 	let inActions = false;
 	let last: Feature | null = null;
 	let lastField: 'bloodied' | 'lastStand' | 'flavor' | null = null;
-	for (const line of lines.slice(2)) {
+	for (const [n, line] of lines.slice(2).entries()) {
+		const before = lines[n + 1];
 		// The stat line(s): tokens or words.
 		const stats = /\[(hp|ar|mv|fly|swm|swim|clb|climb|bur|burrow|sv)\]|^(HP|Armor|Speed|Saves)\b/i.test(line);
 		if (stats && !last) {
@@ -76,7 +78,8 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 		if (/^(choose|pick|do)\b.*[:.]$/i.test(line) && !last) { inActions = true; out.actionsIntro = line; continue; }
 		const bullet = /^[•·\-*▸►]\s*(.*)$/.exec(line);
 		const body = bullet ? bullet[1] : line;
-		const f = /^([A-Z][^.:]{0,60}?)[.:]\s+(\S.*)$/.exec(body);
+		let f = /^([A-Z][^.:]{0,60}?)[.:]\s+(\S.*)$/.exec(body);
+		if (f && !bullet && !startsFeature(f[1], last || lastField ? before : undefined)) f = null;
 		if (f || bullet) {
 			const feat = f ? { name: f[1].trim(), text: f[2].trim() } : { name: `Action ${actions.length + 1}`, text: body };
 			(bullet || inActions ? actions : traits).push(feat);
@@ -85,7 +88,7 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 			continue;
 		}
 		if (last) { last.text = `${last.text} ${line}`.replace(/(\w)- (\w)/g, '$1$2'); continue; }
-		if (lastField) { const was = out[lastField]; out[lastField] = `${typeof was === 'string' ? was : ''} ${line}`.trim(); continue; }
+		if (lastField && !f) { const was = out[lastField]; out[lastField] = `${typeof was === 'string' ? was : ''} ${line}`.trim(); continue; }
 		out.flavor = typeof out.flavor === 'string' ? `${out.flavor} ${line}` : line;
 		lastField = 'flavor';
 	}

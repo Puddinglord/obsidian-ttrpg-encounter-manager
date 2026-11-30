@@ -16,7 +16,7 @@ export interface NeutralAttack {
 	reach?: number;
 	range?: number;
 	/** A saving throw instead of an attack roll: its ability ("dex") and DC. */
-	save?: { ability: string; dc?: number };
+	save?: { ability: string; dc?: number; half?: boolean };
 	/** Area: "15-foot cone". */
 	area?: string;
 	/** What else a hit does, as the source says it. */
@@ -64,5 +64,6 @@ export function fraction(v: unknown): number | undefined {
 export function feetToSpaces(text: string): string {
 	return text
 		.replace(/(\d+)-foot\b/g, (_m, n: string) => `${Math.max(1, Math.round(Number(n) / 5))}-space`)
+		.replace(/(\d+)\/(\d+)\s*(?:feet|foot|ft\.?)(?=[\s,;.)]|$)/g, (_m, a: string, b: string) => `${Math.max(1, Math.round(Number(a) / 5))}/${Math.max(1, Math.round(Number(b) / 5))} spaces`)
 		.replace(/(\d+)\s*(?:feet|foot|ft\.?)(?=[\s,;.)]|$)/g, (_m, n: string) => { const s = Math.max(1, Math.round(Number(n) / 5)); return `${s} space${s === 1 ? '' : 's'}`; });
 }

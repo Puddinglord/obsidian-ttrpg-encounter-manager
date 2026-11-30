@@ -144,6 +144,7 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 							s.contentFolder = v.trim() || undefined;
 							await save();
 							void this.plugin.content.load();
+							void this.plugin.mappings.load();
 						}));
 						setting.addButton(b => b.setButtonText('Import…').onClick(() => openImport(this.plugin)));
 					},

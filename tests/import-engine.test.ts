@@ -2,7 +2,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { bundleSchema, bundleSummary, checkBundle, emptyBundle, safeAssetName, BundleGames } from '../src/core/import/bundle';
 import { detectImporters, Importer, linkImporter } from '../src/core/import/importer';
-import { planRecords, stableText, Have } from '../src/core/import/plan';
+import { blockHash, planRecords, recordKey, sourceHash, stableText, Have } from '../src/core/import/plan';
+import { httpsLink, quietFields, quietMarkdown } from '../src/core/import/quiet';
+import { groupSources, Source } from '../src/core/import/sources';
+import { replaceConverted } from '../src/core/import/original';
+import { startsFeature } from '../src/core/import/wrapped';
 import { checkEntry, packSchema } from '../src/core/content/spec';
 import { KINDS_5E } from '../src/systems/dnd5e/content';
 import { dnd5eSystem } from '../src/systems/dnd5e/system';
@@ -119,6 +123,105 @@ describe('where an imported entry came from, on every kind', () => {
 	});
 });
 
+describe('pictures, licences and repeats', () => {
+	const src = (name: string, text?: string): Source => ({ id: name, kind: 'file', name, size: 1, ...(text !== undefined ? { text } : { data: new Uint8Array([1]) }) });
+	it('a picture a bundle\'s map names goes with the bundle, whatever the bundle is called', () => {
+		const book = src('mire-book.json', JSON.stringify({ format: 'ember-vault-bundle', version: 1, maps: [{ name: 'Crypt', image: { file: 'crypt.png' } }, { name: 'Hall', image: { file: 'maps/Hall.PNG' } }] }));
+		const groups = groupSources([book, src('crypt.png'), src('hall.png'), src('other.png')], () => false);
+		expect(groups.map(g => g.sources.map(s => s.name))).toEqual([['mire-book.json', 'crypt.png', 'hall.png'], ['other.png']]);
+	});
+	it('a record\'s key: its id, else its name and where it\'s from', () => {
+		const rec = (source: object) => ({ type: 'content', kind: 'monster', name: 'Hag', at: '', errors: [], warnings: [], source }) as never;
+		expect(recordKey(rec({ id: 'x' }), 'A')).toBe(recordKey(rec({ id: 'x' }), 'B'));
+		expect(recordKey(rec({}), 'A')).not.toBe(recordKey(rec({}), 'B'));
+		expect(recordKey(rec({}))).toBe(recordKey(rec({}), 'Import'));
+	});
+});
+
+describe('previews of text from outside', () => {
+	it('load nothing and run nothing', () => {
+		const q = quietMarkdown('![](https://t.example/x.png) ![a][b]\n<img src="https://t.example/y.png"> <iframe src=x></iframe>\n```dataviewjs\nalert(1)\n```\n> ~~~mermaid\n`= this.x` `$= dv.x`\n<% tp.x %>');
+		expect(q).not.toMatch(/!\[|<img|<iframe|dataviewjs|mermaid|`\s*\$?=|<%/);
+		expect(quietMarkdown('A [link](https://a.example) and `nimble:Goblin`, 5 < 6')).toBe('A [link](https://a.example) and `nimble:Goblin`, 5 < 6');
+	});
+	it('pictures from the network are left out of a card; a vault picture stays', () => {
+		expect(quietFields({ image: 'https://t.example/x.png', banner: '//t.example/x.png', portrait: '![](https://t.example/z.png)', art: '[[inn.png]]', region: 'The Vale' })).toEqual({ image: '', banner: '', portrait: '', art: '[[inn.png]]', region: 'The Vale' });
+	});
+	it('only https addresses become links', () => {
+		expect(httpsLink('https://a.example/x')).toBe('https://a.example/x');
+		for (const bad of ['javascript:alert(1)', 'file:///etc/passwd', 'http://a.example', 'nope', undefined]) expect(httpsLink(bad)).toBeUndefined();
+	});
+});
+
+describe('converting again', () => {
+	const own = '```nimble\nname: Mine\n```';
+	const conv = (n: string) => `\`\`\`nimble\nname: ${n}\n\`\`\`\n\n\`\`\`ev-original\ngame: dnd5e\nlang: 5e\n---\nname: ${n}\n\`\`\``;
+	it('replaces the block above its original, not the note\'s first', () => {
+		const text = `${own}\n\n${conv('Goblin')}\n`;
+		expect(replaceConverted(text, 'nimble', '```nimble\nname: New\n```')).toBe(text.replace('```nimble\nname: Goblin', '```nimble\nname: New'));
+	});
+	it('with two converted monsters, the one it was asked on; without knowing which, neither', () => {
+		const text = `${conv('A')}\n\n${conv('B')}\n`;
+		const line = text.split('\n').lastIndexOf('```ev-original');
+		expect(replaceConverted(text, 'nimble', '```nimble\nname: New\n```', line)).toBe(text.replace('```nimble\nname: B', '```nimble\nname: New'));
+		expect(replaceConverted(text, 'nimble', 'x')).toBeNull();
+		expect(replaceConverted('```ev-original\ngame: a\nlang: b\n---\nx\n```', 'nimble', 'x')).toBeNull();
+	});
+});
+
+describe('text a page wrapped', () => {
+	it('a sentence that goes on is not a new feature', () => {
+		expect(startsFeature('Wisdom saving throw or be charmed for 1 minute', 'must succeed on a DC 12')).toBe(false);
+		expect(startsFeature('The target can repeat the saving throw', 'It is charmed.')).toBe(false);
+		expect(startsFeature('Breath of the Deep (Recharge 5-6)', 'Hit: 5 (1d6 + 2) slashing damage.')).toBe(true);
+		expect(startsFeature('Scimitar', '1/day each: fly, light')).toBe(true);
+		expect(startsFeature('Anything at all', undefined)).toBe(true);
+	});
+});
+
+describe('matching an earlier import', () => {
+	const one = (o: { statblock?: string; id?: string; from?: string; name?: string } = {}) => checkBundle(emptyBundle({
+		system: '5e', content: [{ kind: 'monster', name: o.name ?? 'Bog Wisp', statblock: o.statblock ?? WISP, importedFrom: { name: o.from ?? 'Tool', ...(o.id ? { id: o.id } : {}) } }],
+	}), games).records;
+	const have = (o: Partial<Have> = {}): Have => ({ type: 'content', kind: 'monster', name: 'Bog Wisp', importId: 'tool:wisp', imported: true, from: 'Tool', sourceHash: sourceHash(one({ id: 'tool:wisp' })[0]), file: 'M/Wisp.md', ...o });
+	const status = (r: ReturnType<typeof one>, h: Have[]) => { const p = planRecords(r, h)[0]; return [p.status, p.on]; };
+
+	it('unchanged is the same; a changed source is an update', () => {
+		expect(status(one({ id: 'tool:wisp' }), [have()])).toEqual(['same', false]);
+		expect(status(one({ id: 'tool:wisp', statblock: WISP.replace(/hp: .*/i, 'hp: 99') + '\nsize: Huge' }), [have()])).toEqual(['update', true]);
+	});
+
+	it('an update to one you have edited starts unticked; one you edited whose source is unchanged is left alone', () => {
+		const changed = one({ id: 'tool:wisp', statblock: `${WISP}\nsize: Huge` });
+		expect(status(changed, [have({ edited: true, block: 'mine' })])).toEqual(['update', false]);
+		expect(planRecords(changed, [have({ edited: true, block: 'mine' })])[0]).toMatchObject({ edited: true, before: 'mine' });
+		expect(status(one({ id: 'tool:wisp' }), [have({ edited: true })])).toEqual(['same', false]);
+	});
+
+	it('the same name from somewhere else is yours, never an update', () => {
+		expect(status(one({ from: 'Elsewhere', id: 'else:1' }), [have()])).toEqual(['yours', false]);
+		expect(status(one({ from: 'Elsewhere' }), [have({ importId: undefined })])).toEqual(['yours', false]);
+		expect(status(one(), [have({ importId: undefined, sourceHash: 'old' })])).toEqual(['update', true]);
+	});
+
+	it('a copy made before is not made again', () => {
+		const h = [have({ imported: false, importId: undefined, from: undefined, sourceHash: undefined }), have({ name: 'Bog Wisp (Tool)', importId: 'tool:wisp#copy', file: 'M/Copy.md' })];
+		expect(planRecords(one({ id: 'tool:wisp' }), h)[0]).toMatchObject({ status: 'same', file: 'M/Copy.md' });
+	});
+
+	it('two things with one name and their own ids are two things, in any alphabet', () => {
+		const two = [...one({ id: 'a' }), ...one({ id: 'b' })];
+		expect(planRecords(two, []).map(p => p.status)).toEqual(['new', 'new']);
+		const names = [...one({ name: 'Упырь' }), ...one({ name: 'Леший' }), ...one({ name: 'Упырь' })];
+		expect(planRecords(names, []).map(p => p.status)).toEqual(['new', 'new', 'unusable']);
+	});
+
+	it('a block\'s hash ignores trailing spaces and line endings, not words', () => {
+		expect(blockHash('a: 1\r\nb: 2  \r\n')).toBe(blockHash('a: 1\nb: 2'));
+		expect(blockHash('a: 1')).not.toBe(blockHash('a: 2'));
+	});
+});
+
 describe('planning an import', () => {
 	const records = checkBundle(emptyBundle({
 		system: '5e',
@@ -134,10 +237,10 @@ describe('planning an import', () => {
 
 	it('new, an update to an earlier import (by id), unchanged, yours, and the same thing twice', () => {
 		const have: Have[] = [
-			{ type: 'content', kind: 'monster', name: 'Old Wisp Name', importId: 'tool:wisp', imported: true, file: 'M/Wisp.md', value: { name: 'Bog Wisp', statblock: 'older' } },
-			{ type: 'content', kind: 'monster', name: 'Stone Toad', imported: true, file: 'M/Toad.md', value: { ...records[1].value!, imported: 'Elsewhere' } },
+			{ type: 'content', kind: 'monster', name: 'Old Wisp Name', importId: 'tool:wisp', imported: true, file: 'M/Wisp.md', sourceHash: 'older' },
+			{ type: 'content', kind: 'monster', name: 'Stone Toad', imported: true, from: 'Import', file: 'M/Toad.md', sourceHash: sourceHash(records[1]) },
 			{ type: 'content', kind: 'monster', name: 'goblin boss', imported: false, file: 'M/Goblin Boss.md' },
-			{ type: 'note', kind: 'npc', name: 'Irinia', imported: true, file: 'NPCs/Irinia.md' },
+			{ type: 'note', kind: 'npc', name: 'Irinia', imported: true, from: 'Import', file: 'NPCs/Irinia.md' },
 		];
 		const plan = planRecords(records, have);
 		expect(plan.map(p => [p.record.name, p.status, p.on])).toEqual([

@@ -29,10 +29,10 @@ export function armorFor(ac: number | undefined, level: number, solo: boolean): 
 function attackText(a: NeutralAttack, dice: string, dc: number): string {
 	const shape = a.area ? /(cone|line|cube|sphere|emanation|radius|cylinder)/i.exec(a.area)?.[1] : undefined;
 	const size = a.area ? /(\d+)-foot/.exec(a.area)?.[1] : undefined;
-	const reachRange = a.range ? `Range ${spaces(a.range)}` : a.reach ? `Reach ${spaces(a.reach)}` : shape && size ? `${shape.charAt(0).toUpperCase()}${shape.slice(1).toLowerCase()} ${spaces(Number(size))}` : '';
+	const reachRange = a.range || a.reach ? [a.reach ? `Reach ${spaces(a.reach)}` : '', a.range ? `Range ${spaces(a.range)}` : ''].filter(Boolean).join(' or ') : shape && size ? `${shape.charAt(0).toUpperCase()}${shape.slice(1).toLowerCase()} ${spaces(Number(size))}` : '';
 	const type = a.damageType ? ` ${a.damageType}` : '';
 	const rider = a.rider ? ` ${feetToSpaces(a.rider)}` : '';
-	const body = a.save ? `${STAT[a.save.ability] ?? a.save.ability.toUpperCase()} save DC ${dc} or ${dice}${type} (half on a save).` : `${dice}${type}.`;
+	const body = a.save ? `${STAT[a.save.ability] ?? a.save.ability.toUpperCase()} save DC ${dc} or ${dice}${type}${a.save.half ? ' (half on a save)' : ''}.` : `${dice}${type}.`;
 	return `${reachRange ? `${reachRange}. ` : ''}${body}${rider}${a.uses ? ` (${a.uses})` : ''}`.replace(/\s+/g, ' ').trim();
 }
 
@@ -58,12 +58,15 @@ export function creatureInNimble(c: NeutralCreature): { value: Record<string, un
 	const perTurn = Math.max(1, Math.min(3, c.attacksPerTurn));
 	let dc = 12;
 	let perAttack = 0;
+	/** A solo's lesser actions: all but its hardest hit. */
+	let lesser: number | undefined;
 	if (solo) {
 		const e = expectedSolo(level, armor);
 		value.hpPerHero = e.hpPerHero;
 		value.lastStand = `When it drops to 0 HP, it fights on with ${e.lastStandPerHero} more HP per hero.`;
 		dc = e.dc;
 		perAttack = e.big;
+		lesser = e.small;
 		notes.push(`${e.hpPerHero} HP per hero and a Last Stand of ${e.lastStandPerHero} per hero, from the GM Guide's legendary table${c.hp ? ` (the 5e block had ${c.hp} HP)` : ''}. Its Last Stand is a starting point: give it a twist of its own.`);
 	} else {
 		const e = expectedRegular(level, armor, perTurn);
@@ -79,21 +82,21 @@ export function creatureInNimble(c: NeutralCreature): { value: Record<string, un
 	const saves = [...new Set(c.goodSaves.map(s => STAT[s]).filter(Boolean))];
 	if (saves.length) value.saves = saves.map(s => `${s}+`).join(' ');
 	if (c.attacks.length) {
-		value.actions = c.attacks.map(a => ({ name: a.name, text: attackText(a, diceFor(perAttack, a.dice), dc) }));
+		const hardest = c.attacks.reduce((best, a) => ((a.avg ?? 0) > (best.avg ?? 0) ? a : best));
+		const damage = (a: NeutralAttack) => (lesser !== undefined && a !== hardest ? lesser : perAttack);
+		value.actions = c.attacks.map(a => ({ name: a.name, text: attackText(a, diceFor(damage(a), a.dice), dc) }));
 		if (perTurn > 1) value.actionsIntro = solo ? 'After each hero\'s turn, choose one:' : `It makes ${perTurn} attacks a turn:`;
 		else if (solo) value.actionsIntro = 'After each hero\'s turn, choose one:';
 		const was = c.attacks.map(a => a.avg).filter((n): n is number => n !== undefined);
-		notes.push(`Each attack does about ${Math.round(perAttack)} (${diceFor(perAttack, c.attacks[0].dice)}), the table's damage for ${perTurn === 1 ? 'one attack' : `${perTurn} attacks`} a turn${was.length ? ` (the 5e attacks did ${was.join(', ')})` : ''}.`);
+		notes.push(`${lesser !== undefined ? `${hardest.name} does about ${Math.round(perAttack)} and its other attacks about ${Math.round(lesser)}, the legendary table's big and small damage` : `Each attack does about ${Math.round(perAttack)} (${diceFor(perAttack, c.attacks[0].dice)}), the table's damage for ${perTurn === 1 ? 'one attack' : `${perTurn} attacks`} a turn`}${was.length ? ` (the 5e attacks did ${was.join(', ')})` : ''}.`);
 		if (c.attacks.some(a => a.save)) notes.push(`Saving throws are DC ${dc}, the table's for its level.`);
 	} else notes.push('It has no attacks the converter could read: give it one from its abilities.');
 	const traits = c.abilities.map(a => ({
 		name: a.when === 'reaction' ? `${a.name} (Reaction)` : a.when === 'bonus' ? `${a.name} (Bonus action)` : a.when === 'legendary' ? `${a.name} (Legendary)` : a.name,
 		text: feetToSpaces(a.text),
 	}));
-	if (traits.length) {
-		value.traits = traits;
-		notes.push('Its other abilities keep their 5e words (distances in spaces): check they suit Nimble.');
-	}
+	if (traits.length) value.traits = traits;
+	if (traits.length || c.attacks.some(a => a.rider)) notes.push('What else its attacks do, and its other abilities, keep their own words (distances in spaces): check they suit Nimble.');
 	if (c.resist?.length) value.resist = c.resist;
 	if (c.immune?.length) value.immune = c.immune;
 	if (c.vuln?.length) value.vuln = c.vuln;

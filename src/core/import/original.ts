@@ -45,11 +45,25 @@ export function readOriginal(source: string): Original | null {
 	return { game: head.game, lang: head.lang, ...(head.converted ? { converted: head.converted } : {}), body };
 }
 
-/** A note's text with its first ```lang block (the converted one) replaced by `fenced`; null when it has none. */
-export function replaceConverted(content: string, lang: string, fenced: string): string | null {
-	const b = fencedBlocks(content, new Set([lang]))[0];
+/**
+ * A note's text with the converted block an ```ev-original belongs to replaced by `fenced`: the last ```lang block
+ * above it. `line` is a line of that ev-original; without one, the note's only ev-original. Null when there's no
+ * telling which, or none.
+ */
+export function replaceConverted(content: string, lang: string, fenced: string, line?: number): string | null {
+	const originals = fencedBlocks(content, new Set([ORIGINAL_LANG]));
+	const o = line === undefined ? (originals.length === 1 ? originals[0] : undefined) : originalAt(content, line);
+	if (!o) return null;
+	// Above it, and below the original before it (which has its own block).
+	const prev = originals.filter(x => x.line < o.line).pop()?.line ?? -1;
+	const b = fencedBlocks(content, new Set([lang])).filter(x => x.line < o.line && x.line > prev).pop();
 	if (!b) return null;
 	const lines = content.split('\n');
 	const end = b.line + (b.body ? b.body.split('\n').length : 0) + 1;
 	return [...lines.slice(0, b.line), ...fenced.split('\n'), ...lines.slice(end + 1)].join('\n');
+}
+
+/** The ```ev-original block a line is in. */
+export function originalAt(content: string, line: number): { line: number; body: string } | undefined {
+	return fencedBlocks(content, new Set([ORIGINAL_LANG])).filter(b => b.line <= line).pop();
 }

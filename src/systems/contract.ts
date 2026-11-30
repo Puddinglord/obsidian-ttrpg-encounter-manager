@@ -181,6 +181,8 @@ export interface GameContent {
 	 * `blocks` are written as their ```<prefix>-<kind> YAML block, and other kinds can't be imported as notes.
 	 */
 	writeEntry?(kind: string, value: Record<string, unknown>, edition?: string): { lang: string; body: string; props?: Record<string, unknown> } | null;
+	/** Your own entries outside core's content blocks (homebrew spells and items), so an import leaves them alone. */
+	mine?(plugin: EmberVaultPlugin): { kind: string; name: string; file: string }[];
 	/**
 	 * Monsters to and from a creature in no game's terms (core/import/creature.ts), so Import… can convert one game's
 	 * monsters to another's without a converter for each pair: `out` reads one of this game's monster entries, `in`

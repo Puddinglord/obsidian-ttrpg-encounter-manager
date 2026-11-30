@@ -3,10 +3,11 @@ import { checkBundle, emptyBundle } from '../src/core/import/bundle';
 import { convertBundle } from '../src/core/import/convert';
 import { feetToSpaces } from '../src/core/import/creature';
 import { bundledMonsters } from '../src/systems/dnd5e/bestiary';
-import { attackOf, creatureOut5e } from '../src/systems/dnd5e/creature';
+import { writeEntry5e } from '../src/systems/dnd5e/import-write';
+import { attackOf, attacksIn, creatureOut5e } from '../src/systems/dnd5e/creature';
 import { KINDS_NIMBLE } from '../src/systems/nimble/content';
 import { armorFor, creatureInNimble } from '../src/systems/nimble/creature';
-import { guessRegularLevel, guessSoloLevel } from '../src/systems/nimble/builder-math';
+import { diceAverage, expectedRegular, expectedSolo, guessRegularLevel, guessSoloLevel } from '../src/systems/nimble/builder-math';
 import { writeEntryNimble } from '../src/systems/nimble/import-write';
 import { parseStatblock } from '../src/systems/nimble/parser';
 
@@ -58,6 +59,91 @@ describe('5e monsters, converted to Nimble on the GM Guide\'s numbers', () => {
 		}
 		expect(n).toBeGreaterThan(400);
 		expect(off).toEqual([]);
+	});
+
+	it('the damage in each converted block, read back from the block, is the book\'s for its level; a solo has one big attack', () => {
+		const off: string[] = [];
+		let attacks = 0;
+		for (const ed of ['2014', '2024'] as const) for (const m of bundledMonsters(ed)) {
+			const n = creatureOut5e({ ...(m.monster as unknown as Record<string, unknown>) })!;
+			const { value } = creatureInNimble(n);
+			const back = parseStatblock(writeEntryNimble('monster', value)!.body)!;
+			const [a, b] = String(value.level).split('/').map(Number);
+			const level = b ? a / b : a;
+			const armor = value.armor as 'none' | 'medium' | 'heavy';
+			const solo = value.role === 'legendary';
+			const want = solo ? expectedSolo(level, armor) : null;
+			const per = expectedRegular(level, armor, Math.max(1, Math.min(3, n.attacksPerTurn))).perAttack;
+			let big = 0;
+			const acts = (back.attacks ?? []).map(x => x.raw).filter(x => n.attacks.some(y => x.includes(y.name)));
+			for (const y of n.attacks) if (!acts.some(x => x.includes(y.name))) off.push(`${m.name} (${ed}): ${y.name} isn't in its block`);
+			for (const x of acts) {
+				attacks++;
+				const dice = /\d*d\d+(?:\s*[+-]\s*\d+)?/.exec(x)?.[0];
+				const avg = diceAverage(dice?.replace(/\s/g, '')) ?? 0;
+				const near = (t: number) => Math.abs(avg - t) <= Math.max(1.5, t * 0.15);
+				if (want && near(want.big)) big++;
+				if (!(want ? near(want.big) || near(want.small) : near(per))) off.push(`${m.name} (${ed}) ${x}: ${dice} is ${avg}, wanted ${want ? `${want.small} or ${want.big}` : per}`);
+			}
+			if (want && acts.length && !big) off.push(`${m.name} (${ed}): no big attack`);
+		}
+		expect(attacks).toBeGreaterThan(800);
+		expect(off).toEqual([]);
+	});
+
+	it('an attack keeps every word after its damage: a poison save, extra damage, a condition', () => {
+		const text = (name: string, ed: '2014' | '2024') => JSON.stringify(creatureInNimble(creatureOut5e(srd(name, ed))!).value.actions);
+		expect(text('Giant Spider', '2014')).toMatch(/Constitution saving throw.*2d8.*poison/i);
+		expect(text('Giant Wasp', '2024')).toMatch(/2d4.*poison/i);
+		expect(text('Bone Devil', '2024')).toMatch(/4d8.*poison/i);
+		// Over the whole SRD: what follows the damage is in the attack, but for "half on a save", which it says its own way.
+		const lost: string[] = [];
+		for (const ed of ['2014', '2024'] as const) for (const m of bundledMonsters(ed)) for (const f of (m.monster as { actions?: { name: string; desc: string }[] }).actions ?? []) {
+			const a = attackOf(f as never);
+			if (!a) continue;
+			const tail = /(?:Hit:|Failure:|taking)\s*\d+\s*\([^)]+\)\s*(?:[A-Za-z]+)?\s*damage([\s\S]*)/i.exec(f.desc)![1];
+			const words = tail.replace(/Success:\s*Half damage(?: only)?/i, '').replace(/on a failed save,? (?:or|and) half as much(?: damage)? on a (?:successful one|success)/i, '').match(/[\p{L}\d]{4,}/gu) ?? [];
+			const got = (a.rider ?? '').toLowerCase();
+			for (const w of words) if (!got.includes(w.toLowerCase())) { lost.push(`${m.name} (${ed}) ${f.name}: "${w}"`); break; }
+		}
+		expect(lost).toEqual([]);
+	});
+
+	it('Multiattack: the most of its choices, not their sum', () => {
+		expect(attacksIn('The scout makes two melee attacks or two ranged attacks.')).toBe(2);
+		expect(attacksIn('The dragon makes three attacks: one with its bite and two with its claws.')).toBe(3);
+		expect(attacksIn('The bear makes one Bite attack and two Claw attacks.')).toBe(3);
+		expect(attacksIn('The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting.')).toBe(3);
+		for (const n of ['Scout', 'Wight']) expect(creatureOut5e(srd(n, '2014'))!.attacksPerTurn).toBe(2);
+	});
+
+	it('a copy is written under its own name; a pasted block keeps its source', () => {
+		const block = 'name: Mire Hag\nlevel: 3\nhp: 30\narmor: medium\nsource: My Book';
+		const w = writeEntryNimble('monster', { name: 'Mire Hag (Pasted text)', statblock: block })!.body;
+		expect(w).toMatch(/^name: Mire Hag \(Pasted text\)$/m);
+		expect(w).toMatch(/source: My Book/);
+		expect(writeEntry5e('monster', { name: 'Goblin (X)', statblock: 'name: Goblin\nac: 15\nhp: 7\ncr: 1/4' })!.body).toMatch(/^name: Goblin \(X\)$/m);
+	});
+
+	it('one broken record doesn\'t stop the rest converting', () => {
+		const conv = convertBundle(emptyBundle({ system: 'dnd5e', content: [{ kind: 'monster', name: 'Broken', ac: 10, hp: 5, cr: '1', actions: [{ desc: 'x' }] }, { kind: 'monster', ...srd('Goblin', '2014'), name: 'Goblin' }] }), toNimble);
+		expect(conv.bundle.content!.map(e => e.name)).toEqual(['Goblin']);
+		expect(conv.failed.map(e => e.name)).toEqual(['Broken']);
+	});
+
+	it('80/320 ft. is two distances', () => {
+		expect(feetToSpaces('range 80/320 ft.')).toBe('range 16/64 spaces');
+	});
+
+	it('a 2014 breath weapon ("must make a DC 21 Dexterity saving throw, taking…") is an attack with a save', () => {
+		const n = creatureOut5e(srd('Adult Red Dragon', '2014'))!;
+		expect(n.attacks.find(x => /fire breath/i.test(x.name))).toMatchObject({ avg: 63, save: { ability: 'dex', dc: 21 }, damageType: 'fire' });
+	});
+
+	it('with no converter either way, everything waits', () => {
+		const conv = convertBundle(emptyBundle({ system: 'nimble', content: [{ kind: 'monster', name: 'Mire Hag' }, { kind: 'spell', name: 'Razor Wind' }] }), { from: 'nimble', to: 'dnd5e' });
+		expect(conv.bundle.content).toEqual([]);
+		expect(conv.waiting.map(e => e.name)).toEqual(['Mire Hag', 'Razor Wind']);
 	});
 
 	it('what isn\'t a monster waits (coming soon); a converted one keeps its original', () => {

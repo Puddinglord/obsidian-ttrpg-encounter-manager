@@ -75,7 +75,7 @@ export interface Mapping extends Partial<RecordMap> {
 	edition?: string;
 	/** How to recognise the file: paths every record has (`all`), paths at least one of which it has (`any`), file extensions. */
 	detect: { all?: string[]; any?: string[]; files?: string[]; score?: number };
-	/** Links it fetches: a pattern, and the address of the data ("{url}" is the link). */
+	/** Links it fetches: the link with * for any text ("https://site.com/monsters/*"), and the address of the data ("{url}" is the link). */
 	links?: { match: string; data: string }[];
 	/** The licence its content comes under, shown before it's imported. */
 	license?: string;
@@ -196,6 +196,23 @@ export function applyField(rule: FieldMap, record: Json): Json {
 	return present(v) ? v : rule.default;
 }
 
+/** Does a link fit a pattern where * is any text? Plain text matching, so no pattern a stranger wrote can hang. */
+export function linkMatches(pattern: string, url: string): boolean {
+	const parts = pattern.toLowerCase().split('*');
+	const u = url.trim().toLowerCase();
+	if (parts.length === 1) return u === parts[0];
+	const first = parts[0];
+	const last = parts[parts.length - 1];
+	if (!u.startsWith(first) || !u.endsWith(last) || u.length < first.length + last.length) return false;
+	let at = first.length;
+	for (const p of parts.slice(1, -1)) {
+		const i = u.indexOf(p, at);
+		if (i < 0) return false;
+		at = i + p.length;
+	}
+	return at <= u.length - last.length;
+}
+
 // ----------------------------------------------------------------------------
 // Reading a mapping file
 
@@ -207,6 +224,8 @@ function checkRule(rule: unknown, at: string, errors: string[]): void {
 	if (!isObj(rule)) { errors.push(`${at} should be a path or an object like { "path": "…" }`); return; }
 	for (const k of Object.keys(rule)) if (!FIELD_KEYS.has(k)) errors.push(`${at} has "${k}", which isn't part of a field rule (${[...FIELD_KEYS].join(', ')})`);
 	if (rule.path === undefined && rule.value === undefined && rule.template === undefined && rule.fields === undefined) errors.push(`${at} needs "path", "value", "template" or "fields"`);
+	for (const k of ['path', 'template', 'join', 'split'] as const) if (rule[k] !== undefined && typeof rule[k] !== 'string') errors.push(`${at}: "${k}" should be text`);
+	if (rule.first !== undefined && typeof rule.first !== 'boolean') errors.push(`${at}: "first" should be true or false`);
 	if (rule.as !== undefined && !(typeof rule.as === 'string' && (TRANSFORMS as readonly string[]).includes(rule.as))) errors.push(`${at}: "as" should be one of ${TRANSFORMS.join(', ')}`);
 	if (rule.map !== undefined && !isObj(rule.map)) errors.push(`${at}: "map" should be an object`);
 	for (const sub of ['each', 'fields'] as const) {
@@ -246,13 +265,13 @@ export function readMapping(raw: unknown): { mapping?: Mapping; errors: string[]
 	else {
 		const d = raw.detect;
 		for (const k of ['all', 'any', 'files'] as const) if (d[k] !== undefined && !(Array.isArray(d[k]) && (d[k] as unknown[]).every(x => typeof x === 'string'))) errors.push(`"detect.${k}" should be a list of text.`);
-		if (!d.all && !d.any) errors.push('"detect" needs "all" or "any": paths a record of this kind has.');
+		if (!(Array.isArray(d.all) && d.all.length) && !(Array.isArray(d.any) && d.any.length)) errors.push('"detect" needs "all" or "any": paths a record of this kind has.');
 		if (d.score !== undefined && (typeof d.score !== 'number' || d.score <= 0 || d.score > 1)) errors.push('"detect.score" should be a number above 0, up to 1.');
 	}
 	for (const [i, l] of (Array.isArray(raw.links) ? raw.links : []).entries()) {
 		if (!isObj(l) || typeof l.match !== 'string' || typeof l.data !== 'string') { errors.push(`links ${i + 1} should be { "match": "<pattern>", "data": "<address>" }.`); continue; }
-		try { new RegExp(l.match); } catch { errors.push(`links ${i + 1}: "match" isn't a pattern Ember Vault can read.`); }
-		if (!/^https:\/\//.test(l.data.replace('{url}', 'https://x'))) errors.push(`links ${i + 1}: "data" should be an https address (or "{url}…").`);
+		if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?\/./i.test(l.match)) errors.push(`links ${i + 1}: "match" should be an https link with * for the part that changes: "https://site.com/monsters/*".`);
+		if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?(?:[/?]|$)/i.test(l.data) && l.data !== '{url}' && !/^\{url\}[/?.&]/.test(l.data)) errors.push(`links ${i + 1}: "data" should be an https address (or "{url}…").`);
 	}
 	if (raw.links !== undefined && !Array.isArray(raw.links)) errors.push('"links" should be a list.');
 	const sets = Array.isArray(raw.records) ? raw.records : raw.records === undefined ? [raw] : null;
@@ -359,7 +378,7 @@ export function mappingImporter(m: Mapping): Importer {
 			if (!out.bundle.content?.length && !out.bundle.notes?.length) return { error: `Nothing in this file reads as ${m.label}.` };
 			return out;
 		},
-		links: (m.links ?? []).map(l => ({ match: new RegExp(l.match), dataUrl: (url: string) => l.data.replace('{url}', url) })),
+		links: (m.links ?? []).map(l => ({ match: { test: (url: string) => linkMatches(l.match, url) }, dataUrl: (url: string) => l.data.replace(/\{url\}/g, (_m, at: number) => (at === 0 ? url : encodeURIComponent(url))) })),
 	};
 }
 
@@ -402,7 +421,7 @@ export function mappingSchema(): Record<string, unknown> {
 					score: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'How sure a match is (0.7 by default). Higher wins when two importers fit.' },
 				},
 			},
-			links: { type: 'array', items: { type: 'object', required: ['match', 'data'], properties: { match: { type: 'string', description: 'A pattern for the links it reads.' }, data: { type: 'string', description: 'The https address of the data. "{url}" is the link.' } } } },
+			links: { type: 'array', items: { type: 'object', required: ['match', 'data'], properties: { match: { type: 'string', description: 'The links it reads, with * for the part that changes: "https://site.com/monsters/*".' }, data: { type: 'string', description: 'The https address of the data. "{url}" is the link.' } } } },
 			license: { type: 'string', description: 'The licence its content comes under, shown before it\'s imported.' },
 			records: { type: 'array', items: { type: 'object', required: ['kind', 'fields'], properties: recordProps }, description: 'Several sets of records; else this mapping\'s own each, kind and fields.' },
 			...recordProps,

@@ -33,26 +33,55 @@ export function attackOf(f: Feature5e): NeutralAttack | null {
 	const d = f.desc;
 	const uses = /\(([^)]*(?:recharge|\/day)[^)]*)\)/i.exec(f.name)?.[1];
 	const name = f.name.replace(/\s*\([^)]*\)\s*$/, '').trim();
-	const hit = /(?:Hit|Failure):\s*(\d+)\s*\(([^)]+)\)\s*([A-Za-z]+)?\s*damage/i.exec(d);
+	const hit = /(?:Hit:|Failure:|taking)\s*(\d+)\s*\(([^)]+)\)\s*([A-Za-z]+)?\s*damage/i.exec(d);
 	const isAttack = /attack roll|weapon attack|spell attack|to hit/i.test(d);
 	const save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC\s*(\d+)/i.exec(d) ?? /DC\s*(\d+)\s+(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(d);
 	if (!hit || (!isAttack && !save)) return null;
 	const reach = /reach\s+(\d+)\s*ft/i.exec(d);
 	const range = /range\s+(\d+)(?:\/\d+)?\s*ft/i.exec(d);
 	const area = /(\d+-foot[- ](?:cone|line|cube|sphere|emanation|radius|cylinder)(?:[^.,;]*)?)/i.exec(d)?.[1];
-	// What the hit does besides its damage: the sentences after the damage one.
-	const after = d.slice((hit.index ?? 0) + hit[0].length).replace(/^[^.]*\.\s*/, '').trim();
+	// Every other word is kept: what comes before the damage (who it can hit), and what else a hit does.
+	const before = d.slice(0, hit.index)
+		.replace(/(?:Melee or Ranged|Melee|Ranged)(?: (?:Weapon|Spell))? Attack(?: Roll)?:?\s*[+\-−]\d+(?: to hit)?/i, '')
+		.replace(/\b(?:reach\s+\d+\s*(?:ft\.?|feet)|range\s+\d+(?:\/\d+)?\s*(?:ft\.?|feet))/gi, '')
+		.replace(/(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC\s*\d+/i, '')
+		.replace(/\s*must (?:make|succeed on) an? DC\s*\d+\s+\w+ saving throw,?(?: or)?/i, '')
+		.replace(/each creature in an? \d+-foot[- ](?:cone|line|cube|sphere|emanation|radius|cylinder)(?=\s*\.?\s*$)/i, '')
+		.replace(/\bone (?:target|creature)(?=\s*[.,]?\s*$)/i, '')
+		.replace(/(?:^|[\s,.;])or(?=[\s,.;]|$)(?=[\s,.;]*$)/i, '')
+		.replace(/^[\s,.;:]+|[\s,.;:]+$/g, '');
+	const after = d.slice(hit.index + hit[0].length)
+		.replace(/\s*Success:\s*Half damage(?: only)?\.?/i, '')
+		.replace(/^(?: on a failed save)?,? (?:or|and) half as much(?: damage)? on a (?:successful one|success)\.?/i, '')
+		.replace(/^[\s,.;]+/, '').trim();
+	const sentence = (t: string) => (t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?)]$/.test(t) ? '' : '.'}` : '');
+	const rider = [sentence(before), sentence(after)].filter(Boolean).join(' ');
 	const out: NeutralAttack = { name, avg: Number(hit[1]), dice: hit[2].trim(), ...(hit[3] ? { damageType: hit[3].toLowerCase() } : {}) };
 	if (reach) out.reach = Number(reach[1]);
 	if (range) out.range = Number(range[1]);
 	if (area) out.area = area;
 	if (save && !isAttack) {
 		const [ab, dc] = /^\d+$/.test(save[1]) ? [save[2], save[1]] : [save[1], save[2]];
-		out.save = { ability: ABILITY[ab.toLowerCase()] ?? ab.slice(0, 3).toLowerCase(), dc: Number(dc) };
+		out.save = { ability: ABILITY[ab.toLowerCase()] ?? ab.slice(0, 3).toLowerCase(), dc: Number(dc), ...(/Success:\s*Half damage|half as much/i.test(d) ? { half: true } : {}) };
 	}
-	if (after) out.rider = after;
+	if (rider) out.rider = rider;
 	if (uses) out.uses = uses;
 	return out;
+}
+
+/** How many attacks a Multiattack makes: the most of its choices ("two melee attacks or two ranged attacks" is two). */
+export function attacksIn(desc: string): number {
+	const count = (t: string) => [...t.matchAll(/\b(one|two|three|four|five|six|\d)\b\s+(?:[A-Za-z][\w'’-]*\s+){0,4}?attacks?\b/gi)].reduce((n, x) => n + (WORDS[x[1].toLowerCase()] ?? Number(x[1])), 0);
+	let most = 0;
+	for (const sentence of desc.split(/\.(?:\s+|$)/)) {
+		// "It can replace one attack with…" makes no more of them.
+		if (/\breplace\b|in place of|instead of/i.test(sentence)) continue;
+		// "three attacks: one with its bite and two with its claws": the total is before the colon.
+		const head = sentence.split(':')[0];
+		const said = count(head) ? head : sentence;
+		for (const choice of said.split(/\bor\b/i)) most = Math.max(most, count(choice));
+	}
+	return Math.max(1, most || 2);
 }
 
 export function creatureOut5e(v: Record<string, unknown>): NeutralCreature | null {
@@ -63,8 +92,7 @@ export function creatureOut5e(v: Record<string, unknown>): NeutralCreature | nul
 	const attacks = actions.map(attackOf).filter((a): a is NeutralAttack => !!a);
 	let perTurn = 1;
 	if (multi) {
-		const counted = [...multi.desc.matchAll(/\b(one|two|three|four|five|six|\d)\b\s+(?:[A-Z][\w' -]*?\s+)?attacks?/gi)].map(x => WORDS[x[1].toLowerCase()] ?? Number(x[1]));
-		perTurn = Math.max(1, counted.reduce((a, b) => a + b, 0) || 2);
+		perTurn = attacksIn(multi.desc);
 	}
 	const abilities: NeutralCreature['abilities'] = [
 		...(m.traits ?? []).map(f => ({ name: f.name, text: f.desc, when: 'trait' as const })),

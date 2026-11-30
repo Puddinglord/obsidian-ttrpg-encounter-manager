@@ -73,7 +73,7 @@ export interface Importer {
 }
 
 export interface ImportLink {
-	match: RegExp;
+	match: { test(url: string): boolean };
 	/** The address that returns the data, for a matching link. */
 	dataUrl(url: string): string;
 }

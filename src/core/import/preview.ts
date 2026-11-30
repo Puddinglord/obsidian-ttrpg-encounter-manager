@@ -15,6 +15,7 @@ import { applyLook } from '../look';
 import { toYaml } from '../yaml-lite';
 import type { BundlePin, CheckedRecord } from './bundle';
 import { changedFields } from './facts';
+import { quietFields, quietMarkdown } from './quiet';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
@@ -70,14 +71,13 @@ function drawContentPreview(el: HTMLElement, r: CheckedRecord, ctx: PreviewConte
 
 function drawNotePreview(el: HTMLElement, r: CheckedRecord, ctx: PreviewContext): void {
 	const v = r.value!;
-	const fields = isObj(v.fields) ? v.fields : {};
-	const body = str(v.body) ?? '';
+	// Not approved yet: nothing in it may load or run.
+	const fields = isObj(v.fields) ? quietFields(v.fields) : {};
+	const body = quietMarkdown(str(v.body) ?? '');
 	const path = `${r.name}.md`;
 	if (r.kind === 'location' || r.kind === 'quest') {
 		drawCampaignCard(el, r.kind, { plugin: ctx.plugin, path, fm: { ...fields, title: r.name }, text: body, player: false, extras: () => {} });
-		return;
-	}
-	if (r.kind === 'npc') {
+	} else if (r.kind === 'npc') {
 		const wrap = el.createDiv({ cls: 'nimble-npc-wrap' });
 		const card = wrap.createDiv({ cls: 'nimble-npc-card' });
 		const head = card.createDiv({ cls: 'nimble-npc-head' });
@@ -97,7 +97,7 @@ function drawNotePreview(el: HTMLElement, r: CheckedRecord, ctx: PreviewContext)
 			for (const k of keys) {
 				const row = rows.createDiv({ cls: 'nimble-npc-field' });
 				row.createDiv({ cls: 'nimble-npc-label', text: k.charAt(0).toUpperCase() + k.slice(1) });
-				void MarkdownRenderer.render(ctx.plugin.app, String(card_[k]), row.createDiv({ cls: 'nimble-npc-value' }), ctx.sourcePath, ctx.component);
+				void MarkdownRenderer.render(ctx.plugin.app, quietMarkdown(String(card_[k])), row.createDiv({ cls: 'nimble-npc-value' }), ctx.sourcePath, ctx.component);
 			}
 		} else card.addClass('is-brief');
 	} else {
@@ -130,7 +130,7 @@ export function drawMapPreview(el: HTMLElement, v: Record<string, unknown>, ctx:
 	const g = /^(\d+)x(\d+)$/.exec(str(v.grid) ?? '');
 	if (g) stage.style.setProperty('--grid', `${g[1]} / ${g[2]}`);
 	const keyed = pins.filter(p => p.text || p.note);
-	if (str(v.body)) void MarkdownRenderer.render(ctx.plugin.app, str(v.body)!, el.createDiv({ cls: 'ev-import-body-text markdown-rendered' }), ctx.sourcePath, ctx.component);
+	if (str(v.body)) void MarkdownRenderer.render(ctx.plugin.app, quietMarkdown(str(v.body)!), el.createDiv({ cls: 'ev-import-body-text markdown-rendered' }), ctx.sourcePath, ctx.component);
 	if (!keyed.length) return;
 	const key = el.createDiv({ cls: 'ev-import-key' });
 	for (const p of keyed) {
@@ -138,7 +138,7 @@ export function drawMapPreview(el: HTMLElement, v: Record<string, unknown>, ctx:
 		row.createSpan({ cls: 'ev-import-key-label', text: p.label });
 		const text = row.createDiv({ cls: 'ev-import-key-text' });
 		if (p.note) text.createDiv({ cls: 'ev-import-key-note', text: `Links to ${p.note}` });
-		if (p.text) void MarkdownRenderer.render(ctx.plugin.app, p.text, text.createDiv(), ctx.sourcePath, ctx.component);
+		if (p.text) void MarkdownRenderer.render(ctx.plugin.app, quietMarkdown(p.text), text.createDiv(), ctx.sourcePath, ctx.component);
 	}
 }
 
@@ -160,6 +160,9 @@ export function drawChanges(el: HTMLElement, before: Record<string, unknown>, af
 	}
 }
 
+/** A line longer than this (a whole file on one line, a picture's data) is cut, not tinted. */
+const LONG_LINE = 4000;
+
 /** Text as code: numbered lines, a marked line, keys, strings and numbers tinted. Built from spans, never HTML. */
 export function drawCode(el: HTMLElement, text: string, o: { mark?: number; max?: number } = {}): void {
 	const code = el.createDiv({ cls: 'ev-import-code', attr: { tabindex: '0', role: 'region', 'aria-label': 'Source' } });
@@ -173,6 +176,7 @@ export function drawCode(el: HTMLElement, text: string, o: { mark?: number; max?
 		// "key": value, tinted by kind.
 		const re = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?\b)|(\btrue\b|\bfalse\b|\bnull\b)/g;
 		let at = 0;
+		if (line.length > LONG_LINE) { t.appendText(`${line.slice(0, LONG_LINE)}… and ${line.length - LONG_LINE} more characters`); return; }
 		for (const m of line.matchAll(re)) {
 			if (m.index > at) t.appendText(line.slice(at, m.index));
 			const cls = m[2] ? 'is-key' : m[1] ? 'is-str' : m[3] ? 'is-num' : 'is-lit';

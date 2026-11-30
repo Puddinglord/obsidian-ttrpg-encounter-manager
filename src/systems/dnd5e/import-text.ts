@@ -10,6 +10,7 @@
 import { emptyBundle, BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
+import { startsFeature } from '../../core/import/wrapped';
 import { parseStatblock5e } from './parser';
 
 const SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan';
@@ -118,7 +119,7 @@ export function read5eText(text: string): { entry: BundleEntry; notes: string[] 
 		}
 		const f = FEATURE.exec(line);
 		const into = section || 'traits';
-		if (f && (section || !/^(Armor|Hit|Speed|Skills|Senses|Languages|Challenge)\b/.test(f[1]))) {
+		if (f && startsFeature(f[1], last ? lines[i - 1] : undefined) && (section || !/^(Armor|Hit|Speed|Skills|Senses|Languages|Challenge)\b/.test(f[1]))) {
 			last = { name: f[1].trim(), desc: f[2].trim() };
 			((out[into] as { name: string; desc: string }[] | undefined) ?? (out[into] = [])).push(last);
 			continue;

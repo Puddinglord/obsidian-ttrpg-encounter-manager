@@ -18,10 +18,13 @@ export function writeEntry5e(kind: string, value: Record<string, unknown>, editi
 			? parseStatblock5e(value.statblock)
 			: ({ ...value, cr: typeof value.cr === 'string' || typeof value.cr === 'number' ? String(value.cr) : '0' } as unknown as Dnd5eMonster);
 		if (!m) return null;
-		const name = m.name || (typeof value.name === 'string' ? value.name : '');
+		// The record's name wins over the block's: a copy is written under its own.
+		const name = (typeof value.name === 'string' && value.name.trim()) || m.name;
 		const book = typeof value.source === 'string' && value.source.trim() ? value.source.trim() : m.source;
 		return { lang: STATBLOCK_LANG, body: toStatblockSource5e({ ...m, name }), props: { cr: m.cr, ...(book ? { source: book } : {}) } };
 	}
+	// A spell may name no classes; its writer lists them.
+	if (kind === 'spell') return ddbBlock(kind, { classes: [], ...value }, ed);
 	if (BLOCK_KINDS.includes(kind)) return ddbBlock(kind as DdbContentKind, value, ed);
 	return null;
 }

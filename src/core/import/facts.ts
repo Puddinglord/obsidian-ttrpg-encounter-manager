@@ -49,3 +49,15 @@ export function changedFields(before: Record<string, unknown>, after: Record<str
 	const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 	return keys.filter(k => !same(before[k], after[k])).map(k => ({ key: k, before: before[k], after: after[k] }));
 }
+
+/** A block's body as its top-level fields, for what an update changes: "hp: 30" is hp, and what's under a field is part of it. */
+export function blockFields(body: string): Record<string, string> {
+	const out: Record<string, string> = {};
+	let at = '';
+	for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+		const m = /^([A-Za-z][\w -]{0,40}):(?:\s+(.*))?$/.exec(line);
+		if (m && out[m[1]] === undefined) { at = m[1]; out[at] = (m[2] ?? '').trim(); }
+		else if (line.trim()) out[at] = [out[at], line.trim()].filter(Boolean).join(' ');
+	}
+	return out;
+}

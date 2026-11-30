@@ -218,6 +218,9 @@ function durationText(v: unknown): { text?: string; concentration?: boolean } {
 }
 
 /** A 5etools spell as a 5e content-pack spell. */
+/** The classes a spell says it's for: classes.fromClassList[].name. */
+const spellClasses = (s: Obj): string[] => (isObj(s.classes) ? [...new Set(objs(s.classes.fromClassList).map(c => str(c.name)).filter((n): n is string => !!n))] : []);
+
 export function toolsSpell(s: Obj, sourceName: string): BundleEntry | null {
 	const name = str(s.name);
 	const level = num(s.level);
@@ -233,6 +236,7 @@ export function toolsSpell(s: Obj, sourceName: string): BundleEntry | null {
 		...(Array.isArray(s.entriesHigherLevel) ? { higherLevel: entriesText(objs(s.entriesHigherLevel).map(x => x.entries)) } : {}),
 		...(dur.concentration ? { concentration: true } : {}),
 		...(isObj(s.meta) && s.meta.ritual ? { ritual: true } : {}),
+		...(spellClasses(s).length ? { classes: spellClasses(s) } : {}),
 		importedFrom: { name: sourceName, id: `5etools:spell:${(str(s.source) ?? '').toLowerCase()}:${name.toLowerCase()}` },
 	};
 }

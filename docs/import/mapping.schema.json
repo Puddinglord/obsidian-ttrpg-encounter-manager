@@ -78,7 +78,7 @@
 				"properties": {
 					"match": {
 						"type": "string",
-						"description": "A pattern for the links it reads."
+						"description": "The links it reads, with * for the part that changes: \"https://site.com/monsters/*\"."
 					},
 					"data": {
 						"type": "string",

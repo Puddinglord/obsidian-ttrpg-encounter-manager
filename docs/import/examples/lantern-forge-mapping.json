@@ -7,7 +7,7 @@
 	"system": "nimble",
 	"license": "Made up for this example",
 	"detect": { "all": ["creature.title", "creature.lvl"], "files": [".json"] },
-	"links": [{ "match": "^https://lanternforge\\.example/creatures/[\\w-]+$", "data": "{url}.json" }],
+	"links": [{ "match": "https://lanternforge.example/creatures/*", "data": "{url}.json" }],
 	"records": [
 		{
 			"each": "items[*]",

@@ -34,8 +34,13 @@ export function pictureFor(input: ImportInput, jsonName?: string): ImportFile | 
 
 const enc = new TextEncoder();
 
+/** The most squares a drawn map has each way. */
+const MAX_CELLS = 500;
+
 /** A plain map as SVG: open cells (or rooms) drawn on a grid, in ink on paper. */
-function svgMap(w: number, h: number, cells: { x: number; y: number; w: number; h: number }[], extra = ''): Uint8Array {
+function svgMap(w: number, h: number, cells: { x: number; y: number; w: number; h: number }[], extra = ''): Uint8Array | undefined {
+	// A dungeon no map could hold (a broken or hostile file): no picture, rather than a huge one.
+	if (!(w > 0 && h > 0 && w <= MAX_CELLS && h <= MAX_CELLS) || cells.length > 10_000) return undefined;
 	const S = 24;
 	const rects = cells.map(c => `<rect x="${c.x * S}" y="${c.y * S}" width="${c.w * S}" height="${c.h * S}"/>`).join('');
 	const grid: string[] = [];

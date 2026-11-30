@@ -1,3 +1,4 @@
+import { linkMatches } from '../src/core/import/mapping';
 import { readFileSync, writeFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { applyField, detectMapping, fillTemplate, getPath, mappingImporter, mappingSchema, readMapping, runMapping } from '../src/core/import/mapping';
@@ -70,7 +71,7 @@ describe('reading a mapping file', () => {
 		expect(bad).toMatch(/"id" should be a short name/);
 		expect(bad).toMatch(/"label" should say/);
 		expect(bad).toMatch(/"detect" needs "all" or "any"/);
-		expect(bad).toMatch(/links 1: "match" isn't a pattern/);
+		expect(bad).toMatch(/links 1: "match" should be an https link/);
 		expect(bad).toMatch(/links 1: "data" should be an https address/);
 		expect(bad).toMatch(/fields\.hp: "as" should be one of/);
 		expect(bad).toMatch(/fields\.name has "pth", which isn't part of a field rule/);
@@ -144,5 +145,30 @@ describe('the published mapping schema', () => {
 		const file = 'docs/import/mapping.schema.json';
 		if (process.env.UPDATE_SCHEMAS) writeFileSync(file, schema);
 		expect(readFileSync(file, 'utf8')).toBe(schema);
+	});
+});
+
+describe('links a mapping reads', () => {
+	it('* is any text, and no pattern can hang', () => {
+		expect(linkMatches('https://a.example/monsters/*', 'https://a.example/monsters/hag')).toBe(true);
+		expect(linkMatches('https://a.example/*/m/*.json', 'https://a.example/x/m/hag.json')).toBe(true);
+		expect(linkMatches('https://a.example/monsters/*', 'https://a.example.evil/monsters/hag')).toBe(false);
+		expect(linkMatches('https://a.example/aa*aa', 'https://a.example/aaa')).toBe(false);
+		const t = Date.now();
+		linkMatches(`https://a.example/${'*a'.repeat(200)}*b`, `https://a.example/${'a'.repeat(5000)}`);
+		expect(Date.now() - t).toBeLessThan(200);
+	});
+	it('the link is put in the address as it is, $ and all', () => {
+		const m = readMapping({ format: 'ember-vault-mapping', version: 1, id: 'x', label: 'X', system: 'nimble', detect: { all: ['name'] }, kind: 'monster', fields: { name: 'name' }, links: [{ match: 'https://a.example/*', data: 'https://api.example/?u={url}' }, { match: 'https://b.example/*', data: '{url}.json' }] });
+		expect(m.errors).toEqual([]);
+		const links = mappingImporter(m.mapping!).links!;
+		expect(links[0].dataUrl('https://a.example/$&')).toBe('https://api.example/?u=https%3A%2F%2Fa.example%2F%24%26');
+		expect(links[1].dataUrl('https://b.example/x')).toBe('https://b.example/x.json');
+	});
+	it('rules of the wrong type are said in settings, not met at run time', () => {
+		const bad = readMapping({ format: 'ember-vault-mapping', version: 1, id: 'x', label: 'X', system: 'nimble', detect: { all: [] }, kind: 'monster', fields: { name: { path: 5 } }, links: [{ match: '^(https:/+([a-z.]+/?)+)+$', data: 'https://a.example' }] }).errors.join('\n');
+		expect(bad).toMatch(/"path" should be text/);
+		expect(bad).toMatch(/"detect" needs/);
+		expect(bad).toMatch(/links 1: "match" should be an https link/);
 	});
 });
