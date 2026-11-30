@@ -65,7 +65,7 @@ The full example, with more fields and a link it can fetch, is [lantern-forge-ma
 | Part | What it says |
 |---|---|
 | `format`, `version` | Always `"ember-vault-mapping"` and `1`. |
-| `id` | A short name for the mapping. One of yours with the same `id` as one Ember Vault ships replaces it. |
+| `id` | A short name for the mapping. |
 | `label` | What people call the format. Import… shows it as "Read as Lantern Forge". |
 | `system` | The game its content is for: `"nimble"` or `"5e"`. Not needed if it only makes notes. |
 | `license` | The licence the content comes under. Import… shows it before anything is written. |

@@ -21,7 +21,6 @@ Each thing you give shows as a chip at the top, with what it was read as. **×**
 | From | Give it | What you get |
 |---|---|---|
 | [Nimble Nexus](https://nimble.nexus) | A monster's, item's or collection's link, or a file Nexus exported | Nimble monsters and items |
-| Slate (nimble-screen) | Its Nexus or Nimbrew export | Nimble monsters |
 | Nimbrew | A monster's Nimbrew JSON | A Nimble monster |
 | [5etools homebrew](https://github.com/TheGiddyLimit/homebrew) | A homebrew `.json` file | 5e monsters, spells and magic items |
 | [Open5e](https://open5e.com) | A creature's link, or its JSON | A 5e monster |
@@ -42,16 +41,18 @@ A tool that isn't here can be taught with a [mapping file](mapping-files.md), wi
 Everything it found is listed, grouped by what will happen:
 
 - **New:** ticked. Untick what you don't want.
-- **Updates:** you imported it before and it has changed. Ticked. **Changes** shows what changes, field by field; anything else in the note stays as it is.
-- **Already imported:** imported before, and unchanged. Left alone.
+- **Updates:** you imported it before, and it has changed where it came from. Ticked. **Changes** shows what changes, field by field; anything else in the note stays as it is. If you've changed your copy since, it says so and starts unticked, because the update replaces your changes to the stat block or card.
+- **Already imported:** imported before, and unchanged. Left alone. NPCs, places, quests and maps you imported before are always left alone: you may have written in them.
 - **Already yours:** you have your own by that name. It's never changed. Tick **Import as a copy** to add this one beside it, named after where it came from: `Mire Hag (Nimble Nexus)`.
-- **Left out:** something it can't use, with the reason: `"hp" should be a number`.
+- **Left out:** something it can't use, with the reason: `"hp" should be a number`. The same thing from two files counts once.
+
+Campaigns don't share monsters, NPCs, places or maps, so importing a monster into a second campaign adds it there. Spells, items and classes are every campaign's.
 
 Select any row to see it the way the vault will show it: a monster's stat block, an NPC's card, a place's card, a map with every pin on its picture. **Source** shows what will be written and the file as it was read. **Worth a look** lists anything that didn't come across as written.
 
 Choose **Import 7** (the count is what's ticked). The window then lists every note it wrote, with **Open**. Monsters go in the campaign's **Monsters** folder, NPCs in **NPCs**, places in **Locations**, maps in **Maps**, and spells, items and classes in your content folder, where the compendium finds them.
 
-Each one says where it was imported from (`imported: Nimble Nexus`, and the source's `importId`). Import the same file again and what changed is offered as an update instead of a second copy, so keep those two properties if you edit the note.
+Each one says where it was imported from (`imported: Nimble Nexus`, and the source's `importId`). Import the same file again and what changed is offered as an update instead of a second copy, so keep those properties (and `importHash`, which tells a change at the source from a change of yours) if you edit the note. A thing by the same name from somewhere else is **Already yours**, never an update.
 
 ## Maps
 
@@ -77,14 +78,14 @@ Lines the PDF broke in the middle are joined back onto the feature they belong t
 Import 5e monsters into a Nimble campaign and **Convert to Nimble** is on. Each monster is rebuilt on the GM Guide's numbers:
 
 - **Level:** its CR. A monster with legendary actions becomes a solo (legendary) monster.
-- **HP and damage:** the Monster Builder table for that level (the legendary table for a solo, with HP per hero and a Last Stand).
+- **HP and damage:** the Monster Builder table for that level (the legendary table for a solo, with HP per hero, one big attack, smaller others and a Last Stand).
 - **Armor:** from its AC. 14 to 16 is medium and 17 or more heavy, a step lower where the GM Guide says that armor comes too early for the level.
-- **Attacks:** kept by name. Reach and range become spaces (5 feet is 1 space), the dice are remade to the table's damage, and saving throws use the table's DC.
+- **Attacks:** kept by name, with everything else a hit does. Reach and range become spaces (5 feet is 1 space), the dice are remade to the table's damage, and saving throws use the table's DC.
 - **Everything else** keeps its words, with distances in spaces.
 
 ![A 5e goblin pasted into a Nimble campaign: tagged Converted, what changed listed under Worth a look, and its Nimble stat block](images/guide-import-convert.png)
 
-**Worth a look** lists every change, and **Original** shows the 5e block. Monsters always convert to your campaign's game. Only monsters convert so far: spells and items show as **Coming soon**, and switching **Convert to Nimble** off imports everything as 5e.
+**Worth a look** lists every change, and **Original** shows the 5e block. Only 5e monsters convert so far. 5e spells and items in a Nimble campaign, and anything from Nimble in a 5e campaign, show as **Coming soon**; switch **Convert** off to import them as they are. Outside any campaign nothing is converted unless you switch it on.
 
 ### What a converted note keeps
 
@@ -114,7 +115,7 @@ In reading view that's one folded line, **Converted from 5e**. Select it to see 
 
 ## What goes online
 
-Nothing, unless you paste a link and choose **Fetch from…**. Then Import… asks that one site for that one page's data, and nothing else is sent. It only fetches links it knows how to read (Nimble Nexus and Open5e, and any a [mapping file](mapping-files.md) of yours names). It never connects to D&D Beyond or 5etools: for those, you bring the file.
+Nothing, unless you paste a link and choose **Fetch from…**. The button names the site that's asked, which can differ from the link's (an `open5e.com` link's data is on `api.open5e.com`). Import… asks it for that one page's data, and nothing else is sent. Previews load nothing from the internet, so a picture on the web shows as a link until the note is in your vault. It only fetches links it knows how to read (Nimble Nexus and Open5e, and any a [mapping file](mapping-files.md) of yours names). It never connects to D&D Beyond or 5etools: for those, you bring the file.
 
 What you import is yours to use at your table. Content from a site belongs to whoever wrote it, and Import… shows its licence before anything is written.
 

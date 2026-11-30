@@ -55,7 +55,7 @@ A pin's `x` and `y` are percent of the picture's width and height, from the top 
 
 ## Updating instead of copying
 
-Give each record an `importedFrom` with an `id` that stays the same each time your tool exports it (`"mire-book:mire-hag"`). Import the bundle again and Import… offers what changed as an update to the note it wrote before, instead of a second copy. Without an id, it matches imported notes by name.
+Give each record an `importedFrom` with an `id` that stays the same each time your tool exports it (`"mire-book:mire-hag"`). Import the bundle again and Import… offers what changed as an update to the note it wrote before, instead of a second copy. Without an id, it matches notes imported from the same source (`source.name`) by name.
 
 ## What Import… says about it
 
