@@ -1784,6 +1784,25 @@ const features = {
 		},
 		show: () => ['.modal-container .modal'],
 	},
+	// encounters.md "Quick fights": Add monster with three hounds in the fight and another monster selected.
+	'guide-add-monster': {
+		viewport: [1200, 800], bg: 'var(--background-secondary)', ratio: 1,
+		setup: async () => {
+			await layout();
+			await open(`${CH}/Q6 Storage Vault.md`);
+			await resetTracker();
+			await o.eval((app, plugin) => {
+				const nb = plugin.runtime('nimble');
+				nb.encounters.add(nb.index.get('Quicksilver Hound').monster, undefined, 3);
+				app.commands.executeCommandById('nimble-gm:add-monster');
+			});
+			const X = '.modal.nimble-cmpx-modal';
+			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
+			await page.locator(`${X} .nimble-cmpx-input`).fill('quicksilver');
+			await page.waitForTimeout(600);
+		},
+		show: () => ['.modal.nimble-cmpx-modal'],
+	},
 	// settings.md "Party": the party editor, opened outside any campaign.
 	'guide-party-editor': {
 		viewport: [1200, 800], bg: 'var(--background-secondary)',

@@ -8,6 +8,7 @@ import { partyLevels } from '../../core/party-levels';
 import { nimble } from './runtime';
 import { fighterFor } from './fighters';
 import { applyLook } from '../../core/look';
+import { difficultyTag } from '../../core/difficulty';
 import { slideThumb } from '../../core/segmented';
 
 const TARGETS = Object.keys(BALANCE_TARGETS) as BalanceTarget[];
@@ -49,13 +50,13 @@ export function renderBalance(el: HTMLElement, plugin: EmberVaultPlugin, def: En
 		slideThumb(seg, TARGETS.indexOf(target), TARGETS.length, from);
 		list.empty();
 		if (!groups.length) { list.createDiv({ cls: 'balance-empty', text: 'Add some monsters first.' }); return; }
-		if (current.label === target) { list.createDiv({ cls: 'balance-empty', text: `Already ${target} (${Math.round(current.pct * 100)}%).` }); return; }
+		if (current.label === target) { list.createDiv({ cls: 'balance-empty', text: `Already ${target}.` }); return; }
 		const suggestions = balanceEncounter(groups, levels, target, familyMinions(plugin, groups));
 		if (!suggestions.length) { list.createDiv({ cls: 'balance-empty', text: `No small change reaches ${target}.` }); return; }
 		for (const s of suggestions) {
 			const b = list.createEl('button', { cls: 'balance-option' });
 			b.createSpan({ cls: 'balance-option-text', text: s.changes.map((c, i) => { const t = describeChange(c); return i ? t[0].toLowerCase() + t.slice(1) : t; }).join(', ') });
-			b.createSpan({ cls: `nimble-difficulty diff-${s.rating.label.toLowerCase().replace(/\s+/g, '-')}`, text: `${s.rating.label} · ${Math.round(s.rating.pct * 100)}%` });
+			difficultyTag(b, s.rating);
 			b.addEventListener('click', () => {
 				const next: EncounterDef = { ...def, monsters: def.monsters.map(m => ({ ...m })) };
 				for (const c of s.changes) {

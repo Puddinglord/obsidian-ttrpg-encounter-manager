@@ -12,6 +12,7 @@ import { evIcon } from '../../core/icons';
 import { Entry, ENTRY_KIND_LABEL } from './compendium-entries';
 import { openCompendiumSearch, openEntry } from './compendium-modal';
 import { fuzzyRank, NIMBLE_QUERY, search } from './compendium-query';
+import { fightRating, foeAlone } from './fight-rating';
 import { openRecord } from './record-modal';
 import { formatLevel, monsterRole } from './rules';
 import { nimble } from './runtime';
@@ -36,6 +37,8 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 				title: adding ? `Add ${count} × ${entry.name}` : entry.name,
 				meta: `${describeMonster(entry)}${entry.pack ? ` · ${entry.pack}` : entry.bundled ? (m.source ? ` · ${m.source}` : '') : ' · your note'}`,
 				tag: adding ? 'Add to encounter' : 'Adversary',
+				alone: adding || player ? undefined : foeAlone(plugin, m) ?? undefined,
+				rating: adding ? fightRating(plugin, [{ monster: m, count }]) ?? undefined : undefined,
 			};
 		return {
 			look, names: [entry.name], others: [m.group ?? ''], order: 0,
@@ -61,6 +64,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		if (e.monster && !plugin.hideStats(e.monster.filePath)) {
 			look.iconClass = ['nimble-spot-level', `role-${monsterRole(e.monster.monster)}`];
 			look.badge = e.badge ?? '–';
+			if (!player) look.alone = foeAlone(plugin, e.monster.monster) ?? undefined;
 		} else if (e.hit) {
 			look.iconClass = [`cmp-${e.hit.kind}`];
 			look.icon = compendiumGlyph(e.hit);

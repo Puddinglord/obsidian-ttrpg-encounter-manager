@@ -238,7 +238,7 @@ function renderEncounter(): void {
 	const levels = partyMembers().map(p => p.level);
 	const rating = rateEncounter(found, levels);
 	const chip = head.createEl('button', { cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')} is-button`, attr: { 'aria-label': 'Balance', title: 'Balance' } });
-	chip.createSpan({ text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
+	chip.createSpan({ text: rating.label });
 	setIcon(chip.createSpan({ cls: 'diff-chevron' }), 'sliders-horizontal');
 	chip.addEventListener('click', (e) => {
 		e.preventDefault(); e.stopPropagation();

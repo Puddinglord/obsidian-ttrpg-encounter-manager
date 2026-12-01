@@ -461,9 +461,54 @@ const nimble = [
 			{ name: 'sorting', go: async (c) => { await toList(c, CMP); await c.click(`${CMP} .nimble-cmpx-sort`); await c.page.mouse.move(2, 2); } },
 		],
 	},
+	// The tracker's Add monster: the fight's difficulty under the list.
+	{
+		name: 'compendium-pick-monster', mode: 'window', root: '.modal.nimble-cmpx-modal',
+		setup: async (c) => {
+			await c.campaign(NQ);
+			await c.open(`${CH}/Q1 Entry Chamber.md`);
+			await c.cmd('add-monster');
+			await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 });
+			await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-input').fill('2 goblin');
+			await c.wait(500);
+		},
+	},
 	{
 		name: 'compendium-dialog', mode: 'window', root: '.modal.nimble-cmpx-modal',
 		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q1 Entry Chamber.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('hound'); await c.wait(500); },
+	},
+	// "3 goblin": the rows that add them, each with how hard the fight gets (the longest names, so they have to wrap).
+	{
+		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('12 alaric'); await c.wait(600); },
+	},
+	{
+		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
+	},
+	{
+		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		setup: async (c) => {
+			await c.campaign(NQ);
+			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${NQ}/Slash.md`);
+			await c.open(`${NQ}/Slash.md`, 'source');
+			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
+			await c.page.keyboard.type('/add 12 alaric', { delay: 15 });
+			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.wait(300);
+		},
+	},
+	{
+		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		setup: async (c) => {
+			await c.campaign(NQ);
+			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${NQ}/Slash Encounter.md`);
+			await c.open(`${NQ}/Slash Encounter.md`, 'source');
+			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
+			await c.page.keyboard.type('/encounter 2 alaric draegoth, 4 florindris, 12 heytet', { delay: 15 });
+			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.wait(300);
+		},
 	},
 	{
 		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
@@ -697,7 +742,7 @@ const dnd5e = [
 			});
 			await c.click(`${TR5} button.dnd5e-tracker-add`);
 			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').waitFor({ timeout: 3000 });
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').fill('2 goblin warrior');
+			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').fill('2 goblin');
 			await c.wait(500);
 		},
 	},
@@ -766,6 +811,39 @@ const dnd5e = [
 	{
 		name: 'compendium-dialog', mode: 'window', root: '.modal.nimble-cmpx-modal',
 		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('goblin'); await c.wait(500); },
+	},
+	// "3 goblin": the rows that add them, each with how hard the fight gets (the longest names, so they have to wrap).
+	{
+		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('12 animated rug'); await c.wait(600); },
+	},
+	{
+		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
+	},
+	{
+		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		setup: async (c) => {
+			await c.campaign(X5);
+			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${X5}/Slash.md`);
+			await c.open(`${X5}/Slash.md`, 'source');
+			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
+			await c.page.keyboard.type('/add 12 animated rug', { delay: 15 });
+			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.wait(300);
+		},
+	},
+	{
+		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		setup: async (c) => {
+			await c.campaign(X5);
+			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${X5}/Slash Encounter.md`);
+			await c.open(`${X5}/Slash Encounter.md`, 'source');
+			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
+			await c.page.keyboard.type('/encounter 4 animated rug, 12 swarm of venomous, 3 giant constrictor', { delay: 15 });
+			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.wait(300);
+		},
 	},
 	{
 		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',

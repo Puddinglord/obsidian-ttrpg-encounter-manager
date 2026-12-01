@@ -11,6 +11,7 @@ import { partyLevels } from '../../core/party-levels';
 import { familyMinions } from './balance-ui';
 import { nimbleSource } from './compendium-browser';
 import { previewEncounterBlock, runEncounter } from './encounter-block';
+import { counts } from './fight-rating';
 import { fighterFor } from './fighters';
 import {
 	BALANCE_TARGETS, BalanceGroup, BalanceTarget, balanceEncounter, DIFFICULTY_BANDS, formatLevel, levelsPhrase, levelValue, monsterRole, monsterValue, partyPhrase, rateEncounter, shiftMonster,
@@ -59,6 +60,7 @@ export function nimbleEncounterGuide(plugin: EmberVaultPlugin, path?: string): E
 			const r = rateEncounter(groups(def), levels());
 			return { label: r.label, share: r.pct, bands: DIFFICULTY_BANDS, max: 1.75, total: `${r.value.toFixed(1)} of ${levelsPhrase(r.budget)} · ${partyPhrase(levels(), plugin.settings.party.length > 0)}`, warnings: r.warnings };
 		},
+		counts: m => { const f = fighter(m); return !f || counts(f.entry.monster); },
 		party: () => partyPhrase(levels(), plugin.settings.party.length > 0),
 		targets: () => {
 			const budget = levels().reduce((a, b) => a + b, 0);

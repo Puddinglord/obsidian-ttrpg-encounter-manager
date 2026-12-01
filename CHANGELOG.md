@@ -6,6 +6,26 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+Every fight rated for your party, even one you make up on the spot
+
+### Added
+
+- **Difficulty while you build a fight on the fly.** The tracker's **Add monster** shows, along the top, how hard the fight is for your party right now, and how hard it gets with the monster you've selected. **Add several…**, `/add`, and `3 goblin` in Omnisearch show what adding them does, and every "Added…" notice says how hard the fight is now. Nimble and 5e. Only monsters still up count, and a Nimble monster with no level says it isn't counted. See the [encounters guide](docs/encounters.md#quick-fights-without-a-block).
+- **Every monster rated for your party as you search.** Rows in **Add monster** and monsters in Omnisearch say how hard one of them is for your party on its own, like "Easy". Type `3 goblin` in Add monster and the rows rate three. Nimble and 5e, in campaigns you run. See the [encounters guide](docs/encounters.md#quick-fights-without-a-block).
+- **The encounter builder says what each monster would do to your encounter.** Rows in its Monsters step read "Makes it Hard" or "Stays Medium": how hard the whole encounter is for your party with that monster added. See the [encounter builder guide](docs/encounters.md#monsters).
+
+### Changed
+
+- In 5e, adding a monster from `/add`, the compendium, an NPC card or an encounter block's **Add to fight** says so in a notice, as it does everywhere else.
+- Difficulty ratings are your game's own word, without a percentage: 100% meant Hard in Nimble and Deadly in 5e. In the lists, hover a rating for the numbers behind it, in monster levels or XP.
+- The slash menu's difficulty tag is on the second line of `/encounter` rows, so long names and long lists of monsters wrap instead of being cut off.
+- The keys along the bottom of the compendium dialogs use the full width instead of wrapping under the list.
+
+### Fixed
+
+- 2024 5e encounters are rated by the book's budgets, which you spend without going over: a fight past the Low budget is Moderate, and past Moderate is High. Many were shown a step too easy, so some of your encounters will read harder than before. 2014 is unchanged.
+- In a narrow window, the slash menu no longer hangs off the left edge.
+
 ## [2.3.0] - 2026-12-01
 
 A new encounter builder, step by step, in every game

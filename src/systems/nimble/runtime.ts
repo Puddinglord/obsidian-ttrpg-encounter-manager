@@ -27,6 +27,8 @@ import { DiceKind, renderStatblock, RenderOptions, StatblockAction } from './ren
 import { monsterRole, shiftMonster } from './rules';
 import { ENCOUNTER_VIEW_TYPE, EncounterTrackerView } from './tracker-view';
 import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } from './types';
+import { ratingNote } from '../../core/difficulty';
+import { fightRating } from './fight-rating';
 import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 
 let runtime: NimbleRuntime | null = null;
@@ -316,9 +318,9 @@ export class NimbleRuntime {
 		const added = this.encounters.add(monster, sourceFile, count);
 		if (!added.length) return;
 		await this.showTracker();
-		new Notice(added.length === 1 && added[0].count !== undefined
+		new Notice((added.length === 1 && added[0].count !== undefined
 			? `${count} × ${monster.name} added (${added[0].alive} in the group)`
-			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`);
+			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`) + ratingNote(fightRating(this.plugin)));
 	}
 
 	openAddMonsterModal(): void {

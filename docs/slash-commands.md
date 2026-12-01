@@ -11,7 +11,7 @@ In a campaign you [play in](players.md), the GM-only commands (`/add`, `/encount
 | `/monster` | Opens the [compendium](compendium.md) set to adversaries; Enter writes the reference where you typed and you carry on typing. `/monster goblin` picks from the menu instead |
 | `/spell`, `/item`, `/feature`, `/class`, `/companion` | The same for spells, items, class features (`/ability` works too), classes and companions: `` `nimble:spell:Flame Dart` `` |
 | `/compendium lay on hands` | A reference to anything in the compendium (also `/ref`) |
-| `/add 3 goblin` | Adds 3 goblins to the tracker; nothing is written to the note. `/add` on its own opens the add-monster dialog |
+| `/add 3 goblin` | Adds 3 goblins to the tracker, showing how hard the fight gets; nothing is written to the note. `/add` on its own opens the add-monster dialog |
 | `/encounter 3 goblin, 2 wolf` | Encounter block with live difficulty (or "Insert and run it now") |
 | `/fought 4 goblin, goblin shaman` | [Battle notes](players.md#battle-notes) in a campaign you play in (also `/battle`) |
 | `/statblock krogg` | The full stat block, editable in the note (`/statblock` on its own opens the compendium) |
@@ -40,7 +40,7 @@ The same menu, with 5e's compendium and rules behind it. Shared commands (`/npc`
 | `/spell fireball`, `/item`, `/equipment`, `/class`, `/species`, `/background`, `/feat`, `/rule` | A `` `5e:spell:Fireball` ``-style reference. Filters work too: `/spell school:evocation level:3` |
 | `/compendium shield` | Anything: monsters first, then the rest |
 | `/encounter 4 goblin warrior, ogre` | An encounter block, rated by your edition's rules (or "Insert and run it now") |
-| `/add 2 ogre` | Straight into the 5e tracker |
+| `/add 2 ogre` | Straight into the 5e tracker, showing how hard the fight gets |
 | `/statblock ogre` | The full ```` ```5e ```` stat block, editable in the note |
 | `/new-monster`, `/new-spell`, `/new-item` | 5e's [builder](5e.md#make-your-own); what you make goes where you typed |
 | `/new-class`, `/new-subclass`, `/new-species`, `/new-background`, `/new-feat` | 5e's [builders for your own content](homebrew.md#5e-builders); the block goes where you typed (move the note into the content folder for the compendium) |

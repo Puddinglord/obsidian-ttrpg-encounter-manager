@@ -407,7 +407,7 @@ export function register(test, h) {
 			assert.ok(await block.evaluate(el => el.classList.contains('ed-2024')), '2024 layout');
 			assert.match(await block.innerText(), /AC\s*13[\s\S]*Initiative\s*\+2/);
 			// Four level 1 heroes: 2024's budget is Low 200, Moderate 300, High 400. Four wolves are 200 XP.
-			await o.waitFor(async () => /^Low · 50%$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Low by the 2024 budget' });
+			await o.waitFor(async () => /^Low$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Low by the 2024 budget' });
 			assert.match(await enc.locator('.dnd5e-encounter-sum').innerText(), /^200 XP$/);
 			const conditionNames = () => o.eval((app, plugin, p) => plugin.system(p).conditions(plugin.edition(p)).map(c => c.name), note);
 			assert.ok((await conditionNames()).includes('Burning'), '2024 has Burning');
@@ -426,7 +426,7 @@ export function register(test, h) {
 			await o.waitFor(async () => (await block.evaluate(el => el.classList.contains('ed-2014')).catch(() => false)), { what: 'the block redrawn the 2014 way' });
 			assert.match(await block.innerText(), /Armor Class\s*13 \(natural armor\)[\s\S]*Hit Points\s*37 \(5d10 \+ 10\)[\s\S]*Challenge\s*1 \(200 XP\)/);
 			// 2014: Easy 100, Medium 200, Hard 300, Deadly 400 for four level 1 heroes; four monsters count double.
-			await o.waitFor(async () => /^Deadly · 100%$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Deadly by the 2014 thresholds' });
+			await o.waitFor(async () => /^Deadly$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Deadly by the 2014 thresholds' });
 			assert.match(await enc.locator('.dnd5e-encounter-sum').innerText(), /200 × 2 = 400 XP/);
 			assert.match(await enc.locator('.nimble-difficulty').getAttribute('aria-label') ?? await enc.locator('.nimble-difficulty').getAttribute('title'), /2014 rules/);
 			// 2014's conditions (no Burning), and the compendium opens on the 2014 rules.
@@ -447,7 +447,7 @@ export function register(test, h) {
 			await settings.locator('button', { hasText: 'Save' }).click();
 			await o.waitFor(async () => /edition: "?2024/.test(await read(o, home)), { what: 'edition: 2024 written' });
 			await o.waitFor(async () => (await block.evaluate(el => el.classList.contains('ed-2024')).catch(() => false)), { what: 'the 2024 layout again' });
-			await o.waitFor(async () => /^Low · 50%$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Low again' });
+			await o.waitFor(async () => /^Low$/i.test(await enc.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Low again' });
 		});
 	});
 
@@ -1118,7 +1118,7 @@ export function register(test, h) {
 			const enc = view(o, '.dnd5e-encounter');
 			// 2014: 18,000 + 2 × 25 XP, three monsters against two heroes counts ×2.5.
 			await o.waitFor(async () => /18,050 × 2\.5 = 45,125 XP/.test(await enc.locator('.dnd5e-encounter-sum').innerText().catch(() => '')), { what: 'the 2014 sum with its multiplier' });
-			assert.match(await enc.locator('.nimble-difficulty').innerText(), /^Deadly · \d+%$/i);
+			assert.match(await enc.locator('.nimble-difficulty').innerText(), /^Deadly$/i);
 			assert.match(await enc.locator('.dnd5e-encounter-party').innerText(), /2 heroes, level 10/);
 			assert.deepEqual((await enc.locator('.dnd5e-encounter-budget-label').allInnerTexts()).map(s => s.toLowerCase()), ['easy', 'medium', 'hard', 'deadly']);
 
@@ -1758,8 +1758,12 @@ export function register(test, h) {
 			await o.page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter');
 			await o.waitFor(async () => (await fight(o)).length === 1, { what: 'the captain added' });
 			assert.equal(await o.page.locator(M).count(), 1, 'still open');
+			// The line over the list rates the fight, by the campaign's edition.
+			await o.waitFor(async () => /^(Trivial|Low|Moderate|High)$/.test(await o.page.locator(`${M} .nimble-cmpx-status .is-now .nimble-difficulty`).textContent().catch(() => '')), { what: 'the fight rated' });
 			await o.page.locator(`${M} .nimble-cmpx-input`).fill('2 goblin warrior');
 			await o.waitFor(async () => (await o.page.locator(`${M} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === 'Goblin Warrior', { what: 'the goblin warrior selected' });
+			assert.match(await o.page.locator(`${M} .nimble-cmpx-status .is-then`).textContent(), /(Trivial|Low|Moderate|High)with 2 × Goblin Warrior$/);
+			assert.match(await o.page.locator(`${M} .nimble-cmpx-row.is-selected .ev-rate`).textContent(), /^(Trivial|Low|Moderate|High)$/);
 			await o.page.keyboard.press('Enter');
 			await o.page.locator(M).waitFor({ state: 'detached' });
 			await o.waitFor(async () => (await fight(o)).length === 3, { what: 'two goblin warriors more' });

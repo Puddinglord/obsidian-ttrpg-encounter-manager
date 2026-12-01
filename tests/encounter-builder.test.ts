@@ -1,3 +1,4 @@
+import { drawMakes, makes } from '../src/core/encounter-builder/makes';
 import { describe, expect, it } from 'vitest';
 import { addFoe, applyChanges, balanceCounts, describeChange, foeCount, labelAt, noteLines, setCount, withLabel } from '../src/core/encounter-builder/model';
 import { EncounterDef, encounterBlockSource, parseEncounterBlock } from '../src/core/encounter-def';
@@ -111,5 +112,22 @@ describe('5e in the builder', () => {
 		expect(warnings5e(many, levels, rateEncounter5e(many, levels, '2024')).join(' ')).toMatch(/9 monsters for 4 heroes/);
 		const past = [{ monster: m('Giant', '2'), count: 8 }];
 		expect(warnings5e(past, levels, rateEncounter5e(past, levels, '2014')).join(' ')).toMatch(/Well past Deadly/);
+	});
+});
+
+describe('what adding a monster makes of the encounter', () => {
+	const rating = (label: string) => ({ label, share: 0.5, bands: [], max: 1, total: '6.0 of 8 levels', warnings: [] });
+	it('says what it becomes, or that it stays, and what was added', () => {
+		expect(makes(rating('Very Deadly'), 'Hard', '1 × Bear')).toEqual({ text: 'Makes it Very Deadly', cls: 'diff-very-deadly', title: 'The encounter with 1 × Bear added: 6.0 of 8 levels' });
+		expect(makes(rating('Medium'), 'Medium', '1 × Bear').text).toBe('Stays Medium');
+		expect(makes(rating('Easy'), undefined, '3 × Bear').text).toBe('Makes it Easy');
+	});
+	it('draws again in place, and shows nothing when it isn\'t rated', () => {
+		const el = document.body.createSpan();
+		drawMakes(el, makes(rating('Hard'), 'Medium', '1 × Bear'));
+		drawMakes(el, makes(rating('Hard'), 'Hard', '1 × Bear'));
+		expect([el.textContent, el.className]).toEqual(['Stays Hard', 'ev-rate xb-makes diff-hard']);
+		drawMakes(el, undefined);
+		expect([el.childElementCount, el.className]).toEqual([0, 'ev-rate xb-makes']);
 	});
 });

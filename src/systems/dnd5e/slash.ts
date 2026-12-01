@@ -14,7 +14,8 @@ import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core
 import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
 import { BattleNotesModal } from '../../core/battle-notes';
 import { rankByName } from '../../core/omnisearch-def';
-import { addMonster } from './combat';
+import { ratingBadge } from '../../core/difficulty';
+import { fightRating5e } from './fight-rating';
 import { Hit5e, KIND5E, Kind5e } from './compendium';
 import { buildEntries5e, QUERY_5E } from './compendium-entries';
 import type { Tab } from './compendium-view';
@@ -170,12 +171,9 @@ function addItems(rt: Dnd5eRuntime, arg: string, path?: string): SlashItem[] {
 		icon: 'swords',
 		title: `Add ${count} × ${e.name}`,
 		detail: describe(e, false),
-		badge: badge(e),
-		run: (w: SlashWriter) => {
-			w.clear();
-			rt.fights.change(f => { addMonster(f, e.monster, count, { sourceFile: e.filePath || undefined }); });
-			void rt.openTracker();
-		},
+		// How hard the fight gets with them in it.
+		badge: ratingBadge(fightRating5e(rt, [{ monster: e.monster, count }])!),
+		run: (w: SlashWriter) => { w.clear(); void rt.addToFight(e, count); },
 	}));
 }
 
@@ -211,7 +209,7 @@ function encounterItems(rt: Dnd5eRuntime, arg: string, path?: string): SlashItem
 			icon: 'shield-alert',
 			title: monsters.map(x => `${x.count} ${x.name}`).join(', '),
 			detail: `Insert encounter block · ${xp.toLocaleString('en-US')} XP${missing.length ? ` · not found: ${missing.join(', ')}` : ''}`,
-			badge: { text: `${r.label} ${Math.round(r.pct * 100)}%`, cls: `diff-${r.label.toLowerCase()}` },
+			badge: ratingBadge(r),
 			run: (w) => w.write(fence(def), { block: true }),
 		},
 		{

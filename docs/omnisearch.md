@@ -10,8 +10,8 @@ Omnisearch wears the look of the campaign you're in, and its rows look like the 
 
 | Type | What you get |
 |---|---|
-| `goblin` | Adversaries first, then matching NPCs, your campaign's scenes and notes, conditions and commands |
-| `3 goblin` | **Add 3 × Goblin** to the encounter |
+| `goblin` | Adversaries first, each with how hard one is for your party (in a campaign you run), then matching NPCs, your campaign's scenes and notes, conditions and commands |
+| `3 goblin` | **Add 3 × Goblin** to the encounter, with how hard the fight gets |
 | `2d6+3`, `d20`, `roll 4d8` | A roll. It goes to the notice, the roll log and the 3D dice like any other roll |
 | `lay on hands`, `battleaxe` | Spells, items, class features and the rest of the [compendium](compendium.md); Enter opens the card |
 | `school:fire`, `type:undead level:3` | The compendium's filters, as chips in Omnisearch's own box, with the same suggestions and keys. With any filter, Omnisearch lists the matching compendium entries (monsters, NPCs, spells, rules…); the last row, **Search the compendium for "…"**, opens the compendium with the same chips |

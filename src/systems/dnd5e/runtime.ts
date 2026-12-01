@@ -41,6 +41,8 @@ import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
+import { ratingNote } from '../../core/difficulty';
+import { fightRating5e } from './fight-rating';
 
 /** `5e:Goblin` → "Goblin". */
 export const REF_PREFIX = '5e:';
@@ -261,9 +263,23 @@ export class Dnd5eRuntime {
 
 	/** Put a monster in the current fight and show the tracker. */
 	async addToFight(entry: Dnd5eEntry, count = 1): Promise<void> {
-		this.fights.change(f => { addMonster(f, entry.monster, count, { sourceFile: entry.filePath || undefined }); });
-		new Notice(count > 1 ? `Added ${count} ${entry.name} to the fight` : `Added ${entry.name} to the fight`);
+		await this.addMonsterToFight(entry.monster, count, { name: entry.name, sourceFile: entry.filePath || undefined });
+	}
+
+	/** The same for a stat block that isn't an entry (an NPC's own, starting at the HP their note says is left). */
+	async addMonsterToFight(monster: Dnd5eMonster, count: number, o: { name?: string; sourceFile?: string; hp?: number } = {}): Promise<void> {
+		this.fights.change(f => {
+			const added = addMonster(f, monster, count, { sourceFile: o.sourceFile });
+			if (o.hp !== undefined) for (const c of added) c.hp = o.hp;
+		});
+		const name = o.name ?? monster.name;
+		new Notice(`Added ${count > 1 ? `${count} ` : ''}${name} to the fight${ratingNote(fightRating5e(this))}`);
 		await this.openTracker();
+	}
+
+	/** The rules the current fight is rated by: its note's campaign's, else the active campaign's. */
+	fightEdition(): Dnd5eEdition {
+		return this.edition(this.fights.fight.sourcePath ?? this.plugin.campaigns?.active?.home.path);
 	}
 
 	hover(entry: Dnd5eEntry, sourcePath: string): HoverContent {

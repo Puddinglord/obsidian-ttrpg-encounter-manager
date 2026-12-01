@@ -8,6 +8,8 @@ import { CompendiumHit, CompendiumKind } from './compendium';
 import type { Entry, Segment } from './compendium-entries';
 import { entryReference } from './compendium-browser';
 import { openCompendiumModal } from './compendium-modal';
+import { rateRow, renderFightStatus } from '../../core/difficulty';
+import { fightStatus, foeAlone } from './fight-rating';
 import { isHero } from './encounters';
 import { toStatblockSource } from './parser';
 import { nimble } from './runtime';
@@ -26,7 +28,7 @@ function inFight(plugin: EmberVaultPlugin, e: Entry): number {
  */
 export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void {
 	const add = (e: Entry, n: number) => nimble().addToEncounter(e.monster!.monster, e.monster!.filePath || undefined, n);
-	openCompendiumModal(plugin, {
+	const modal = openCompendiumModal(plugin, {
 		title: 'Add to the encounter',
 		segment: 'adversaries',
 		segments: ['adversaries', 'companions'],
@@ -45,7 +47,13 @@ export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void
 			const n = inFight(plugin, e);
 			if (badge) badge.setText(n ? `${n} in fight` : '');
 		}) }),
-		decorate: (e, row) => {
+		status: {
+			draw: (el, e, n) => renderFightStatus(el, fightStatus(plugin, () => modal.close(), e?.monster ? { name: e.name, monster: e.monster.monster, count: n } : undefined)),
+			watch: (redraw) => [nimble().encounters.on('changed', redraw)],
+		},
+		decorate: (e, row, count) => {
+			const alone = e.monster ? foeAlone(plugin, e.monster.monster, count) : null;
+			if (alone) rateRow(row, alone.rating, alone.what);
 			const n = inFight(plugin, e);
 			row.querySelector('.nimble-cmpx-row-name')?.createSpan({ cls: 'nimble-cmpx-infight', text: n ? `${n} in fight` : '' });
 		},

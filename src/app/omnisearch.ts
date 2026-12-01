@@ -23,6 +23,7 @@ import type { NoteRef } from '../core/campaign-model';
 import type { NpcInfo } from '../core/campaigns';
 import { suggestionIcon } from '../core/compendium/browser';
 import { FilterField } from '../core/compendium/filter-field';
+import { difficultyTag, foeRating } from '../core/difficulty';
 import { evIcon } from '../core/icons';
 import { applyLook } from '../core/look';
 import type { Suggestion } from '../core/compendium/query';
@@ -292,8 +293,21 @@ export class OmnisearchModal extends SuggestModal<Item> {
 				else if (l.icon) setIcon(icon, l.icon);
 				name.setText(l.title);
 				if (l.draft) name.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft' });
-				meta(l.meta ?? '');
-				if (l.tag) tag(l.tag);
+				// A rating leads the second line, so the name keeps the row's width.
+				if (l.alone) {
+					const line = text.createDiv({ cls: 'nimble-spot-rated' });
+					foeRating(line, l.alone.rating, l.alone.what);
+					line.createSpan({ cls: 'nimble-spot-meta', text: l.meta ?? '' });
+					if (l.tag) tag(l.tag);
+				} else if (l.rating) {
+					text.addClass('is-rated');
+					const line = text.createDiv({ cls: 'nimble-spot-rated' });
+					difficultyTag(line, l.rating);
+					line.createSpan({ cls: 'nimble-spot-meta', text: l.meta ?? '' });
+				} else {
+					meta(l.meta ?? '');
+					if (l.tag) tag(l.tag);
+				}
 				break;
 			}
 			case 'npc': {

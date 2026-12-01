@@ -7,7 +7,6 @@ import { debounce, ItemView, setIcon, WorkspaceLeaf } from 'obsidian';
 import { COMPENDIUM_SPLIT_MIN, CompendiumBrowser, CompendiumSource } from '../../core/compendium/browser';
 import { copyReference, insertReference } from '../../core/compendium/refs';
 import { renderCard5e } from './cards';
-import { addMonster } from './combat';
 import { contentVersion5e, Hit5e, KIND5E } from './compendium';
 import { buildEntries5e, Entry5e, entryPills5e, entryReference5e, QUERY_5E, Segment5e, SEGMENTS_5E } from './compendium-entries';
 import type { Dnd5eEdition } from './editions';
@@ -193,8 +192,7 @@ export class Dnd5eCompendiumView extends ItemView {
 		const path = () => plugin.campaigns.active?.home.path ?? '';
 		const rt = this.rt;
 		const fight = (e: Entry5e, n: number) => {
-			rt.fights.change(f => { addMonster(f, e.monster!.monster, n, { sourceFile: e.monster!.filePath || undefined }); });
-			void rt.openTracker();
+			void rt.addToFight(e.monster!, n);
 		};
 		const insert = (e: Entry5e) => insertReference(plugin.app, entryReference5e(e), e.name);
 		// Players make heroes' things, not monsters.

@@ -36,6 +36,10 @@ export interface EncounterHost {
 	add(foe: { name: string; written?: string }, count?: number): void;
 	/** How many of a name are in. */
 	countOf(name: string): number;
+	/** The fight's difficulty as it is; undefined with nobody in it. */
+	difficulty(): string | undefined;
+	/** The fight's difficulty with this many more of a monster in it; undefined when nothing rates it. */
+	withAdded(foe: { name: string; written?: string }, count?: number): EncounterRating | undefined;
 	/** Show a monster's stat block in the side (again: back to the fight). */
 	peek(foe: { name: string; written?: string }): void;
 	/** The name whose stat block the side shows. */
@@ -65,6 +69,8 @@ export interface EncounterGuide {
 	foe?(m: EncounterDefMonster): Foe | undefined;
 	/** How hard the fight is for the party. */
 	rate?(def: EncounterDef): EncounterRating;
+	/** False for a monster the game's rules can't count (no level): what adding it does isn't rated. */
+	counts?(m: EncounterDefMonster): boolean;
 	/** "4 heroes, level 2". */
 	party?(): string;
 	/** Difficulties a GM aims for, easiest first, with what each has to spend ("8 levels"). */

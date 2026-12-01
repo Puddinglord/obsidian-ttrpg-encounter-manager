@@ -99,7 +99,9 @@ export interface BrowserOptions<E extends CompendiumEntry, S extends string = st
 	/** A trailing button on each row. */
 	rowButton?: (e: E) => { icon: string; label: string; run: (ev: MouseEvent) => void } | undefined;
 	/** Extra bits on a row (a "2 in fight" badge). */
-	decorate?: (e: E, row: HTMLElement) => void;
+	decorate?: (e: E, row: HTMLElement, count: number) => void;
+	/** A line over everything about the selection, redrawn with it (the Add dialog's difficulty); `drawStatus()` redraws it for anything else. */
+	status?: (el: HTMLElement, selected: E | undefined, count: number) => void;
 	/** The keys moved to an entry (↑ ↓, a page). */
 	onMove?: (e: E) => void;
 	/** Pickers: a click on a row runs the primary action instead of selecting. */
@@ -177,6 +179,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	private panelEl!: HTMLElement;
 	private detailEl: HTMLElement | null = null;
 	private hintEl!: HTMLElement;
+	private statusEl: HTMLElement | null = null;
 	private newBtn: HTMLElement | null = null;
 	private rows: AnyRow<E>[] = [];
 	private rowEls: (HTMLElement | null)[] = [];
@@ -295,6 +298,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	private build(): void {
 		const r = this.root;
 		r.empty();
+		if (this.o.status) this.statusEl = r.createDiv({ cls: 'nimble-cmpx-status ev-fight-status' });
 		if (this.o.segments.length > 1) {
 			r.addClass('has-segments');
 			this.segEl = r.createDiv({ cls: `nimble-cmpx-segments${this.o.segments.length > 5 ? ' is-crowded' : ''}`, attr: { role: 'tablist' } });
@@ -352,7 +356,10 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		this.panelEl = side.createDiv({ cls: 'nimble-cmpx-panel' });
 		this.countEl = side.createDiv({ cls: 'nimble-cmpx-count' });
 		this.listEl = side.createDiv({ cls: 'nimble-cmpx-list', attr: { role: 'listbox' } });
-		this.hintEl = side.createDiv({ cls: 'nimble-cmpx-hints' });
+		// A picker's keys run along the foot of the whole dialog, so they never wrap under the list.
+		const foot = !!this.o.clickPicks && !!this.o.detail;
+		r.toggleClass('has-foot', foot);
+		this.hintEl = (foot ? r : side).createDiv({ cls: 'nimble-cmpx-hints' });
 	}
 
 	/** The New button says what it makes on this tab, and hides where nothing can be made. */
@@ -637,6 +644,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		const nSug = this.rows.findIndex(x => x.type !== 'suggestion');
 		const firstEntry = nSug < 0 ? this.rows.length : nSug;
 		if (!this.rows.length) {
+			this.drawStatus();
 			list.createDiv({ cls: 'nimble-cmpx-empty', text: this.field.chips.length ? 'Nothing matches. Remove a filter or try fewer words.' : 'Nothing matches.' });
 			return;
 		}
@@ -720,8 +728,8 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		if (snippet) body.createDiv({ cls: 'nimble-cmpx-row-snippet', text: snippet });
 		this.source.tags?.(e, tags, this.o.lore);
 		if (this.o.isTaken?.(e)) { el.addClass('is-taken'); tags.createSpan({ cls: 'nimble-cmpx-pill-tag nimble-cmpx-tag is-taken', text: 'Added' }); }
-		this.o.decorate?.(e, el);
-		pillLine.toggleClass('is-empty', ![pillRow, tags].some(x => x.hasChildNodes()));
+		this.o.decorate?.(e, el, this.count);
+		pillLine.toggleClass('is-empty', !pillLine.hasClass('is-rated') && ![pillRow, tags].some(x => x.hasChildNodes()));
 		const btn = this.o.rowButton?.(e);
 		if (btn) {
 			const b = el.createEl('button', { cls: 'clickable-icon nimble-cmpx-row-btn', attr: { 'aria-label': btn.label, tabindex: '-1' } });
@@ -742,7 +750,13 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		return el;
 	}
 
+	/** Redraw the line over the list (what it's about changed: the fight, the party). */
+	drawStatus(): void {
+		if (this.statusEl) this.o.status?.(this.statusEl, this.selectedEntry(), this.count);
+	}
+
 	private highlight(scroll = true): void {
+		this.drawStatus();
 		this.listEl.querySelectorAll('.nimble-cmpx-row.is-selected').forEach(r => { r.removeClass('is-selected'); r.setAttr('aria-selected', 'false'); });
 		const el = this.rowEls[this.sel];
 		if (!el) return;

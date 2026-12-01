@@ -27,9 +27,10 @@ src/core/
   import/               Import…: one engine for every outside format (see src/core/AGENTS.md): the bundle, importers, plans, mapping files, maps, conversion; the dialog as prototypes/import-study draws it
   content/              Content packs: spec.ts (fields → checks and JSON Schema), packs.ts (read a pack, packs: per campaign), store.ts (plugin.content), import-modal.ts
   builder/              The builder for every system: frame.ts (the dialog, its fields, kinds registered per system), schema.ts (builders from a schema of fields and formulas), commands.ts (New monster/spell/item…, the Edit pencil, rewriteBlock)
-  encounter-builder/    The encounter builder, every game's: builder.ts (its five steps on the builder's frame), guide.ts (what a game adds, GameSystem.encounterGuide), foe-browser.ts (a game's compendium as its list of monsters), model.ts (counts, balancing, notes; pure, tested), notes.ts (a block's notes)
+  encounter-builder/    The encounter builder, every game's: builder.ts (its five steps on the builder's frame), guide.ts (what a game adds, GameSystem.encounterGuide), foe-browser.ts (a game's compendium as its list of monsters), makes.ts ("Makes it Hard": what adding one does to the encounter), model.ts (counts, balancing, notes; pure, tested), notes.ts (a block's notes)
   compendium/           The compendium engine: query.ts (search language: typed filters, fuzzy names, sorts, suggestions; pure, tested), filter-field.ts (filters as chips), browser.ts (tabs, list, page, keys), refs.ts
   slash.ts              "/" menu engine and the commands every game shares (boxes, NPCs, quests, maps, party, roll, conditions); systems add theirs through `slashCommands`
+  difficulty.ts         How hard a fight is, as every game shows it: the dark tag (a fight's), the quiet words (a monster on its own), the Add dialogs' line; each game's fight-rating.ts supplies it. The game's own word, never a percentage
   markdown.ts           Safe inline markdown (bold/italic/wikilinks/dice/keywords) built as DOM nodes
   encounter-def.ts      ```nimble-encounter format (pure); Nimble's encounter-block.ts renders it
   map-def.ts            ```nimble-map format (pure); app/map-block.ts renders it (pins, and the campaign's game's fight as tokens through combatTokens)

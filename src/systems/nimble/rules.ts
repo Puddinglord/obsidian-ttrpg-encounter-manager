@@ -226,6 +226,8 @@ export interface EncounterRating {
 	value: number;
 	pct: number;
 	label: DifficultyLabel;
+	/** "4 of 8 monster levels". */
+	total: string;
 	warnings: string[];
 }
 
@@ -284,7 +286,8 @@ export function rateEncounter(groups: { monster: NimbleMonster; count: number }[
 	}
 	const { label, pct } = difficulty(value, budget);
 	if (pct > 1.5) warnings.push('Over 150% of the budget: past Very Deadly.');
-	return { budget, value, pct, label, warnings };
+	const tenth = (n: number) => String(Math.round(n * 10) / 10);
+	return { budget, value, pct, label, total: `${tenth(value)} of ${tenth(budget)} monster levels`, warnings };
 }
 
 // ----------------------------------------------------------------------------

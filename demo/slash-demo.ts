@@ -12,6 +12,7 @@ import { formatLevel, monsterRole, rateEncounter } from '../src/systems/nimble/r
 import { DiceResult, parseDice, rollPlain } from '../src/core/dice';
 import { rollNimbleAttack } from '../src/systems/nimble/attack-roll';
 import { dice3dSupported, roll3d, diceForRoll } from '../src/core/dice3d';
+import { ratingBadge, ratingCls } from '../src/core/difficulty';
 import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../src/core/encounter-def';
 import { BOX_PRESETS, boxColor, resolveBox } from '../src/core/box-def';
 import { describeMonster } from '../src/systems/nimble/suggest';
@@ -112,7 +113,7 @@ const app = {
 
 type Arg = 'list' | 'monster' | 'dice';
 interface Cmd { name: string; aliases?: string[]; icon: string; desc: string; hint?: string; arg?: Arg; example?: string; box?: string }
-interface Item { icon: string; title: string; detail?: string; badge?: { text: string; cls?: string; color?: string }; complete?: string; select?: [number, number]; run?: () => void }
+interface Item { icon: string; title: string; detail?: string; badge?: { text: string; cls?: string; color?: string; inline?: boolean }; complete?: string; select?: [number, number]; run?: () => void }
 
 const boxCmd = (id: string): Cmd => ({ name: id, aliases: BOX_PRESETS[id].aliases, icon: BOX_PRESETS[id].icon, desc: BOX_PRESETS[id].desc, box: id });
 
@@ -255,7 +256,7 @@ function build(root: HTMLElement): void {
 			icon: 'shield-alert',
 			title: def.monsters.map(x => `${x.count} ${x.name}`).join(', '),
 			detail: `Insert encounter block · ${rating.value.toFixed(1)} of ${rating.budget} budget${missing.length ? ` · not found: ${missing.join(', ')}` : ''}`,
-			badge: { text: `${rating.label} ${Math.round(rating.pct * 100)}%`, cls: `diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}` },
+			badge: ratingBadge(rating),
 			run: () => insertEncounter(def),
 		}];
 	}
@@ -286,9 +287,15 @@ function build(root: HTMLElement): void {
 			setIcon(el.createDiv({ cls: 'nimble-slash-icon', attr: { 'aria-hidden': 'true' } }), item.icon);
 			const text = el.createDiv({ cls: 'nimble-slash-text' });
 			text.createDiv({ cls: 'nimble-slash-title', text: item.title });
-			if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
+			const rated = item.badge?.inline ? item.badge : undefined;
+			if (rated) {
+				text.addClass('is-rated');
+				const line = text.createDiv({ cls: 'nimble-slash-rated' });
+				line.createSpan({ cls: `nimble-slash-badge ${rated.cls || ''}`, text: rated.text });
+				if (item.detail) line.createSpan({ cls: 'nimble-slash-detail', text: item.detail });
+			} else if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
 			if (item.badge?.color) el.createDiv({ cls: 'nimble-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
-			else if (item.badge) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
+			else if (item.badge && !rated) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
 			el.addEventListener('mousemove', () => { if (selected !== i) { selected = i; highlight(); } });
 			el.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the line
 			el.addEventListener('click', () => choose(i));
@@ -453,7 +460,7 @@ function build(root: HTMLElement): void {
 			setIcon(head.createSpan({ cls: 'encounter-block-icon' }), 'swords');
 			head.createSpan({ cls: 'encounter-block-name', text: def.name });
 			const rating = rateEncounter(groups(def), PARTY);
-			if (def.monsters.length) head.createSpan({ cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}`, text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
+			if (def.monsters.length) head.createSpan({ cls: `nimble-difficulty ${ratingCls(rating)}`, text: rating.label });
 			const listEl = card.createDiv({ cls: 'encounter-block-monsters' });
 			for (const m of def.monsters) {
 				const e = entries.find(x => x.name === m.name);
