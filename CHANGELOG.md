@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-01
+
 ### Changed
 
 - Pasting a **Watabou One Page Dungeon** link into Import… now says how to get the dungeon: **Download its JSON** opens its page, which saves the file for you to choose. Its **Export as → PNG...** picture, imported with the JSON, has the pins and grid exactly in place. See the [import guide](docs/import.md#maps).
