@@ -19,7 +19,7 @@ What changed lately is in the **[changelog](../CHANGELOG.md)**.
 | [The compendium](compendium.md) | Every monster, NPC, companion, spell, item, class feature, class and rule in one search, with typed filters and sorting |
 | [Bestiary and stat blocks](bestiary.md) | The 525 bundled monsters, references, writing your own stat blocks |
 | [The builder](builder.md) | Make monsters, spells and items on the books' numbers: quick or full, level first or stats first, from a template |
-| [Encounters](encounters.md) | Encounter blocks, difficulty, scaling monsters, the builder |
+| [Encounters](encounters.md) | Encounter blocks, difficulty, scaling monsters, the encounter builder for every game |
 | [GM maps](maps.md) | Maps with pins linked to your notes, tokens |
 | [Your own content](homebrew.md) | Make a class, subclass, feat, species, ancestry, background, boon or rule: New on a compendium tab, a few lines in a note, in the compendium as Homebrew |
 | [Content packs](content-packs.md) | Add homebrew and what the plugin can't ship (a class, a book's subclasses, a bestiary) as JSON files in your vault, for Nimble and 5e |

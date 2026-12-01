@@ -6,6 +6,23 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+A new encounter builder, step by step, in every game
+
+### Added
+
+- The encounter builder works in 5e: XP against your edition's budget, what each hero earns, warnings, suggestions from your monsters' kin, and Run into the 5e tracker. 5e encounter blocks get **Edit**, and `/builder` works in every game. See the [encounter builder guide](docs/encounters.md#the-encounter-builder).
+- **New encounter…** in the Campaign panel's **+** menu makes an encounter note in the campaign's Encounters folder. See the [encounter builder guide](docs/encounters.md#the-encounter-builder).
+- Add the campaign's NPCs with stats to a fight from the encounter builder. See the [encounter builder guide](docs/encounters.md#monsters).
+
+### Changed
+
+- The encounter builder is a wizard: Plan (the name, and the difficulty you want with what your party has to spend on it), Monsters (the compendium with its filters, full height), Tune (counts, weaker or tougher, edits that reach your difficulty, the stat block beside you), Notes (a full page with prompts and the block beside it) and Review (this note, a new note, straight to the tracker, or the clipboard). The difficulty and the fight stay in view on every step, and the eye on any monster opens its stat block beside you, where you can add it or change how many. See the [encounter builder guide](docs/encounters.md#the-encounter-builder).
+- An encounter block's notes keep their lines and bullets, and bold and `[[links]]` in them work. See the [encounters guide](docs/encounters.md#notes).
+
+### Fixed
+
+- On a phone, the builders' difficulty or level tag no longer sits under the close button.
+
 ## [2.2.0] - 2026-11-30
 
 Import from anywhere: Nimble Nexus, 5etools, Open5e, dungeon generators and pasted stat blocks, with 5e monsters converted to Nimble
