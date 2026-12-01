@@ -2739,6 +2739,9 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 		await app.vault.createBinary('Campaigns/Card/Assets/marta.png', bin.buffer);
 		await app.vault.create('Campaigns/Card/NPCs/Marta Hale.md', '---\nnimble: npc\nrole: Miller\'s widow\n---\n```nimble-npc\nlook: Soot on her apron\nwants: The mill back\nvoice:\nsecret: She sold the water rights\n```\n\nShe runs the mill.\n');
 	}, PNG);
+	// Active before its note is opened: opening it would make it active, which redraws the card mid-test.
+	await o.waitFor(() => o.eval((app, plugin) => plugin.campaigns.campaigns.some(c => c.folder === 'Campaigns/Card')), { what: 'the campaign indexed' });
+	await o.eval((app, plugin) => plugin.campaigns.setActive('Campaigns/Card'));
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'preview');
 	const cardEl = o.page.locator(`${R} .nimble-npc-card`);
 	await o.waitFor(async () => (await cardEl.count()) === 1, { what: 'the NPC card' });
@@ -2821,7 +2824,8 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lastLine(), ch: 0 }); });
 	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-npc-card img`).count()) === 1, { what: 'the card in Live Preview' });
-	await o.eval(async (app, plugin) => plugin.campaigns.setActive(null));
+	// Left behind, a lone campaign is made active again by the next change to any note, redrawing every open one mid-test.
+	await endCampaign(o, 'Card');
 });
 
 // ---------------------------------------------------------------------------
@@ -8507,6 +8511,45 @@ test('import: a Watabou dungeon chosen as a file becomes a map with a pin on eac
 	}
 });
 
+test('import: a Watabou link says how to get its file, and the file chosen next is read', async (o) => {
+	const M = '.modal.ev-import';
+	const dungeon = { title: 'The Linked Crypt', story: 'One room.', rects: [{ x: 0, y: 0, w: 4, h: 4 }], doors: [], notes: [{ text: 'An altar.', ref: '1', pos: { x: 2, y: 2 } }] };
+	const file = { name: 'linked.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dungeon)) };
+	const frame = () => o.page.locator(`${M} .ev-import-frame`).innerText().catch(() => '');
+	try {
+		await o.eval((app, plugin) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			window.__opened = []; window.__fetched = [];
+			window.__realOpen = window.open; window.open = (u) => { window.__opened.push(u); return null; };
+			window.__realFetch = plugin.importFetch; plugin.importFetch = async (u) => { window.__fetched.push(u); return { ok: false, error: 'no' }; };
+			app.commands.executeCommandById('nimble-gm:import-content');
+		});
+		await o.page.locator(M).waitFor();
+		await o.page.locator(`${M} textarea`).fill('https://watabou.github.io/one-page-dungeon/?seed=1341516613');
+		await o.page.locator(`${M} .ev-import-page`).waitFor();
+		assert.match(await frame(), /A Watabou One Page Dungeon link[\s\S]*nothing to fetch[\s\S]*Download its JSON/);
+		await o.page.locator(`${M} .ev-import-page`).click();
+		assert.deepEqual(await o.eval(() => window.__opened), ['https://watabou.github.io/one-page-dungeon/?seed=1341516613&export=json']);
+		// The file it saved, chosen while the link's card is up.
+		await o.page.locator(`${M} input.ev-import-file`).setInputFiles(file);
+		await o.waitFor(async () => /Watabou[\s\S]*A map/.test(await frame()), { what: 'the dungeon read after its link' });
+		assert.ok(await o.page.locator(`${M} .ev-import-main`).isEnabled(), 'Import can be chosen');
+		assert.deepEqual(await o.eval(() => window.__fetched), [], 'nothing fetched');
+		// A link it doesn't know: the same, a file chosen next is read.
+		await o.eval((app) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); app.commands.executeCommandById('nimble-gm:import-content'); });
+		await o.page.locator(`${M} textarea`).fill('https://example.com/dungeons/1234');
+		await o.waitFor(async () => /can't read links from example\.com[\s\S]*Choose files/.test(await frame()), { what: 'the unknown link' });
+		await o.page.locator(`${M} input.ev-import-file`).setInputFiles(file);
+		await o.waitFor(async () => /Watabou[\s\S]*A map/.test(await frame()), { what: 'the dungeon read after an unknown link' });
+	} finally {
+		await o.eval((app, plugin) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			if (window.__realOpen) window.open = window.__realOpen;
+			if (window.__realFetch) plugin.importFetch = window.__realFetch;
+		});
+	}
+});
+
 test('import: a Nimble stat block pasted as text, as the book prints it, becomes a monster note', async (o) => {
 	const C = 'Campaigns/Paste Vale';
 	const M = '.modal.ev-import';
@@ -8623,7 +8666,8 @@ test('import: Import… opens from the compendium\'s ⋯ menu and from /import',
 test('import: a dungeon\'s JSON chosen with its picture reads as one, and the map uses the picture', async (o) => {
 	const C = 'Campaigns/Pair Vale';
 	const M = '.modal.ev-import';
-	const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+	// As Watabou's Export as PNG: the rooms with a cell around them (11 × 6), 10px a cell.
+	const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAG4AAAA8AQAAAACvZrKqAAAAFElEQVR42mP4jwIYRrmj3FEufbkAJSVE5sZVTHEAAAAASUVORK5CYII=', 'base64');
 	const dungeon = { title: 'The Paired Crypt', story: 'Two rooms.', rects: [{ x: 0, y: 0, w: 4, h: 4 }, { x: 5, y: 0, w: 4, h: 4 }], doors: [], notes: [{ text: 'An altar.', ref: '1', pos: { x: 2, y: 2 } }] };
 	try {
 		await o.eval(async (app, plugin, C) => {
@@ -8642,12 +8686,11 @@ test('import: a dungeon\'s JSON chosen with its picture reads as one, and the ma
 		await o.page.locator(`${M} .ev-import-pair .ev-import-pair-link`).waitFor();
 		assert.equal(await o.page.locator(`${M} .ev-import-pair .ev-import-source`).count(), 2);
 		assert.match(await o.page.locator(`${M} .ev-import-pair`).innerText(), /its picture/);
-		await o.page.locator(`${M} .ev-import-look-toggle`).click();
-		assert.match(await o.page.locator(`${M} .ev-import-look`).innerText(), /Move pins/);
+		assert.equal(await o.page.locator(`${M} .ev-import-look-toggle`).count(), 0, 'the pins fit the picture: nothing to look at');
 		await importAndClose(o, M);
 		const map = `${C}/Maps/The Paired Crypt.md`;
 		await o.waitFor(() => exists(o, map), { what: 'the map note' });
-		assert.match(await read(o, map), /image: \[\[paired-crypt\.png\]\]\npins:\n- /);
+		assert.match(await read(o, map), /image: \[\[paired-crypt\.png\]\]\ngrid: 11x6\npins:\n- 27\.3, 50 /);
 		assert.ok(await exists(o, 'paired-crypt.png'), 'the picture in the vault');
 	} finally {
 		await o.eval(async (app, plugin, C) => {

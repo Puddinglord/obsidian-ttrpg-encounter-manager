@@ -11,7 +11,7 @@
 // Pure: no Obsidian imports.
 
 import { emptyBundle, BundleFile, BundleMap, BundlePin, ImportBundle } from './bundle';
-import { baseName, extOf, IMAGE_EXTS, ImportFile, ImportInput, Importer, imagesOf, inputJson } from './importer';
+import { baseName, extOf, IMAGE_EXTS, ImportFile, ImportInput, Importer, ImportPage, imagesOf, inputJson } from './importer';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -30,6 +30,22 @@ export function pictureFor(input: ImportInput, jsonName?: string): ImportFile | 
 	if (!pics.length) return undefined;
 	const base = jsonName ? baseName(jsonName).toLowerCase() : '';
 	return pics.find(p => baseName(p.name).toLowerCase() === base) ?? (pics.length === 1 ? pics[0] : undefined);
+}
+
+/** A picture's size, read from its bytes; undefined when it isn't a PNG or an SVG that says. */
+export function pictureSize(b: Uint8Array): { w: number; h: number } | undefined {
+	if (b[0] === 0x89 && b[1] === 0x50) {
+		if (b.length < 24) return undefined;
+		const at = (i: number) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+		const w = at(16), h = at(20);
+		return w && h ? { w, h } : undefined;
+	}
+	const tag = /<svg\b[^>]*>/i.exec(new TextDecoder().decode(b.subarray(0, 4096)))?.[0];
+	if (!tag) return undefined;
+	const box = /\bviewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(tag);
+	const side = (k: string) => Number(new RegExp(`\\s${k}\\s*=\\s*["']([\\d.]+)(?:px)?["']`, 'i').exec(tag)?.[1]);
+	const w = box ? Number(box[1]) : side('width'), h = box ? Number(box[2]) : side('height');
+	return w > 0 && h > 0 ? { w, h } : undefined;
 }
 
 const enc = new TextEncoder();
@@ -147,29 +163,51 @@ const isWatabou = (j: unknown): j is Obj => isObj(j) && Array.isArray(j.rects) &
 export function watabouBundle(j: Obj, input: ImportInput, file = 'dungeon.json'): { bundle: ImportBundle; notes: string[] } {
 	const rects = objs(j.rects).map(r => ({ x: num(r.x) ?? 0, y: num(r.y) ?? 0, w: num(r.w) ?? 1, h: num(r.h) ?? 1 }));
 	if (!rects.length) return { bundle: emptyBundle(), notes: ['The dungeon has no rooms.'] };
-	// Watabou's grid can go negative: frame the rooms with a cell to spare.
-	const minX = Math.min(...rects.map(r => r.x)) - 1, minY = Math.min(...rects.map(r => r.y)) - 1;
-	const maxX = Math.max(...rects.map(r => r.x + r.w)) + 1, maxY = Math.max(...rects.map(r => r.y + r.h)) + 1;
+	// Watabou's grid can go negative: frame the rooms with a cell to spare, as its own Export as PNG does. A door is a
+	// 1×1 rect too, and one on the outer wall (the way in) sits in that spare cell.
+	const doorAt = new Set(objs(j.doors).map(d => `${num(d.x)},${num(d.y)}`));
+	const onlyRooms = rects.filter(r => !(r.w === 1 && r.h === 1 && doorAt.has(`${r.x},${r.y}`)));
+	const rooms = onlyRooms.length ? onlyRooms : rects;
+	const minX = Math.min(...rooms.map(r => r.x)) - 1, minY = Math.min(...rooms.map(r => r.y)) - 1;
+	const maxX = Math.max(...rooms.map(r => r.x + r.w)) + 1, maxY = Math.max(...rooms.map(r => r.y + r.h)) + 1;
 	const W = maxX - minX, H = maxY - minY;
-	const picture = pictureFor(input, file);
+	const given = pictureFor(input, file);
+	// Export as PNG is the rooms' own frame, so the pins fit it exactly. Save as PNG and SVG are the whole page: its
+	// title, and the map turned to fit, by an angle the JSON doesn't say. Other pictures can't be told.
+	const size = given?.data && pictureSize(given.data);
+	const fits = size && Math.abs(size.w * H - size.h * W) <= Math.max(W, H);
+	const picture = size && !fits ? undefined : given;
 	const pins: BundlePin[] = objs(j.notes).map((n, i) => {
 		const pos = isObj(n.pos) ? n.pos : {};
-		return { x: pct((num(pos.x) ?? 0) - minX, W), y: pct((num(pos.y) ?? 0) - minY, H), label: str(n.ref) ?? String(i + 1), ...(str(n.text) ? { text: str(n.text) } : {}), kind: 'area' };
-	});
+		return { x: pct((num(pos.x) ?? 0) - minX, W), y: pct((num(pos.y) ?? 0) - minY, H), label: str(n.ref) ?? String(i + 1), ...(str(n.text) ? { text: str(n.text) } : {}), kind: 'area' as const };
+	}).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 	const title = str(j.title) ?? titleFromFile(file);
 	const notes: string[] = [];
-	if (picture) notes.push('The pins are placed on the dungeon\'s own layout. If Watabou framed your picture differently, use Move pins on the map to nudge them.');
+	if (given && !picture) notes.push(`${given.name.replace(/^.*[\\/]/, '')} is Watabou's whole page, with the map turned, so pins can't be placed on it. The map is drawn from the rooms instead. For Watabou's own art, right-click the dungeon, choose Export as, then PNG..., and import that with the JSON.`);
+	else if (picture && !fits) notes.push('The pins are placed on the dungeon\'s own layout. If Watabou framed your picture differently, use Move pins on the map to nudge them.');
 	const doors = objs(j.doors).map(d => `<rect x="${((num(d.x) ?? 0) - minX + 0.3) * 24}" y="${((num(d.y) ?? 0) - minY + 0.3) * 24}" width="10" height="10" fill="#8a5a2b"/>`).join('');
 	return mapBundle({
 		name: title, source: 'Watabou', picture, drawnName: `${title.replace(/[^\w -]+/g, '').trim() || 'dungeon'}.svg`,
 		drawn: picture ? undefined : svgMap(W, H, rects.map(r => ({ x: r.x - minX, y: r.y - minY, w: r.w, h: r.h })), doors),
-		grid: picture ? undefined : `${W}x${H}`, pins, body: str(j.story), notes,
+		grid: picture && !fits ? undefined : `${W}x${H}`, pins, body: str(j.story), notes,
 	});
+}
+
+/** A dungeon's page, opened so it saves its JSON (`export=json`). A link that names no dungeon opens a random one, which doesn't. */
+function watabouPage(link: string): ReturnType<ImportPage['open']> {
+	const q = new URL(link).searchParams;
+	const named = (Number(q.get('seed')) || 0) !== 0 || !!q.get('tags');
+	const page = 'https://watabou.github.io/one-page-dungeon/';
+	if (!named) return { url: page, action: 'Open One Page Dungeon', text: 'The link doesn\'t say which dungeon. Open it, right-click the one you want, choose Export as, then JSON, and choose that file here.' };
+	// Its query as it was written (the page reads tags and names its own way), asking for the JSON.
+	const kept = new URL(link).search.slice(1).split('&').filter(p => p && !/^export(=|$)/i.test(p));
+	return { url: `${page}?${[...kept, 'export=json'].join('&')}`, action: 'Download its JSON', text: 'The dungeon is made in your browser, so there\'s nothing to fetch. Download its JSON from the page, then choose that file here.' };
 }
 
 export const watabouImporter: Importer = {
 	id: 'watabou-dungeon',
 	label: 'Watabou One Page Dungeon',
+	pages: [{ match: /^https?:\/\/watabou\.github\.io\/(one-page-dungeon(\/|[?#]|$)|dungeon\.html)/i, open: watabouPage }],
 	detect: (input) => (isWatabou(inputJson(input)) ? 0.9 : 0),
 	read: (input) => {
 		const j = inputJson(input);

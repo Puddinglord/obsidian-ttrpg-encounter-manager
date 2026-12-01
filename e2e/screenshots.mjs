@@ -1178,6 +1178,18 @@ const features = {
 		},
 		show: () => ['.modal.ev-import'],
 	},
+	// Import… with a Watabou link pasted: nothing to fetch, so it opens the page that saves the file.
+	'guide-import-link': {
+		viewport: [1100, 620], bg: 'var(--background-secondary)',
+		setup: async () => {
+			await layout();
+			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
+			await page.locator('.modal.ev-import textarea').fill('https://watabou.github.io/one-page-dungeon/?seed=1341516613');
+			await page.locator('.modal.ev-import .ev-import-page').waitFor();
+			await page.waitForTimeout(500);
+		},
+		show: () => ['.modal.ev-import .ev-import-card'],
+	},
 	// Import…'s map preview: a Watabou dungeon drawn from its rooms, a pin on each note.
 	'guide-import-map': {
 		viewport: [1300, 900], bg: 'var(--background-secondary)',

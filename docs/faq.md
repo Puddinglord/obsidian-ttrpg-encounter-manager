@@ -36,6 +36,9 @@ They switch off by themselves without WebGL, or when your system asks for reduce
 **Can I import monsters from another site or tool?**
 Yes, from many: Nimble Nexus, 5etools, Open5e, Watabou, donjon, D&D Beyond, Fantasy Statblocks, or a stat block copied out of a PDF. See [Importing](import.md). For a tool it doesn't know, write a [mapping file](mapping-files.md).
 
+**Can I import a Watabou dungeon from its link?**
+The dungeon is made in your browser, so its link holds nothing to fetch. Paste the link into Import… and choose **Download its JSON**, then choose the file it saves. See [Maps](import.md#maps).
+
 **Can I use 5e monsters in my Nimble game?**
 Yes. Import them into a Nimble campaign and they're converted on the GM Guide's numbers. See [Convert 5e monsters to Nimble](import.md#convert-5e-monsters-to-nimble).
 

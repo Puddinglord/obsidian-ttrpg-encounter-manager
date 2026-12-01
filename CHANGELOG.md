@@ -23,6 +23,17 @@ A new encounter builder, step by step, in every game
 
 - On a phone, the builders' difficulty or level tag no longer sits under the close button.
 
+## [2.2.1] - 2026-12-01
+
+### Changed
+
+- Pasting a **Watabou One Page Dungeon** link into Import… now says how to get the dungeon: **Download its JSON** opens its page, which saves the file for you to choose. Its **Export as → PNG...** picture, imported with the JSON, has the pins and grid exactly in place. See the [import guide](docs/import.md#maps).
+
+### Fixed
+
+- After pasting a link Import… can't read, choosing or dropping a file did nothing. The file is now read.
+- A Watabou dungeon imported with its **Save as PNG** or SVG page had its pins in the wrong rooms, because the map on that page is turned. The map is now drawn from the rooms instead, and Import… says which export fits. The rooms in its key are in number order.
+
 ## [2.2.0] - 2026-11-30
 
 Import from anywhere: Nimble Nexus, 5etools, Open5e, dungeon generators and pasted stat blocks, with 5e monsters converted to Nimble
