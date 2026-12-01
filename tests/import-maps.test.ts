@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkBundle } from '../src/core/import/bundle';
-import { detectImporters } from '../src/core/import/importer';
-import { donjonImporter, imageImporter, mapImporters, uvttImporter, watabouImporter } from '../src/core/import/maps';
+import { detectImporters, pageImporter } from '../src/core/import/importer';
+import { donjonImporter, imageImporter, mapImporters, pictureSize, uvttImporter, watabouImporter } from '../src/core/import/maps';
 import type { BundleMap } from '../src/core/import/bundle';
 
 const games = { resolve: () => undefined };
@@ -64,11 +64,60 @@ describe('maps from other tools', () => {
 		expect(checkBundle(read.bundle, games).records[0].errors).toEqual([]);
 	});
 
-	it('Watabou with its picture uses the picture, and says pins may need a nudge', async () => {
+	it('Watabou with a picture whose size can\'t be told uses it, and says pins may need a nudge', async () => {
 		const { read, map } = await mapOf(watabouImporter, { files: [{ name: 'crypt.json', text: JSON.stringify(watabou) }, { name: 'crypt.png', data: PNG }] });
 		expect(map.image).toEqual({ file: 'crypt.png' });
 		expect(map.grid).toBeUndefined();
 		expect('notes' in read && read.notes?.[0]).toMatch(/Move pins/);
+	});
+
+	/** A PNG's first bytes, saying this size. */
+	const png = (w: number, h: number) => { const b = new Uint8Array(33); b.set(PNG); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
+
+	it('Watabou with its Export as PNG: the picture is the rooms\' own frame, so the pins and grid fit it', async () => {
+		const { read, map } = await mapOf(watabouImporter, { files: [{ name: 'crypt.json', text: JSON.stringify(watabou) }, { name: 'crypt.png', data: png(8 * 70, 16 * 70) }] });
+		expect(map.image).toEqual({ file: 'crypt.png' });
+		expect(map.grid).toBe('8x16');
+		expect(map.pins![0]).toMatchObject({ x: 50, y: 18.8, label: '1' });
+		expect('notes' in read && read.notes).toEqual([]);
+	});
+
+	it('Watabou with its whole page (Save as PNG, SVG): the map is turned there, so it\'s drawn from the rooms and says so', async () => {
+		const svg = new TextEncoder().encode('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900">');
+		for (const pic of [{ name: 'crypt.png', data: png(4884, 3434) }, { name: 'crypt.svg', data: svg }]) {
+			const { read, map } = await mapOf(watabouImporter, { files: [{ name: 'crypt.json', text: JSON.stringify(watabou) }, pic] });
+			expect(map.image).toEqual({ file: 'The Sunken Crypt.svg' });
+			expect(map.grid).toBe('8x16');
+			expect('notes' in read && read.notes?.[0]).toMatch(new RegExp(`^${pic.name} is Watabou's whole page.*Export as, then PNG`));
+		}
+	});
+
+	it('Watabou: a door on the outer wall doesn\'t widen the frame, as in its own export, and the key is in number order', async () => {
+		const j = { ...watabou, rects: [...watabou.rects, { x: 3, y: 10, w: 1, h: 1 }], doors: [{ x: 3, y: 10, dir: { x: -1, y: 0 }, type: 3 }], notes: [...watabou.notes].reverse() };
+		const { map } = await mapOf(watabouImporter, { files: [{ name: 'crypt.json', text: JSON.stringify(j) }] });
+		expect(map.grid).toBe('8x16');
+		expect(map.pins!.map(p => p.label)).toEqual(['1', '2']);
+	});
+
+	it('a Watabou link opens the page that saves its JSON', () => {
+		const page = (url: string) => pageImporter(url, mapImporters())?.page;
+		expect(page('https://watabou.github.io/one-page-dungeon/?seed=1341516613')).toMatchObject({ url: 'https://watabou.github.io/one-page-dungeon/?seed=1341516613&export=json', action: 'Download its JSON' });
+		expect(page('https://watabou.github.io/one-page-dungeon/?tags=small,tomb')?.url).toBe('https://watabou.github.io/one-page-dungeon/?tags=small,tomb&export=json');
+		expect(page('https://watabou.github.io/one-page-dungeon/?seed=5&name=The%20Old%20Crypt')?.url).toBe('https://watabou.github.io/one-page-dungeon/?seed=5&name=The%20Old%20Crypt&export=json');
+		expect(page('https://watabou.github.io/one-page-dungeon?seed=5&export=png')?.url).toBe('https://watabou.github.io/one-page-dungeon/?seed=5&export=json');
+		// No dungeon named: its page makes a new one each time.
+		expect(page('https://watabou.github.io/one-page-dungeon/')).toMatchObject({ url: 'https://watabou.github.io/one-page-dungeon/', action: 'Open One Page Dungeon' });
+		expect(page('https://watabou.github.io/dungeon.html')?.action).toBe('Open One Page Dungeon');
+		expect(page('https://watabou.github.io/city-generator/?seed=5')).toBeUndefined();
+		expect(page('https://example.com/?u=https://watabou.github.io/one-page-dungeon/')).toBeUndefined();
+	});
+
+	it('a picture\'s size, from its bytes', () => {
+		expect(pictureSize(png(1610, 3150))).toEqual({ w: 1610, h: 3150 });
+		expect(pictureSize(PNG)).toBeUndefined();
+		expect(pictureSize(new TextEncoder().encode('<svg viewBox="0 0 24 48" stroke-width="3">'))).toEqual({ w: 24, h: 48 });
+		expect(pictureSize(new TextEncoder().encode('<svg stroke-width="3">'))).toBeUndefined();
+		expect(pictureSize(Uint8Array.from([0xff, 0xd8, 0xff]))).toBeUndefined();
 	});
 
 	it('donjon: a pin in the middle of each room, with what it holds', async () => {

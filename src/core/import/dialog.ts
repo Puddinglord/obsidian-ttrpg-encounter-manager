@@ -18,7 +18,7 @@ import type { Campaign } from '../campaign-model';
 import { BundleEntry, bundleSummary, CheckedBundle, checkBundle, CheckedRecord, ImportBundle } from './bundle';
 import { convertBundle, Converted } from './convert';
 import { blockFields, changedFields, recordFact } from './facts';
-import { detectImporters, extOf, Importer, ImportRead, linkImporter } from './importer';
+import { detectImporters, extOf, Importer, ImportPage, ImportRead, linkImporter, pageImporter } from './importer';
 import { markRepeats, planRecords, recordKey, PlanItem, PlanStatus } from './plan';
 import { blockFor, drawChanges, drawCode, drawPreview, jsonErrorLine, PreviewContext } from './preview';
 import { httpsLink } from './quiet';
@@ -66,7 +66,7 @@ interface Read {
 /** A row of the list: a plan item and the read it came from. */
 interface Row { item: PlanItem; read: Read }
 
-interface PendingLink { url: string; /** The site the link is on. */ host: string; /** The site that's asked for its data (open5e.com's is api.open5e.com). */ dataHost?: string; importer?: Importer; dataUrl?: string; state: 'ready' | 'fetching' | 'failed'; error?: string }
+interface PendingLink { url: string; /** The site the link is on. */ host: string; /** The site that's asked for its data (open5e.com's is api.open5e.com). */ dataHost?: string; importer?: Importer; dataUrl?: string; /** For a page that makes its file in the browser: where to get it. */ page?: ReturnType<ImportPage['open']>; state: 'ready' | 'fetching' | 'failed'; error?: string }
 
 type Tab = 'preview' | 'changes' | 'original' | 'source';
 
@@ -222,6 +222,8 @@ export class ImportDialog extends Modal {
 				this.sources.push({ id: sourceId(), kind: 'file', name, size: f.size });
 			}
 		}
+		// A link that was waiting gives way to the file: its card said to choose one.
+		if (this.link && list.length) { this.link = null; this.pasteText = ''; }
 		this.done = null;
 		this.step = 'review';
 		void this.readAll();
@@ -237,7 +239,8 @@ export class ImportDialog extends Modal {
 		if (/^https?:\/\/\S+$/i.test(t)) {
 			const host = hostOf(t);
 			const hit = linkImporter(t, allImporters(this.plugin));
-			this.link = { url: t, host, state: 'ready', ...(hit ? { importer: hit.importer, dataUrl: hit.dataUrl, dataHost: hostOf(hit.dataUrl) } : {}) };
+			const page = hit ? null : pageImporter(t, allImporters(this.plugin));
+			this.link = { url: t, host, state: 'ready', ...(hit ? { importer: hit.importer, dataUrl: hit.dataUrl, dataHost: hostOf(hit.dataUrl) } : page ? { importer: page.importer, page: page.page } : {}) };
 		} else if (t) {
 			const lines = text.split('\n').length;
 			this.sources.push({ id: sourceId(), kind: 'text', name: `Pasted text · ${lines} line${lines === 1 ? '' : 's'}`, text, size: text.length });
@@ -643,7 +646,17 @@ export class ImportDialog extends Modal {
 			return;
 		}
 		if (!l.dataUrl) {
-			back(this.card(wrap, 'globe-simple', `Ember Vault can't read links from ${l.host}`, { url: l.url, text: 'Download the export there, then choose the file.', bad: true }));
+			const page = l.page;
+			const actions = page
+				? this.card(wrap, 'globe-simple', `A ${l.importer?.label} link`, { url: l.url, text: page.text })
+				: this.card(wrap, 'globe-simple', `Ember Vault can't read links from ${l.host}`, { url: l.url, text: 'Download the export there, then choose the file.', bad: true });
+			if (page) {
+				const open = pill(actions, { tag: 'button', cls: 'ev-import-fetch ev-import-page', icon: evIcon('arrow-square-out'), text: page.action });
+				open.addEventListener('click', () => { window.open(page.url, '_blank'); });
+			}
+			const choose = pill(actions, { tag: 'button', cls: 'ev-import-btn', icon: evIcon('folder-simple'), text: 'Choose files' });
+			choose.addEventListener('click', () => this.chooseFiles());
+			back(actions);
 			return;
 		}
 		if (l.state === 'fetching') {
