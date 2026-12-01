@@ -186,6 +186,18 @@ try {
 		await page.waitForTimeout(300);
 		await shoot(`nimble-add-several${t}`, page.locator('.modal.nimble-count-modal'));
 
+		// Add monster: the fight's rating under the list.
+		await clean();
+		await o.eval((app, plugin) => {
+			const nb = plugin.runtime('nimble');
+			nb.encounters.add(nb.index.get('Quicksilver Hound').monster, undefined, 3);
+			app.commands.executeCommandById('nimble-gm:add-monster');
+		});
+		await page.waitForSelector('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]');
+		await page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-input').fill('2 quicksilver');
+		await page.waitForTimeout(500);
+		await shoot(`nimble-add-monster${t}`, page.locator('.modal.nimble-cmpx-modal'));
+
 		// The roll dialog and its result, from Brakka's sheet.
 		await clean();
 		await open(`${NQ}/Party/Brakka.md`);

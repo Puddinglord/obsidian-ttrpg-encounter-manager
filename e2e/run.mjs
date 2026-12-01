@@ -1209,8 +1209,24 @@ test('add monster dialog: "3 goblin minion" makes one minion group', async (o) =
 	await o.page.keyboard.press('ControlOrMeta+a');
 	await o.page.keyboard.type('2 goblin');
 	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected' });
+	// The line over the list: the fight as it stands, and with what's selected in it.
+	const status = (row) => o.page.locator(`${M} .nimble-cmpx-status .${row}`).innerText();
+	await o.waitFor(async () => /with 2 × Goblin: no level, not counted/.test(await status('is-then')), { what: 'the line to say a monster with no level is not counted' });
+	await o.page.locator(`${M} .nimble-cmpx-input`).fill('2 young dragon');
+	await o.waitFor(async () => /with 2 × Young Dragon$/.test(await status('is-then')), { what: 'the line to follow the selection' });
+	const spent = async (row) => Number(/^([\d.]+) of 4 monster levels$/.exec(await o.page.locator(`${M} .nimble-cmpx-status .${row} .nimble-difficulty`).getAttribute('aria-label'))[1]);
+	assert.ok(await spent('is-then') > await spent('is-now'), 'two dragons make it harder');
+	assert.match(await status('is-now'), /3 monsters/);
+	// Each row says how hard it is on its own, that many of it; one with no level says nothing.
+	assert.match(await o.page.locator(`${selected} .ev-rate`).textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
+	assert.match(await o.page.locator(`${selected} .ev-rate`).getAttribute('aria-label'), /^2 × Young Dragon for 4 level-1 heroes.* · [\d.]+ of 4 monster levels$/);
+	await o.page.locator(`${M} .nimble-cmpx-input`).fill('2 goblin');
+	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected again' });
+	assert.equal(await o.page.locator(`${selected} .ev-rate`).count(), 0, 'no rating without a level');
 	await o.page.keyboard.press('ControlOrMeta+Enter');
 	await o.waitFor(async () => (await creatures(o)).filter(c => /^Goblin-\d+$/.test(c.label)).length === 2, { what: 'two goblins' });
+	await o.waitFor(async () => /5 monsters/.test(await status('is-now')), { what: 'the line to follow the fight' });
+	assert.ok(await o.page.locator('.notice', { hasText: /The fight is now (Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/ }).count(), 'the notice says how hard it is now');
 	assert.equal(await o.page.locator(M).count(), 1, 'still open after Cmd/Ctrl+Enter');
 
 	// Row buttons: + adds one (Shift: two), and the dialog stays open; the row says how many are in the fight.
@@ -1751,7 +1767,7 @@ test('slash commands: /encounter, /monster, /add, /roll', async (o) => {
 	await o.page.keyboard.press('Enter');
 	await type('3 goblin minion, krogg');
 	await o.waitFor(async () => /Krogg/.test(await menu.first().textContent()), { what: 'encounter suggestion' });
-	assert.match(await menu.first().locator('.nimble-slash-badge').textContent(), /%/);
+	assert.match(await menu.first().locator('.nimble-slash-badge').textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
 	await o.page.keyboard.press('Enter');
 	await type('Boss: /monster krogg');
 	await o.page.keyboard.press('Enter');
@@ -1767,6 +1783,66 @@ test('slash commands: /encounter, /monster, /add, /roll', async (o) => {
 	assert.match(text, /🎲 2d6\+3 → \*\*\d+\*\*/);
 	assert.doesNotMatch(text, /\/add/);
 	assert.deepEqual((await creatures(o)).map(c => c.label), ['Bandit-1', 'Bandit-2']);
+});
+
+test('Omnisearch: a monster says how hard it is for the party on its own, and "3 …" how hard the fight gets', async (o) => {
+	await resetEncounter(o);
+	const box = o.page.locator('.nimble-omnisearch .prompt-input');
+	const row = o.page.locator('.nimble-omnisearch .nimble-spot-row', { hasText: 'Young Dragon' }).first();
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
+	await box.waitFor();
+	await box.fill('young dragon');
+	await row.locator('.ev-rate').waitFor({ timeout: 4000 });
+	const levels = async (sel) => Number(/([\d.]+) of [\d.]+ monster levels$/.exec(await row.locator(sel).getAttribute('aria-label'))[1]);
+	const alone = await levels('.ev-rate');
+	assert.match(await row.locator('.ev-rate').textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
+	assert.match(await row.locator('.ev-rate').getAttribute('aria-label'), /^1 × Young Dragon for /);
+	assert.equal(await row.locator('.nimble-difficulty').count(), 0, 'the dark tag is the fight\'s');
+	await box.fill('3 young dragon');
+	await row.locator('.nimble-difficulty').waitFor({ timeout: 4000 });
+	assert.equal(await levels('.nimble-difficulty'), alone * 3, 'three are three times one');
+	assert.equal(await row.locator('.ev-rate').count(), 0);
+	await o.page.keyboard.press('Escape');
+});
+
+test('slash: long names keep their whole text beside a rating, and the menu stays in the window', async (o) => {
+	const size = o.page.viewportSize() ?? await o.page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+	try {
+		for (const width of [size.width, 400]) {
+			await o.page.setViewportSize({ width, height: size.height });
+			for (const [typed, names] of [
+				['/add 12 alaric', ['Add 12 × Alaric Draegoth, the Crimson Count', 'Add 12 × Alaric Draegoth, the Crimson Count (GM Guide)']],
+				['/encounter 2 alaric draegoth, 4 florindris, 12 heytet', ['2 Alaric Draegoth, the Crimson Count, 4 Florindris, Bane of the Forest, 12 Heytet-Seqat, Scorpion Queen']],
+			]) {
+				await o.eval(async (app) => {
+					const f = app.vault.getAbstractFileByPath('Slash Long.md');
+					if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create('Slash Long.md', '# Prep\n\n');
+				});
+				await o.openFile('Slash Long.md', 'source');
+				await o.page.waitForTimeout(250);
+				await o.eval((app) => { app.workspace.leftSplit.collapse(); app.workspace.rightSplit.collapse(); const ed = app.workspace.activeEditor.editor; ed.setValue('# Prep\n\n'); ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
+				await o.page.keyboard.type(typed, { delay: 12 });
+				// Measured in one go, and again if the menu redrew meanwhile.
+				const measure = () => o.page.evaluate(() => [...document.querySelectorAll('.suggestion-container .nimble-slash-item')].filter(e => e.querySelector('.nimble-slash-badge')).map((e) => {
+					const t = e.querySelector('.nimble-slash-title');
+					const badge = e.querySelector('.nimble-slash-badge').getBoundingClientRect();
+					const box = e.closest('.suggestion-container').getBoundingClientRect();
+					return { name: t.textContent, cut: t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1, badgeIn: badge.left >= box.left && badge.right <= box.right, inWindow: box.left >= 0 && box.right <= window.innerWidth };
+				}));
+				let rows = [];
+				await o.waitFor(async () => { rows = await measure(); return names.every(n => rows.some(r => r.name === n && r.inWindow)); }, { what: `${typed} at ${width}px, in the window` });
+				for (const name of names) assert.deepEqual(rows.find(r => r.name === name), { name, cut: false, badgeIn: true, inWindow: true }, `${typed} at ${width}px`);
+				await o.page.keyboard.press('Escape');
+			}
+		}
+	} finally {
+		await o.page.setViewportSize(size);
+		await o.eval(async (app) => {
+			const f = app.vault.getAbstractFileByPath('Slash Long.md');
+			if (f) await app.vault.delete(f);
+			app.workspace.rightSplit.expand();
+		});
+	}
 });
 
 test('slash: /quest links a quest from this campaign, finished ones last; /hook is the quest box', async (o) => {
@@ -2020,7 +2096,7 @@ test('encounter block: steppers, balance suggestions, party from the block and /
 	await o.openFile('Balance.md');
 	const block = o.page.locator(`${R} .nimble-encounter-block`);
 	const read = () => o.eval((app) => app.vault.adapter.read('Balance.md'));
-	assert.match(await block.locator('.nimble-difficulty').textContent(), /Very Deadly · 144%/);
+	assert.match(await block.locator('.nimble-difficulty').textContent(), /^Very Deadly$/);
 
 	// Count and name share one vertical centre.
 	const centres = await o.page.evaluate((R) => [...document.querySelectorAll(`${R} .encounter-chip`)].map(ch => {
@@ -2113,7 +2189,7 @@ test('nimble-encounter block: difficulty chip, Run loads it with the party', asy
 	await block.waitFor({ timeout: 5000 });
 	assert.equal(await block.locator('.encounter-block-name').textContent(), 'Throne room');
 	// Two level-2 heroes: budget 4. Krogg is worth 2×2, four minions 4×1 → 200%.
-	assert.equal(await block.locator('.nimble-difficulty').textContent(), 'Very Deadly · 200%');
+	assert.equal(await block.locator('.nimble-difficulty').textContent(), 'Very Deadly');
 	assert.ok(await block.locator('.nimble-difficulty.diff-very-deadly').count());
 	assert.deepEqual(await block.locator('.encounter-chip').evaluateAll(els => els.map(e => `${e.querySelector('.encounter-count-n').textContent} ${e.querySelector('.nimble-inline-found .nimble-inline-name')?.textContent}`)),
 		['1× Krogg, Goblin King', '4× Goblin Minion']);
@@ -5994,6 +6070,13 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 		await measurePills(o, bad, 'Add several', '.modal.nimble-count-modal');
 		await o.page.keyboard.press('Escape');
 
+		// Add monster: the line over the list.
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:add-monster'));
+		await o.page.locator('.modal.nimble-cmpx-modal .is-then .nimble-difficulty').waitFor({ timeout: 4000 });
+		await measurePills(o, bad, 'Add monster', '.modal.nimble-cmpx-modal .nimble-cmpx-status');
+		await o.page.keyboard.press('Escape');
+		await o.page.locator('.modal.nimble-cmpx-modal').waitFor({ state: 'detached', timeout: 3000 });
+
 		// The encounter builder with two monsters in it, and its balance suggestions.
 		const B = '.modal.nimble-entity-builder[data-kind="encounter"]';
 		const measureBuilder = async (what) => {
@@ -6250,7 +6333,7 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 		const block = o.page.locator(`${R} .dnd5e-encounter`);
 		await o.waitFor(async () => (await block.count()) === 1, { what: '5e encounter block' });
 		// Four level-3 heroes: Low 600, Moderate 900, High 1,600. 4 × 50 + 450 = 650 XP.
-		await o.waitFor(async () => /Low · 41%/i.test(await block.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Low rating' });
+		await o.waitFor(async () => /^Moderate$/i.test(await block.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Moderate: past the Low budget' });
 		assert.match((await block.locator('.nimble-difficulty').getAttribute('title')) ?? (await block.locator('.nimble-difficulty').getAttribute('aria-label')), /650 XP[\s\S]*Low: 600 XP[\s\S]*High: 1,600 XP[\s\S]*2024 rules/);
 		assert.deepEqual(await block.locator('.dnd5e-encounter-xp').allInnerTexts(), ['200 XP', '450 XP']);
 
@@ -6848,7 +6931,12 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 		await step('Monsters');
 		await p.locator(`${B} .nimble-cmpx-input`).fill('goblin boss');
 		await p.waitForTimeout(300);
+		// What adding it makes of the encounter being built (100 XP there, 300 with it: half of Low's 600), and it follows.
+		const makes = p.locator(`${B} .nimble-cmpx-row.is-card`).first().locator('.xb-makes');
+		assert.equal(await makes.innerText(), 'Makes it Low');
+		assert.match(await makes.getAttribute('aria-label') ?? await makes.getAttribute('title'), /^The encounter with 1 × Goblin Boss added: 300 XP/);
 		await p.locator(`${B} .nimble-cmpx-row.is-card`).first().click();
+		await o.waitFor(async () => (await makes.innerText()) === 'Stays Low', { what: 'the row to follow the encounter' });
 		await p.locator(`${B} .nimble-cmpx-row.is-card`).first().locator('.nimble-cmpx-row-btn').click();
 		await p.locator(`${B} .xb-peek .dnd5e-statblock`).waitFor();
 		await p.locator(`${B} .xb-peek-back`).click();
@@ -6925,10 +7013,10 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		for (const c of ['/legendary', '/minion', '/companion']) assert.ok(!all.includes(c), `${c} is Nimble's`);
 		await o.page.keyboard.press('Backspace');
 
-		// /encounter: four level-3 heroes, 4 Goblin Warriors + an Ogre = 650 XP, Low.
+		// /encounter: four level-3 heroes, 4 Goblin Warriors + an Ogre = 650 XP, past Low: Moderate.
 		await type('/enc 4 goblin warrior, ogre');
 		await o.waitFor(async () => /Ogre/.test(await menu.first().textContent()), { what: 'encounter suggestion' });
-		assert.match(await menu.first().locator('.nimble-slash-badge').innerText(), /Low 41%/i);
+		assert.match(await menu.first().locator('.nimble-slash-badge').innerText(), /^Moderate$/i);
 		assert.match(await menu.first().locator('.nimble-slash-detail').innerText(), /650 XP/);
 		await o.page.keyboard.press('Enter');
 		await type('Boss: /monster ogre');
