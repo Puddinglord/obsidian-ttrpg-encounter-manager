@@ -68,6 +68,8 @@ export interface Importer {
 	read(input: ImportInput, ctx: ImportContext): ImportRead | Promise<ImportRead>;
 	/** Links it can fetch when one is pasted: which, and the address of their data. */
 	links?: readonly ImportLink[];
+	/** Links it can't fetch, because the page makes its file in the browser: where to get it. */
+	pages?: readonly ImportPage[];
 	/** A word on how to get the file, shown when the format is picked by hand (D&D Beyond's link helper). */
 	hint?(el: HTMLElement): void;
 }
@@ -76,6 +78,13 @@ export interface ImportLink {
 	match: { test(url: string): boolean };
 	/** The address that returns the data, for a matching link. */
 	dataUrl(url: string): string;
+}
+
+/** A page that makes its file in the browser (a generator): nothing to fetch, so the user opens it, saves the file and chooses it. */
+export interface ImportPage {
+	match: { test(url: string): boolean };
+	/** The address to open, the button that opens it, and what to do there, for a matching link. */
+	open(url: string): { url: string; action: string; text: string };
 }
 
 /** Importers that think the input is theirs, surest first. Ties keep the order given (games' own before core's). */
@@ -95,6 +104,16 @@ export function linkImporter(url: string, importers: readonly Importer[]): { imp
 	if (!/^https:\/\//i.test(u)) return null;
 	for (const importer of importers) {
 		for (const l of importer.links ?? []) if (l.match.test(u)) return { importer, dataUrl: l.dataUrl(u) };
+	}
+	return null;
+}
+
+/** The importer that knows this link's page, and how to get its file there; null when none does. */
+export function pageImporter(url: string, importers: readonly Importer[]): { importer: Importer; page: ReturnType<ImportPage['open']> } | null {
+	const u = url.trim();
+	if (!/^https?:\/\//i.test(u)) return null;
+	for (const importer of importers) {
+		for (const p of importer.pages ?? []) if (p.match.test(u)) return { importer, page: p.open(u) };
 	}
 	return null;
 }

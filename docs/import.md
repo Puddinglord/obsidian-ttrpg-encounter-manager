@@ -12,7 +12,7 @@ It's a wizard in three steps: **Choose** what to import, **Review** what it brin
 
 - **Files.** Drop them anywhere on the window, or choose **Choose files**. Drop several at once: a dungeon's JSON and its picture go together, and files in different formats are each read their own way.
 - **Text.** Paste it into the box: a stat block, a JSON export, your own ```` ```nimble ```` or ```` ```5e ```` block.
-- **A link.** Paste a Nimble Nexus or Open5e link and choose **Fetch from…**. Nothing is fetched before that (see [What goes online](#what-goes-online)).
+- **A link.** Paste a Nimble Nexus or Open5e link and choose **Fetch from…**. Nothing is fetched before that (see [What goes online](#what-goes-online)). A Watabou dungeon's link has nothing to fetch, so its card opens the page that saves the file ([Maps](#maps)).
 
 Each thing you give shows as a chip at the top, with what it was read as. **×** takes one away; **+ Add** chooses more. If something was read as the wrong format, change **Read as**.
 
@@ -27,7 +27,7 @@ Each thing you give shows as a chip at the top, with what it was read as. **×**
 | [Fantasy Statblocks](#a-fantasy-statblocks-creature) | A ```` ```statblock ```` block, or a bestiary `.json` | 5e monsters |
 | [D&D Beyond](#a-dd-beyond-character) | The character's data | A 5e character, and its class, feats, spells and items |
 | A stat block as the book prints it | Text copied from a PDF or web page | A Nimble or 5e monster |
-| [Watabou One Page Dungeon](https://watabou.github.io/dungeon.html) | Its JSON export (and its PNG, if you like) | A map with a pin on each numbered note |
+| [Watabou One Page Dungeon](https://watabou.github.io/dungeon.html) | Its JSON export (and its **Export as → PNG...** picture, if you like) | A map with a pin on each numbered note |
 | [donjon](https://donjon.bin.sh/d20/dungeon/) | Its JSON export (and its picture, if you like) | A map with a pin on each room |
 | Dungeondraft, Dungeon Scrawl, Dungeon Alchemist… | A Universal VTT file (`.dd2vtt`, `.uvtt`) | A map with its picture and grid |
 | Any picture | A PNG, JPG, WebP or SVG | A map |
@@ -60,7 +60,14 @@ A Watabou or donjon dungeon becomes a map note with a pin on each room. What's i
 
 ![Import… with a Watabou dungeon: the map drawn from its rooms, with pins 1, 2 and 3](images/guide-import-map.png)
 
-Choose the dungeon's picture along with its JSON (`crypt.json` and `crypt.png`) to use the tool's own art. Without one, Import… draws a plain map from the dungeon's rooms, and the pins sit exactly where they belong. Pins on the tool's own picture are placed from the dungeon's layout; if the picture has a border or a title, use **Move pins** on the map to nudge them.
+To get a Watabou dungeon's JSON, right-click it and choose **Export as → JSON**. Or paste its link (`https://watabou.github.io/one-page-dungeon/?seed=1341516613`) into Import… and choose **Download its JSON**: the page opens in your browser and saves the file. Then choose that file, or drop it on the window.
+
+![A Watabou link pasted into Import…: Download its JSON, Choose files, or Paste something else](images/guide-import-link.png)
+
+Choose the dungeon's picture along with its JSON (`crypt.json` and `crypt.png`) to use the tool's own art. Without one, Import… draws a plain map from the dungeon's rooms, and the pins sit exactly where they belong.
+
+- **Watabou:** use **Export as → PNG...**. The pins and the grid fit it exactly. **Save as PNG** and **SVG** are the whole page, with the map turned to fit it, so pins can't be placed on them and the map is drawn from the rooms instead.
+- **donjon:** pins are placed on the dungeon's grid. If the picture has a border or a title, use **Move pins** on the map to nudge them.
 
 A Universal VTT file brings its picture and its grid. These files hold walls and lights for virtual tabletops, not room labels, so the map starts without pins: add your own with **Add pin**. See [GM maps](maps.md).
 
@@ -115,7 +122,7 @@ In reading view that's one folded line, **Converted from 5e**. Select it to see 
 
 ## What goes online
 
-Nothing, unless you paste a link and choose **Fetch from…**. The button names the site that's asked, which can differ from the link's (an `open5e.com` link's data is on `api.open5e.com`). Import… asks it for that one page's data, and nothing else is sent. Previews load nothing from the internet, so a picture on the web shows as a link until the note is in your vault. It only fetches links it knows how to read (Nimble Nexus and Open5e, and any a [mapping file](mapping-files.md) of yours names). It never connects to D&D Beyond or 5etools: for those, you bring the file.
+Nothing, unless you paste a link and choose **Fetch from…**. The button names the site that's asked, which can differ from the link's (an `open5e.com` link's data is on `api.open5e.com`). Import… asks it for that one page's data, and nothing else is sent. Previews load nothing from the internet, so a picture on the web shows as a link until the note is in your vault. It only fetches links it knows how to read (Nimble Nexus and Open5e, and any a [mapping file](mapping-files.md) of yours names). It never connects to D&D Beyond or 5etools: for those, you bring the file. **Download its JSON** on a Watabou link opens that page in your browser; Ember Vault itself asks for nothing.
 
 What you import is yours to use at your table. Content from a site belongs to whoever wrote it, and Import… shows its licence before anything is written.
 

@@ -17,7 +17,7 @@ const SHOTS = [
 	['empty', D], ['empty', W], ['empty', P], ['dragging', D], ['dragging-more', D],
 	['review', D], ['review-npc', D], ['review-location', D], ['review-map', D], ['review-item', D],
 	['review-update', D], ['review-same', D], ['review-yours', D], ['review-out', D], ['review-source', D],
-	['missing-picture', D], ['pasted', D], ['link', D], ['fetching', D], ['fetch-failed', D], ['link-unknown', D], ['link-ddb', D],
+	['missing-picture', D], ['pasted', D], ['link', D], ['fetching', D], ['fetch-failed', D], ['link-unknown', D], ['link-page', D], ['link-ddb', D],
 	['reading', D], ['unrecognised', D], ['invalid', D], ['nothing-new', D], ['ddb', D], ['pack', D], ['done', D],
 	['review', W, 'list'], ['review', W, 'detail'], ['review-map', W],
 	['review', P, 'list'], ['review', P, 'detail'], ['review-map', P], ['review-update', P], ['pasted', P, 'detail'], ['link', P], ['invalid', P], ['ddb', P], ['done', P],

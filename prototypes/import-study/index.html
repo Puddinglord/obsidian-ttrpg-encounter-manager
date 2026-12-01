@@ -575,7 +575,7 @@ const STATES = [
 	['review', 'Review: monster'], ['review-npc', 'NPC'], ['review-location', 'Location'], ['review-map', 'Map + pins'], ['review-item', 'Item'],
 	['review-update', 'Update: changes'], ['review-same', 'Already imported'], ['review-yours', 'Yours'], ['review-out', 'Left out'], ['review-source', 'Source'],
 	['missing-picture', 'JSON without its picture'], ['pasted', 'Pasted 5e → Nimble'],
-	['link', 'Link pasted'], ['fetching', 'Fetching'], ['fetch-failed', 'Fetch failed'], ['link-unknown', 'Unknown link'], ['link-ddb', 'D&D Beyond link'],
+	['link', 'Link pasted'], ['fetching', 'Fetching'], ['fetch-failed', 'Fetch failed'], ['link-unknown', 'Unknown link'], ['link-page', 'Generator link'], ['link-ddb', 'D&D Beyond link'],
 	['reading', 'Reading'], ['unrecognised', 'Not recognised'], ['invalid', 'Unreadable file'], ['nothing-new', 'Nothing new'],
 	['ddb', 'D&D Beyond character'], ['pack', 'Content pack'], ['done', 'Done'],
 ];
@@ -599,6 +599,7 @@ const NOTES = {
 	fetching: 'Fetching: the button says so; Cancel still works.',
 	'fetch-failed': 'The site\'s answer, in plain words, and Try again.',
 	'link-unknown': 'A link no importer declares: say so and point at the file.',
+	'link-page': 'A generator\'s link (Watabou): its page makes the file in the browser, so there\'s nothing to fetch. The button opens the page so it saves the file; choosing or dropping a file takes the link\'s place.',
 	'link-ddb': 'D&D Beyond is never fetched. The link gives the address of its data to open in the browser; the user pastes what it shows.',
 	reading: 'Reading: only shown when it takes long enough to notice.',
 	unrecognised: 'No importer recognises it: say so, let them pick one by hand (its own error is clearer), and show the text.',
@@ -652,7 +653,7 @@ function render() {
 		main = { text: n ? `Import ${n}` : 'Import', icon: 'check', disabled: !n };
 	}
 	if (st === 'pasted') { body.append(review(st)); main = { text: S.ticked.has('lurker') ? 'Import 1' : 'Import', icon: 'check', disabled: !S.ticked.has('lurker') }; }
-	if (['link', 'fetching', 'fetch-failed', 'link-unknown', 'link-ddb', 'reading', 'unrecognised', 'invalid'].includes(st)) body.append(status(st));
+	if (['link', 'fetching', 'fetch-failed', 'link-unknown', 'link-page', 'link-ddb', 'reading', 'unrecognised', 'invalid'].includes(st)) body.append(status(st));
 	if (st === 'ddb') { body.append(ddb()); main = { text: 'Import', icon: 'user', disabled: false }; }
 	if (st === 'pack') { body.append(pack()); main = { text: 'Add pack', icon: 'package', disabled: false }; }
 	if (st === 'done') body.append(done());
@@ -687,7 +688,7 @@ function sourcesFor(st) {
 	if (st.startsWith('review') || st === 'dragging-more' || st === 'nothing-new') { row.append(pair(), add()); return row; }
 	if (st === 'missing-picture') { row.append(sourceChip(FILES.cryptOnly), add()); return row; }
 	if (st === 'pasted') { row.append(sourceChip(FILES.pasted, { on: S.tab === 'source' }), add()); return row; }
-	if (['link', 'fetching', 'fetch-failed', 'link-unknown', 'link-ddb'].includes(st)) { row.append(sourceChip({ ...FILES.link, name: st === 'link-unknown' ? 'example.com' : st === 'link-ddb' ? 'dndbeyond.com' : 'nimble.nexus' })); return row; }
+	if (['link', 'fetching', 'fetch-failed', 'link-unknown', 'link-page', 'link-ddb'].includes(st)) { row.append(sourceChip({ ...FILES.link, name: st === 'link-unknown' ? 'example.com' : st === 'link-page' ? 'watabou.github.io' : st === 'link-ddb' ? 'dndbeyond.com' : 'nimble.nexus' })); return row; }
 	if (st === 'reading') { row.append(pair()); return row; }
 	if (st === 'unrecognised') { row.append(sourceChip(FILES.mystery), add()); return row; }
 	if (st === 'invalid') { row.append(sourceChip(FILES.broken), sourceChip(FILES.png), add()); return row; }
@@ -757,6 +758,7 @@ function status(st) {
 	if (st === 'fetching') s.append(card('circle-notch', 'Fetching from nimble.nexus', null, [pill('button', { cls: 'ev-import-btn', text: 'Stop' })], { url, spin: true }));
 	if (st === 'fetch-failed') s.append(card('warning', "Couldn't fetch from nimble.nexus", 'The site answered 404: no monster at that address.', [pill('button', { cls: 'ev-import-btn', icon: 'arrows-clockwise', text: 'Try again' })], { url, bad: true, alert: true }));
 	if (st === 'link-unknown') s.append(card('globe-simple', "Ember Vault can't read links from example.com", 'Download the export there, then choose the file.', [pill('button', { cls: 'ev-import-btn is-main', icon: 'folder-simple', text: 'Choose files' })], { url: 'https://example.com/dungeons/1234' }));
+	if (st === 'link-page') s.append(card('globe-simple', 'A Watabou One Page Dungeon link', "The dungeon is made in your browser, so there's nothing to fetch. Download its JSON from the page, then choose that file here.", [pill('button', { cls: 'ev-import-btn is-main', icon: 'arrow-square-out', text: 'Download its JSON' }), pill('button', { cls: 'ev-import-btn', icon: 'folder-simple', text: 'Choose files' }), pill('button', { cls: 'ev-import-btn', text: 'Paste something else' })], { url: 'https://watabou.github.io/one-page-dungeon/?seed=1341516613' }));
 	if (st === 'link-ddb') s.append(card('user', 'A D&D Beyond character', 'Open its data in your browser, copy everything it shows, and paste it here. The character has to be public.', [pill('button', { cls: 'ev-import-btn is-main', icon: 'arrow-square-out', text: 'Open the data' })], { url: 'https://www.dndbeyond.com/characters/123456789' }));
 	if (st === 'reading') s.append(card('circle-notch', 'Reading sunken-crypt.json', null, [], { spin: true }));
 	if (st === 'unrecognised') {
