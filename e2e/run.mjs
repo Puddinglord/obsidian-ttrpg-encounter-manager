@@ -2739,6 +2739,9 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 		await app.vault.createBinary('Campaigns/Card/Assets/marta.png', bin.buffer);
 		await app.vault.create('Campaigns/Card/NPCs/Marta Hale.md', '---\nnimble: npc\nrole: Miller\'s widow\n---\n```nimble-npc\nlook: Soot on her apron\nwants: The mill back\nvoice:\nsecret: She sold the water rights\n```\n\nShe runs the mill.\n');
 	}, PNG);
+	// Active before its note is opened: opening it would make it active, which redraws the card mid-test.
+	await o.waitFor(() => o.eval((app, plugin) => plugin.campaigns.campaigns.some(c => c.folder === 'Campaigns/Card')), { what: 'the campaign indexed' });
+	await o.eval((app, plugin) => plugin.campaigns.setActive('Campaigns/Card'));
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'preview');
 	const cardEl = o.page.locator(`${R} .nimble-npc-card`);
 	await o.waitFor(async () => (await cardEl.count()) === 1, { what: 'the NPC card' });
@@ -2821,7 +2824,8 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lastLine(), ch: 0 }); });
 	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-npc-card img`).count()) === 1, { what: 'the card in Live Preview' });
-	await o.eval(async (app, plugin) => plugin.campaigns.setActive(null));
+	// Left behind, a lone campaign is made active again by the next change to any note, redrawing every open one mid-test.
+	await endCampaign(o, 'Card');
 });
 
 // ---------------------------------------------------------------------------
