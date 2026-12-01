@@ -2,6 +2,7 @@
 // Obsidian imports), so every rule here is unit-tested.
 
 import { AppliedCondition, ArmorType, MonsterRole, NimbleMonster } from './types';
+import { balanceCounts, FoeChange } from '../../core/encounter-builder/model';
 import { relevelRegular, relevelSolo, scaleAttack, stepLevel } from './builder-math';
 
 // ----------------------------------------------------------------------------
@@ -72,6 +73,7 @@ export function minionDie(m: NimbleMonster): number {
 // ----------------------------------------------------------------------------
 
 // The HP command language is every tracker's (core/tracker/hp.ts).
+export { describeChange, pluralName } from '../../core/encounter-builder/model';
 export { parseHpCommand } from '../../core/tracker/hp';
 export type { DamageMod, HpCommand } from '../../core/tracker/hp';
 import type { DamageMod } from '../../core/tracker/hp';
@@ -215,7 +217,7 @@ const budgetShare = (value: number, budget: number) => (budget > 0 ? value / bud
 
 export function difficulty(value: number, budget: number): { label: DifficultyLabel; pct: number } {
 	const pct = budget > 0 ? value / budget : 0;
-	const label: DifficultyLabel = pct < 0.3 ? 'Trivial' : pct < 0.625 ? 'Easy' : pct < 0.875 ? 'Medium' : pct < 1.125 ? 'Hard' : pct < 1.375 ? 'Deadly' : 'Very Deadly';
+	const label = [...DIFFICULTY_BANDS].reverse().find(b => pct >= b.from)?.label ?? 'Trivial';
 	return { label, pct };
 }
 
@@ -225,6 +227,17 @@ export interface EncounterRating {
 	pct: number;
 	label: DifficultyLabel;
 	warnings: string[];
+}
+
+/** Where each difficulty starts, as a share of the budget (`difficulty`). */
+export const DIFFICULTY_BANDS: { label: DifficultyLabel; from: number }[] = [
+	{ label: 'Trivial', from: 0 }, { label: 'Easy', from: 0.3 }, { label: 'Medium', from: 0.625 }, { label: 'Hard', from: 0.875 }, { label: 'Deadly', from: 1.125 }, { label: 'Very Deadly', from: 1.375 },
+];
+
+/** "1 level", "4.5 levels": what a group is worth, or a difficulty has to spend. */
+export function levelsPhrase(n: number): string {
+	const r = Math.round(n * 10) / 10;
+	return `${r} ${r === 1 ? 'level' : 'levels'}`;
 }
 
 /** "a 6-level budget", "an 8-level budget": the article that reads right before a number. */
@@ -288,11 +301,7 @@ export interface BalanceGroup {
 	count: number;
 }
 
-export interface BalanceChange {
-	name: string;
-	from: number;
-	to: number;
-}
+export type BalanceChange = FoeChange;
 
 export interface BalanceSuggestion {
 	changes: BalanceChange[];
@@ -300,92 +309,26 @@ export interface BalanceSuggestion {
 	rating: EncounterRating;
 }
 
-/** "Remove 3 Goblin Minions", "Add 1 Wolf", "Goblin 2 → 4". */
-/** English plural for a monster name's last word: Wolf → Wolves, Harpy → Harpies. */
-export function pluralName(name: string): string {
-	const m = name.match(/^(.*?)(\w+)(\s*\(.*\))?$/);
-	if (!m) return `${name}s`;
-	const [, head, word, tail = ''] = m;
-	const lower = word.toLowerCase();
-	let out: string;
-	if (/(?:wolf|elf|dwarf|thief|half)$/.test(lower)) out = word.replace(/f$/i, 'ves');
-	else if (/[^aeiou]y$/.test(lower)) out = word.slice(0, -1) + 'ies';
-	else if (/(?:s|x|z|ch|sh)$/.test(lower)) out = word + 'es';
-	else if (/(?:man)$/.test(lower)) out = word.slice(0, -3) + 'men';
-	else out = word + 's';
-	return head + out + tail;
-}
-
-export function describeChange(c: BalanceChange): string {
-	const plural = (n: number, name: string) => `${n} ${n === 1 ? name : pluralName(name)}`;
-	if (c.from === 0) return `Add ${plural(c.to, c.name)}`;
-	if (c.to === 0) return `Remove ${c.from === 1 ? 'the' : 'all'} ${c.from === 1 ? c.name : plural(c.from, c.name)}`;
-	return c.to > c.from ? `Add ${plural(c.to - c.from, c.name)}` : `Remove ${plural(c.from - c.to, c.name)}`;
-}
-
 /**
  * Suggest small edits (counts of the monsters already there, plus optional
  * extras like a matching minion type) that land the encounter in the target
- * band. Legendary monsters are kept: they're usually the point of the fight.
- * Returns [] when the encounter is already on target.
+ * band (core's balanceCounts). Legendary monsters are kept: they're usually the
+ * point of the fight. Returns [] when the encounter is already on target.
  */
 export function balanceEncounter(groups: BalanceGroup[], partyLevels: number[], target: BalanceTarget, extras: BalanceGroup[] = [], limit = 3): BalanceSuggestion[] {
 	const heroes = Math.max(1, partyLevels.length);
-	const current = rateEncounter(groups, partyLevels);
-	if (current.label === target) return [];
-	const goal = BALANCE_TARGETS[target];
-
 	const all = [...groups, ...extras.filter(x => !groups.some(g => g.name === x.name)).map(x => ({ ...x, count: 0 }))];
-	const ranges = all.map(g => {
+	const items = all.map(g => {
 		const role = monsterRole(g.monster);
-		if (role === 'legendary') return [g.count];
-		const span = role === 'minion' ? Math.max(6, heroes * 2) : 3;
-		const out: number[] = [];
-		for (let n = Math.max(0, g.count - span); n <= g.count + span; n++) out.push(n);
-		return out;
+		return { name: g.name, count: g.count, span: role === 'legendary' ? 0 : role === 'minion' ? Math.max(6, heroes * 2) : 3 };
 	});
-
-	// Keep the search bounded: big encounters only vary the first few groups.
-	let combos = ranges.reduce((a, r) => a * r.length, 1);
-	for (let i = ranges.length - 1; combos > 150_000 && i >= 0; i--) {
-		combos /= ranges[i].length;
-		ranges[i] = [all[i].count];
-	}
-
-	const scored: { s: BalanceSuggestion; score: number }[] = [];
-	const counts = new Array<number>(all.length).fill(0);
-	const visit = (i: number) => {
-		if (i === all.length) {
-			if (counts.every(c => c === 0)) return;
-			const changes: BalanceChange[] = [];
-			all.forEach((g, k) => { if (counts[k] !== g.count) changes.push({ name: g.name, from: g.count, to: counts[k] }); });
-			if (!changes.length) return;
-			const rating = rateEncounter(all.map((g, k) => ({ monster: g.monster, count: counts[k] })), partyLevels);
-			let score = Math.abs(rating.pct - goal) * 10;
-			if (rating.label !== target) score += 4;
-			score += changes.length * 0.6;
-			score += changes.reduce((a, c) => a + Math.abs(c.to - c.from), 0) * 0.08;
-			score += changes.filter(c => c.to === 0).length * 0.4;
-			score += rating.warnings.filter(w => !/armor/i.test(w)).length * 1.5;
-			scored.push({ score, s: { changes, counts: all.map((g, k) => ({ name: g.name, count: counts[k] })).filter(x => x.count > 0), rating } });
-			return;
-		}
-		for (const n of ranges[i]) { counts[i] = n; visit(i + 1); }
-	};
-	visit(0);
-
-	scored.sort((a, b) => a.score - b.score);
-	const out: BalanceSuggestion[] = [];
-	const seen = new Set<string>();
-	for (const { s } of scored) {
-		if (s.rating.label !== target) continue;
-		const key = s.changes.map(c => c.name).sort().join('|');
-		if (seen.has(key)) continue; // one suggestion per set of monsters touched
-		seen.add(key);
-		out.push(s);
-		if (out.length >= limit) break;
-	}
-	return out;
+	return balanceCounts(items, target, BALANCE_TARGETS[target],
+		counts => rateEncounter(all.map((g, k) => ({ monster: g.monster, count: counts[k] })), partyLevels),
+		r => ({ label: r.label, share: r.pct, penalty: r.warnings.filter(w => !/armor/i.test(w)).length * 1.5 }), limit)
+		.map(s => ({
+			changes: s.changes, rating: s.rating,
+			counts: all.map(g => ({ name: g.name, count: s.changes.find(c => c.name === g.name)?.to ?? g.count })).filter(x => x.count > 0),
+		}));
 }
 
 // ----------------------------------------------------------------------------

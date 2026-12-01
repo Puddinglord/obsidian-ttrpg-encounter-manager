@@ -1,6 +1,7 @@
 // 5e as a game system: the 2024 rules (SRD 5.2) and the 2014 rules (SRD 5.1).
 // Only what the SRDs publish under CC-BY-4.0 ships with the plugin.
 
+import { encounterGuide5e } from './encounter-guide';
 import type { ConditionDef } from '../../core/types';
 import { openNoteQuickLook } from '../../core/note-quick-look';
 import type { GameSystem } from '../contract';
@@ -87,6 +88,7 @@ export const dnd5eSystem: GameSystem = {
 	register(plugin) {
 		registerDnd5e(plugin);
 	},
+	encounterGuide: (_plugin, path) => encounterGuide5e(dnd5e(), path),
 	encounterBlock(_plugin, def, el, ctx, source) {
 		dnd5e().encounterBlock(def, el, ctx, source);
 	},

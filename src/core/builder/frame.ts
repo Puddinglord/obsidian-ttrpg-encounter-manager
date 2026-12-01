@@ -8,7 +8,7 @@
 // numbers; whatever the GM types is kept. The first step holds everything a
 // quick build needs, and Create works from any step.
 
-import { App, Menu, Modal, normalizePath, Notice, setIcon, stringifyYaml, TFile } from 'obsidian';
+import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml, TFile } from 'obsidian';
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
 import { confirmAction, isPhone, isTouch } from '../touch';
@@ -58,6 +58,20 @@ export interface KindBuilder {
 	/** The step to go to when `missing()` says something (the first step if left out). */
 	missingStep?(): string | undefined;
 	output(): Output;
+	/** The verb on the footer's buttons when it isn't the usual Create, Insert or Save. */
+	verb?(): string;
+	/** What the side is called on a phone, where it's a sheet behind a button ("Preview"). */
+	side?: { label: string; icon: string };
+	/** The side changes with the step: draw it again on each. `step` is the one now on show. */
+	onStep?(step: string, panel: HTMLElement): void;
+	/** Finish its own way, instead of a note, a block or the caller's `apply`. True when it's done. */
+	finish?(out: Output): Promise<boolean>;
+	/** It opened on something that's already there, so closing offers to drop the changes rather than the whole thing. */
+	edits?: boolean;
+	/** The side was closed on a phone. */
+	sideClosed?(): void;
+	/** The builder closed: let go of anything listening. */
+	destroy?(): void;
 }
 
 /** What a step can ask of the frame. */
@@ -74,6 +88,10 @@ export interface BuilderUI {
 	/** Go to a step and put the cursor in a field (by its data-field), with a glow that fades. */
 	nudge(stepId: string, field: string): void;
 	phone: boolean;
+	/** Open or close the side, where it's a sheet (phones). Nothing to do where it's always beside the steps. */
+	openSide(open: boolean): void;
+	/** Escape calls this instead of closing the builder, until the function it returns is called. */
+	onEscape(fn: () => void): () => void;
 }
 
 export interface BuilderOptions {
@@ -152,6 +170,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	private previewEl!: HTMLElement;
 	private chip!: HTMLElement;
 	private sheet!: HTMLElement;
+	private sheetTitle!: HTMLElement;
 	private backBtn!: HTMLButtonElement;
 	private createBtn!: HTMLButtonElement;
 	private nextBtn!: HTMLButtonElement;
@@ -193,7 +212,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		const side = body.createDiv({ cls: 'eb-side' });
 		this.sheet = side;
 		const sheetHead = side.createDiv({ cls: 'eb-sheet-head' });
-		sheetHead.createSpan({ text: 'Preview' });
+		this.sheetTitle = sheetHead.createSpan({ text: 'Preview' });
 		const closeSheet = sheetHead.createEl('button', { cls: 'eb-sheet-close', attr: { 'aria-label': 'Close the preview' } });
 		setIcon(closeSheet, gameIcon('x'));
 		closeSheet.addEventListener('click', () => this.toggleSheet(false));
@@ -215,8 +234,8 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.createBtn.addEventListener('click', () => void this.finish());
 
 		// Arrow keys move between steps (not while typing); a sideways swipe does on touch screens.
-		this.scope.register([], 'ArrowRight', (e) => { if (typing(e)) return true; this.step(1); return false; });
-		this.scope.register([], 'ArrowLeft', (e) => { if (typing(e)) return true; this.step(-1); return false; });
+		this.scope.register([], 'ArrowRight', (e) => { if (typing(e)) return true; this.stepBy(1); return false; });
+		this.scope.register([], 'ArrowLeft', (e) => { if (typing(e)) return true; this.stepBy(-1); return false; });
 		this.scope.register(['Mod'], 'Enter', () => { void this.finish(); return false; });
 		// Focusing a field in a step that's still sliding in scrolls the clipped viewport; the carousel moves by transform only.
 		this.viewport.addEventListener('scroll', () => { if (this.viewport.scrollLeft) this.viewport.scrollLeft = 0; });
@@ -229,13 +248,17 @@ export class EntityBuilder extends Modal implements BuilderUI {
 			const dy = e.changedTouches[0].clientY - y0;
 			x0 = null;
 			if ((e.target as HTMLElement | null)?.closest('input, textarea, .eb-noswipe')) return;
-			if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) this.step(dx < 0 ? 1 : -1);
+			if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) this.stepBy(dx < 0 ? 1 : -1);
 		});
 
 		this.setKind(this.o.kind, this.o.seed);
 	}
 
-	onClose(): void { this.stopDots?.(); this.contentEl.empty(); }
+	onClose(): void {
+		this.stopDots?.();
+		for (const b of this.builders.values()) b.destroy?.();
+		this.contentEl.empty();
+	}
 
 	/** The kinds with something changed since they opened (the one on screen first). */
 	private changedKinds(): KindBuilder[] {
@@ -252,7 +275,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		const changed = this.changedKinds();
 		if (!changed.length) { super.close(); return; }
 		const b = changed[0];
-		const title = this.o.writeBack ? `Discard your changes to ${b.output().name || `this ${b.noun}`}?` : `Discard this new ${b.noun}?`;
+		const title = this.o.writeBack || b.edits ? `Discard your changes to ${b.output().name || `this ${b.noun}`}?` : `Discard this new ${b.noun}?`;
 		this.asking = true;
 		void confirmAction(this.app, title, '', 'Discard', true, 'Keep building').then((discard) => {
 			this.asking = false;
@@ -288,6 +311,9 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.b = b;
 		if (!this.baselines.has(kind)) this.baselines.set(kind, made(b.output()));
 		this.modalEl.dataset.kind = kind;
+		const side = b.side ?? { label: 'Preview', icon: 'eye' };
+		this.sheetTitle.setText(side.label);
+		if (this.previewBtn) { this.previewBtn.setAttr('aria-label', side.label); setIcon(this.previewBtn, gameIcon(side.icon)); }
 		this.renderKinds();
 		this.at = 0;
 		this.rebuild();
@@ -325,6 +351,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.panels = this.steps.map(() => this.track.createDiv({ cls: 'eb-panel' }));
 		this.steps.forEach((st, i) => {
 			const p = this.panels[i];
+			p.dataset.step = st.id;
 			this.b.renderStep(st.id, p, this);
 			p.scrollTop = scrolls[i] ?? 0;
 		});
@@ -363,7 +390,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		if (i < 0) return;
 		this.at = i;
 		this.placeTrack(animate);
-		this.renderChrome();
+		if (this.b.onStep) { this.b.onStep(id, this.panels[i]); this.refresh(); this.previewEl.scrollTop = 0; } else this.renderChrome();
 	}
 
 	nudge(id: string, fieldName: string): void {
@@ -385,7 +412,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		}, 360);
 	}
 
-	private step(by: number): void {
+	private stepBy(by: number): void {
 		const next = this.steps[this.at + by];
 		if (next) this.go(next.id);
 	}
@@ -412,7 +439,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		if (this.at === 0) this.backBtn.createSpan({ cls: 'eb-t', text: 'Cancel' });
 		else { setIcon(this.backBtn.createSpan(), gameIcon('chevron-left')); this.backBtn.createSpan({ cls: 'eb-t', text: 'Back' }); }
 		const last = this.at === this.steps.length - 1;
-		const verb = this.o.writeBack ? 'Save' : this.o.insert ? 'Insert' : this.o.apply ? 'Finish' : 'Create';
+		const verb = this.b.verb?.() ?? (this.o.writeBack ? 'Save' : this.o.insert ? 'Insert' : this.o.apply ? 'Finish' : 'Create');
 		this.nextBtn.empty();
 		if (last) {
 			setIcon(this.nextBtn.createSpan(), gameIcon('check'));
@@ -427,8 +454,20 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.createBtn.createSpan({ cls: 'eb-t', text: this.phone ? verb : `${verb} now` });
 	}
 
+	openSide(open: boolean): void {
+		if (this.phone) this.toggleSheet(open);
+	}
+
+	onEscape(fn: () => void): () => void {
+		const scope = new Scope(this.scope);
+		scope.register([], 'Escape', () => { fn(); return false; });
+		this.app.keymap.pushScope(scope);
+		return () => this.app.keymap.popScope(scope);
+	}
+
 	private toggleSheet(open?: boolean): void {
 		const show = open ?? !this.sheet.hasClass('is-open');
+		if (!show && this.sheet.hasClass('is-open')) this.b.sideClosed?.();
 		this.sheet.toggleClass('is-open', show);
 		this.previewBtn?.toggleClass('is-active', show);
 	}
@@ -454,6 +493,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		try {
 			const out = this.b.output();
 			const block = fence(out.lang, out.body);
+			if (this.b.finish) { if (await this.b.finish(out)) this.done(); return; }
 			if (this.o.writeBack) {
 				const n = this.o.unread ?? 0;
 				if (n && !await confirmAction(this.app, 'Save without the lines it can\'t read?',
@@ -464,7 +504,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 			}
 			if (this.o.apply) { if (await this.o.apply(out)) this.done(); return; }
 			if (this.o.insert) { this.o.insert(block); this.done(); return; }
-			const file = await this.createNote(out, block);
+			const file = await createBuiltNote(this.plugin, out, block);
 			this.done();
 			if (this.o.onCreated) this.o.onCreated(file);
 			else await this.app.workspace.getLeaf(false).openFile(file);
@@ -476,17 +516,18 @@ export class EntityBuilder extends Modal implements BuilderUI {
 			this.busy = false;
 		}
 	}
+}
 
-	private async createNote(out: Output, block: string): Promise<TFile> {
-		const folder = normalizePath(out.folder || '/');
-		if (folder !== '/' && !this.app.vault.getFolderByPath(folder)) await this.app.vault.createFolder(folder);
-		const safe = out.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Untitled';
-		const path = this.plugin.campaigns.available(`${folder === '/' ? '' : `${folder}/`}${safe}.md`);
-		const fm = Object.entries(out.frontmatter).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}`);
-		const props = out.properties ? `---\n${stringifyYaml(out.properties)}---\n\n` : fm.length ? `---\n${fm.join('\n')}\n---\n\n` : '';
-		const text = `${props}${block}\n${out.after ? `\n${out.after}\n` : ''}`;
-		return this.app.vault.create(path, text);
-	}
+/** A new note holding a finished block, its properties over it. */
+export async function createBuiltNote(plugin: EmberVaultPlugin, out: Output, block: string): Promise<TFile> {
+	const folder = normalizePath(out.folder || '/');
+	if (folder !== '/' && !plugin.app.vault.getFolderByPath(folder)) await plugin.app.vault.createFolder(folder);
+	const safe = out.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Untitled';
+	const path = plugin.campaigns.available(`${folder === '/' ? '' : `${folder}/`}${safe}.md`);
+	const fm = Object.entries(out.frontmatter).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}`);
+	const props = out.properties ? `---\n${stringifyYaml(out.properties)}---\n\n` : fm.length ? `---\n${fm.join('\n')}\n---\n\n` : '';
+	const text = `${props}${block}\n${out.after ? `\n${out.after}\n` : ''}`;
+	return plugin.app.vault.create(path, text);
 }
 
 /** What a kind would make, to tell whether anything has changed: its block, and the properties of a note it writes (a character). */

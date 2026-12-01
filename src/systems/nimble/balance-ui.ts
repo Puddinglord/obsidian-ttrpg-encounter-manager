@@ -4,7 +4,7 @@
 import type EmberVaultPlugin from '../../../main';
 import { EncounterDef } from '../../core/encounter-def';
 import { BALANCE_TARGETS, BalanceGroup, BalanceTarget, balanceEncounter, describeChange, monsterRole, rateEncounter, shiftMonster } from './rules';
-import { partyLevels } from './encounter-block';
+import { partyLevels } from '../../core/party-levels';
 import { nimble } from './runtime';
 import { fighterFor } from './fighters';
 import { applyLook } from '../../core/look';
@@ -13,7 +13,7 @@ import { slideThumb } from '../../core/segmented';
 const TARGETS = Object.keys(BALANCE_TARGETS) as BalanceTarget[];
 
 /** Minion types from the same families as the monsters already in the fight. */
-function familyMinions(plugin: EmberVaultPlugin, groups: BalanceGroup[]): BalanceGroup[] {
+export function familyMinions(plugin: EmberVaultPlugin, groups: BalanceGroup[]): BalanceGroup[] {
 	const families = new Set(groups.map(g => g.monster.group).filter(Boolean));
 	if (!families.size || groups.some(g => monsterRole(g.monster) === 'minion')) return [];
 	return nimble().index.all()

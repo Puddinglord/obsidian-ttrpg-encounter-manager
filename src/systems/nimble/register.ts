@@ -22,7 +22,6 @@ import { registerFightBlock, saveFight } from './saved-fight';
 import { shownLabel } from './encounters';
 import { renderStatblockIssues } from './statblock-issues';
 import { createNimbleRuntime, NimbleRuntime } from './runtime';
-import { BuilderModal } from './builder-modal';
 import { openCompendiumSearch } from './compendium-modal';
 
 import { InlineRefSuggest } from './suggest';
@@ -216,7 +215,6 @@ function registerNimbleCommands(plugin: EmberVaultPlugin, nb: NimbleRuntime): vo
 	};
 	plugin.addCommand({ id: 'search-compendium', name: 'Search the compendium…', icon: 'library', callback: () => openCompendiumSearch(plugin) });
 	plugin.addCommand({ id: 'add-monster', name: 'Add monster to encounter…', checkCallback: gm(() => nb.openAddMonsterModal()) });
-	plugin.addCommand({ id: 'build-encounter', name: 'Build an encounter…', checkCallback: gm(() => new BuilderModal(plugin).open()) });
 	const withActive = (fn: (encId: string) => void) => (checking: boolean) => {
 		const enc = nb.encounters.active;
 		if (!enc || plugin.playerView()) return false;

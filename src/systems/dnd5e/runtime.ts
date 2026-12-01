@@ -39,6 +39,7 @@ import { Dnd5eSheet, SHEET_LANG } from './sheet';
 import { applyLook } from '../../core/look';
 import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
 
 /** `5e:Goblin` → "Goblin". */
@@ -215,10 +216,7 @@ export class Dnd5eRuntime {
 
 	/** The heroes' levels for encounter maths: the party, else the campaign's starting level and hero count. */
 	partyLevels(): number[] {
-		const party = this.plugin.settings.party;
-		if (party.length) return party.map(p => p.level || 1);
-		const d = this.plugin.campaigns?.defaults() ?? { level: 1, heroes: this.plugin.settings.defaultPartySize || 4 };
-		return Array.from({ length: d.heroes }, () => d.level);
+		return partyLevels(this.plugin);
 	}
 
 	/** Show the 5e tracker: the open one, else in the right sidebar; or in a main tab, or the sidebar, when asked. */

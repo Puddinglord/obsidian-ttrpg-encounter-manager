@@ -9,7 +9,8 @@ import { writeEncounterBlock } from '../../core/battle-notes';
 import { budgetPhrase, monsterRole, partyPhrase, rateEncounter, shiftLabel, shiftMonster } from './rules';
 import { createInlineRef, createNpcRef } from './inline-ref';
 import { fighterFor } from './fighters';
-import { BuilderModal } from './builder-modal';
+import { partyLevels } from '../../core/party-levels';
+import { renderEncounterNotes } from '../../core/encounter-builder/notes';
 import { EncounterTemplate } from './encounters';
 import { renderBalance } from './balance-ui';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
@@ -18,18 +19,6 @@ import { nimble } from './runtime';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
-
-export function partyLevels(plugin: EmberVaultPlugin): number[] {
-	const party = plugin.settings.party;
-	if (party.length) return party.map(p => p.level || 1);
-	// No heroes entered yet: the campaign's starting level and hero count.
-	const d = plugin.campaigns?.defaults() ?? { level: 1, heroes: plugin.settings.defaultPartySize || 4 };
-	return Array.from({ length: d.heroes }, () => d.level);
-}
-
-export function ratingChip(parent: HTMLElement, label: string, pct: number): HTMLElement {
-	return parent.createSpan({ cls: `nimble-difficulty diff-${label.toLowerCase().replace(/\s+/g, '-')}`, text: `${label} · ${Math.round(pct * 100)}%` });
-}
 
 /** Resolve a definition against the index: what can be run, and what's unknown. */
 export function resolveDef(plugin: EmberVaultPlugin, def: EncounterDef, from?: string) {
@@ -90,10 +79,15 @@ function partyText(plugin: EmberVaultPlugin, levels: number[]): string {
 	return `${partyPhrase(levels, entered)}${entered ? '' : ' (no party set)'}`;
 }
 
-function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, ctx: MarkdownPostProcessorContext, source: string): void {
+/** The block as it will look, for the builder: what's in it, with nothing to press. */
+export function previewEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, sourcePath: string): void {
+	renderEncounterBlock(plugin, el, def, { sourcePath } as MarkdownPostProcessorContext, '', true);
+}
+
+function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, ctx: MarkdownPostProcessorContext, source: string, preview = false): void {
 	const save = (next: EncounterDef) => void writeEncounterBlock(plugin.app, el, ctx, source, next);
 	// In a campaign you play in, the same block is your battle notes.
-	if (plugin.playerView(ctx.sourcePath)) { renderBattleNotes(plugin, el, def, ctx, save); return; }
+	if (!preview && plugin.playerView(ctx.sourcePath)) { renderBattleNotes(plugin, el, def, ctx, save); return; }
 	const card = el.createDiv({ cls: 'nimble-encounter-block' });
 	applyLook(card, 'nimble');
 	const head = card.createDiv({ cls: 'encounter-block-head' });
@@ -103,7 +97,9 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 	const { found, missing } = resolveDef(plugin, def, ctx.sourcePath);
 	const levels = partyLevels(plugin);
 	const rating = rateEncounter(found.map(f => ({ monster: f.monster, count: f.count })), levels);
-	if (found.length) {
+	if (found.length && preview) {
+		head.createSpan({ cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}` }).createSpan({ text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
+	} else if (found.length) {
 		const chip = head.createEl('button', {
 			cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')} is-button`,
 			attr: { 'aria-label': 'Balance', title: 'Balance' },
@@ -124,10 +120,10 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 		const entry = fighter?.entry;
 		const chip = list.createDiv({ cls: `encounter-chip role-${entry ? monsterRole(entry.monster) : 'unknown'}` });
 		// The count is a button: click it to change how many, make them tougher or weaker, or remove them.
-		const count = chip.createEl('button', { cls: 'encounter-count', attr: { 'aria-label': `${m.count} ${m.name}${m.shift ? `, ${shiftLabel(m.shift)} level` : ''}` } });
+		const count = chip.createEl(preview ? 'span' : 'button', { cls: 'encounter-count', attr: preview ? {} : { 'aria-label': `${m.count} ${m.name}${m.shift ? `, ${shiftLabel(m.shift)} level` : ''}` } });
 		count.createSpan({ cls: 'encounter-count-n', text: `${m.count}×` });
 		if (m.shift) count.createSpan({ cls: `encounter-shift ${m.shift > 0 ? 'is-up' : 'is-down'}`, text: shiftLabel(m.shift) });
-		count.addEventListener('click', (e) => {
+		if (!preview) count.addEventListener('click', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
 			if (isPopoverOpenFor(count)) { closePopover(); return; }
@@ -189,12 +185,14 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 
 	const meta = card.createDiv({ cls: 'encounter-block-meta' });
 	if (found.length) meta.createSpan({ text: `${rating.value.toFixed(1)} of ${budgetPhrase(rating.budget)} · ` });
-	const party = meta.createEl('a', { cls: 'encounter-party-link', text: partyText(plugin, levels), attr: { href: '#' } });
-	party.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); plugin.openParty(); });
+	if (preview) meta.createSpan({ text: partyText(plugin, levels) });
+	const party = preview ? null : meta.createEl('a', { cls: 'encounter-party-link', text: partyText(plugin, levels), attr: { href: '#' } });
+	party?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); plugin.openParty(); });
 	for (const w of rating.warnings) card.createDiv({ cls: 'encounter-block-warning', text: w });
 	if (missing.length) card.createDiv({ cls: 'encounter-block-warning', text: `Not found: ${missing.join(', ')}` });
-	if (def.notes) card.createDiv({ cls: 'encounter-block-notes', text: def.notes });
+	renderEncounterNotes(card, plugin.app, def.notes, ctx.sourcePath, 'encounter-block-notes');
 
+	if (preview) return;
 	const bar = card.createDiv({ cls: 'encounter-block-actions' });
 	const btn = (text: string, icon: string, cls: string, onClick: () => void, title?: string) => {
 		const b = pill(bar, { tag: 'button', icon, text, cls: `encounter-block-btn ${cls}`, attr: { 'aria-label': title || text } });
@@ -217,7 +215,7 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 		await nimble().showTracker();
 		new Notice(`Added ${def.name}'s monsters to the current encounter${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`);
 	})(), 'Add these monsters to the encounter already in the tracker');
-	btn('Edit', evIcon('edit'), '', () => new BuilderModal(plugin, def, save, ctx.sourcePath).open(), 'Edit monsters with the encounter builder');
+	btn('Edit', evIcon('edit'), '', () => plugin.buildEncounter({ def, path: ctx.sourcePath, save }), 'Edit in the encounter builder');
 	// A fight saved from this block can be picked up where it stopped.
 	const saved = savedFightsFor(plugin.app, ctx.sourcePath, def.name)[0];
 	if (saved) {

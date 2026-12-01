@@ -10,6 +10,7 @@ import { createCharacterNote } from './character-modals';
 import { NewCharacterModal } from './character-wizard';
 import { openRecord } from './record-modal';
 import { nimbleEncounterBlock } from './encounter-block';
+import { nimbleEncounterGuide } from './encounter-guide';
 import { nimbleSlashCommands } from './slash';
 import { NIMBLE_CONDITIONS } from './types';
 import { readCharacter } from './character-def';
@@ -97,6 +98,7 @@ export const nimbleSystem: GameSystem = {
 	},
 	trackerView: ENCOUNTER_VIEW_TYPE,
 	encounterBlock: nimbleEncounterBlock,
+	encounterGuide: nimbleEncounterGuide,
 	slashCommands: nimbleSlashCommands,
 	omnisearch: nimbleOmnisearch,
 	vocabulary: { defense: 'DEF' },

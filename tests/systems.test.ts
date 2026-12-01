@@ -98,6 +98,10 @@ describe.each(SHIPPED_SYSTEMS.map(s => [s.id, s] as const))('game system %s', (_
 		// Omnisearch imports no game: without this, a campaign's Omnisearch finds only notes, people and commands.
 		expect(typeof system.omnisearch).toBe('function');
 	});
+	it('has its part of the encounter builder, if it draws encounter blocks', () => {
+		// Without a guide the builder takes typed names and rates nothing.
+		if (system.encounterBlock) expect(typeof system.encounterGuide).toBe('function');
+	});
 	it('makes its rules words clickable, each with a page to open', () => {
 		expect(typeof system.ruleTerms).toBe('function');
 		expect(typeof system.ruleTermPage).toBe('function');

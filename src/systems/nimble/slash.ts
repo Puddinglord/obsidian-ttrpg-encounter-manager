@@ -11,15 +11,15 @@ import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { parseDice } from '../../core/dice';
 import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core/encounter-def';
-import { plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
+import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
 import { BattleNotesModal } from '../../core/battle-notes';
 import { nimbleBattleEdit } from './battle-notes';
-import { BuilderModal } from './builder-modal';
 import type { Segment } from './compendium-entries';
 import { compendiumEntries, entryReference } from './compendium-browser';
 import { insertFromCompendium, InsertMode, openAddMonsterPicker } from './compendium-pickers';
 import { search as searchCompendium } from './compendium-query';
-import { partyLevels, runEncounter } from './encounter-block';
+import { partyLevels } from '../../core/party-levels';
+import { runEncounter } from './encounter-block';
 import { EntityKind, openBuilder } from './entity-builder';
 import { toStatblockSource } from './parser';
 import { formatLevel, rateEncounter } from './rules';
@@ -88,7 +88,6 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg) => addItems(p, arg) },
 		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg) => encounterItems(p, arg) },
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock krogg', run: picker('statblock'), items: (arg, q) => monsterItems(p, arg, 'statblock', q.path) },
-		{ name: 'builder', side: 'gm', icon: 'scale', desc: 'Open the encounter builder', run: (w) => { w.clear(); new BuilderModal(p).open(); } },
 		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(LEGENDARY, { block: true }) },
 		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(MINION, { block: true }) },
 		{ name: 'new-monster', side: 'gm', aliases: ['template', 'build-monster'], icon: 'skull', desc: 'Build a monster here, with the GM Guide\'s numbers', run: build('monster') },
@@ -265,6 +264,6 @@ function encounterItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 	} else {
 		items.push({ icon: 'shield-alert', title: 'Empty encounter block', detail: 'e.g. 3 goblin, 2 wolf', run: (w) => w.write(block({ ...def, monsters: [] }), { block: true }) });
 	}
-	items.push({ icon: 'scale', title: 'Open the encounter builder…', detail: '', run: (w) => { w.clear(); new BuilderModal(plugin, def.monsters.length ? def : undefined).open(); } });
+	items.push(builderItem(plugin, def.monsters.length ? def : undefined));
 	return items;
 }

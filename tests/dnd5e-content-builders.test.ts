@@ -263,7 +263,7 @@ function harness<M extends Record<string, unknown>>(b: SchemaBuilder<M>) {
 	let lives: (() => void)[] = [];
 	const panel = document.createElement('div');
 	let step = b.steps()[0].id;
-	const ui: BuilderUI = { plugin, sourcePath: '', phone: false, changed: () => lives.forEach(f => f()), rebuild: () => draw(step), live: (f) => { lives.push(f); f(); }, go: () => {}, nudge: () => {} };
+	const ui: BuilderUI = { plugin, sourcePath: '', phone: false, changed: () => lives.forEach(f => f()), rebuild: () => draw(step), live: (f) => { lives.push(f); f(); }, go: () => {}, nudge: () => {}, openSide: () => {}, onEscape: () => () => {} };
 	const draw = (id: string) => { step = id; lives = []; panel.empty(); b.renderStep(id, panel, ui); };
 	return { ui, panel, draw };
 }

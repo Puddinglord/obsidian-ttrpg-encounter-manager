@@ -100,6 +100,8 @@ export interface BrowserOptions<E extends CompendiumEntry, S extends string = st
 	rowButton?: (e: E) => { icon: string; label: string; run: (ev: MouseEvent) => void } | undefined;
 	/** Extra bits on a row (a "2 in fight" badge). */
 	decorate?: (e: E, row: HTMLElement) => void;
+	/** The keys moved to an entry (↑ ↓, a page). */
+	onMove?: (e: E) => void;
 	/** Pickers: a click on a row runs the primary action instead of selecting. */
 	clickPicks?: boolean;
 	/** "3 goblin": a leading count is passed to the actions. */
@@ -114,6 +116,8 @@ export interface BrowserOptions<E extends CompendiumEntry, S extends string = st
 	more?: (menu: Menu) => void;
 	/** The New button's label: one for every tab, or each tab's ("New class"); undefined hides the button on that tab. */
 	newLabel?: string | ((segment: S) => string | undefined);
+	/** False: no row of key hints under the list (the keys still work). */
+	hints?: boolean;
 	/** Offer "Add “what you typed”" when nothing matches exactly. */
 	custom?: { label: (text: string) => string; run: (text: string, ev: KeyboardEvent | MouseEvent) => void };
 	placeholder?: string;
@@ -747,6 +751,9 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		if (scroll) el.scrollIntoView({ block: 'nearest' });
 	}
 
+	/** The entry the keys are on. */
+	get current(): E | undefined { return this.selectedEntry(); }
+
 	private selectedEntry(): E | undefined {
 		const r = this.rows[this.sel];
 		return r?.type === 'entry' ? r.e : undefined;
@@ -755,6 +762,8 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	private drawHints(): void {
 		const h = this.hintEl;
 		h.empty();
+		h.toggle(this.o.hints !== false);
+		if (this.o.hints === false) return;
 		const add = (key: string, what: string) => { const s = h.createSpan({ cls: 'nimble-cmpx-hint' }); s.createSpan({ cls: 'nimble-cmpx-kbd', text: key }); s.appendText(what); };
 		const row = this.rows[this.sel];
 		const e = this.selectedEntry();
@@ -835,7 +844,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 				this.navigated = true;
 				this.highlight();
 				const sel = this.selectedEntry();
-				if (sel) this.show(sel);
+				if (sel) { this.show(sel); this.o.onMove?.(sel); }
 				this.drawHints();
 				return;
 			}
@@ -846,7 +855,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 				this.sel = Math.max(0, Math.min(this.rows.length - 1, this.sel + (e.key === 'PageDown' ? 10 : -10)));
 				this.highlight();
 				const sel = this.selectedEntry();
-				if (sel) this.show(sel);
+				if (sel) { this.show(sel); this.o.onMove?.(sel); }
 				return;
 			}
 			case 'Tab': {

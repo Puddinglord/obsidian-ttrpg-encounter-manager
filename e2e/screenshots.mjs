@@ -196,6 +196,35 @@ async function resetTracker() {
 	});
 }
 
+/** The encounter builder on one of its steps, a fight in the Quicksilver Vaults in it. */
+const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+async function encounterBuilder(step, peek) {
+	const go = async (label) => { await page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await page.waitForTimeout(650); };
+	await resetTracker();
+	await layout({ left: true });
+	await open(`${CH}/Q6 Storage Vault.md`);
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
+	await page.waitForSelector(XB);
+	await page.locator(`${XB} .xb-name`).fill('Ambush in the storage vault');
+	await go('Monsters');
+	for (const [q, n] of [['quicksilver hound', 3], ['mercury ooze', 1]]) {
+		await page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+		await page.waitForTimeout(400);
+		for (let i = 0; i < n; i++) { await page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click(); await page.waitForTimeout(150); }
+	}
+	await page.locator(`${XB} .nimble-cmpx-input`).fill('quicksilver');
+	await page.waitForTimeout(400);
+	await go('Notes');
+	for (const [label, text] of [['Terrain', 'Metal-bound crates leak smoke: hazy past 4 spaces.'], ['Tactics', 'They slip between the crates to come at the heroes from two sides.'], ['Goal', 'Reach the copper valve before round 4.']]) {
+		await page.locator(`${XB} .xb-prompts .xb-chip`, { hasText: label }).click();
+		await page.keyboard.type(text);
+	}
+	await go(step);
+	if (peek) { await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(peek - 1).click(); await page.waitForTimeout(400); }
+	await page.mouse.move(2, 2);
+	await page.waitForTimeout(400);
+}
+
 const shots = {
 	async 'campaign-panel'() {
 		await layout({ left: true });
@@ -1534,23 +1563,29 @@ const features = {
 	},
 	// encounters.md "The encounter builder".
 	'guide-encounter-builder': {
-		viewport: [1200, 860], bg: 'var(--background-secondary)',
-		setup: async () => {
-			await resetTracker();
-			await layout({ left: true });
-			await open(`${CH}/Q6 Storage Vault.md`);
-			await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
-			await page.waitForSelector('.nimble-builder-modal .builder-search');
-			for (const [q, n] of [['quicksilver hound', 3], ['mercury ooze', 1]]) {
-				await page.locator('.nimble-builder-modal .builder-search').fill(q);
-				await page.waitForTimeout(400);
-				for (let i = 0; i < n; i++) { await page.locator('.nimble-builder-modal .builder-result').first().click(); await page.waitForTimeout(150); }
-			}
-			await page.locator('.nimble-builder-modal .builder-name').fill('Ambush in the storage vault');
-			await page.locator('.nimble-builder-modal .builder-search').fill('');
-			await page.waitForTimeout(500);
-		},
-		show: () => ['.modal.nimble-builder-modal'],
+		viewport: [1320, 860], bg: 'var(--background-secondary)',
+		setup: async () => { await encounterBuilder('Monsters'); },
+		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+	},
+	'guide-encounter-builder-plan': {
+		viewport: [1320, 860], bg: 'var(--background-secondary)',
+		setup: async () => { await encounterBuilder('Plan'); },
+		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+	},
+	'guide-encounter-builder-peek': {
+		viewport: [1320, 860], bg: 'var(--background-secondary)',
+		setup: async () => { await encounterBuilder('Monsters', 3); },
+		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+	},
+	'guide-encounter-builder-tune': {
+		viewport: [1320, 860], bg: 'var(--background-secondary)',
+		setup: async () => { await encounterBuilder('Tune'); },
+		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+	},
+	'guide-encounter-builder-notes': {
+		viewport: [1320, 860], bg: 'var(--background-secondary)',
+		setup: async () => { await encounterBuilder('Notes'); },
+		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
 	},
 	// players.md "Battle notes": a battle in a player campaign's session.
 	'guide-battle-notes': {

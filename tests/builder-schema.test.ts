@@ -32,7 +32,7 @@ function harness<M extends Record<string, unknown>>(schema: EntitySchema<M>, see
 		changed: () => lives.forEach(f => f()),
 		rebuild: () => { rebuilds++; draw(step); },
 		live: (f) => { lives.push(f); f(); },
-		go: () => {}, nudge: () => {},
+		go: () => {}, nudge: () => {}, openSide: () => {}, onEscape: () => () => {},
 	};
 	const draw = (id: string) => { step = id; lives = []; panel.empty(); b.renderStep(id, panel, ui); };
 	return { b, ui, panel, draw, rebuilds: () => rebuilds };

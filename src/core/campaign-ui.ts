@@ -463,6 +463,7 @@ function newMenu(plugin: EmberVaultPlugin, c: Campaign, e: MouseEvent | PointerE
 	m.addItem(i => i.setTitle('New NPC').setIcon('user-round').onClick(() => promptSectionNote(plugin, c, 'npc')));
 	m.addItem(i => i.setTitle('New location').setIcon('map-pin').onClick(() => promptSectionNote(plugin, c, 'location')));
 	m.addItem(i => i.setTitle('New quest').setIcon('flag').onClick(() => promptSectionNote(plugin, c, 'quest')));
+	if (c.role !== 'player') m.addItem(i => i.setTitle('New encounter…').setIcon('swords').onClick(() => plugin.buildEncounter({ path: c.home.path })));
 	if (c.role === 'player') m.addItem(i => i.setTitle('New party member').setIcon('user-plus').onClick(() => promptCharacter(plugin, c, false)));
 	m.addItem(i => i.setTitle('New note…').setIcon('file-plus').onClick(() => promptNew(plugin, c, c.folder, opts)));
 	m.addSeparator();

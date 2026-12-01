@@ -72,6 +72,43 @@ async function shootPage(name) {
 	console.log('shot', name);
 }
 
+/** Open the encounter builder and put a fight in it, stopping on its Monsters step. */
+const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+const xbStep = async (label) => { await page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await page.waitForTimeout(650); };
+async function buildFight(adds, query) {
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
+	await page.waitForSelector(XB);
+	await page.locator(`${XB} .xb-name`).fill('Ambush in the storage vault');
+	await xbStep('Monsters');
+	for (const [q, n] of adds) {
+		await page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+		await page.waitForTimeout(350);
+		for (let i = 0; i < n; i++) { await page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click(); await page.waitForTimeout(80); }
+	}
+	await page.locator(`${XB} .nimble-cmpx-input`).fill(query);
+	await page.waitForTimeout(400);
+	await page.mouse.move(2, 2);
+}
+async function encounterBuilder(game, t, adds, query) {
+	if (!['plan', 'monsters', 'peek', 'tune', 'notes', 'review'].some(s => wanted(`${game}-encounter-${s}${t}`))) return;
+	await buildFight(adds, query);
+	const shot = async (name) => { await page.mouse.move(2, 2); await page.waitForTimeout(150); await shoot(`${game}-encounter-${name}${t}`, page.locator(XB), 0); };
+	await shot('monsters');
+	await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+	await page.waitForTimeout(500);
+	await shot('peek');
+	await xbStep('Plan'); await shot('plan');
+	await xbStep('Tune'); await shot('tune');
+	await xbStep('Notes');
+	for (const [label, text] of [['Terrain', 'Metal-bound crates leak smoke: hazy past 4 spaces.'], ['Tactics', 'They slip between the crates to come at the heroes from two sides.'], ['Goal', 'Get to the copper valve before round 4.']]) {
+		await page.locator(`${XB} .xb-prompts .xb-chip`, { hasText: label }).click();
+		await page.keyboard.type(text);
+	}
+	await page.waitForTimeout(250);
+	await shot('notes');
+	await xbStep('Review'); await shot('review');
+}
+
 try {
 	// Setup: a 5e campaign with homebrew, references and a map; Nimble homebrew and references in the Old Quarter.
 	await o.eval(async (app, plugin, [NQ, X5]) => {
@@ -128,19 +165,9 @@ try {
 			await shoot(`nimble-hover${t}`, page.locator('.nimble-hover-preview').first(), 12);
 		}
 
-		// The encounter builder.
+		// The encounter builder, step by step.
 		await clean();
-		await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
-		await page.waitForSelector('.modal.nimble-builder-modal');
-		await page.locator('.nimble-builder-modal .builder-search').fill('quicksilver');
-		await page.waitForTimeout(300);
-		await page.locator('.nimble-builder-modal .builder-result').first().click();
-		await page.locator('.nimble-builder-modal .builder-result').first().click();
-		await page.locator('.nimble-builder-modal .builder-result').nth(1).click();
-		await page.locator('.nimble-builder-modal .builder-search').fill('');
-		await page.waitForTimeout(300);
-		await page.mouse.move(2, 2);
-		await shoot(`nimble-encounter-builder${t}`, page.locator('.modal.nimble-builder-modal'));
+		await encounterBuilder('nimble', t, [['quicksilver hound', 3], ['mercury ooze', 1]], 'quicksilver');
 
 		// Add several.
 		await clean();
@@ -319,19 +346,21 @@ try {
 		if (await tok5.count()) { await tok5.click(); await page.waitForTimeout(600); }
 		await shoot(`5e-map${t}`, page.locator(`${R} .nimble-map`).first(), 8);
 
+		// 5e's encounter builder.
+		await clean();
+		await open(`${X5}/Ambush.md`);
+		await encounterBuilder('5e', t, [['goblin warrior', 4], ['goblin boss', 1]], 'goblin');
+
 		// Phones: the encounter builder and the entity builder.
 		await clean();
 		await size(390, 844, { phone: true });
 		await o.eval(async (app, plugin, NQ) => { await plugin.campaigns.setActive(NQ); }, NQ);
 		await open(`${NQ}/Homebrew.md`);
-		await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
-		await page.waitForSelector('.modal.nimble-builder-modal');
-		await page.locator('.nimble-builder-modal .builder-search').fill('quicksilver');
-		await page.waitForTimeout(300);
-		await page.locator('.nimble-builder-modal .builder-result').first().click();
-		await page.locator('.nimble-builder-modal .builder-search').fill('');
-		await page.waitForTimeout(300);
+		await buildFight([['quicksilver hound', 3], ['mercury ooze', 1]], 'quicksilver');
 		await shootPage(`nimble-encounter-builder-phone${t}`);
+		await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+		await page.waitForTimeout(600);
+		await shootPage(`nimble-encounter-peek-phone${t}`);
 
 		// The roll dialog at a phone's width, from Brakka's sheet (the desktop dialog: the sheet doesn't draw under
 		// the emulated phone classes alone).
