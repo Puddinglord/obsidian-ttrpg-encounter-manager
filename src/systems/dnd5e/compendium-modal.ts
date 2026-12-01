@@ -4,7 +4,7 @@
 // list), for the note's campaign and edition, the search focused the moment it opens and Enter (or a
 // click on a row) doing the job. See "The compendium is the picker" in CLAUDE_CODE_GUIDE.md.
 
-import { Modal } from 'obsidian';
+import { EventRef, Modal } from 'obsidian';
 import { CompendiumBrowser } from '../../core/compendium/browser';
 import { applyLook } from '../../core/look';
 import type { Entry5e, Segment5e } from './compendium-entries';
@@ -30,6 +30,10 @@ export interface Pick5eOptions {
 	/** Already chosen: tagged and listed last. */
 	isTaken?: (e: Entry5e) => boolean;
 	counts?: boolean;
+	/** Extra bits on a row. */
+	decorate?: (e: Entry5e, row: HTMLElement, count: number) => void;
+	/** The line over the list, and what else redraws it. */
+	status?: { draw: (el: HTMLElement, e: Entry5e | undefined, count: number) => void; watch: (redraw: () => void) => EventRef[] };
 	query?: string;
 	placeholder?: string;
 	/** The note it's for: its campaign's monsters, and its edition unless `edition` says. */
@@ -60,6 +64,8 @@ export class Compendium5eModal extends Modal {
 			counts: o.counts,
 			prefer: o.prefer,
 			isTaken: o.isTaken,
+			status: o.status?.draw,
+			decorate: o.decorate,
 			query: o.query,
 			placeholder: o.placeholder,
 			primary: () => ({ label: o.pickLabel, run: (e, ev, n) => { this.close(); o.pick(e, n, ev); } }),
@@ -68,6 +74,7 @@ export class Compendium5eModal extends Modal {
 		});
 		this.browser = browser;
 		browser.load();
+		for (const ref of o.status?.watch(() => browser.drawStatus()) ?? []) browser.registerEvent(ref);
 		// Focused and ready to type, whatever opened it.
 		window.setTimeout(() => browser.focus(), 0);
 	}
@@ -87,7 +94,7 @@ export function openCompendium5eModal(rt: Dnd5eRuntime, o: Pick5eOptions): Compe
 }
 
 /** Pick a 5e monster (an NPC's stat block, a fight's next monster): the Monsters tab, its page beside the list. */
-export function pickMonster5e(rt: Dnd5eRuntime, o: Pick<Pick5eOptions, 'title' | 'pickLabel' | 'pick' | 'path' | 'edition' | 'counts' | 'keep' | 'placeholder' | 'query'>): Compendium5eModal {
+export function pickMonster5e(rt: Dnd5eRuntime, o: Pick<Pick5eOptions, 'title' | 'pickLabel' | 'pick' | 'path' | 'edition' | 'counts' | 'keep' | 'placeholder' | 'query' | 'status' | 'decorate'>): Compendium5eModal {
 	return openCompendium5eModal(rt, {
 		segment: 'monsters', only: (e) => !!e.monster, placeholder: o.placeholder ?? 'Search monsters… try type:undead cr:1-4', ...o,
 	});

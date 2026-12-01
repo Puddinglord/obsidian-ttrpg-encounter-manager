@@ -8,6 +8,8 @@ import { App, Modal, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { NimbleMonster } from './types';
 import { formatLevel, monsterRole, shiftMonster } from './rules';
+import { renderFightStatus } from '../../core/difficulty';
+import { fightStatus } from './fight-rating';
 import { nimble } from './runtime';
 import { dialogFoot, dialogLabel, gameDialog } from '../../core/dialog';
 import { evIcon } from '../../core/icons';
@@ -33,6 +35,7 @@ export class AddSeveralModal extends Modal {
 	private plus!: HTMLButtonElement;
 	private addBtn!: HTMLButtonElement;
 	private summary!: HTMLElement;
+	private rating!: HTMLElement;
 	private seg: HTMLElement | null = null;
 	private strengthDesc: HTMLElement | null = null;
 
@@ -87,6 +90,7 @@ export class AddSeveralModal extends Modal {
 		}
 
 		this.summary = c.createDiv({ cls: 'nimble-count-summary' });
+		this.rating = c.createDiv({ cls: 'ev-fight-status nimble-count-rating' });
 		this.addBtn = dialogFoot(c, { cancel: () => this.close(), main: { text: 'Add', icon: evIcon('plus'), cls: 'nimble-count-add', onClick: () => this.submit() } }).main;
 
 		this.refresh();
@@ -130,6 +134,7 @@ export class AddSeveralModal extends Modal {
 		const hp = m.hpPerHero ? `${m.hpPerHero} HP/hero` : `${m.hp} HP`;
 		this.strengthDesc?.setText(`${lvl ? `Lvl ${lvl} · ` : ''}${hp} each`);
 		const total = !m.hpPerHero && m.hp && monsterRole(m) !== 'minion' ? ` · ${m.hp * this.count} HP in all` : '';
+		renderFightStatus(this.rating, fightStatus(this.plugin, () => this.close(), { name: this.monster.name, monster: m, count: this.count }));
 		this.summary.setText(`${this.count} × ${this.monster.name}${total}`);
 	}
 

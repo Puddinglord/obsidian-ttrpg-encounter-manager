@@ -17,7 +17,6 @@ import type { NoteCardContext } from '../../core/note-kinds';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { openHpPad, HP_PAD_MODES } from '../../core/tracker/hp-pad';
 import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
-import { addMonster } from './combat';
 import { npcActions5e, npcSenses5e, npcSheet5e, NpcSheet5e, npcSkills5e, setHpNow, statblockName } from './npc';
 import { abilityMod, formatMod, initiativeOf, pbForCr } from './rules';
 import type { Dnd5eRuntime } from './runtime';
@@ -135,11 +134,8 @@ class NpcStats5e {
 		add.addEventListener('click', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
-			this.rt.fights.change(f => {
-				// The fight starts from what the note says is left.
-				for (const c of addMonster(f, s.monster, 1, { sourceFile: this.ctx.path })) c.hp = s.hpNow;
-			});
-			void this.rt.openTracker();
+			// The fight starts from what the note says is left.
+			void this.rt.addMonsterToFight(s.monster, 1, { sourceFile: this.ctx.path, hp: s.hpNow });
 		});
 	}
 

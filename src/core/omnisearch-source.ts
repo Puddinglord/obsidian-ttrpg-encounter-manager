@@ -7,6 +7,7 @@
 //
 // No Obsidian at runtime (types only), so the pieces here are unit-tested.
 
+import type { FightRating } from './difficulty';
 import type { Modal } from 'obsidian';
 import type { FilterQuery } from './compendium/filter-field';
 import type { CompendiumEntry, CompendiumQuery, Suggestion } from './compendium/query';
@@ -29,6 +30,10 @@ export interface OmnisearchLook {
 	meta?: string;
 	/** The tag on the right ("Adversary", "Spell"). */
 	tag?: string;
+	/** How hard the fight gets with this added, on the second line. */
+	rating?: FightRating;
+	/** How hard it is for the party on its own, before the line under the title, and what that's of. */
+	alone?: { rating: FightRating; what: string };
 }
 
 /** One of the system's results. */

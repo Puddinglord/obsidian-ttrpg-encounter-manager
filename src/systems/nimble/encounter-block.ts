@@ -6,7 +6,7 @@ import { debounce, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, se
 import type EmberVaultPlugin from '../../../main';
 import { EncounterDef } from '../../core/encounter-def';
 import { writeEncounterBlock } from '../../core/battle-notes';
-import { budgetPhrase, monsterRole, partyPhrase, rateEncounter, shiftLabel, shiftMonster } from './rules';
+import { budgetPhrase, monsterRole, rateEncounter, shiftLabel, shiftMonster } from './rules';
 import { createInlineRef, createNpcRef } from './inline-ref';
 import { fighterFor } from './fighters';
 import { partyLevels } from '../../core/party-levels';
@@ -19,6 +19,8 @@ import { nimble } from './runtime';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
+import { ratingCls, ratingNote } from '../../core/difficulty';
+import { fightRating, partyText } from './fight-rating';
 
 /** Resolve a definition against the index: what can be run, and what's unknown. */
 export function resolveDef(plugin: EmberVaultPlugin, def: EncounterDef, from?: string) {
@@ -74,11 +76,6 @@ class EncounterBlockChild extends MarkdownRenderChild {
 	}
 }
 
-function partyText(plugin: EmberVaultPlugin, levels: number[]): string {
-	const entered = plugin.settings.party.length > 0;
-	return `${partyPhrase(levels, entered)}${entered ? '' : ' (no party set)'}`;
-}
-
 /** The block as it will look, for the builder: what's in it, with nothing to press. */
 export function previewEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, sourcePath: string): void {
 	renderEncounterBlock(plugin, el, def, { sourcePath } as MarkdownPostProcessorContext, '', true);
@@ -98,13 +95,13 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 	const levels = partyLevels(plugin);
 	const rating = rateEncounter(found.map(f => ({ monster: f.monster, count: f.count })), levels);
 	if (found.length && preview) {
-		head.createSpan({ cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}` }).createSpan({ text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
+		head.createSpan({ cls: `nimble-difficulty ${ratingCls(rating)}` }).createSpan({ text: rating.label });
 	} else if (found.length) {
 		const chip = head.createEl('button', {
-			cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')} is-button`,
+			cls: `nimble-difficulty ${ratingCls(rating)} is-button`,
 			attr: { 'aria-label': 'Balance', title: 'Balance' },
 		});
-		chip.createSpan({ text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
+		chip.createSpan({ text: rating.label });
 		setIcon(chip.createSpan({ cls: 'diff-chevron' }), evIcon('sliders'));
 		chip.addEventListener('click', (e) => {
 			e.preventDefault();
@@ -185,8 +182,8 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 
 	const meta = card.createDiv({ cls: 'encounter-block-meta' });
 	if (found.length) meta.createSpan({ text: `${rating.value.toFixed(1)} of ${budgetPhrase(rating.budget)} · ` });
-	if (preview) meta.createSpan({ text: partyText(plugin, levels) });
-	const party = preview ? null : meta.createEl('a', { cls: 'encounter-party-link', text: partyText(plugin, levels), attr: { href: '#' } });
+	if (preview) meta.createSpan({ text: partyText(plugin) });
+	const party = preview ? null : meta.createEl('a', { cls: 'encounter-party-link', text: partyText(plugin), attr: { href: '#' } });
 	party?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); plugin.openParty(); });
 	for (const w of rating.warnings) card.createDiv({ cls: 'encounter-block-warning', text: w });
 	if (missing.length) card.createDiv({ cls: 'encounter-block-warning', text: `Not found: ${missing.join(', ')}` });
@@ -213,7 +210,7 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 			return;
 		}
 		await nimble().showTracker();
-		new Notice(`Added ${def.name}'s monsters to the current encounter${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`);
+		new Notice(`Added ${def.name}'s monsters to the current encounter${ratingNote(fightRating(plugin))}${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`);
 	})(), 'Add these monsters to the encounter already in the tracker');
 	btn('Edit', evIcon('edit'), '', () => plugin.buildEncounter({ def, path: ctx.sourcePath, save }), 'Edit in the encounter builder');
 	// A fight saved from this block can be picked up where it stopped.

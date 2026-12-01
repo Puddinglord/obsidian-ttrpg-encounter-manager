@@ -11,6 +11,7 @@ import { compendiumFilters, OmnisearchLook, OmnisearchRow, OmnisearchSource } fr
 import { Hit5e, KIND5E } from './compendium';
 import { Entry5e, KIND_LABEL_5E, QUERY_5E } from './compendium-entries';
 import { source5e } from './compendium-view';
+import { fightRating5e, foeAlone5e } from './fight-rating';
 import { dnd5e } from './runtime';
 import type { Dnd5eEntry } from './types';
 
@@ -24,6 +25,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		if (plugin.hideStats(entry.filePath)) return { kind, icon: 'ev-paw-print', title: entry.name, meta: [m.size, m.type].filter(Boolean).join(' '), tag: 'Creature' };
 		return {
 			kind, iconClass: ['nimble-spot-level'], badge: badge ?? m.cr, title: entry.name, tag: 'Adversary',
+			alone: player() ? undefined : foeAlone5e(rt, m, edition()) ?? undefined,
 			meta: [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' '), entry.bundled ? m.source : 'your note'].filter(Boolean).join(' · '),
 		};
 	};
@@ -34,7 +36,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 	const monsterRow = (entry: Dnd5eEntry, count: number, adding: boolean): OmnisearchRow => {
 		const look = monsterLook(entry, 'dnd5e');
 		return {
-			look: adding ? { ...look, title: `Add ${count} × ${entry.name}`, tag: 'Add to fight' } : look,
+			look: adding ? { ...look, title: `Add ${count} × ${entry.name}`, tag: 'Add to fight', alone: undefined, rating: fightRating5e(rt, [{ monster: entry.monster, count }]) ?? undefined } : look,
 			names: [entry.name], others: [entry.monster.type ?? ''], order: 0,
 			open: () => (adding ? add(entry, count) : quickLook(entry)),
 			alt: player() ? undefined : () => add(entry, adding ? count : 1),

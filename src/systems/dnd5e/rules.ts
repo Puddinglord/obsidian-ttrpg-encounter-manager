@@ -116,7 +116,12 @@ export interface Rating5e {
 	thresholds: { label: string; xp: number }[];
 	/** Where `adjusted` sits against the top threshold (1 = the top, Deadly or High). */
 	pct: number;
+	/** "450 XP · Low 500 · Moderate 750 · High 1,000". */
+	total: string;
 }
+
+/** A fight's XP beside the party's thresholds, in one line. */
+const thresholdLine = (xp: number, ts: { label: string; xp: number }[]) => [`${xp.toLocaleString('en-US')} XP`, ...ts.map(t => `${t.label} ${t.xp.toLocaleString('en-US')}`)].join(' · ');
 
 /** Rate a fight: monsters (each with how many) against the heroes' levels. */
 export function rateEncounter5e(groups: { monster: Dnd5eMonster; count: number }[], partyLevels: number[], edition: Dnd5eEdition): Rating5e {
@@ -130,11 +135,11 @@ export function rateEncounter5e(groups: { monster: Dnd5eMonster; count: number }
 		const thresholds = (['Easy', 'Medium', 'Hard', 'Deadly'] as const).map((label, i) => ({ label, xp: sum(i) }));
 		let label: Difficulty2014 = 'Trivial';
 		for (const t of thresholds) if (adjusted >= t.xp) label = t.label;
-		return { edition, xp, adjusted, multiplier, label, thresholds, pct: thresholds[3].xp ? adjusted / thresholds[3].xp : 0 };
+		return { edition, xp, adjusted, multiplier, label, thresholds, pct: thresholds[3].xp ? adjusted / thresholds[3].xp : 0, total: thresholdLine(adjusted, thresholds) };
 	}
 	const sum = (i: number) => levels.reduce((s, l) => s + BUDGET_2024[l - 1][i], 0);
 	const thresholds = (['Low', 'Moderate', 'High'] as const).map((label, i) => ({ label, xp: sum(i) }));
 	let label: Difficulty2024 = 'Trivial';
 	for (const t of thresholds) if (xp >= t.xp) label = t.label;
-	return { edition, xp, adjusted: xp, multiplier: 1, label, thresholds, pct: thresholds[2].xp ? xp / thresholds[2].xp : 0 };
+	return { edition, xp, adjusted: xp, multiplier: 1, label, thresholds, pct: thresholds[2].xp ? xp / thresholds[2].xp : 0, total: thresholdLine(xp, thresholds) };
 }

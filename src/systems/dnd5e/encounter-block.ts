@@ -2,11 +2,13 @@
 // the difficulty against the party (the edition's rules), and Run / Add to
 // fight. Players see battle notes: who was fought and how it went, not the numbers.
 
-import { MarkdownPostProcessorContext, MarkdownRenderChild, setIcon } from 'obsidian';
+import { MarkdownPostProcessorContext, MarkdownRenderChild, Notice, setIcon } from 'obsidian';
 import { pill } from '../../core/pill';
 import type { EncounterDef } from '../../core/encounter-def';
 import { addHero, addMonster } from './combat';
 import type { Dnd5eRuntime } from './runtime';
+import { ratingCls, ratingNote } from '../../core/difficulty';
+import { fightRating5e, partyText5e } from './fight-rating';
 import { rateEncounter5e, xpOf } from './rules';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
@@ -103,10 +105,10 @@ export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: Encounte
 	const levels = rt.partyLevels();
 	const edition = rt.edition(path);
 	const r = rateEncounter5e(known, levels, edition);
-	const party = `${levels.length} hero${levels.length === 1 ? '' : 'es'}, level ${[...new Set(levels)].join('/')}`;
+	const party = partyText5e(levels);
 	const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
 
-	const chip = head.createSpan({ cls: `nimble-difficulty diff-${r.label.toLowerCase()}`, text: `${r.label} · ${Math.round(r.pct * 100)}%` });
+	const chip = head.createSpan({ cls: `nimble-difficulty ${ratingCls(r)}`, text: r.label });
 	chip.setAttr('title', [
 		`${xp(r.xp)}${r.multiplier !== 1 ? ` × ${r.multiplier} = ${r.adjusted.toLocaleString('en-US')}` : ''}`,
 		`Party: ${party}`,
@@ -167,5 +169,6 @@ export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: 
 		}
 		if (fresh && def.party) for (const h of rt.plugin.settings.party) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
 	});
+	if (!fresh) new Notice(`Added ${def.name}'s monsters to the fight${ratingNote(fightRating5e(rt))}`);
 	await rt.openTracker();
 }

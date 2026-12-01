@@ -27,7 +27,8 @@ export interface SlashItem {
 	icon: string;
 	title: string;
 	detail?: string;
-	badge?: { text: string; cls?: string; color?: string };
+	/** `inline`: on the second line, before the detail (a fight's rating). */
+	badge?: { text: string; cls?: string; color?: string; inline?: boolean; title?: string };
 	/** Choosing it completes the line to this ("/spell "), to type an argument. */
 	complete?: string;
 	run?: (w: SlashWriter) => void;
@@ -173,9 +174,16 @@ export class SlashSuggest extends EditorSuggest<SlashItem> {
 		setIcon(el.createDiv({ cls: 'nimble-slash-icon' }), gameIcon(item.icon));
 		const text = el.createDiv({ cls: 'nimble-slash-text' });
 		text.createDiv({ cls: `nimble-slash-title${item.title.startsWith('/') ? ' is-command' : ''}`, text: item.title });
-		if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
+		// A rating leads the second line, so the name (a whole list of monsters, in /encounter) keeps the row's width.
+		const rated = item.badge?.inline ? item.badge : undefined;
+		if (rated) {
+			text.addClass('is-rated');
+			const line = text.createDiv({ cls: 'nimble-slash-rated' });
+			line.createSpan({ cls: `nimble-slash-badge ${rated.cls || ''}`, text: rated.text, attr: rated.title ? { title: rated.title } : {} });
+			if (item.detail) line.createSpan({ cls: 'nimble-slash-detail', text: item.detail });
+		} else if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
 		if (item.badge?.color) el.createDiv({ cls: 'nimble-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
-		else if (item.badge) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
+		else if (item.badge && !rated) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
 	}
 
 	selectSuggestion(item: SlashItem): void {

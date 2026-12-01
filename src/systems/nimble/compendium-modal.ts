@@ -4,7 +4,7 @@
 // typed filters, sorting, the page of the selected entry beside the list),
 // with the search box focused the moment it opens and Enter doing the job.
 
-import { Component, Modal, TFile } from 'obsidian';
+import { Component, EventRef, Modal, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { BrowserOptions, CompendiumBrowser, insertReference, renderEntryDetail } from './compendium-browser';
 import type { Entry, Segment } from './compendium-entries';
@@ -31,6 +31,8 @@ export interface PickOptions {
 	counts?: boolean;
 	rowButton?: BrowserOptions['rowButton'];
 	decorate?: BrowserOptions['decorate'];
+	/** The line over the list, and what else redraws it. */
+	status?: { draw: NonNullable<BrowserOptions['status']>; watch: (redraw: () => void) => EventRef[] };
 	query?: string;
 	placeholder?: string;
 	/** Runs when the dialog closes without a pick (Escape). */
@@ -62,6 +64,7 @@ export class CompendiumModal extends Modal {
 			isTaken: o.isTaken,
 			rowButton: o.rowButton,
 			decorate: o.decorate,
+			status: o.status?.draw,
 			query: o.query,
 			placeholder: o.placeholder,
 			primary: () => ({ label: o.pickLabel, run: (e, ev, n) => { this.picked = true; this.close(); o.pick(e, n, ev); } }),
@@ -79,6 +82,7 @@ export class CompendiumModal extends Modal {
 		});
 		this.browser = browser;
 		browser.load();
+		for (const ref of o.status?.watch(() => browser.drawStatus()) ?? []) browser.registerEvent(ref);
 		// Focused and ready to type, whatever opened it.
 		window.setTimeout(() => browser.focus(), 0);
 	}

@@ -18,6 +18,8 @@ import type { Segment } from './compendium-entries';
 import { compendiumEntries, entryReference } from './compendium-browser';
 import { insertFromCompendium, InsertMode, openAddMonsterPicker } from './compendium-pickers';
 import { search as searchCompendium } from './compendium-query';
+import { ratingBadge } from '../../core/difficulty';
+import { fightRating } from './fight-rating';
 import { partyLevels } from '../../core/party-levels';
 import { runEncounter } from './encounter-block';
 import { EntityKind, openBuilder } from './entity-builder';
@@ -194,7 +196,8 @@ function addItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 		icon: 'swords',
 		title: `Add ${count} × ${e.name}`,
 		detail: describeMonster(e),
-		badge: monsterBadge(e),
+		// How hard the fight gets with them in it.
+		badge: ratingBadge(fightRating(plugin, [{ monster: e.monster, count }])!),
 		run: (w: SlashWriter) => { w.clear(); void nimble().addToEncounter(e.monster, e.filePath || undefined, count); },
 	}));
 }
@@ -250,7 +253,7 @@ function encounterItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 			icon: 'shield-alert',
 			title: def.monsters.map(x => `${x.count} ${x.name}`).join(', '),
 			detail: `Insert encounter block · ${rating.value.toFixed(1)} of ${rating.budget} budget${missing.length ? ` · not found: ${missing.join(', ')}` : ''}`,
-			badge: { text: `${rating.label} ${Math.round(rating.pct * 100)}%`, cls: `diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}` },
+			badge: ratingBadge(rating),
 			run: (w) => w.write(block(def), { block: true }),
 		});
 		items.push({
