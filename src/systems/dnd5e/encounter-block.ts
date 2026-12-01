@@ -13,6 +13,7 @@ import { evIcon } from '../../core/icons';
 import { appendRichText } from '../../core/markdown';
 import { wireWikiLinks } from '../../core/wiki-links';
 import { BattleEditOptions, battleEditButton, battleFacts, battleNotesText, outcomePill, writeEncounterBlock } from '../../core/battle-notes';
+import { renderEncounterNotes } from '../../core/encounter-builder/notes';
 import { rankByName } from '../../core/omnisearch-def';
 
 /** The battle notes dialog in 5e's look, the monsters a note can see suggested as you type a foe. */
@@ -40,64 +41,7 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 		const path = this.ctx.sourcePath;
 		// In a campaign you play in, the same block is your battle notes.
 		if (this.rt.plugin.playerView(path)) { this.renderBattle(); return; }
-		const card = el.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter' });
-		applyLook(card, 'dnd5e');
-		const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
-		setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
-		head.createDiv({ cls: 'dnd5e-encounter-name', text: this.def.name });
-		// Monsters, and the campaign's NPCs with stats (as Add to fight on their card makes them).
-		const groups = this.def.monsters.map(m => ({ m, fighter: this.rt.fighter(m, path) })).map(g => ({ ...g, entry: g.fighter?.entry }));
-		const known = groups.filter(g => g.entry).map(g => ({ monster: g.entry!.monster, count: g.m.count }));
-		const levels = this.rt.partyLevels();
-		const edition = this.rt.edition(path);
-		const r = rateEncounter5e(known, levels, edition);
-		const party = `${levels.length} hero${levels.length === 1 ? '' : 'es'}, level ${[...new Set(levels)].join('/')}`;
-		const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
-
-		const chip = head.createSpan({ cls: `nimble-difficulty diff-${r.label.toLowerCase()}`, text: `${r.label} · ${Math.round(r.pct * 100)}%` });
-		chip.setAttr('title', [
-			`${xp(r.xp)}${r.multiplier !== 1 ? ` × ${r.multiplier} = ${r.adjusted.toLocaleString('en-US')}` : ''}`,
-			`Party: ${party}`,
-			...r.thresholds.map(t => `${t.label}: ${xp(t.xp)}`),
-			edition === '2014' ? '2014 rules (DMG thresholds and multipliers)' : '2024 rules (XP budget per character)',
-		].join('\n'));
-
-		// The roster: how many, the monster (its reference, with CR), AC and HP, and the XP they're worth.
-		const list = card.createDiv({ cls: 'dnd5e-encounter-monsters' });
-		for (const { m, entry, fighter } of groups) {
-			const row = list.createDiv({ cls: 'dnd5e-encounter-row' });
-			row.createSpan({ cls: 'dnd5e-encounter-count', text: `${m.count}×` });
-			// An NPC under their own name; their AC, HP and XP below are their own.
-			row.appendChild(fighter?.npc ? this.rt.createNpcRef(fighter, path) : this.rt.createRef(m.name, path)).addClass('dnd5e-encounter-ref');
-			if (entry) {
-				const stats = row.createSpan({ cls: 'dnd5e-encounter-stats' });
-				stats.createSpan({ text: `AC ${entry.monster.ac}` });
-				stats.createSpan({ text: `HP ${entry.monster.hp}` });
-				row.createSpan({ cls: 'dnd5e-encounter-xp', text: xp(xpOf(entry.monster) * m.count) });
-			}
-		}
-
-		// The budget: the total, and where it sits against the party's thresholds.
-		if (known.length) {
-			const total = card.createDiv({ cls: 'dnd5e-encounter-total' });
-			total.createSpan({ cls: 'dnd5e-encounter-party', text: party });
-			total.createSpan({ cls: 'dnd5e-encounter-sum', text: r.multiplier !== 1 ? `${r.xp.toLocaleString('en-US')} × ${r.multiplier} = ${xp(r.adjusted)}` : xp(r.xp) });
-			// The top threshold sits near the end; a fight past the scale fills it and says so.
-			const top = r.thresholds[r.thresholds.length - 1]?.xp || 1;
-			const scale = top * 1.2;
-			const over = r.adjusted > scale;
-			const meter = card.createDiv({ cls: `dnd5e-encounter-budget diff-${r.label.toLowerCase()}${over ? ' is-over' : ''}`, attr: { 'aria-hidden': 'true' } });
-			meter.createDiv({ cls: 'dnd5e-encounter-budget-fill' }).setCssStyles({ width: `${Math.min(100, (100 * r.adjusted) / scale)}%` });
-			for (const t of r.thresholds) {
-				const tick = meter.createDiv({ cls: 'dnd5e-encounter-budget-tick' });
-				tick.setCssStyles({ left: `${(100 * t.xp) / scale}%` });
-				tick.createSpan({ cls: 'dnd5e-encounter-budget-label', text: t.label });
-			}
-		}
-		if (this.def.notes) card.createDiv({ cls: 'dnd5e-encounter-notes', text: this.def.notes });
-
-		const missing = groups.filter(g => !g.entry).map(g => g.m.name);
-		if (missing.length) card.createDiv({ cls: 'dnd5e-encounter-missing', text: `Not found: ${missing.join(', ')}` });
+		const card = drawEncounter5e(this.rt, el, this.def, path);
 		const bar = card.createDiv({ cls: 'dnd5e-encounter-actions' });
 		const button = (label: string, icon: string, run: () => void, cta = false) => {
 			const b = pill(bar, { tag: 'button', cls: cta ? 'mod-cta' : '', icon, text: label });
@@ -105,6 +49,7 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 		};
 		button('Run', evIcon('play'), () => void this.run(true), true);
 		button('Add to fight', evIcon('plus'), () => void this.run(false));
+		button('Edit', evIcon('edit'), () => this.rt.plugin.buildEncounter({ def: this.def, path, save: (next) => void writeEncounterBlock(this.rt.plugin.app, el, this.ctx, this.source, next) }));
 	}
 
 	/**
@@ -143,6 +88,69 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 	private run(fresh: boolean): Promise<void> {
 		return runEncounter5e(this.rt, this.def, this.ctx.sourcePath, fresh);
 	}
+}
+
+/** The block's card: the name and difficulty, the roster, the budget, the notes. The builder shows it as it will look. */
+export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: EncounterDef, path: string): HTMLElement {
+	const card = el.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter' });
+	applyLook(card, 'dnd5e');
+	const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
+	setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
+	head.createDiv({ cls: 'dnd5e-encounter-name', text: def.name });
+	// Monsters, and the campaign's NPCs with stats (as Add to fight on their card makes them).
+	const groups = def.monsters.map(m => ({ m, fighter: rt.fighter(m, path) })).map(g => ({ ...g, entry: g.fighter?.entry }));
+	const known = groups.filter(g => g.entry).map(g => ({ monster: g.entry!.monster, count: g.m.count }));
+	const levels = rt.partyLevels();
+	const edition = rt.edition(path);
+	const r = rateEncounter5e(known, levels, edition);
+	const party = `${levels.length} hero${levels.length === 1 ? '' : 'es'}, level ${[...new Set(levels)].join('/')}`;
+	const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
+
+	const chip = head.createSpan({ cls: `nimble-difficulty diff-${r.label.toLowerCase()}`, text: `${r.label} · ${Math.round(r.pct * 100)}%` });
+	chip.setAttr('title', [
+		`${xp(r.xp)}${r.multiplier !== 1 ? ` × ${r.multiplier} = ${r.adjusted.toLocaleString('en-US')}` : ''}`,
+		`Party: ${party}`,
+		...r.thresholds.map(t => `${t.label}: ${xp(t.xp)}`),
+		edition === '2014' ? '2014 rules (DMG thresholds and multipliers)' : '2024 rules (XP budget per character)',
+	].join('\n'));
+
+	// The roster: how many, the monster (its reference, with CR), AC and HP, and the XP they're worth.
+	const list = card.createDiv({ cls: 'dnd5e-encounter-monsters' });
+	for (const { m, entry, fighter } of groups) {
+		const row = list.createDiv({ cls: 'dnd5e-encounter-row' });
+		row.createSpan({ cls: 'dnd5e-encounter-count', text: `${m.count}×` });
+		// An NPC under their own name; their AC, HP and XP below are their own.
+		row.appendChild(fighter?.npc ? rt.createNpcRef(fighter, path) : rt.createRef(m.name, path)).addClass('dnd5e-encounter-ref');
+		if (entry) {
+			const stats = row.createSpan({ cls: 'dnd5e-encounter-stats' });
+			stats.createSpan({ text: `AC ${entry.monster.ac}` });
+			stats.createSpan({ text: `HP ${entry.monster.hp}` });
+			row.createSpan({ cls: 'dnd5e-encounter-xp', text: xp(xpOf(entry.monster) * m.count) });
+		}
+	}
+
+	// The budget: the total, and where it sits against the party's thresholds.
+	if (known.length) {
+		const total = card.createDiv({ cls: 'dnd5e-encounter-total' });
+		total.createSpan({ cls: 'dnd5e-encounter-party', text: party });
+		total.createSpan({ cls: 'dnd5e-encounter-sum', text: r.multiplier !== 1 ? `${r.xp.toLocaleString('en-US')} × ${r.multiplier} = ${xp(r.adjusted)}` : xp(r.xp) });
+		// The top threshold sits near the end; a fight past the scale fills it and says so.
+		const top = r.thresholds[r.thresholds.length - 1]?.xp || 1;
+		const scale = top * 1.2;
+		const over = r.adjusted > scale;
+		const meter = card.createDiv({ cls: `dnd5e-encounter-budget diff-${r.label.toLowerCase()}${over ? ' is-over' : ''}`, attr: { 'aria-hidden': 'true' } });
+		meter.createDiv({ cls: 'dnd5e-encounter-budget-fill' }).setCssStyles({ width: `${Math.min(100, (100 * r.adjusted) / scale)}%` });
+		for (const t of r.thresholds) {
+			const tick = meter.createDiv({ cls: 'dnd5e-encounter-budget-tick' });
+			tick.setCssStyles({ left: `${(100 * t.xp) / scale}%` });
+			tick.createSpan({ cls: 'dnd5e-encounter-budget-label', text: t.label });
+		}
+	}
+	renderEncounterNotes(card, rt.plugin.app, def.notes, path, 'dnd5e-encounter-notes');
+
+	const missing = groups.filter(g => !g.entry).map(g => g.m.name);
+	if (missing.length) card.createDiv({ cls: 'dnd5e-encounter-missing', text: `Not found: ${missing.join(', ')}` });
+	return card;
 }
 
 /** Run: a new fight with these monsters (and the party, if the block asks). Add: into the current one. */

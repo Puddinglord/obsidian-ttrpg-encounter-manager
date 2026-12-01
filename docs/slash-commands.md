@@ -15,7 +15,7 @@ In a campaign you [play in](players.md), the GM-only commands (`/add`, `/encount
 | `/encounter 3 goblin, 2 wolf` | Encounter block with live difficulty (or "Insert and run it now") |
 | `/fought 4 goblin, goblin shaman` | [Battle notes](players.md#battle-notes) in a campaign you play in (also `/battle`) |
 | `/statblock krogg` | The full stat block, editable in the note (`/statblock` on its own opens the compendium) |
-| `/builder` | Opens the encounter builder |
+| `/builder` | Opens the [encounter builder](encounters.md#the-encounter-builder), in every game; the block goes where you typed |
 | `/new-monster`, `/new-spell`, `/new-item` | Opens the [builder](builder.md); what you make goes where you typed |
 | `/new-class`, `/new-subclass`, `/new-option`, `/new-ancestry`, `/new-background`, `/new-boon` | Opens [Nimble's builder](homebrew.md#nimbles-builders) for it; the block goes where you typed (it joins the compendium from a note in your content folder) |
 | `/legendary`, `/minion` | Stat block templates |

@@ -38,7 +38,7 @@ export const PILL_SELECTORS = [
 	'.laststand-btn', '.ev-moment-btn', '.hp-pad-qa', '.hp-pad-choice', '.dnd5e-ribbon', '.dnd5e-roll-all', '.encounter-block-btn', '.dnd5e-init-roll', '.dnd5e-init-set',
 	// Builders and dialogs (design pass): the game dialog's buttons, the roll dialog, Add several, the encounter builder and its
 	// balance, the party editor's buttons, the map's toolbar, pin labels and tokens, the Edit pencil, the roll toast's tag.
-	'.ev-dialog-btn', '.rd-mode-btn', '.builder-party', '.builder-level', '.builder-pick-meta', '.balance-targets > button', '.nimble-party-btn',
+	'.ev-dialog-btn', '.rd-mode-btn', '.xb-chip', '.xb-hero', '.xb-aims.is-compact .xb-aim', '.xb-strength-btn', '.balance-targets > button', '.nimble-party-btn',
 	'.nimble-map-btn', '.nimble-map-pin-label', '.ev-roll-tag', '.eb-verdict', '.eb-check-tag',
 	// The compendiums (design pass): a card's kind, facts, tags and level boxes; Omnisearch's and the slash menu's
 	// squares; the browser's keys, sort buttons, art level chip, group headings and a card's folding rows.
@@ -71,7 +71,7 @@ export const PILL_SELECTORS = [
 	'.dnd5e-roll', '.nimble-dice', '.nimble-dc', '.nimble-segmented > button', '.dnd5e-init:not(.dnd5e-gem)',
 	// The HP keypad's keys, modes, toggles and buttons; the trackers' card icons and Back; key steppers in dialogs.
 	'.hp-pad-keys > button', '.hp-pad-mode', '.hp-pad-toggles > button', '.hp-pad-close', '.hp-pad-cancel', '.hp-pad-apply',
-	'.ev-card-icon', '.ev-foot-back', '.ev-keys > button', '.rd-step-btn',
+	'.ev-card-icon', '.ev-foot-back', '.ev-keys > button', '.xb-key', '.xb-eye', '.rd-step-btn',
 	// A dialog's segmented choice on one line, not a choice's name over its numbers (New character's arrays). The wizard's
 	// (.lu-seg) stack their lines in a column, so they keep their own rule; the rest are in the shared one.
 	'.ev-seg > button:not(:has(.lu-seg-sub))',

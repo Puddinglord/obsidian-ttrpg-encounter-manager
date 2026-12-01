@@ -252,6 +252,41 @@ async function fight5e(c) {
 // ---------------------------------------------------------------------------
 // the surfaces
 
+/** The encounter builder, a shot of every step with two monsters in the fight. */
+const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+const encounterBuilder = (open, q) => {
+	const to = (label) => async (c) => { await c.page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await c.wait(600); };
+	return {
+		name: 'encounter-builder', mode: 'window', root: XB,
+		setup: async (c) => {
+			await open(c);
+			await c.cmd('build-encounter');
+			await c.page.locator(XB).waitFor({ timeout: 5000 });
+			await to('Monsters')(c);
+			await c.page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+			await c.wait(300);
+			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click();
+			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click();
+			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).nth(1).click();
+			await c.page.locator(`${XB} .nimble-cmpx-input`).fill('');
+			await to('Notes')(c);
+			await c.page.locator(`${XB} .xb-chip`, { hasText: 'Terrain' }).click();
+			await c.page.keyboard.type('Waist-high reeds and a rotten footbridge.');
+			await to('Monsters')(c);
+		},
+		states: async (c) => [...await dotSteps(XB, '.eb-dot')(c), {
+			name: 'peek',
+			go: async () => {
+				await to('Monsters')(c);
+				await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).nth(2).scrollIntoViewIfNeeded();
+				await c.page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+				await c.wait(500);
+				await c.page.mouse.move(2, 2);
+			},
+		}],
+	};
+};
+
 const nimble = [
 	// Character sheets: Brakka's tabs, Ilse the Mage's spells, a dying hero, the class panel with its rules and the face picker.
 	{
@@ -518,23 +553,7 @@ const nimble = [
 			await c.wait(300);
 		},
 	},
-	{
-		name: 'encounter-builder', mode: 'window', root: '.modal.nimble-builder-modal',
-		setup: async (c) => {
-			await c.campaign(NQ);
-			await c.open(`${CH}/Q1 Entry Chamber.md`);
-			await c.cmd('build-encounter');
-			const B = '.modal.nimble-builder-modal';
-			await c.page.locator(B).waitFor({ timeout: 5000 });
-			await c.page.locator(`${B} .builder-search`).fill('quicksilver');
-			await c.wait(300);
-			await c.page.locator(`${B} .builder-result`).first().click();
-			await c.page.locator(`${B} .builder-result`).first().click();
-			await c.page.locator(`${B} .builder-result`).nth(1).click();
-			await c.page.locator(`${B} .builder-search`).fill('');
-			await c.wait(300);
-		},
-	},
+	encounterBuilder(async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q1 Entry Chamber.md`); }, 'quicksilver'),
 	{
 		name: 'map', mode: 'content', root: `${R} .nimble-map`,
 		setup: async (c) => {
@@ -781,6 +800,7 @@ const dnd5e = [
 			await c.wait(500);
 		},
 	},
+	encounterBuilder(async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); }, 'goblin'),
 	...[['monster', 'new-monster', 'Cinder Drake'], ['spell', 'new-spell', 'Cinder Ward'], ['item', 'new-item', 'Ember Blade']].map(([kind, command, name]) => ({
 		name: `builder-${kind}`, mode: 'window', root: EB,
 		setup: async (c) => { await c.campaign(X5); await builder(c, `${X5}/Chapter 1/Road Ambush.md`, command, name); },

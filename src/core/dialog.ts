@@ -1,7 +1,7 @@
-// A dialog drawn for one game (the roll dialog, Add several, the encounter builder, the party editor): Obsidian's
+// A dialog drawn for one game (the roll dialog, Add several, the party editor): Obsidian's
 // modal on the game's paper, its title in the game's type, labels above their controls, and one footer, the HP
 // keypad's: Cancel beside the main button. A compact dialog (a keypad's width) fills its footer, Cancel a third and
-// the main button two; a wide one keeps Cancel on the left and its actions on the right, as the builder does.
+// the main button two; a wide one keeps Cancel on the left and its actions on the right, as the party editor does.
 // The look is `.ev-dialog` (GAME DIALOGS in styles.css); each dialog keeps its own class for its body.
 
 import type { Modal } from 'obsidian';

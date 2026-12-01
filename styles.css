@@ -1242,7 +1242,7 @@ button.ev-cond-add-trigger:hover { background: var(--ev-tint); }
 .nimble-bestiary .bestiary-row:hover .bestiary-row-add, .nimble-bestiary .bestiary-row.is-selected .bestiary-row-add { opacity: 1; }
 .nimble-bestiary .bestiary-empty { padding: 1rem; color: var(--text-muted); text-align: center; }
 .nimble-bestiary .bestiary-attribution { margin: 0; }
-.bestiary-level, .nimble-builder-modal .bestiary-level {
+.bestiary-level {
 	flex-shrink: 0;
 	min-width: 2.2rem;
 	text-align: center;
@@ -1314,79 +1314,17 @@ button.ev-cond-add-trigger:hover { background: var(--ev-tint); }
 .diff-deadly { background: rgba(224, 93, 93, 0.2); color: #d24c4c; }
 .diff-very-deadly { background: rgba(208, 64, 138, 0.2); color: #c23a82; }
 
-/* The encounter builder (nimble/builder-modal.ts): a wide game dialog in Nimble's look. The name in the book's
-   heavy italic, the rating as the encounter block's tag over a charcoal meter (the band it's in named under it),
-   the bestiary on the left and the fight on the right, each a list of rows on the paper. */
-.modal.nimble-builder-modal { width: min(900px, 96vw); }
-.nimble-builder-modal .builder-top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
-.nimble-builder-modal input.builder-name { flex: 1 1 16rem; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--ev-r-md); font: italic 800 20px/normal var(--ev-font-name); color: var(--ev-text); }
-.nimble-builder-modal button.builder-party { height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--ev-line-strong); background: transparent; color: var(--ev-text-2); font: 600 13px/normal var(--ev-font-ui); --ev-pill-icon: 15px; --ev-pill-gap: 6px; }
-.nimble-builder-modal button.builder-party:hover { border-style: solid; background: var(--ev-surface-2); }
-.nimble-builder-modal button.builder-party.is-on { border-style: solid; border-color: var(--ev-text); background: var(--ev-surface-2); color: var(--ev-text); }
-.nimble-builder-modal .builder-rating { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-radius: var(--ev-r-lg); background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-line); }
-.nimble-builder-modal .builder-rating-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-.nimble-builder-modal .builder-rating-text { font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); font-variant-numeric: tabular-nums; }
-.nimble-builder-modal a.builder-party-link { color: var(--ev-text); text-decoration: none; border-bottom: 1px solid var(--ev-line-strong); }
-.nimble-builder-modal a.builder-party-link:hover { border-bottom-color: currentColor; }
-/* The rating: the encounter block's tag (dark, white text), its colour a dot. */
-:is(.nimble-builder-modal, .nimble-balance) .nimble-difficulty.nimble-difficulty { gap: 6px; height: 22px; padding: 0 8px; border: 0; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11.5px/normal var(--ev-font-ui); letter-spacing: 0.05em; text-transform: uppercase; }
-:is(.nimble-builder-modal, .nimble-balance) .nimble-difficulty.nimble-difficulty::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--diff-dot, currentColor); }
-:is(.nimble-builder-modal, .nimble-balance) .diff-easy { --diff-dot: #6cc48a; }
-:is(.nimble-builder-modal, .nimble-balance) .diff-medium { --diff-dot: #e3cd5a; }
-:is(.nimble-builder-modal, .nimble-balance) .diff-hard { --diff-dot: #f0a05a; }
-:is(.nimble-builder-modal, .nimble-balance) .diff-deadly { --diff-dot: #ff7a6b; }
-:is(.nimble-builder-modal, .nimble-balance) .diff-very-deadly { --diff-dot: #f06aac; }
-:is(.nimble-builder-modal, .nimble-balance) .diff-trivial { --diff-dot: var(--ev-line-strong); }
-.nimble-builder-modal .builder-meter { display: grid; gap: 5px; }
-.nimble-builder-modal .nimble-meter { position: relative; height: var(--ev-bar-h, 8px); border-radius: var(--ev-bar-r, 2px); background: var(--ev-track-empty); }
-.nimble-builder-modal .nimble-meter-fill.nimble-meter-fill { height: 100%; border-radius: inherit; background: var(--ev-bar); transition: width 0.2s; }
-.nimble-builder-modal .nimble-meter-tick { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ev-line-strong); }
-.nimble-builder-modal .nimble-meter-labels { position: relative; height: 16px; }
-.nimble-builder-modal .nimble-meter-label { position: absolute; top: 0; transform: translateX(-50%); font: 700 11px/16px var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); white-space: nowrap; }
-.nimble-builder-modal .nimble-meter-label:last-child { transform: translateX(-70%); }
-.nimble-builder-modal .nimble-meter-label.is-here { color: var(--ev-text); }
-/* Narrow: only the band it's in is named, so the names never run into each other. */
-@container (max-width: 560px) { .nimble-builder-modal .nimble-meter-label:not(.is-here) { display: none; } }
-.nimble-builder-modal .builder-balance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.nimble-builder-modal .builder-balance .balance-targets { justify-self: start; width: min(100%, 380px); }
-.nimble-builder-modal .builder-balance .balance-list { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.nimble-builder-modal .builder-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.nimble-builder-modal .builder-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.nimble-builder-modal .builder-search-field { position: relative; }
-.nimble-builder-modal .builder-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--ev-text-2); pointer-events: none; }
-.nimble-builder-modal .builder-search-icon svg { width: 16px; height: 16px; display: block; }
-.nimble-builder-modal input.builder-search { width: 100%; height: 38px; padding-left: 34px; border-radius: var(--ev-r-md); font: 500 14px/normal var(--ev-font-ui); }
-.nimble-builder-modal :is(.builder-results, .builder-picked) { height: 300px; overflow: auto; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
-.nimble-builder-modal .builder-result { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 12px 4px 10px; cursor: pointer; }
-.nimble-builder-modal :is(.builder-result, .builder-pick) + :is(.builder-result, .builder-pick) { border-top: 1px solid var(--ev-line); }
-.nimble-builder-modal .builder-result:hover, .nimble-builder-modal .builder-result:focus-visible { background: var(--ev-surface-2); outline: none; }
-.nimble-builder-modal .builder-level { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 22px; padding: 0 5px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 13px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
-.nimble-builder-modal .builder-level.role-minion { font: 700 11px/normal var(--ev-font-ui); letter-spacing: 0.03em; text-transform: uppercase; }
-.nimble-builder-modal .builder-result-text { flex: 1 1 auto; min-width: 0; }
-.nimble-builder-modal :is(.builder-result-name, .builder-pick-name) { overflow-wrap: anywhere; font: italic 800 15.5px/20px var(--ev-font-name); color: var(--ev-text); }
-.nimble-builder-modal .builder-result-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/16px var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-builder-modal .builder-result-add { flex: none; display: inline-flex; color: var(--ev-text-2); }
-.nimble-builder-modal .builder-result-add svg { width: 16px; height: 16px; display: block; }
-.nimble-builder-modal .builder-result:hover .builder-result-add { color: var(--ev-text); }
-.nimble-builder-modal .builder-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 48px; padding: 4px 12px 4px 8px; }
-.nimble-builder-modal .builder-pick-keys > button { width: 32px; height: 32px; }
-.nimble-builder-modal .builder-pick-keys > button svg { width: 14px; height: 14px; }
-.nimble-builder-modal .builder-pick-count { min-width: 24px; text-align: center; font: 700 18px/1 var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
-.nimble-builder-modal .builder-pick-name { flex: 1 1 8rem; min-width: 0; }
-.nimble-builder-modal .builder-pick-name.is-missing { color: var(--ev-danger-text); text-decoration: line-through; }
-.nimble-builder-modal .builder-pick-meta { flex: none; font: 600 12px/normal var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-builder-modal :is(.builder-more, .builder-empty) { padding: 12px; font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-builder-modal textarea.builder-notes { width: 100%; min-height: 56px; resize: vertical; border-radius: var(--ev-r-md); font: 500 14px/20px var(--ev-font-ui); }
-@media (max-width: 700px) {
-	.nimble-builder-modal .builder-cols { grid-template-columns: minmax(0, 1fr); }
-	.nimble-builder-modal .builder-results { height: 220px; }
-	.nimble-builder-modal .builder-picked { height: auto; min-height: 96px; max-height: 220px; }
-}
-@media (pointer: coarse) {
-	.nimble-builder-modal .builder-pick-keys > button { width: 40px; height: 40px; }
-}
+/* The rating in Balance: the encounter block's tag (dark, white text), its colour a dot. */
+.nimble-balance .nimble-difficulty.nimble-difficulty { gap: 6px; height: 22px; padding: 0 8px; border: 0; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11.5px/normal var(--ev-font-ui); letter-spacing: 0.05em; text-transform: uppercase; }
+.nimble-balance .nimble-difficulty.nimble-difficulty::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--diff-dot, currentColor); }
+.nimble-balance .diff-easy { --diff-dot: #6cc48a; }
+.nimble-balance .diff-medium { --diff-dot: #e3cd5a; }
+.nimble-balance .diff-hard { --diff-dot: #f0a05a; }
+.nimble-balance .diff-deadly { --diff-dot: #ff7a6b; }
+.nimble-balance .diff-very-deadly { --diff-dot: #f06aac; }
+.nimble-balance .diff-trivial { --diff-dot: var(--ev-line-strong); }
 
-/* Balance (balance-ui.ts), in the builder and the encounter block's popover: the target as segments, each
+/* Balance (balance-ui.ts), in the encounter block's popover: the target as segments, each
    suggestion a card with the rating it lands on. */
 .nimble-balance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .nimble-balance .balance-title { font: italic 900 17px/22px var(--ev-font-name); color: var(--ev-text); }
@@ -2171,18 +2109,6 @@ body.is-phone .nimble-bestiary .bestiary-side, body.is-phone .nimble-bestiary .b
 	.nimble-party-field:is(.field-level, .field-max-hp, .field-defense, .field-max-wounds) { grid-column: span 2; }
 }
 
-/* Builder: stack the columns on narrow screens */
-@media (max-width: 640px) {
-	.nimble-builder-modal .builder-cols { grid-template-columns: 1fr; }
-	.nimble-builder-modal .builder-col:last-child { order: -1; }
-	.nimble-builder-modal .builder-results { height: auto; max-height: 42vh; }
-	.nimble-builder-modal .builder-picked { height: auto; min-height: 3rem; max-height: 30vh; }
-	.nimble-builder-modal .nimble-meter-label { font-size: 0.6rem; }
-	.nimble-builder-modal .nimble-meter-tick:nth-of-type(odd) .nimble-meter-label { top: -16px; }
-	.nimble-builder-modal .nimble-meter { margin-top: 1.3rem; }
-	.nimble-builder-modal .builder-name { min-width: 0; }
-}
-
 /* Maps on phones: a shorter viewport and the token tray underneath */
 body.is-phone .nimble-map-viewport { flex: none; height: 60vh; resize: none; }
 body.is-phone .nimble-map-body, body.is-phone .nimble-map-main { flex-direction: column; }
@@ -2227,14 +2153,12 @@ body.is-phone .nimble-map-tray-head { flex: 1 1 100%; }
 	/* Map */
 	.nimble-map-toolbar button { min-height: 2.3rem; }
 
-	/* Builder and party */
-	.nimble-builder-modal .builder-result { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-	.nimble-builder-modal .builder-pick .clickable-icon { width: 2.3rem; height: 2.3rem; }
+	/* Party */
 	.nimble-party-row input { min-height: 2.4rem; font-size: 16px; }
 }
 
 /* iOS zooms into inputs under 16px; keep typing fields at 16px on phones */
-body.is-phone .nimble-encounter-tracker input, body.is-phone .nimble-bestiary input, body.is-phone .nimble-builder-modal input, body.is-phone .nimble-builder-modal textarea { font-size: 16px; }
+body.is-phone .nimble-encounter-tracker input, body.is-phone .nimble-bestiary input { font-size: 16px; }
 
 /* Obsidian's tablet theme pads every button (.is-tablet button:not(.clickable-icon)),
    which outranks the compact controls above. Put their padding back. */
@@ -5174,13 +5098,13 @@ body.is-tablet .ev-dialog button.ev-dialog-btn { padding-left: 14px; padding-rig
    and to PILL_SELECTORS there. (:not(#nimble-pill) only lifts these above the per-component rules, so a pill's
    hidden state needs it too, like the builder's .is-hidden. A label already trimmed to its capitals, the builder's
    .eb-t, keeps its own box: as a flex box its text-box trim would stop working.) */
-:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .builder-level, .ev-roll-tag, .balance-targets > button, .builder-pick-meta, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) {
+:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .xb-aims.is-compact .xb-aim, .ev-roll-tag, .balance-targets > button, .xb-strength-btn, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) {
 	display: inline-flex; align-items: center; line-height: normal;
 }
-:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .builder-level, .ev-roll-tag, .balance-targets > button, .builder-pick-meta, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) > :is(span, div):where(:not(.eb-t)) {
+:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .xb-aims.is-compact .xb-aim, .ev-roll-tag, .balance-targets > button, .xb-strength-btn, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) > :is(span, div):where(:not(.eb-t)) {
 	display: inline-flex; align-items: center; line-height: normal;
 }
-:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .builder-level, .ev-roll-tag, .balance-targets > button, .builder-pick-meta, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) svg {
+:is(.ns-add, .ns-roll, .ns-cond, .ns-cond-add, .ns-lang, .ns-coin, .ns-rest-btn, .ns-tab, .ns-equip, .ns-remove, .ns-actions-end, .ns-rc-cost, .ev-face-remove, .ns-reaction-used, .rd-cost, .rd-roll, .nimble-npc-pill, .campaign-role-pill, .campaign-hero-you, .lore-tag, .battle-outcome, .battle-fact, .lu-tag, .lu-gain, .lu-count, .lu-dot, .lu-back, .lu-next, .lu-sub-tab, .lu-sub-band-choose, .lu-skill-budget, .lu-skill-move, .lu-skill-reset, .lu-celebrate-chip, .lu-view-toggle button, .lu-chip, .lu-key-tag, .lu-level-tag, .lu-reset, .lu-view-btn, .lu-compare-choose, .lu-option-less, .lu-badge, .nimble-omnisearch-chip, .nimble-difficulty, .bestiary-tag, .rd-seg-btn, .nimble-cmpx-chip, .nimble-cmpx-pill, .nimble-cmpx-tag, .nimble-cmpx-pill-tag, .nimble-cmp-back, .nimble-count-seg, .ev-term-tag, .statblock-action, .record-btn, .dnd5e-condition, .dnd5e-condition-add, .dnd5e-hp-text, .dnd5e-death-stable, .dnd5e-death-dead, .dnd5e-sheet-condition, .dnd5e-turn-action, .dnd5e-sheet-gold, .dnd5e-qty, .ev-pill, .condition-tag, .hp-pad-qa, .hp-pad-choice, .phase-pill, .nimble-phase-chip, .dnd5e-ribbon, .ev-moment-btn, .rd-mode-btn, .xb-aims.is-compact .xb-aim, .ev-roll-tag, .balance-targets > button, .xb-strength-btn, .nimble-cmp-kind, .nimble-cmp-fact, .nimble-cmp-tag, .nimble-cmp-draft, .nimble-cmp-count, .nimble-cmp-level-badge, .nimble-spot-icon, .nimble-slash-icon, .nimble-cmpx-kbd, .nimble-cmpx-sort-dir, .nimble-cmpx-sort-add, .nimble-cmpx-sort-reset, .nimble-art-level, .nimble-omnisearch-die, .dnd5e-ddb-tag, .ev-import-tag, .ev-import-fetch, .ev-import-add, .ev-import-choose, .ev-import-btn, .ev-import-open, .ev-import-look-toggle, .ev-import-seg > button, .ev-import-pin-label, .ev-import-key-label, .eb-dot, .eb-kind, .eb-seg-btn, .eb-back, .eb-next, .eb-create, .eb-preview-btn, .eb-sheet-close, .eb-num-btn, .eb-icon-btn, .eb-text-btn, .eb-chip, .eb-review-edit, .eb-note-fix, .eb-df-step, button.eb-df-seg, .eb-mode-toggle, .eb-pill, .eb-auto, .ncb-motif, .ns-feat-name, .ns-rc-foot, .ns-icon-btn, .dnd5e-roll, .dnd5e-init:where(:not(.dnd5e-gem)), .dnd5e-sheet-x, .dnd5e-equip, .dnd5e-item-more, .dnd5e-npc-ab-s, .ns-meter-extra, .nimble-dice, .nimble-dc, .nimble-segmented > button, .hp-pad-keys > button, .hp-pad-mode, .hp-pad-toggles > button, .hp-pad-close, .hp-pad-cancel, .hp-pad-apply, .ev-card-icon, .ev-foot-back, .ev-keys > button, .rd-step-btn, .nimble-issue-fix, .nimble-block-edit, .nimble-box-icon, .nimble-npc-portrait-edit, .ev-term-open, .nimble-map-token-text, .campaign-hero-avatar, .ev-seg:where(:not(.lu-seg)) > button):not(#nimble-pill) svg {
 	display: block; flex: 0 0 auto;
 }
 /* The standard pill, core/pill.ts: [icon] [text] on one centre line, one gap, the icon at the text's size.
@@ -6025,7 +5949,7 @@ body.is-tablet .modal.nimble-entity-builder:not(.is-phone-layout) { height: min(
 	.nimble-entity-builder button.eb-back, .nimble-entity-builder button.eb-create { width: auto; }
 }
 .modal.nimble-entity-builder.is-phone-layout { width: 100vw; height: 100%; max-width: 100vw; max-height: none; border-radius: 0; }
-.nimble-entity-builder.is-phone-layout .eb-head { padding: calc(0.6rem + var(--safe-area-inset-top, 0px)) 3.25rem 0.5rem 0.9rem; }
+.nimble-entity-builder.is-phone-layout .eb-head { padding: calc(0.6rem + var(--safe-area-inset-top, 0px)) 4.25rem 0.5rem 0.9rem; }
 .nimble-entity-builder.is-phone-layout .eb-dots { padding-left: 0.9rem; padding-right: 0.9rem; }
 .nimble-entity-builder.is-phone-layout .eb-panel { padding: 0.9rem 0.9rem 1.5rem; }
 .nimble-entity-builder.is-phone-layout .eb-foot { padding: 0.6rem 0.9rem calc(0.6rem + var(--safe-area-inset-bottom, 0px)); }
@@ -8081,4 +8005,181 @@ body.is-phone .ev-import .ev-import-drop-title { font-size: 20px; }
 	.dnd5e-ddb-name { flex-direction: column; align-items: stretch; gap: 0; }
 	.dnd5e-ddb-name > span:first-child { white-space: normal; }
 	.dnd5e-ddb-row { gap: 8px; padding: 6px 8px; }
+}
+
+/* ============================================
+   ENCOUNTER BUILDER (core/encounter-builder): the builder's frame with the fight beside every step. What sits on
+   the paper takes the game's tokens, so each game draws the same parts in its own type and colours.
+   ============================================ */
+
+.modal.nimble-entity-builder[data-kind="encounter"] { width: min(1160px, 96vw); height: min(760px, 92vh); max-height: 92vh; }
+[data-kind="encounter"] .eb-body { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
+[data-kind="encounter"] .eb-panel { display: flex; flex-direction: column; }
+[data-kind="encounter"] .eb-panel > * { flex: none; }
+.xb-label { font: 700 12.5px/16px var(--ev-font-display, var(--font-interface)); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2, var(--text-muted)); }
+.ev-sys-dnd5e .xb-label { font: 600 15px/18px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; text-transform: none; color: var(--ev-accent-text); }
+.nimble-entity-builder .xb-chip { height: 34px; padding: 0 13px; border: 1px dashed var(--ev-line-strong, var(--background-modifier-border-hover)); border-radius: 999px; background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); cursor: pointer; }
+.nimble-entity-builder .xb-chip:hover { border-style: solid; background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder .xb-chip.is-on { border-style: solid; border-color: var(--ev-text, var(--text-normal)); background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder .xb-keys { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.nimble-entity-builder button.xb-key { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder button.xb-key:hover { background: color-mix(in srgb, var(--ev-text, #000) 10%, var(--ev-surface-2, var(--background-secondary))); }
+.nimble-entity-builder.ev-sys-dnd5e button.xb-key { background: var(--ev-bg); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.xb-key svg { display: block; width: 14px; height: 14px; }
+.xb-n, .xb-row-n { min-width: 26px; text-align: center; font: 700 18px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text, var(--text-normal)); }
+.xb-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px 16px; color: var(--ev-text-2, var(--text-muted)); font: 500 14px/20px var(--ev-font-ui, var(--font-interface)); }
+.xb-empty-icon { display: inline-flex; opacity: 0.45; }
+.xb-empty-icon svg { width: 34px; height: 34px; }
+
+/* A monster: its badge, name and facts, then its count. */
+.xb-foe { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.xb-foe .xb-badge { --row-badge-h: 34px; flex: none; min-width: 34px; width: auto; padding: 0 5px; }
+.xb-foe-text { flex: 1 1 auto; min-width: 0; }
+.xb-foe-name { font: 700 16px/20px var(--ev-font-name, var(--ev-font-display, var(--font-interface))); color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.ev-sys-nimble .xb-foe-name { font: italic 800 16px/20px var(--ev-font-name); }
+.ev-sys-dnd5e .xb-foe-name { font: 600 18px/21px var(--ev-font-display); }
+.xb-foe-name.is-missing { color: var(--ev-danger-text, var(--text-error)); }
+.xb-foe-facts { font: 500 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+
+/* The eye: a monster's stat block, the same wherever one shows. On while its stat block has the side. */
+.nimble-entity-builder button.xb-eye { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: transparent; color: var(--ev-text-2, var(--text-muted)); }
+.xb-eye svg { display: block; width: 17px; height: 17px; }
+.nimble-entity-builder button.xb-eye:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder button.xb-eye.is-on { background: var(--eb-accent); color: var(--eb-on-accent); }
+.xb-foe.can-peek { cursor: pointer; }
+.xb-roster .xb-foe.can-peek:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.xb-roster .xb-foe.can-peek:hover button.xb-key { background: var(--ev-surface, var(--background-primary)); }
+.xb-browse .nimble-cmpx-row .nimble-cmpx-row-btn { opacity: 1; }
+.nimble-entity-builder .xb-browse .nimble-cmpx-row.is-peeked button.nimble-cmpx-row-btn { background: var(--eb-accent); color: var(--eb-on-accent); }
+.xb-peek-head { position: sticky; top: -0.9rem; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; margin: -0.9rem -1rem 0; padding: 0.7rem 1rem 0.6rem; background: var(--ev-paper, var(--background-primary)); }
+.nimble-entity-builder .xb-peek-back { padding-left: 9px; border-style: solid; }
+.nimble-entity-builder .xb-chip.is-main { border: 0; background: var(--eb-accent); color: var(--eb-on-accent); }
+.nimble-entity-builder .xb-chip.is-main:hover { background: var(--ev-accent-hover, var(--eb-accent)); color: var(--eb-on-accent); }
+.xb-peek.is-new { animation: xb-peek-in 0.18s ease-out; }
+@keyframes xb-peek-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xb-peek.is-new { animation: none; } }
+
+/* The difficulty: a word, a verdict, and a bar split into the game's difficulties. */
+[data-kind="encounter"] .xb-check { gap: 10px; }
+.xb-meter { display: flex; gap: 2px; }
+.xb-band { flex: var(--w) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.xb-band-bar { position: relative; height: 8px; overflow: hidden; background: var(--ev-track-empty, var(--background-modifier-border)); }
+.xb-band:first-child .xb-band-bar { border-radius: 2px 0 0 2px; }
+.xb-band:last-child .xb-band-bar { border-radius: 0 2px 2px 0; }
+.xb-band-bar::after { content: ""; position: absolute; inset: 0; width: var(--fill); background: var(--ev-bar, var(--ev-accent)); transition: width 0.25s ease; }
+.ev-sys-dnd5e .xb-band-bar::after { background: var(--ev-accent); }
+.xb-band-label { overflow: hidden; text-overflow: clip; white-space: nowrap; text-align: center; font: 600 11px/14px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.xb-band.is-here .xb-band-label { color: var(--ev-text, var(--text-normal)); font-weight: 750; }
+.xb-band.is-aim .xb-band-bar { box-shadow: inset 0 0 0 1.5px var(--ev-text, var(--text-normal)); }
+.xb-total { font: 500 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+/* Too narrow for every difficulty's name (a 320px phone): the one it's in, over its stretch. */
+[data-kind="encounter"] .xb-check { container-type: inline-size; }
+@container (max-width: 330px) {
+	.xb-band:not(.is-here) .xb-band-label { visibility: hidden; }
+	.xb-band.is-here .xb-band-label { align-self: center; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .xb-band-bar::after { transition: none; } }
+
+/* The fight beside the list */
+.xb-roster-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.xb-roster-n { font: 500 13px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.xb-roster { border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); }
+.xb-roster .xb-foe { padding: 9px 10px; }
+.xb-roster .xb-foe + .xb-foe { border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+
+/* Plan */
+[data-kind="encounter"] input.eb-input.xb-name { height: 52px; font-size: 22px; }
+.nimble-entity-builder.ev-sys-nimble input.eb-input.xb-name[data-field="Name"] { font: italic 900 22px/normal var(--ev-font-name); }
+.nimble-entity-builder.ev-sys-dnd5e input.eb-input.xb-name[data-field="Name"] { font: 600 24px/normal var(--ev-font-display); font-variant: small-caps; }
+.xb-plan .eb-field { margin-bottom: 18px; }
+.xb-aims { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px; width: 100%; }
+.nimble-entity-builder button.xb-aim { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 72px; padding: 0 8px; border: 0; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder button.xb-aim:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.nimble-entity-builder button.xb-aim.is-active { background: var(--eb-accent); box-shadow: none; color: var(--eb-on-accent); }
+.xb-aim-label { font: 700 17px/20px var(--ev-font-display, var(--font-interface)); }
+.ev-sys-dnd5e .xb-aim-label { font: 600 19px/22px var(--ev-font-display); font-variant: small-caps; }
+.xb-aim-budget { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); font-variant-numeric: tabular-nums; opacity: 0.8; }
+.xb-aims.is-compact { display: flex; flex-wrap: wrap; gap: 6px; }
+.nimble-entity-builder .xb-aims.is-compact button.xb-aim { flex-direction: row; height: 34px; padding: 0 14px; border-radius: 999px; }
+.xb-aims.is-compact .xb-aim-label { font: 600 13.5px/normal var(--ev-font-ui, var(--font-interface)); font-variant: normal; }
+.xb-party { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nimble-entity-builder .xb-hero { height: 34px; padding: 0 12px; gap: 7px; border-radius: 999px; background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); font: 600 13.5px/normal var(--ev-font-ui, var(--font-interface)); }
+.xb-hero-lvl { color: var(--ev-text-2, var(--text-muted)); font-weight: 500; }
+.xb-party-none { font: 500 14px/20px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder .xb-plan .xb-join { align-self: flex-start; margin-top: -4px; }
+.xb-plan .xb-party-field { margin-bottom: 16px; }
+
+/* Monsters: the compendium fills the step */
+.nimble-entity-builder .eb-panel.xb-monsters { padding: 0; overflow: hidden; }
+.xb-monsters .xb-sources { padding: 12px 20px 0; }
+.xb-monsters > .xb-browse { flex: 1 1 auto; min-height: 0; }
+.xb-monsters > .xb-people { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 20px 20px; }
+.xb-monsters .nimble-cmpx { background: transparent; background-image: none; }
+.xb-monsters .nimble-cmpx-side { padding: 12px 20px 0; }
+.xb-person { padding: 10px 0; min-height: 56px; }
+.xb-person + .xb-person { border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.xb-row-in { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.xb-row-in:empty { display: none; }
+.nimble-entity-builder .xb-row-in button.xb-key { background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); }
+.xb-browse .nimble-cmpx-row.is-in:not(.is-selected) { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+
+/* Tune: a card a monster, then what would bring it to the aim */
+.xb-tune-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.xb-tune-card { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); cursor: pointer; }
+.xb-tune-card.is-chosen { box-shadow: inset 0 0 0 1.5px var(--ev-now-line, var(--eb-accent)); background: var(--ev-now, var(--ev-surface, var(--background-primary))); }
+.xb-strength { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); }
+.nimble-entity-builder button.xb-strength-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-width: 0; padding: 0 6px; border: 0; border-radius: calc(var(--ev-r-md, 6px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); white-space: nowrap; }
+.nimble-entity-builder button.xb-strength-btn:hover:not(.is-active) { color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder button.xb-strength-btn.is-active { background: var(--ev-surface, var(--background-primary)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); }
+.xb-strength-icon { display: inline-flex; }
+.xb-strength-icon svg { width: 14px; height: 14px; }
+.xb-suggest { margin-bottom: 18px; }
+.xb-suggest-list { display: grid; gap: 6px; }
+.xb-suggest-none { font: 500 13.5px/20px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-entity-builder button.xb-idea { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); text-align: left; white-space: normal; }
+.nimble-entity-builder button.xb-idea:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.xb-idea-icon { display: inline-flex; color: var(--ev-text-2, var(--text-muted)); }
+.xb-idea-icon svg { width: 16px; height: 16px; }
+.xb-idea-text { min-width: 0; font: 600 14px/19px var(--ev-font-ui, var(--font-interface)); }
+.xb-idea-share { flex: none; font: 600 13px/19px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.xb-warnings { display: grid; gap: 8px; }
+.xb-warning { display: flex; align-items: flex-start; gap: 8px; max-width: 64ch; font: 500 13.5px/19px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.xb-warning-icon { display: inline-flex; flex: none; margin-top: 2px; color: var(--ev-danger-text, var(--text-warning)); }
+.xb-warning-icon svg { width: 15px; height: 15px; }
+
+/* Notes: the page is the step */
+.xb-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.nimble-entity-builder .xb-notes > textarea.xb-notes-area { flex: 1 1 auto; min-height: 220px; padding: 14px 16px; resize: none; border-radius: var(--ev-r-lg, 8px); font: 400 16px/25px var(--ev-font-text, var(--ev-font-ui, var(--font-text))); }
+
+/* Review: where it goes */
+.xb-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.nimble-entity-builder button.xb-place { display: flex; align-items: center; justify-content: flex-start; gap: 12px; height: auto; min-height: 72px; padding: 10px 14px; border: 0; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); text-align: left; white-space: normal; }
+.nimble-entity-builder button.xb-place:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.nimble-entity-builder button.xb-place.is-active { background: var(--ev-now, var(--ev-surface, var(--background-primary))); box-shadow: inset 0 0 0 2px var(--eb-accent); }
+.xb-place-icon { display: inline-flex; flex: none; color: var(--ev-text-2, var(--text-muted)); }
+.xb-place.is-active .xb-place-icon { color: var(--eb-accent); }
+.xb-place-icon svg { width: 22px; height: 22px; }
+.xb-place-text { min-width: 0; }
+.xb-place-label { font: 700 15px/19px var(--ev-font-ui, var(--font-interface)); }
+.xb-place-sub { font: 500 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); overflow-wrap: anywhere; }
+[data-kind="encounter"] .eb-preview .nimble-encounter-block { margin: 0; max-width: none; }
+
+/* 5e's threshold labels hang under the budget bar: the notes start below them. */
+.dnd5e-encounter .dnd5e-encounter-budget + .ev-enc-notes { margin-top: 24px; }
+
+/* The notes in the block: a paragraph a line, bullets as a list */
+.ev-enc-notes p { margin: 0; }
+.ev-enc-notes p + p, .ev-enc-notes ul + p { margin-top: 4px; }
+.ev-enc-notes ul { margin: 2px 0; padding-left: 1.2em; }
+
+.is-phone-layout .xb-foe { flex-wrap: wrap; }
+.is-phone-layout .xb-foe-text { flex-basis: 9rem; }
+.is-phone-layout .xb-foe > .xb-keys { margin-left: auto; }
+.is-phone-layout .xb-places { grid-template-columns: minmax(0, 1fr); }
+.is-phone-layout .xb-monsters .nimble-cmpx-side { padding: 10px 14px 0; }
+.is-phone-layout .xb-monsters .xb-sources { padding: 10px 14px 0; }
+.is-phone-layout .xb-aims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (pointer: coarse) {
+	.nimble-entity-builder :is(button.xb-key, button.xb-eye) { width: 40px; height: 40px; }
+	.nimble-entity-builder .xb-chip, .nimble-entity-builder button.xb-strength-btn { height: 40px; }
 }

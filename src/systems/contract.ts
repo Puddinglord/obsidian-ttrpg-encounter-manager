@@ -24,6 +24,7 @@ import type { CombatTokens } from '../core/tracker/tokens';
 import type { TrackerPlace } from '../core/tracker/follow';
 import type { OmnisearchSource } from '../core/omnisearch-source';
 import type { RuleTerm, RuleTerms } from '../core/rule-terms';
+import type { EncounterGuide } from '../core/encounter-builder/guide';
 
 /** Who wrote the system's text and where to buy it. Shown wherever its content is. */
 export interface Attribution {
@@ -95,6 +96,12 @@ export interface GameSystem {
 	register?(plugin: EmberVaultPlugin): void;
 	/** Draw a ```nimble-encounter block in one of this system's campaigns (difficulty by its rules, Run into its tracker). */
 	encounterBlock?(plugin: EmberVaultPlugin, def: EncounterDef, el: HTMLElement, ctx: MarkdownPostProcessorContext, source: string): void;
+	/**
+	 * Its part of the encounter builder (core/encounter-builder) for a note's campaign: its monsters, how hard a fight
+	 * is, its own controls, steps and note prompts, the block as it will look, and Run. Without it the builder takes
+	 * typed names and rates nothing.
+	 */
+	encounterGuide?(plugin: EmberVaultPlugin, path?: string): EncounterGuide;
 	/** Show this system's combat tracker (Open encounter tracker, the ribbon): the open one, or in a main tab or the sidebar when `place` says (core/tracker/follow.ts openTrackerLeaf). */
 	openTracker?(plugin: EmberVaultPlugin, place?: TrackerPlace): Promise<void>;
 	/** Show this system's compendium (Open compendium, the ribbon). */

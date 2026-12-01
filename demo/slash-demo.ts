@@ -12,7 +12,6 @@ import { formatLevel, monsterRole, rateEncounter } from '../src/systems/nimble/r
 import { DiceResult, parseDice, rollPlain } from '../src/core/dice';
 import { rollNimbleAttack } from '../src/systems/nimble/attack-roll';
 import { dice3dSupported, roll3d, diceForRoll } from '../src/core/dice3d';
-import { ratingChip } from '../src/systems/nimble/encounter-block';
 import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../src/core/encounter-def';
 import { BOX_PRESETS, boxColor, resolveBox } from '../src/core/box-def';
 import { describeMonster } from '../src/systems/nimble/suggest';
@@ -454,7 +453,7 @@ function build(root: HTMLElement): void {
 			setIcon(head.createSpan({ cls: 'encounter-block-icon' }), 'swords');
 			head.createSpan({ cls: 'encounter-block-name', text: def.name });
 			const rating = rateEncounter(groups(def), PARTY);
-			if (def.monsters.length) ratingChip(head, rating.label, rating.pct);
+			if (def.monsters.length) head.createSpan({ cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')}`, text: `${rating.label} · ${Math.round(rating.pct * 100)}%` });
 			const listEl = card.createDiv({ cls: 'encounter-block-monsters' });
 			for (const m of def.monsters) {
 				const e = entries.find(x => x.name === m.name);

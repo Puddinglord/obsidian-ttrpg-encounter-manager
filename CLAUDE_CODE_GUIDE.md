@@ -27,6 +27,7 @@ src/core/
   import/               Import…: one engine for every outside format (see src/core/AGENTS.md): the bundle, importers, plans, mapping files, maps, conversion; the dialog as prototypes/import-study draws it
   content/              Content packs: spec.ts (fields → checks and JSON Schema), packs.ts (read a pack, packs: per campaign), store.ts (plugin.content), import-modal.ts
   builder/              The builder for every system: frame.ts (the dialog, its fields, kinds registered per system), schema.ts (builders from a schema of fields and formulas), commands.ts (New monster/spell/item…, the Edit pencil, rewriteBlock)
+  encounter-builder/    The encounter builder, every game's: builder.ts (its five steps on the builder's frame), guide.ts (what a game adds, GameSystem.encounterGuide), foe-browser.ts (a game's compendium as its list of monsters), model.ts (counts, balancing, notes; pure, tested), notes.ts (a block's notes)
   compendium/           The compendium engine: query.ts (search language: typed filters, fuzzy names, sorts, suggestions; pure, tested), filter-field.ts (filters as chips), browser.ts (tabs, list, page, keys), refs.ts
   slash.ts              "/" menu engine and the commands every game shares (boxes, NPCs, quests, maps, party, roll, conditions); systems add theirs through `slashCommands`
   markdown.ts           Safe inline markdown (bold/italic/wikilinks/dice/keywords) built as DOM nodes
@@ -80,7 +81,7 @@ src/systems/nimble/
   compendium-art.ts     Your art for compendium entries: the portrait slot, list icons, upload/pick, rename tracking (settings.compendiumArt)
   count-modal.ts        "Add several…": how many of a monster (and tougher/weaker) to add
   compendium-ref.ts     `nimble:spell:Name` / `nimble:feature:Name@Class` references (pure, tested)
-  builder-modal.ts      Encounter builder
+  encounter-guide.ts    Nimble's part of core's encounter builder (encounterGuide): the bestiary, monster levels, weaker/tougher, the block, Run
   inline-ref.ts         `nimble:Name` references and the interactive hover preview
   live-preview.ts       CodeMirror extension that renders references in Live Preview
   hp-pad.ts             Touch HP keypad used by the tracker instead of the text box

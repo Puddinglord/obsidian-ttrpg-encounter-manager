@@ -11,7 +11,7 @@
 import type EmberVaultPlugin from '../../../main';
 import { parseDice } from '../../core/dice';
 import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core/encounter-def';
-import { plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
+import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
 import { BattleNotesModal } from '../../core/battle-notes';
 import { rankByName } from '../../core/omnisearch-def';
 import { addMonster } from './combat';
@@ -201,7 +201,7 @@ function encounterItems(rt: Dnd5eRuntime, arg: string, path?: string): SlashItem
 	const { monsters, missing } = parseEncounterArg(arg, n => findMonster(rt, n, path)?.name);
 	const def: EncounterDef = { name: 'New encounter', party: rt.plugin.settings.party.length > 0, monsters };
 	if (!monsters.length) {
-		return [{ icon: 'shield-alert', title: 'Empty encounter block', detail: 'e.g. 3 goblin, 2 wolf', run: (w) => w.write(fence(def), { block: true }) }];
+		return [{ icon: 'shield-alert', title: 'Empty encounter block', detail: 'e.g. 3 goblin, 2 wolf', run: (w) => w.write(fence(def), { block: true }) }, builderItem(rt.plugin)];
 	}
 	const groups = monsters.map(x => ({ monster: rt.get(x.name, path)!.monster, count: x.count }));
 	const r = rateEncounter5e(groups, rt.partyLevels(), rt.edition(path));
@@ -221,6 +221,7 @@ function encounterItems(rt: Dnd5eRuntime, arg: string, path?: string): SlashItem
 				void runEncounter5e(rt, def, w.path, true);
 			},
 		},
+		builderItem(rt.plugin, def),
 	];
 }
 

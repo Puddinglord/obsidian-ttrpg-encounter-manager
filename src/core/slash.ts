@@ -12,6 +12,7 @@
 import { App, Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo, Notice, setIcon, TFile } from 'obsidian';
 import { gameIcon } from './icons';
 import type EmberVaultPlugin from '../../main';
+import type { EncounterDef } from './encounter-def';
 import { BOX_PRESETS, boxColor, newBox } from './box-def';
 import { Campaign, fmText, homeFolderFor, NoteRef, questsIn, questState, safeName } from './campaign-model';
 import { parseDice } from './dice';
@@ -210,6 +211,14 @@ const insert = (text: string | ((p: EmberVaultPlugin, w: SlashWriter) => string 
 		w.write(t, o);
 	};
 
+/** The last row of /encounter: the encounter builder, with what's been typed so far in it. */
+export function builderItem(plugin: EmberVaultPlugin, def?: EncounterDef): SlashItem {
+	return {
+		icon: 'swords', title: 'Open the encounter builder…', detail: '',
+		run: (w) => { w.clear(); const at = { ...w.start }; plugin.buildEncounter({ def, path: w.path, insert: (block) => writeAt(w.editor, at, at, block, true) }); },
+	};
+}
+
 function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 	const p = plugin;
 	return [
@@ -243,6 +252,7 @@ function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 		{ name: 'roll', aliases: ['r', 'dice'], icon: 'dices', desc: 'Roll and write the result', hint: '/roll 2d6+3', items: (arg) => rollItems(p, arg) },
 		{ name: 'condition', aliases: ['cond', 'status'], icon: 'activity', desc: 'Condition rules', hint: '/condition prone', items: (arg, q) => conditionItems(p, arg, q.path) },
 		{ name: 'party', aliases: ['heroes', 'pc'], icon: 'user-cog', desc: 'Edit the party', run: (w) => { w.clear(); p.openParty(); } },
+		{ name: 'builder', side: 'gm', aliases: ['build-encounter'], icon: 'swords', desc: 'Open the encounter builder', run: builderItem(p).run },
 		{ name: 'tracker', side: 'gm', aliases: ['combat', 'initiative'], icon: 'swords', desc: 'Open the encounter tracker', run: (w) => { w.clear(); void p.openTracker(); } },
 		{ name: 'bestiary', aliases: ['monsters', 'b', 'open-compendium'], icon: 'book-open', desc: 'Open the compendium tab', run: (w) => { w.clear(); void p.openSystemCompendium(); } },
 		{ name: 'settings', aliases: ['options'], icon: 'settings', desc: 'Ember Vault settings', run: (w) => { w.clear(); p.openSettings(); } },

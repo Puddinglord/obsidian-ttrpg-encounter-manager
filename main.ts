@@ -39,6 +39,7 @@ import { newSceneAnywhere, promptCharacter, promptChapter, promptSectionNote } f
 import { registerReadingMode } from './src/core/reading-mode';
 import { noteKind } from './src/core/campaign-model';
 import { registerBuilderCommands } from './src/core/builder/commands';
+import { buildEncounter, BuildEncounterOptions, registerEncounterBuilder } from './src/core/encounter-builder/builder';
 import { ContentStore } from './src/core/content/store';
 import { coreImporters } from './src/core/import/core-importers';
 import { MappingStore } from './src/core/import/mapping-store';
@@ -199,6 +200,7 @@ export default class EmberVaultPlugin extends Plugin {
 		this.registerMarkdownCodeBlockProcessor('nimble-campaign', (_source, el, ctx) => ctx.addChild(new CampaignBlock(this, el, ctx)));
 		registerMapBlock(this);
 		registerBuilderCommands(this);
+		registerEncounterBuilder(this);
 		registerReadingMode(this);
 		registerTrackerFollow(this);
 		this.applyAppLook = registerAppLook(this);
@@ -692,6 +694,11 @@ export default class EmberVaultPlugin extends Plugin {
 
 
 
+
+	/** The encounter builder: for the note you're in, on a block being edited, or where a slash was. */
+	buildEncounter(o: BuildEncounterOptions = {}): void {
+		buildEncounter(this, o);
+	}
 
 	/** GM: the party editor. Player: your character (or a prompt to add one). */
 	openParty(): void {
