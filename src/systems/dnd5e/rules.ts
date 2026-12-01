@@ -101,7 +101,10 @@ export function encounterMultiplier(monsterCount: number, partySize: number): nu
 const clampLevel = (l: number) => Math.max(1, Math.min(20, Math.floor(l) || 1));
 
 export type Difficulty2014 = 'Trivial' | 'Easy' | 'Medium' | 'Hard' | 'Deadly';
-/** Below the Low budget is 'Trivial'; the book's three are Low, Moderate and High (pct > 1 is past High). */
+/**
+ * The book's three are Low, Moderate and High, each a budget to spend "without going over" (SRD 5.2.1, p. 202): a fight is
+ * the first whose budget holds it, and past High is still High (pct > 1). Less than half of Low is 'Trivial', our word.
+ */
 export type Difficulty2024 = 'Trivial' | 'Low' | 'Moderate' | 'High';
 
 export interface Rating5e {
@@ -118,6 +121,16 @@ export interface Rating5e {
 	pct: number;
 	/** "450 XP · Low 500 · Moderate 750 · High 1,000". */
 	total: string;
+}
+
+/** 2024: less than this share of the Low budget is Trivial. */
+const TRIVIAL_2024 = 0.5;
+
+/** Where each difficulty starts, in XP, easiest first: at its threshold in 2014; past the budget before it in 2024. */
+export function bands5e(r: Pick<Rating5e, 'edition' | 'thresholds'>): { label: string; from: number }[] {
+	const t = r.thresholds;
+	if (r.edition === '2014') return [{ label: 'Trivial', from: 0 }, ...t.map(x => ({ label: x.label, from: x.xp }))];
+	return [{ label: 'Trivial', from: 0 }, ...t.map((x, i) => ({ label: x.label, from: i ? t[i - 1].xp : x.xp * TRIVIAL_2024 }))];
 }
 
 /** A fight's XP beside the party's thresholds, in one line. */
@@ -140,6 +153,6 @@ export function rateEncounter5e(groups: { monster: Dnd5eMonster; count: number }
 	const sum = (i: number) => levels.reduce((s, l) => s + BUDGET_2024[l - 1][i], 0);
 	const thresholds = (['Low', 'Moderate', 'High'] as const).map((label, i) => ({ label, xp: sum(i) }));
 	let label: Difficulty2024 = 'Trivial';
-	for (const t of thresholds) if (xp >= t.xp) label = t.label;
+	if (xp >= thresholds[0].xp * TRIVIAL_2024) label = thresholds.find(t => xp <= t.xp)?.label ?? 'High';
 	return { edition, xp, adjusted: xp, multiplier: 1, label, thresholds, pct: thresholds[2].xp ? xp / thresholds[2].xp : 0, total: thresholdLine(xp, thresholds) };
 }

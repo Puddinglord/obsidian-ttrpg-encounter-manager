@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abilityMod, crLabel, crValue, encounterMultiplier, formatMod, initiativeOf, pbForCr, rateEncounter5e, saveOf, xpForCr } from '../src/systems/dnd5e/rules';
+import { abilityMod, crLabel, crValue, encounterMultiplier, formatMod, initiativeOf, pbForCr, bands5e, rateEncounter5e, saveOf, xpForCr } from '../src/systems/dnd5e/rules';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 
 const mon = (cr: string, extra: Partial<Dnd5eMonster> = {}): Dnd5eMonster => ({ name: 'M', ac: 12, hp: 10, cr, abilities: [10, 14, 10, 10, 10, 10], ...extra });
@@ -58,11 +58,30 @@ describe('2024 encounter difficulty', () => {
 		expect(r.adjusted).toBe(2800);
 		expect(r.multiplier).toBe(1);
 		expect(r.thresholds.map(t => t.xp)).toEqual([2500, 3750, 5500]);
-		expect(r.label).toBe('Low');
+		expect(r.label).toBe('Moderate');
 		expect(rateEncounter5e([{ monster: mon('1'), count: 1 }], [5, 5, 5, 5, 5], '2024').label).toBe('Trivial');
 		const big = rateEncounter5e([{ monster: mon('10'), count: 1 }], [5, 5, 5, 5, 5], '2024');
 		expect(big.label).toBe('High');
 		expect(big.pct).toBeGreaterThan(1);
+	});
+	it('holds a fight to the budget it fits in, without going over (SRD 5.2.1, p. 202)', () => {
+		const at = (xp: number, count: number, levels: number[]) => ({ monster: mon('1', { xp }), count, levels });
+		const rate = (groups: ReturnType<typeof at>[]) => rateEncounter5e(groups, groups[0].levels, '2024').label;
+		const four1 = [1, 1, 1, 1], five3 = [3, 3, 3, 3, 3], six15 = [15, 15, 15, 15, 15, 15];
+		// The SRD's own examples.
+		expect(rate([at(200, 1, four1)])).toBe('Low');
+		expect(rate([at(100, 2, four1)])).toBe('Low');
+		expect(rate([at(25, 6, four1)])).toBe('Low');
+		expect(rate([at(450, 2, five3), at(25, 9, five3)])).toBe('Moderate');
+		expect(rate([at(700, 1, five3), at(100, 1, five3), at(50, 6, five3)])).toBe('Moderate');
+		expect(rate([at(18000, 2, six15), at(5000, 2, six15)])).toBe('High');
+		// The edges: Low 200, Moderate 300, High 400.
+		expect([99, 100, 200, 201, 300, 301, 400, 5000].map(xp => rate([at(xp, 1, four1)]))).toEqual(['Trivial', 'Low', 'Low', 'Moderate', 'Moderate', 'High', 'High', 'High']);
+	});
+	it('says where each difficulty starts, in both editions', () => {
+		const of = (edition: '2014' | '2024') => bands5e(rateEncounter5e([], [1, 1, 1, 1], edition)).map(b => [b.label, b.from]);
+		expect(of('2024')).toEqual([['Trivial', 0], ['Low', 100], ['Moderate', 200], ['High', 300]]);
+		expect(of('2014')).toEqual([['Trivial', 0], ['Easy', 100], ['Medium', 200], ['Hard', 300], ['Deadly', 400]]);
 	});
 	it('uses the monster\'s own XP when it has one, and level 20\'s budget at the top', () => {
 		const r = rateEncounter5e([{ monster: mon('1', { xp: 999 }), count: 2 }], [20], '2024');

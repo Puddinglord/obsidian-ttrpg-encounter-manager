@@ -8,7 +8,7 @@ import type { EncounterDef } from '../../core/encounter-def';
 import { confirmAction } from '../../core/touch';
 import { source5e } from './compendium-view';
 import { drawEncounter5e, runEncounter5e } from './encounter-block';
-import { crValue, rateEncounter5e, Rating5e, xpOf } from './rules';
+import { bands5e, crValue, rateEncounter5e, Rating5e, xpOf } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry, Dnd5eMonster } from './types';
 
@@ -74,7 +74,7 @@ export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuid
 			const top = r.thresholds[r.thresholds.length - 1]?.xp || 1;
 			return {
 				label: r.label, share: r.pct, max: 1.25,
-				bands: [{ label: 'Trivial', from: 0 }, ...r.thresholds.map(t => ({ label: t.label, from: t.xp / top }))],
+				bands: bands5e(r).map(b => ({ label: b.label, from: b.from / top })),
 				total: `${r.multiplier !== 1 ? `${r.xp.toLocaleString('en-US')} × ${r.multiplier} = ` : ''}${xp(r.adjusted)}${r.xp ? ` · ${Math.floor(r.xp / Math.max(1, rt.partyLevels().length)).toLocaleString('en-US')} each` : ''} · ${party()}`,
 				warnings: warnings5e(g, rt.partyLevels(), r),
 			};
@@ -89,8 +89,8 @@ export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuid
 			const r = rate(g);
 			const i = r.thresholds.findIndex(t => t.label === target);
 			const top = r.thresholds[r.thresholds.length - 1]?.xp || 1;
-			// A little past the threshold: the fight the budget buys, not the next one up.
-			const goal = ((r.thresholds[i]?.xp ?? 0) * 1.08) / top;
+			// 2014: a little past the threshold. 2024: as much of the budget as fits, without going over.
+			const goal = ((r.thresholds[i]?.xp ?? 0) * (r.edition === '2014' ? 1.08 : 0.96)) / top;
 			const lone = (m: Dnd5eMonster) => (m.legendaryActions?.length ?? 0) > 0;
 			return balanceCounts(all.map(x => ({ name: x.name, count: x.count, span: lone(x.monster) ? 0 : 4 })), target, goal,
 				counts => rate(all.map((x, k) => ({ monster: x.monster, count: counts[k] }))),
