@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-01
+
 Every fight rated for your party, even one you make up on the spot
 
 ### Added
