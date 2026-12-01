@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-01
+
 A new encounter builder, step by step, in every game
 
 ### Added
