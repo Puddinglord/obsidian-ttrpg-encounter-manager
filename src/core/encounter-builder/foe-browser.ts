@@ -6,6 +6,7 @@ import { Component, setIcon } from 'obsidian';
 import { BrowserOptions, CompendiumBrowser, CompendiumSource } from '../compendium/browser';
 import type { CompendiumEntry } from '../compendium/query';
 import { evIcon } from '../icons';
+import { drawMakes, makes } from './makes';
 import type { EncounterHost, FoePicker } from './guide';
 
 export interface FoeBrowserOptions<E extends CompendiumEntry, S extends string> {
@@ -18,13 +19,19 @@ export interface FoeBrowserOptions<E extends CompendiumEntry, S extends string> 
 
 class FoeBrowser<E extends CompendiumEntry, S extends string, D> extends Component implements FoePicker {
 	private browser: CompendiumBrowser<E, S, D>;
+	/** What each row would add, for what it makes of the encounter. */
+	private rows = new WeakMap<Element, { name: string; count: number }>();
 
 	constructor(private el: HTMLElement, source: CompendiumSource<E, S, D>, private host: EncounterHost, private o: FoeBrowserOptions<E, S>) {
 		super();
 		const options: BrowserOptions<E, S, D> = {
 			segments: [o.segment], segment: o.segment, only: o.only, lore: false, clickPicks: true, counts: true, detail: false, hints: false, placeholder: o.placeholder,
 			primary: () => ({ label: 'Add', run: (e, _ev, n) => host.add({ name: o.name(e) }, n) }),
-			decorate: (e, row) => {
+			decorate: (e, row, count) => {
+				this.rows.set(row, { name: o.name(e), count });
+				const line = row.querySelector<HTMLElement>('.nimble-cmpx-row-pills');
+				line?.prepend(line.createSpan({ cls: 'ev-rate xb-makes' }));
+				line?.addClass('is-rated');
 				row.createDiv({ cls: 'xb-row-in', attr: { 'data-foe': o.name(e) } });
 				this.mark(row);
 			},
@@ -45,10 +52,20 @@ class FoeBrowser<E extends CompendiumEntry, S extends string, D> extends Compone
 
 	focus(): void { this.browser.focus(); }
 
-	/** Only the counts are drawn again, so the list stays where it's scrolled. */
+	/** Only the counts and what each row makes of the encounter are drawn again, so the list stays where it's scrolled. */
 	update(): void { this.mark(this.el); }
 
 	private mark(root: HTMLElement): void {
+		const host = this.host;
+		const now = host.difficulty();
+		const rows = root.matches('.nimble-cmpx-row') ? [root] : [...root.querySelectorAll<HTMLElement>('.nimble-cmpx-row')];
+		for (const row of rows) {
+			const r = this.rows.get(row);
+			const el = row.querySelector<HTMLElement>('.xb-makes');
+			if (!r || !el) continue;
+			const then = host.withAdded(r, r.count);
+			drawMakes(el, then && makes(then, now, `${r.count} × ${r.name}`));
+		}
 		root.querySelectorAll<HTMLElement>('.xb-row-in').forEach((el) => {
 			const name = el.dataset.foe ?? '';
 			const n = this.host.countOf(name);

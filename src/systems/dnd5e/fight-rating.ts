@@ -27,8 +27,10 @@ export function fightRating5e(rt: Dnd5eRuntime, extra: FightGroup5e[] = []): Rat
 }
 
 /** How hard `count` of a monster is on its own, by the rules given; null when it has no CR or XP to go by. */
+export const counts5e = (m: Dnd5eMonster) => !!m.cr || m.xp !== undefined;
+
 export function foeAlone5e(rt: Dnd5eRuntime, monster: Dnd5eMonster, edition: Dnd5eEdition, count = 1): { rating: Rating5e; what: string } | null {
-	if (!monster.cr && monster.xp === undefined) return null;
+	if (!counts5e(monster)) return null;
 	const levels = rt.partyLevels();
 	return { rating: rateEncounter5e([{ monster, count }], levels, edition), what: `${count} × ${monster.name} for ${partyText5e(levels)}` };
 }

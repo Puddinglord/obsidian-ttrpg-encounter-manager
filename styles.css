@@ -5547,6 +5547,8 @@ body.is-mobile .nimble-cmpx-hints { display: none; }
 .ev-rate::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--diff-dot, currentColor); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
 .ev-rate.ev-rate { background: none; color: var(--ev-text, var(--text-normal)); }
 .nimble-cmpx-row-pills.is-rated { gap: 4px 8px; }
+.xb-foe-text > .xb-makes { margin-top: 2px; }
+.xb-makes:empty:not(#nimble-pill) { display: none; }
 /* No room for the rating and a fact: the rating, then the tags under it. */
 @container nimble-cmpx (max-width: 360px) {
 	.nimble-cmpx-row-pills.is-rated { flex-wrap: wrap; }

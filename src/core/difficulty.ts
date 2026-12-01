@@ -12,7 +12,7 @@ import { evIcon } from './icons';
 export interface FightRating { label: string; total: string }
 
 /** The rating's class, for its colour: "diff-very-deadly". */
-export const ratingCls = (r: FightRating): string => `diff-${r.label.toLowerCase().replace(/\s+/g, '-')}`;
+export const ratingCls = (r: Pick<FightRating, 'label'>): string => `diff-${r.label.toLowerCase().replace(/\s+/g, '-')}`;
 
 /** The rating as a slash command's badge. */
 export const ratingBadge = (r: FightRating): { text: string; cls: string; inline: boolean; title: string } => ({ text: r.label, cls: ratingCls(r), inline: true, title: r.total });

@@ -16,6 +16,7 @@ import { placeBlock } from '../markdown';
 import { partyLevels } from '../party-levels';
 import { isTouch } from '../touch';
 import type { EncounterGuide, EncounterHost, Foe, FoePicker, NotePrompt } from './guide';
+import { drawMakes, makes } from './makes';
 import { addFoe, applyChanges, describeChange, EncounterRating, foeCount, labelAt, setCount, withLabel } from './model';
 
 export const ENCOUNTER_KIND = 'encounter';
@@ -109,6 +110,16 @@ export class EncounterKind implements KindBuilder, EncounterHost {
 
 	countOf(name: string): number {
 		return this.def.monsters.filter(m => m.name.toLowerCase() === name.toLowerCase()).reduce((n, m) => n + m.count, 0);
+	}
+
+	difficulty(): string | undefined { return foeCount(this.def) ? this.rating()?.label : undefined; }
+
+	withAdded(foe: { name: string; written?: string }, count = 1): EncounterRating | undefined {
+		const m = { ...foe, count };
+		if (!this.guide.rate || !this.foe(m) || this.guide.counts?.(m) === false) return undefined;
+		const def = { ...this.def, monsters: this.def.monsters.map(x => ({ ...x })) };
+		addFoe(def, foe, count);
+		return this.guide.rate(def);
 	}
 
 	peeked(): string | undefined { return this.peeking?.name; }
@@ -444,6 +455,9 @@ export class EncounterKind implements KindBuilder, EncounterHost {
 				const n = this.countOf(p.name);
 				const row = folk.createDiv({ cls: `xb-foe xb-person${n ? ' is-in' : ''}` });
 				const f = this.foeHead(row, m);
+				const then = this.withAdded(m);
+				const text = row.querySelector<HTMLElement>('.xb-foe-text');
+				if (then && text) drawMakes(text.createSpan(), makes(then, this.difficulty(), `1 × ${f?.name ?? p.name}`));
 				const line = this.def.monsters.find(x => x.name.toLowerCase() === p.name.toLowerCase());
 				if (line) this.eye(this.counter(row, line), m, f);
 				else {

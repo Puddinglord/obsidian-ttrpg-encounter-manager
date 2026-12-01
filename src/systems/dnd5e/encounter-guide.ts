@@ -8,6 +8,7 @@ import type { EncounterDef } from '../../core/encounter-def';
 import { confirmAction } from '../../core/touch';
 import { source5e } from './compendium-view';
 import { drawEncounter5e, runEncounter5e } from './encounter-block';
+import { counts5e } from './fight-rating';
 import { bands5e, crValue, rateEncounter5e, Rating5e, xpOf } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry, Dnd5eMonster } from './types';
@@ -79,6 +80,7 @@ export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuid
 				warnings: warnings5e(g, rt.partyLevels(), r),
 			};
 		},
+		counts: m => { const mon = rt.fighter(m, path)?.entry.monster; return !mon || counts5e(mon); },
 		party,
 		targets: () => rate([]).thresholds.map(t => ({ label: t.label, budget: xp(t.xp) })),
 		get aim() { return edition() === '2014' ? 'Hard' : 'Moderate'; },

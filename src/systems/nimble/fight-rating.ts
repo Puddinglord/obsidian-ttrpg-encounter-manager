@@ -25,7 +25,7 @@ export function fightRating(plugin: EmberVaultPlugin, extra: FightGroup[] = []):
 }
 
 /** Whether the rules can count it: a minion is worth half the party's level, anything else needs a level of its own. */
-const counts = (m: NimbleMonster) => monsterRole(m) === 'minion' || levelValue(m.level) !== null;
+export const counts = (m: NimbleMonster) => monsterRole(m) === 'minion' || levelValue(m.level) !== null;
 
 /** How hard `count` of a monster is on its own; null when it has no level to go by. */
 export function foeAlone(plugin: EmberVaultPlugin, monster: NimbleMonster, count = 1): { rating: EncounterRating; what: string } | null {
