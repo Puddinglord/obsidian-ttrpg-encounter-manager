@@ -91,13 +91,13 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 		pills: entryPills5e,
 		maxPills: e => (e.monster ? 4 : 5),
 		tags(e, el) {
-			if (e.flags.includes('pack')) { el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-pack', text: e.facets.source?.[0] ?? 'Pack' }); return; }
+			if (e.flags.includes('pack')) { el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-pack', text: e.facets.source?.[0] ?? 'Pack' }); return; }
 			if (!e.monster) {
-				if (e.flags.includes('imported')) el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-imported', text: IMPORTED });
-				else if (e.flags.includes('mine') || e.flags.includes('homebrew')) el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW });
+				if (e.flags.includes('imported')) el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-imported', text: IMPORTED });
+				else if (e.flags.includes('mine') || e.flags.includes('homebrew')) el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW });
 				return;
 			}
-			el.createSpan({ cls: `nimble-cmpx-pill-tag bestiary-tag is-source is-${e.monster.bundled ? 'mm' : 'note'}`, text: e.monster.bundled ? 'SRD' : 'Note' });
+			el.createSpan({ cls: `ev-cmpx-pill-tag bestiary-tag is-source is-${e.monster.bundled ? 'mm' : 'note'}`, text: e.monster.bundled ? 'SRD' : 'Note' });
 		},
 		renderDetail(el, e) {
 			const at = path();
@@ -173,7 +173,7 @@ export class Dnd5eCompendiumView extends ItemView {
 	private build(): void {
 		const root = this.contentEl;
 		root.empty();
-		root.addClass('nimble-bestiary', 'nimble-compendium', 'dnd5e-compendium');
+		root.addClass('ev-bestiary', 'ev-compendium', 'dnd5e-compendium');
 		applyLook(root, 'dnd5e');
 		if (this.browser) { this.tab = this.browser.currentSegment; this.removeChild(this.browser); }
 		const plugin = this.rt.plugin;
@@ -187,7 +187,7 @@ export class Dnd5eCompendiumView extends ItemView {
 			b.onclick = () => { if (e === this.edition) return; this.edition = e; this.query = ''; this.build(); };
 		}
 
-		const layout = this.layout = root.createDiv({ cls: 'nimble-cmpx-layout' });
+		const layout = this.layout = root.createDiv({ cls: 'ev-cmpx-layout' });
 		layout.toggleClass('is-narrow', this.narrow);
 		const path = () => plugin.campaigns.active?.home.path ?? '';
 		const rt = this.rt;
@@ -218,7 +218,7 @@ export class Dnd5eCompendiumView extends ItemView {
 			newLabel: (seg) => (seg === 'equipment' && newKinds(seg).length ? 'New equipment' : newButtonLabel(rt.plugin, 'dnd5e', newKinds(seg))),
 			onNarrowShow: (d) => {
 				layout.toggleClass('show-detail', d && this.narrow);
-				if (d) layout.querySelector('.nimble-cmpx-detail')?.scrollTo({ top: 0 });
+				if (d) layout.querySelector('.ev-cmpx-detail')?.scrollTo({ top: 0 });
 			},
 		});
 		this.addChild(browser);

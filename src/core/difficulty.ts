@@ -22,7 +22,7 @@ export const ratingNote = (r: FightRating | null): string => (r ? ` · The fight
 
 /** The rating as a tag in a dialog: dark, white text, its colour as a dot. */
 export function difficultyTag(parent: HTMLElement, r: FightRating): HTMLElement {
-	return parent.createSpan({ cls: `nimble-difficulty ev-rating ${ratingCls(r)}`, text: r.label, attr: { title: r.total } });
+	return parent.createSpan({ cls: `ev-difficulty ev-rating ${ratingCls(r)}`, text: r.label, attr: { title: r.total } });
 }
 
 /**
@@ -37,7 +37,7 @@ export function foeRating(parent: HTMLElement, r: FightRating, what: string): HT
 
 /** A compendium row's: first on its line of tags and facts. */
 export function rateRow(row: HTMLElement, r: FightRating | null, what: string): void {
-	const line = row.querySelector<HTMLElement>('.nimble-cmpx-row-pills');
+	const line = row.querySelector<HTMLElement>('.ev-cmpx-row-pills');
 	if (!line || !r) return;
 	line.addClass('is-rated');
 	line.prepend(foeRating(line, r, what));

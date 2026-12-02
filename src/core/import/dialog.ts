@@ -122,7 +122,7 @@ export class ImportDialog extends Modal {
 
 	onOpen(): void {
 		const pref = this.preferred;
-		gameDialog(this, this.game.id, { cls: 'nimble-import-content ev-import' });
+		gameDialog(this, this.game.id, { cls: 'ev-import-content ev-import' });
 		this.modalEl.toggleClass('dnd5e-import', pref?.system === 'dnd5e');
 		this.titleEl.setText(pref ? `Import ${/^(a|an|the) /i.test(pref.label) ? pref.label : `from ${pref.label}`}` : 'Import');
 		const el = this.contentEl;
@@ -583,7 +583,7 @@ export class ImportDialog extends Modal {
 		const custom = this.custom();
 		if (custom) {
 			this.modalEl.addClass('is-custom');
-			const col = el.createDiv({ cls: 'ev-import-custom' }).createDiv({ cls: 'ev-import-custom-col nimble-import-report' });
+			const col = el.createDiv({ cls: 'ev-import-custom' }).createDiv({ cls: 'ev-import-custom-col ev-import-report' });
 			custom.render(col, () => this.drawFoot());
 			return;
 		}
@@ -608,7 +608,7 @@ export class ImportDialog extends Modal {
 		const label = box.createEl('label', { cls: 'ev-import-label' });
 		setIcon(label.createSpan({ cls: 'ev-import-label-icon' }), evIcon('clipboard-text'));
 		label.createSpan({ text: 'Or paste' });
-		const area = box.createEl('textarea', { cls: 'ev-import-paste nimble-import-text', attr: { placeholder: pref?.id === 'ddb-character' ? 'The character\'s data' : 'A stat block, JSON, or a link', spellcheck: 'false', 'aria-label': 'Paste text or a link' } });
+		const area = box.createEl('textarea', { cls: 'ev-import-paste ev-import-text', attr: { placeholder: pref?.id === 'ddb-character' ? 'The character\'s data' : 'A stat block, JSON, or a link', spellcheck: 'false', 'aria-label': 'Paste text or a link' } });
 		area.value = this.pasteText;
 		let timer = 0;
 		area.addEventListener('input', () => {

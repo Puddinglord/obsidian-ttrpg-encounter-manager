@@ -36,15 +36,15 @@ export class Dnd5eRefSuggest extends EditorSuggest<Pick> {
 	}
 
 	renderSuggestion(p: Pick, el: HTMLElement): void {
-		el.addClass('nimble-suggestion');
+		el.addClass('ev-suggestion');
 		if ('hit' in p) {
-			el.createDiv({ text: p.hit.name, cls: 'nimble-suggestion-name' });
-			el.createDiv({ text: `${KIND5E[p.hit.kind].label} · ${p.hit.detail}`, cls: 'nimble-suggestion-note' });
+			el.createDiv({ text: p.hit.name, cls: 'ev-suggestion-name' });
+			el.createDiv({ text: `${KIND5E[p.hit.kind].label} · ${p.hit.detail}`, cls: 'ev-suggestion-note' });
 			return;
 		}
 		const e = p.monster;
-		el.createDiv({ text: e.name, cls: 'nimble-suggestion-name' });
-		el.createDiv({ text: [`CR ${e.monster.cr}`, e.monster.type, e.bundled ? e.monster.source : e.filePath].filter(Boolean).join(' · '), cls: 'nimble-suggestion-note' });
+		el.createDiv({ text: e.name, cls: 'ev-suggestion-name' });
+		el.createDiv({ text: [`CR ${e.monster.cr}`, e.monster.type, e.bundled ? e.monster.source : e.filePath].filter(Boolean).join(' · '), cls: 'ev-suggestion-note' });
 	}
 
 	selectSuggestion(p: Pick): void {

@@ -22,9 +22,9 @@ test('content packs: a pack in the content folder adds a 5e spell, subclass and 
 		}, [C, F, example]);
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.content.all().map(p => `${p.name}:${p.entries.length}`).join())) === 'Hearth and Cinder:5', { what: 'the pack loaded' });
 		await o.openFile(`${C}/Refs.md`, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.dnd5e-hit`).count()) === 2 && (await o.page.locator(`${R} .dnd5e-ref .nimble-inline-unknown`).count()) === 0, { what: 'the pack\'s spell, subclass and monster resolve' });
-		await o.page.locator(`${R} .dnd5e-ref.kind-spell .nimble-inline-name`).hover();
-		await o.waitFor(async () => /whip of fire[\s\S]*Hearth and Cinder/.test(await o.page.locator('.nimble-hover-preview .dnd5e-card').innerText().catch(() => '')), { what: 'the pack spell\'s card, naming its pack' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.dnd5e-hit`).count()) === 2 && (await o.page.locator(`${R} .dnd5e-ref .ev-inline-unknown`).count()) === 0, { what: 'the pack\'s spell, subclass and monster resolve' });
+		await o.page.locator(`${R} .dnd5e-ref.kind-spell .ev-inline-name`).hover();
+		await o.waitFor(async () => /whip of fire[\s\S]*Hearth and Cinder/.test(await o.page.locator('.ev-hover-preview .dnd5e-card').innerText().catch(() => '')), { what: 'the pack spell\'s card, naming its pack' });
 		await o.page.keyboard.press('Escape');
 		// The subclass is the Barbarian's.
 		assert.match(await o.page.locator(`${R} .dnd5e-ref.kind-subclass`).innerText(), /Path of the Hearthguard/);
@@ -34,7 +34,7 @@ test('content packs: a pack in the content folder adds a 5e spell, subclass and 
 			const home = plugin.campaigns.campaigns.find(c => c.folder === C).home.path;
 			await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(home), (fm) => { fm.packs = 'none'; });
 		}, C);
-		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref .nimble-inline-unknown`).count()) >= 1 && (await o.page.locator(`${R} .dnd5e-ref.kind-spell`).count()) === 0, { what: 'packs off' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref .ev-inline-unknown`).count()) >= 1 && (await o.page.locator(`${R} .dnd5e-ref.kind-spell`).count()) === 0, { what: 'packs off' });
 		await o.eval(async (app, plugin, C) => {
 			const home = plugin.campaigns.campaigns.find(c => c.folder === C).home.path;
 			await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(home), (fm) => { fm.packs = ['Hearth and Cinder']; });
@@ -43,12 +43,12 @@ test('content packs: a pack in the content folder adds a 5e spell, subclass and 
 
 		// Import content: paste a pack with a bad entry; the report says why; Add saves the rest.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
-		const M = '.modal.nimble-import-content';
+		const M = '.modal.ev-import-content';
 		await o.page.locator(M).waitFor();
 		const pasted = JSON.stringify({ pack: 'Table Rules', system: '5e', entries: [{ kind: 'feat', name: 'Lucky Charm', desc: 'Once a day, reroll a 1.' }, { kind: 'spell', name: 'Half Done', level: 2 }] });
 		await o.page.locator(`${M} textarea`).fill(pasted);
-		await o.waitFor(async () => /1 entry: 1 feat · 1 left out/.test(await o.page.locator(`${M} .nimble-import-report`).innerText()), { what: 'the import report' });
-		assert.match(await o.page.locator(`${M} .nimble-pack-notes.is-rejected`).innerText(), /Entry 2 \(Half Done\): "school" is missing; "castingTime" is missing/);
+		await o.waitFor(async () => /1 entry: 1 feat · 1 left out/.test(await o.page.locator(`${M} .ev-import-report`).innerText()), { what: 'the import report' });
+		assert.match(await o.page.locator(`${M} .ev-pack-notes.is-rejected`).innerText(), /Entry 2 \(Half Done\): "school" is missing; "castingTime" is missing/);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'content-import.png') });
 		await importAndClose(o, M);
 		await o.waitFor(async () => (await o.eval((app, _p, F) => app.vault.getAbstractFileByPath(`${F}/Table Rules.json`) !== null, F)), { what: 'the pack saved' });
@@ -71,20 +71,20 @@ test('content packs: Import content takes a Nimble pack and says what it left ou
 		await o.eval(async (app, _p, F) => { const old = app.vault.getAbstractFileByPath(F); if (old) await app.vault.delete(old, true); }, F);
 		// Import content: the example pack, with one entry that can't be used.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
-		const M = '.modal.nimble-import-content';
+		const M = '.modal.ev-import-content';
 		await o.page.locator(M).waitFor();
 		await o.page.locator(`${M} textarea`).fill(JSON.stringify({ ...example, entries: [...example.entries, { kind: 'spell', name: 'Half Done', school: 'Fire' }] }, null, 2));
-		await o.waitFor(async () => /9 entries: 1 class, 1 subclass, 1 option, 1 ancestry, 1 background, 2 spells, 1 item, 1 monster · 1 left out/.test(await o.page.locator(`${M} .nimble-import-report`).innerText()), { what: 'the import report' });
-		assert.match(await o.page.locator(`${M} .nimble-pack-notes.is-rejected`).innerText(), /Entry 10 \(Half Done\): "tier" is missing; "text" is missing/);
+		await o.waitFor(async () => /9 entries: 1 class, 1 subclass, 1 option, 1 ancestry, 1 background, 2 spells, 1 item, 1 monster · 1 left out/.test(await o.page.locator(`${M} .ev-import-report`).innerText()), { what: 'the import report' });
+		assert.match(await o.page.locator(`${M} .ev-pack-notes.is-rejected`).innerText(), /Entry 10 \(Half Done\): "tier" is missing; "text" is missing/);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'content-import-nimble.png') });
 		await importAndClose(o, M);
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.content.all().map(p => `${p.name}:${p.system}:${p.entries.length}`).join())) === 'The Lantern Road:nimble:9', { what: 'the pack loaded' });
 
 		// The compendium: the class (tagged with its pack, its Ember Dice and Kindlings on its page), and the option in the Berserker's list.
 		await openCompendiumTab(o);
-		const input = o.page.locator(`${CMP} .nimble-cmpx-input`);
-		const detail = o.page.locator(`${CMP} .nimble-cmpx-detail`);
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="classes"]`).click();
+		const input = o.page.locator(`${CMP} .ev-cmpx-input`);
+		const detail = o.page.locator(`${CMP} .ev-cmpx-detail`);
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="classes"]`).click();
 		await input.fill('lamplighter');
 		await o.waitFor(async () => (await cmpNames(o))[0] === 'Lamplighter', { timeout: 3000, what: 'the pack\'s class' });
 		assert.equal(await cmpRow(o, 'Lamplighter').locator('.bestiary-tag.is-pack').textContent(), 'The Lantern Road');
@@ -92,14 +92,14 @@ test('content packs: Import content takes a Nimble pack and says what it left ou
 		const page = await detail.innerText();
 		for (const part of [/Stoke the Flame/, /Kindlings/, /Ember Dice/, /Keeper of the Night Watch/, /The Lantern Road/]) assert.match(page, part);
 		assert.ok(await cmpRow(o, 'Keeper of the Night Watch').count(), 'the subclass joined its class');
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="features"]`).click();
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="features"]`).click();
 		await input.fill('banked fire');
 		await o.waitFor(async () => (await cmpNames(o))[0] === 'Banked Fire', { timeout: 3000, what: 'the Berserker\'s new option' });
 		assert.match(await detail.innerText(), /Savage Arsenal/);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'content-nimble-compendium.png') });
 
 		// Its monster, from the compendium into the fight.
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="adversaries"]`).click();
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="adversaries"]`).click();
 		await input.fill('wick wraith');
 		await o.waitFor(async () => (await detail.locator('.monster-name').textContent().catch(() => '')) === 'Wick Wraith', { timeout: 3000, what: 'the pack\'s monster' });
 		assert.equal(await cmpRow(o, 'Wick Wraith').locator('.bestiary-tag.is-pack').textContent(), 'The Lantern Road');
@@ -123,7 +123,7 @@ test('content packs: Import content takes a Nimble pack and says what it left ou
 		const one = await fmOf(1);
 		assert.deepEqual([one.class, one.ancestry, one.background, one.hp_max], ['Lamplighter', 'Emberkin', 'Night Watch Veteran', 13]);
 		await o.openFile(hero, 'preview');
-		const sheet = o.page.locator(`${R} .nimble-sheet`);
+		const sheet = o.page.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		await o.waitFor(async () => /Ember Dice/.test(await sheet.innerText()), { what: 'the class panel\'s Ember Dice' });
 
@@ -200,9 +200,9 @@ test('content blocks: a 5e class typed in the content folder is its card, in the
 		// The compendium's Classes tab: tagged Homebrew, with Open note on its page.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:open-bestiary'); });
 		await o.page.locator(V).waitFor({ timeout: 5000 });
-		const input = o.page.locator(`${V} .nimble-cmpx-input`);
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Classes' }).click();
-		assert.equal(await o.page.locator(`${V} .nimble-cmpx-new`).getAttribute('aria-label'), 'New class or subclass');
+		const input = o.page.locator(`${V} .ev-cmpx-input`);
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Classes' }).click();
+		assert.equal(await o.page.locator(`${V} .ev-cmpx-new`).getAttribute('aria-label'), 'New class or subclass');
 		await input.fill('hearth warden');
 		await o.waitFor(async () => (await cmpNames(o, V))[0] === 'Hearth Warden', { timeout: 3000, what: 'the typed class in the Classes tab' });
 		const tag = cmpRow(o, 'Hearth Warden', V).locator('.bestiary-tag.is-homebrew');
@@ -216,16 +216,16 @@ test('content blocks: a 5e class typed in the content folder is its card, in the
 		});
 		assert.ok(contrast.dark && contrast.ratio >= 4.5, `tag contrast ${JSON.stringify(contrast)}`);
 		// Its row's tags and chips centred on their capitals.
-		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${V} .nimble-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
-		assert.ok(await o.page.locator(`${V} .nimble-cmpx-detail .statblock-action`, { hasText: 'Open note' }).count(), 'Open note on its page');
+		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${V} .ev-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
+		assert.ok(await o.page.locator(`${V} .ev-cmpx-detail .statblock-action`, { hasText: 'Open note' }).count(), 'Open note on its page');
 		await o.page.screenshot({ path: join(ARTIFACTS, 'content-block-compendium-5e.png') });
 
 		// New on the Feats tab opens the feat builder; Create writes the block to the content folder and opens it.
 		await input.fill('');
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Feats' }).click();
-		assert.equal(await o.page.locator(`${V} .nimble-cmpx-new`).getAttribute('aria-label'), 'New feat');
-		await o.page.locator(`${V} .nimble-cmpx-new`).click();
-		const FB = '.modal.nimble-entity-builder';
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Feats' }).click();
+		assert.equal(await o.page.locator(`${V} .ev-cmpx-new`).getAttribute('aria-label'), 'New feat');
+		await o.page.locator(`${V} .ev-cmpx-new`).click();
+		const FB = '.modal.ev-entity-builder';
 		await o.page.locator(FB).waitFor();
 		assert.equal(await o.page.locator(`${FB} .eb-kind.is-active`).innerText(), 'Feat');
 		await o.page.locator(`${FB} .eb-panel.is-active input[data-field="Name"]`).fill('Kindler');
@@ -245,7 +245,7 @@ test('content blocks: a 5e class typed in the content folder is its card, in the
 		await o.eval((app) => app.workspace.detachLeavesOfType('nimble-dnd5e-compendium'));
 
 		// New character: a Hearth Warden from the typed class, its own equipment.
-		const B = '.modal.nimble-entity-builder';
+		const B = '.modal.ev-entity-builder';
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:new-character'); });
 		await o.page.locator(B).waitFor({ timeout: 3000 });
 		const panel = `${B} .eb-panel.is-active`;
@@ -290,23 +290,23 @@ test('content blocks: a Nimble class typed in the content folder is in the Class
 
 		// The compendium's Classes tab: tagged Homebrew; its page is the class's.
 		await openCompendiumTab(o);
-		const input = o.page.locator(`${CMP} .nimble-cmpx-input`);
-		const detail = o.page.locator(`${CMP} .nimble-cmpx-detail`);
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="classes"]`).click();
+		const input = o.page.locator(`${CMP} .ev-cmpx-input`);
+		const detail = o.page.locator(`${CMP} .ev-cmpx-detail`);
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="classes"]`).click();
 		await input.fill('cinderwright');
 		await o.waitFor(async () => (await cmpNames(o))[0] === 'Cinderwright', { timeout: 3000, what: 'the typed class' });
 		assert.equal(await cmpRow(o, 'Cinderwright').locator('.bestiary-tag.is-homebrew').textContent(), 'Homebrew');
-		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${CMP} .nimble-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
+		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${CMP} .ev-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
 		await o.waitFor(async () => /Strike the Anvil[\s\S]*Anvil Oath/.test(await detail.innerText()), { timeout: 3000, what: 'the class page' });
 		await o.page.screenshot({ path: join(ARTIFACTS, 'content-block-compendium-nimble.png') });
 
 		// New on Origins: a menu (ancestry or background), then the ancestry's builder; it writes a note in the content folder.
 		await input.fill('');
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="origins"]`).click();
-		assert.equal(await o.page.locator(`${CMP} .nimble-cmpx-new`).getAttribute('aria-label'), 'New ancestry or background');
-		await o.page.locator(`${CMP} .nimble-cmpx-new`).click();
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="origins"]`).click();
+		assert.equal(await o.page.locator(`${CMP} .ev-cmpx-new`).getAttribute('aria-label'), 'New ancestry or background');
+		await o.page.locator(`${CMP} .ev-cmpx-new`).click();
 		await o.page.locator('.menu .menu-item', { hasText: 'New ancestry' }).click();
-		const builder = o.page.locator('.modal.nimble-entity-builder');
+		const builder = o.page.locator('.modal.ev-entity-builder');
 		await builder.waitFor();
 		await builder.locator('.eb-panel.is-active input[data-field="Name"]').fill('Emberkin');
 		await builder.locator('.eb-create').click();
@@ -334,7 +334,7 @@ test('content blocks: a Nimble class typed in the content folder is in the Class
 		hero = await o.waitFor(() => o.eval((app) => app.vault.getMarkdownFiles().find(f => f.basename === 'Brann Cinders')?.path ?? null), { what: 'the new note' });
 		await o.waitFor(async () => (await o.eval((app, _p, p) => app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter?.class, hero)) === 'Cinderwright', { what: 'the hero\'s class' });
 		await o.openFile(hero, 'preview');
-		const sheet = o.page.locator(`${R} .nimble-sheet`);
+		const sheet = o.page.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		await o.waitFor(async () => /Forge Dice[\s\S]*Ember Mend/.test(await sheet.innerText()), { what: 'the class panel from its data' });
 		assert.ok(await sheet.locator('.ns-state', { hasText: 'Not forgeheated' }).count(), 'its own state');
@@ -349,7 +349,7 @@ test('content blocks: a Nimble class typed in the content folder is in the Class
 
 test('content builders: New on the Classes tab builds a Nimble class with its own dice and a subclass; a hero levels through the subclass; Edit reopens the class', async (o) => {
 	const F = 'Ember Vault/Content';
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	const cls = `${F}/Nimble/Classes/Lanternkeeper.md`;
 	const sub = `${F}/Nimble/Subclasses/Hooded Lantern.md`;
 	let hero = null;
@@ -360,9 +360,9 @@ test('content builders: New on the Classes tab builds a Nimble class with its ow
 	const measure = async () => bad.push(...await o.page.evaluate(pillOffenders, { root: B, tolerance: 1, selectors: PILL_SELECTORS }));
 	const newFromClasses = async (which) => {
 		await openCompendiumTab(o);
-		await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="classes"]`).click();
-		assert.equal(await o.page.locator(`${CMP} .nimble-cmpx-new`).getAttribute('aria-label'), 'New class or subclass');
-		await o.page.locator(`${CMP} .nimble-cmpx-new`).click();
+		await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="classes"]`).click();
+		assert.equal(await o.page.locator(`${CMP} .ev-cmpx-new`).getAttribute('aria-label'), 'New class or subclass');
+		await o.page.locator(`${CMP} .ev-cmpx-new`).click();
 		await o.page.locator('.menu .menu-item', { hasText: which }).click();
 		await b.waitFor();
 	};
@@ -453,7 +453,7 @@ test('content builders: New on the Classes tab builds a Nimble class with its ow
 		const fmOf = (level) => o.waitFor(() => o.eval((app, _p, [p, level]) => { const f = app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter; return f?.level === level ? f : null; }, [hero, level]), { what: `level ${level}` });
 		assert.deepEqual([(await fmOf(1)).class, (await fmOf(1)).hp_max], ['Lanternkeeper', 13]);
 		await o.openFile(hero, 'preview');
-		const sheet = o.page.locator(`${R} .nimble-sheet`);
+		const sheet = o.page.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		await o.waitFor(async () => /Wick Dice/.test(await sheet.innerText()), { what: 'the class panel\'s Wick Dice' });
 		const levelUp = async (level, choose) => {
@@ -491,7 +491,7 @@ test('content builders: New on the Classes tab builds a Nimble class with its ow
 		const block = o.page.locator(`${R} .ev-content-block`);
 		await block.waitFor();
 		await block.hover();
-		await block.locator('button.nimble-block-edit').click();
+		await block.locator('button.ev-block-edit').click();
 		await b.waitFor();
 		assert.deepEqual((await b.locator('.eb-kind').allInnerTexts()).map(t => t.trim()), ['Class'], 'editing keeps its kind');
 		assert.equal(await panel().locator('input[data-field="Name"]').inputValue(), 'Lanternkeeper');

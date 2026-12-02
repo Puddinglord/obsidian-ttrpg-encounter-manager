@@ -348,7 +348,7 @@ export class EncounterKind implements KindBuilder, EncounterHost {
 	/** A monster's badge, name and facts. */
 	private foeHead(row: HTMLElement, m: EncounterDefMonster): Foe | undefined {
 		const f = this.foe(m);
-		const badge = row.createSpan({ cls: `xb-badge nimble-cmpx-row-badge is-level ${f?.badgeCls ?? ''}`.trim() });
+		const badge = row.createSpan({ cls: `xb-badge ev-cmpx-row-badge is-level ${f?.badgeCls ?? ''}`.trim() });
 		badge.createSpan({ cls: 'xb-badge-text', text: f?.badge || '?' });
 		if (f?.badgeTitle) badge.setAttr('title', f.badgeTitle);
 		const t = row.createDiv({ cls: 'xb-foe-text' });

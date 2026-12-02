@@ -40,7 +40,7 @@ export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void
 		pick: (e, n) => void add(e, n),
 		keep: { label: 'Add and keep open', run: (e, n) => void add(e, n) },
 		rowButton: (e) => ({ icon: 'plus', label: `Add ${e.name}`, run: (ev) => void add(e, ev.shiftKey ? 2 : 1).then(() => {
-			const row = (ev.target as HTMLElement).closest('.nimble-cmpx-row');
+			const row = (ev.target as HTMLElement).closest('.ev-cmpx-row');
 			row?.addClass('is-added');
 			window.setTimeout(() => row?.removeClass('is-added'), 900);
 			const badge = row?.querySelector('.nimble-cmpx-infight');
@@ -55,7 +55,7 @@ export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void
 			const alone = e.monster ? foeAlone(plugin, e.monster.monster, count) : null;
 			if (alone) rateRow(row, alone.rating, alone.what);
 			const n = inFight(plugin, e);
-			row.querySelector('.nimble-cmpx-row-name')?.createSpan({ cls: 'nimble-cmpx-infight', text: n ? `${n} in fight` : '' });
+			row.querySelector('.ev-cmpx-row-name')?.createSpan({ cls: 'nimble-cmpx-infight', text: n ? `${n} in fight` : '' });
 		},
 	});
 }

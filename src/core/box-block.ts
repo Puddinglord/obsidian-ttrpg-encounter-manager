@@ -68,49 +68,49 @@ class BoxBlock extends MarkdownRenderChild {
 		const el = this.containerEl;
 		el.empty();
 		const r = resolveBox(this.opts);
-		const box = el.createDiv({ cls: `nimble-box box-${r.type} box-style-${r.style} box-font-${r.font}` });
+		const box = el.createDiv({ cls: `ev-box box-${r.type} box-style-${r.style} box-font-${r.font}` });
 		this.box = box;
 		box.style.setProperty('--box-color', boxColor(r.color));
 		box.toggleClass('is-bold', r.bold);
 		box.toggleClass('is-italic', r.italic);
 		box.toggleClass('is-folded', this.folded);
 
-		const head = box.createDiv({ cls: 'nimble-box-head' });
-		const icon = head.createEl('button', { cls: 'nimble-box-icon', attr: { 'aria-label': 'Style', title: 'Style' } });
+		const head = box.createDiv({ cls: 'ev-box-head' });
+		const icon = head.createEl('button', { cls: 'ev-box-icon', attr: { 'aria-label': 'Style', title: 'Style' } });
 		setIcon(icon, r.icon);
 		icon.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.openEditor(icon); });
-		const title = head.createDiv({ cls: 'nimble-box-title', text: r.title, attr: { role: 'button', tabindex: '0', 'aria-expanded': String(!this.folded) } });
+		const title = head.createDiv({ cls: 'ev-box-title', text: r.title, attr: { role: 'button', tabindex: '0', 'aria-expanded': String(!this.folded) } });
 		const toggle = () => { this.folded = !this.folded; box.toggleClass('is-folded', this.folded); title.setAttr('aria-expanded', String(!this.folded)); };
 		title.addEventListener('click', toggle);
 		title.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-		const chev = head.createSpan({ cls: 'nimble-box-chevron', attr: { 'aria-hidden': 'true' } });
+		const chev = head.createSpan({ cls: 'ev-box-chevron', attr: { 'aria-hidden': 'true' } });
 		setIcon(chev, 'chevron-down');
 		chev.addEventListener('click', toggle);
 
-		const body = box.createDiv({ cls: 'nimble-box-body markdown-rendered' });
+		const body = box.createDiv({ cls: 'ev-box-body markdown-rendered' });
 		guardLinks(body, this.plugin.app, this.ctx.sourcePath);
 		if (this.source.trim()) void MarkdownRenderer.render(this.plugin.app, this.source, body, this.ctx.sourcePath, this);
-		else body.createDiv({ cls: 'nimble-box-empty', text: 'Empty' });
+		else body.createDiv({ cls: 'ev-box-empty', text: 'Empty' });
 	}
 
 	/** Restyle without re-rendering the body (keeps scroll and links intact). */
 	private restyle(): void {
 		const r = resolveBox(this.opts);
 		const box = this.box;
-		box.className = `nimble-box box-${r.type} box-style-${r.style} box-font-${r.font}`;
+		box.className = `ev-box box-${r.type} box-style-${r.style} box-font-${r.font}`;
 		box.style.setProperty('--box-color', boxColor(r.color));
 		box.toggleClass('is-bold', r.bold);
 		box.toggleClass('is-italic', r.italic);
 		box.toggleClass('is-folded', this.folded);
-		const icon = box.querySelector<HTMLElement>('.nimble-box-icon');
+		const icon = box.querySelector<HTMLElement>('.ev-box-icon');
 		if (icon) { icon.empty(); setIcon(icon, r.icon); }
-		box.querySelector('.nimble-box-title')?.setText(r.title);
+		box.querySelector('.ev-box-title')?.setText(r.title);
 	}
 
 	private openEditor(anchor: HTMLElement): void {
 		const canSave = !!this.ctx.getSectionInfo(this.containerEl);
 		openPopover(anchor, (pop) => {
-			pop.addClass('nimble-box-editor');
+			pop.addClass('ev-box-editor');
 			const r = () => resolveBox(this.opts);
 			const set = (patch: Partial<BoxOptions>) => { this.opts = { ...this.opts, ...patch }; this.restyle(); refresh(); };
 

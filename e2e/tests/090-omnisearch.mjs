@@ -14,10 +14,10 @@ test('Omnisearch: Cmd/Ctrl+K searches adversaries, NPCs and commands, rolls dice
 	});
 	await o.openFile('Adventure.md', 'source');
 	await o.waitFor(() => o.eval((app, plugin) => plugin.campaigns.npcs.some(n => n.name === 'Spot NPC')), { what: 'the NPC to be indexed' });
-	const S = '.modal-container .prompt.nimble-omnisearch';
+	const S = '.modal-container .prompt.ev-omnisearch';
 	const input = o.page.locator(`${S} .prompt-input`);
 	const rows = o.page.locator(`${S} .suggestion-item:not(.is-filter)`);
-	const names = () => o.page.locator(`${S} .suggestion-item:not(.is-filter) .nimble-spot-name`).allInnerTexts();
+	const names = () => o.page.locator(`${S} .suggestion-item:not(.is-filter) .ev-spot-name`).allInnerTexts();
 	// Cmd/Ctrl+K is Obsidian's hotkey for "Insert Markdown link"; its hotkey manager runs that command, which the
 	// plugin shares. Most steps run the command directly; a real key press is checked below, in three places.
 	const pressK = () => o.eval((app) => { app.commands.executeCommandById('editor:insert-link'); });
@@ -48,7 +48,7 @@ test('Omnisearch: Cmd/Ctrl+K searches adversaries, NPCs and commands, rolls dice
 	assert.match(await rows.first().innerText(), /Adversary/i);
 	await o.page.screenshot({ path: join(ARTIFACTS, 'omnisearch-search.png') });
 	await o.page.keyboard.press('Enter');
-	await o.page.locator('.modal.nimble-record-modal').waitFor();
+	await o.page.locator('.modal.ev-record-modal').waitFor();
 	// Escape out of the quick look comes back to Omnisearch, still searching.
 	await o.page.keyboard.press('Escape');
 	await input.waitFor();
@@ -71,9 +71,9 @@ test('Omnisearch: Cmd/Ctrl+K searches adversaries, NPCs and commands, rolls dice
 	await input.fill('2d6+3');
 	await o.waitFor(async () => (await names())[0] === 'Roll 2d6+3', { what: 'the roll row' });
 	await o.page.keyboard.press('Meta+Enter');
-	await o.waitFor(async () => /2d6\+3 → \d+/.test(await o.page.locator(`${S} .nimble-omnisearch-result`).innerText().catch(() => '')), { what: 'the result in the box' });
-	await o.page.locator(`${S} .nimble-omnisearch-die`, { hasText: exact('d20') }).click();
-	await o.waitFor(async () => /1d20 → \d+/.test(await o.page.locator(`${S} .nimble-omnisearch-result`).innerText()), { what: 'the d20 result' });
+	await o.waitFor(async () => /2d6\+3 → \d+/.test(await o.page.locator(`${S} .ev-omnisearch-result`).innerText().catch(() => '')), { what: 'the result in the box' });
+	await o.page.locator(`${S} .ev-omnisearch-die`, { hasText: exact('d20') }).click();
+	await o.waitFor(async () => /1d20 → \d+/.test(await o.page.locator(`${S} .ev-omnisearch-result`).innerText()), { what: 'the d20 result' });
 	await input.fill('d8');
 	await o.page.keyboard.press('Enter');
 	await o.waitFor(async () => (await o.page.locator(S).count()) === 0, { what: 'Enter to roll and close' });
@@ -86,7 +86,7 @@ test('Omnisearch: Cmd/Ctrl+K searches adversaries, NPCs and commands, rolls dice
 	await input.fill('old tob');
 	await o.waitFor(async () => (await names())[0] === 'Spot NPC', { what: 'the NPC by alias' });
 	await o.page.keyboard.press('Enter');
-	await o.page.locator('.modal.nimble-record-modal').waitFor();
+	await o.page.locator('.modal.ev-record-modal').waitFor();
 	// Escape out of the quick look comes back to Omnisearch.
 	await o.page.keyboard.press('Escape');
 	await input.waitFor();
@@ -132,11 +132,11 @@ test('Omnisearch: Cmd/Ctrl+K searches adversaries, NPCs and commands, rolls dice
 test('Omnisearch: Escape in a card or quick look opened from it comes back to Omnisearch with the same search', async (o) => {
 	const open = async (q) => {
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
-		await o.page.waitForSelector('.nimble-omnisearch .prompt-input');
+		await o.page.waitForSelector('.ev-omnisearch .prompt-input');
 		await o.page.keyboard.type(q);
 		await o.page.waitForTimeout(300);
 	};
-	const omnisearch = () => o.page.evaluate(() => document.querySelector('.nimble-omnisearch .prompt-input')?.value ?? null);
+	const omnisearch = () => o.page.evaluate(() => document.querySelector('.ev-omnisearch .prompt-input')?.value ?? null);
 	// A spell's card: Escape → back to Omnisearch, still searching "flame dart".
 	await open('flame dart');
 	await o.page.keyboard.press('Enter');
@@ -154,7 +154,7 @@ test('Omnisearch: Escape in a card or quick look opened from it comes back to Om
 	// A monster's quick look works the same way.
 	await open('krogg');
 	await o.page.keyboard.press('Enter');
-	await o.page.waitForSelector('.modal.nimble-record-modal');
+	await o.page.waitForSelector('.modal.ev-record-modal');
 	await o.page.keyboard.press('Escape');
 	await o.waitFor(async () => (await omnisearch()) === 'krogg', { timeout: 3000, what: 'Omnisearch back after the quick look' });
 	await o.page.keyboard.press('Escape');
@@ -163,48 +163,48 @@ test('Omnisearch: Escape in a card or quick look opened from it comes back to Om
 
 test('Omnisearch and the compendium forgive typos: "zombieq" still finds Zombie', async (o) => {
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
-	await o.page.waitForSelector('.nimble-omnisearch .prompt-input');
+	await o.page.waitForSelector('.ev-omnisearch .prompt-input');
 	await o.page.keyboard.type('zombieq');
-	await o.waitFor(async () => /^Zombie/.test((await o.page.locator('.nimble-omnisearch .suggestion-item .nimble-spot-name').first().textContent().catch(() => '')) ?? ''), { timeout: 3000, what: 'Zombie for "zombieq" in Omnisearch' });
+	await o.waitFor(async () => /^Zombie/.test((await o.page.locator('.ev-omnisearch .suggestion-item .ev-spot-name').first().textContent().catch(() => '')) ?? ''), { timeout: 3000, what: 'Zombie for "zombieq" in Omnisearch' });
 	await o.page.keyboard.press('Escape');
 	// A real name match beats typo matches of anything else: "compen" is Open compendium, not monsters in a Companions group.
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
-	await o.page.waitForSelector('.nimble-omnisearch .prompt-input');
+	await o.page.waitForSelector('.ev-omnisearch .prompt-input');
 	await o.page.keyboard.type('compen');
-	await o.waitFor(async () => (await o.page.locator('.nimble-omnisearch .suggestion-item .nimble-spot-name').first().textContent().catch(() => '')) === 'Open compendium', { timeout: 3000, what: 'Open compendium first for "compen"' });
-	assert.equal(await o.page.locator('.nimble-omnisearch .suggestion-item.spot-monster').count(), 0, 'no typo-matched monsters beside a real match');
+	await o.waitFor(async () => (await o.page.locator('.ev-omnisearch .suggestion-item .ev-spot-name').first().textContent().catch(() => '')) === 'Open compendium', { timeout: 3000, what: 'Open compendium first for "compen"' });
+	assert.equal(await o.page.locator('.ev-omnisearch .suggestion-item.spot-monster').count(), 0, 'no typo-matched monsters beside a real match');
 	await o.page.keyboard.press('Escape');
 	await o.eval((app, plugin) => plugin.runtime('nimble').openCompendium('adversaries', 'zombieq'));
-	await o.waitFor(async () => /^Zombie/.test((await o.page.locator('.nimble-compendium .nimble-cmpx-row[data-id] .nimble-cmpx-row-name > span:first-child').first().textContent().catch(() => '')) ?? ''), { timeout: 3000, what: 'Zombie for "zombieq" in the compendium' });
+	await o.waitFor(async () => /^Zombie/.test((await o.page.locator('.ev-compendium .ev-cmpx-row[data-id] .ev-cmpx-row-name > span:first-child').first().textContent().catch(() => '')) ?? ''), { timeout: 3000, what: 'Zombie for "zombieq" in the compendium' });
 	await o.eval((app) => app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach()));
 });
 
 test('compendium: after picking a row, typing a filter key starts on its suggestions, and Enter makes a chip and clears the text', async (o) => {
-	const C = '.nimble-compendium';
+	const C = '.ev-compendium';
 	await o.eval((app, plugin) => plugin.runtime('nimble').openCompendium('adversaries', 'type:undead '));
-	const input = o.page.locator(`${C} .nimble-cmpx-input`);
-	await o.waitFor(async () => (await o.page.locator(`${C} .nimble-cmpx-chip`).count()) === 1, { timeout: 3000, what: 'the Undead chip' });
-	assert.match(await o.page.locator(`${C} .nimble-cmpx-chip`).first().textContent(), /undead/i);
+	const input = o.page.locator(`${C} .ev-cmpx-input`);
+	await o.waitFor(async () => (await o.page.locator(`${C} .ev-cmpx-chip`).count()) === 1, { timeout: 3000, what: 'the Undead chip' });
+	assert.match(await o.page.locator(`${C} .ev-cmpx-chip`).first().textContent(), /undead/i);
 	// Pick a row, then come back to the box and start a second type: filter.
-	await o.page.locator(`${C} .nimble-cmpx-row[data-id]`).nth(2).click();
+	await o.page.locator(`${C} .ev-cmpx-row[data-id]`).nth(2).click();
 	await input.click();
 	await o.page.keyboard.type('type:');
-	await o.waitFor(async () => (await o.page.locator(`${C} .nimble-cmpx-row.is-suggestion`).count()) > 1, { timeout: 3000, what: 'other types offered' });
-	const sel = () => o.page.locator(`${C} .nimble-cmpx-row.is-selected`).first();
+	await o.waitFor(async () => (await o.page.locator(`${C} .ev-cmpx-row.is-suggestion`).count()) > 1, { timeout: 3000, what: 'other types offered' });
+	const sel = () => o.page.locator(`${C} .ev-cmpx-row.is-selected`).first();
 	assert.equal(await sel().evaluate(el => el.classList.contains('is-suggestion')), true, 'the selection starts on the first suggestion');
-	assert.ok(!(await o.page.locator(`${C} .nimble-cmpx-row.is-suggestion .nimble-cmpx-row-name`).allTextContents()).some(t => t.toLowerCase() === 'type:undead'), 'the applied type is not offered again');
+	assert.ok(!(await o.page.locator(`${C} .ev-cmpx-row.is-suggestion .ev-cmpx-row-name`).allTextContents()).some(t => t.toLowerCase() === 'type:undead'), 'the applied type is not offered again');
 	await o.page.keyboard.press('ArrowDown');
-	const picked = (await sel().locator('.nimble-cmpx-row-name').textContent()).replace(/^type:/, '');
+	const picked = (await sel().locator('.ev-cmpx-row-name').textContent()).replace(/^type:/, '');
 	await o.page.keyboard.press('Enter');
-	await o.waitFor(async () => (await o.page.locator(`${C} .nimble-cmpx-chip`).count()) === 2, { timeout: 3000, what: 'a second chip' });
+	await o.waitFor(async () => (await o.page.locator(`${C} .ev-cmpx-chip`).count()) === 2, { timeout: 3000, what: 'a second chip' });
 	assert.equal(await input.inputValue(), '', 'the typed "type:" is consumed');
-	assert.match((await o.page.locator(`${C} .nimble-cmpx-chip`).nth(1).textContent()), new RegExp(picked.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+	assert.match((await o.page.locator(`${C} .ev-cmpx-chip`).nth(1).textContent()), new RegExp(picked.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 	await o.eval((app) => app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach()));
 });
 
 test('Omnisearch: filters work right in Omnisearch (chips, suggestions, filtered results), and the lookup row takes them to the compendium', async (o) => {
 	await resetEncounter(o);
-	const S = '.modal-container .prompt.nimble-omnisearch';
+	const S = '.modal-container .prompt.ev-omnisearch';
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
 	const input = o.page.locator(`${S} .prompt-input`);
 	await input.waitFor();
@@ -217,12 +217,12 @@ test('Omnisearch: filters work right in Omnisearch (chips, suggestions, filtered
 	await o.waitFor(async () => (await o.page.locator(`${S} .suggestion-item.spot-lookup`).count()) === 1, { timeout: 3000, what: 'the lookup row' });
 	const kinds = await rows.evaluateAll(els => els.map(e => ['entry', 'lookup', 'filter'].find(k => e.classList.contains(`spot-${k}`)) ?? e.className));
 	assert.ok(kinds.slice(0, -1).every(k => k === 'entry'), `compendium entries: ${kinds}`);
-	assert.ok((await o.page.locator(`${S} .spot-entry .nimble-spot-name`).allInnerTexts()).includes('Flame Dart'));
+	assert.ok((await o.page.locator(`${S} .spot-entry .ev-spot-name`).allInnerTexts()).includes('Flame Dart'));
 	// Naming a filter makes a chip that waits for its value; its values are suggested at the top, already selected.
 	await o.page.keyboard.type('tier', { delay: 20 });
 	await o.waitFor(async () => (await o.page.locator(`${S} .suggestion-item.is-filter.is-selected`).count()) === 1, { timeout: 3000, what: 'the tier: key suggested and selected' });
 	await o.page.keyboard.press('Enter');
-	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-cmpx-chip.is-pending`).count()) === 1, { timeout: 3000, what: 'a Tier chip waiting for its value' });
+	await o.waitFor(async () => (await o.page.locator(`${S} .ev-cmpx-chip.is-pending`).count()) === 1, { timeout: 3000, what: 'a Tier chip waiting for its value' });
 	assert.equal(await input.inputValue(), '');
 	await o.page.keyboard.type('cantrip', { delay: 20 });
 	await o.waitFor(async () => /tier:cantrip/i.test(await o.page.locator(`${S} .suggestion-item.is-filter.is-selected`).innerText().catch(() => '')), { timeout: 3000, what: 'tier:cantrip selected' });
@@ -233,8 +233,8 @@ test('Omnisearch: filters work right in Omnisearch (chips, suggestions, filtered
 	await o.page.keyboard.press('ArrowUp');
 	await o.waitFor(async () => rows.last().evaluate(el => el.classList.contains('is-selected')), { timeout: 2000, what: 'the lookup row selected' });
 	await o.page.keyboard.press('Enter');
-	const M = '.modal.nimble-cmpx-modal';
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`, { timeout: 3000 });
+	const M = '.modal.ev-cmpx-modal';
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`, { timeout: 3000 });
 	await o.waitFor(async () => (await cmpChips(o, M)).length === 2, { timeout: 3000, what: 'both chips in the compendium' });
 	const names = await cmpNames(o, M);
 	assert.ok(names.includes('Flame Dart'), `fire cantrips listed: ${names.slice(0, 5)}`);

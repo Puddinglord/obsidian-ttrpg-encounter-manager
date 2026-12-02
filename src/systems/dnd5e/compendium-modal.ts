@@ -50,7 +50,7 @@ export class Compendium5eModal extends Modal {
 
 	onOpen(): void {
 		const o = this.o;
-		this.modalEl.addClass('nimble-cmpx-modal', 'dnd5e-cmpx-modal');
+		this.modalEl.addClass('ev-cmpx-modal', 'dnd5e-cmpx-modal');
 		applyLook(this.modalEl, 'dnd5e');
 		this.titleEl.setText(o.title);
 		const edition = o.edition ?? this.rt.edition(o.path);

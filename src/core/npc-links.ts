@@ -11,7 +11,7 @@ import type { NpcInfo } from './campaigns';
 import { Campaign, linkPill, NoteRef } from './campaign-model';
 
 /** Where mentions must never be linked. */
-const SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, .frontmatter, .metadata-container, .nimble-inline-ref, .nimble-statblock, .nimble-map, .nimble-box-head, .encounter-chip, .nimble-npc-mention, .internal-embed';
+const SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, .frontmatter, .metadata-container, .ev-inline-ref, .ev-statblock, .ev-map, .ev-box-head, .encounter-chip, .ev-npc-mention, .internal-embed';
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -72,14 +72,14 @@ export class NpcLinker {
 		// 1. Explicit links to NPC notes → chips.
 		el.querySelectorAll<HTMLAnchorElement>('a.internal-link').forEach(a => {
 			// Already handled, or one of our own mention links (box bodies get processed twice).
-			if (a.hasClass('nimble-npc-link') || a.hasClass('nimble-npc-mention')) return;
+			if (a.hasClass('ev-npc-link') || a.hasClass('ev-npc-mention')) return;
 			const target = (a.dataset.href ?? a.getAttr('href') ?? '').split('#')[0];
 			const dest = this.plugin.app.metadataCache.getFirstLinkpathDest(target, ctx.sourcePath);
 			if (!dest || !npcPaths.has(dest.path)) return;
-			a.addClass('nimble-npc-link');
+			a.addClass('ev-npc-link');
 			const npc = store.npcs.find(n => n.path === dest.path);
 			if (npc) this.quickLook(a, npc, ctx.sourcePath);
-			setIcon(a.createSpan({ cls: 'nimble-npc-icon', prepend: true }), 'user-round');
+			setIcon(a.createSpan({ cls: 'ev-npc-icon', prepend: true }), 'user-round');
 		});
 
 		// 2. Plain mentions → light links.
@@ -116,12 +116,12 @@ export class NpcLinker {
 	/** Links to campaign notes other than NPCs → pills with their kind's icon. Clicking opens the note as usual. */
 	private notePills(el: HTMLElement, sourcePath: string): void {
 		el.querySelectorAll<HTMLAnchorElement>('a.internal-link').forEach(a => {
-			if (a.hasClass('nimble-note-link') || a.hasClass('nimble-npc-link') || a.hasClass('nimble-npc-mention')) return;
+			if (a.hasClass('ev-note-link') || a.hasClass('ev-npc-link') || a.hasClass('ev-npc-mention')) return;
 			const target = (a.dataset.href ?? a.getAttr('href') ?? '').split('#')[0];
 			const pill = notePill(this.plugin.app, this.plugin.app.metadataCache.getFirstLinkpathDest(target, sourcePath));
 			if (!pill) return;
-			a.addClasses(['nimble-note-link', ...pill.cls.split(' ')]);
-			setIcon(a.createSpan({ cls: 'nimble-note-icon', prepend: true }), pill.icon);
+			a.addClasses(['ev-note-link', ...pill.cls.split(' ')]);
+			setIcon(a.createSpan({ cls: 'ev-note-icon', prepend: true }), pill.icon);
 		});
 	}
 
@@ -142,7 +142,7 @@ export class NpcLinker {
 
 	private mention(text: string, npc: NpcInfo, sourcePath: string): HTMLElement {
 		const a = createEl('a', {
-			cls: 'internal-link nimble-npc-mention',
+			cls: 'internal-link ev-npc-mention',
 			text,
 			href: npc.path,
 			attr: { 'data-href': npc.path, target: '_blank', rel: 'noopener' },

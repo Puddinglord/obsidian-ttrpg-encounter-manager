@@ -50,7 +50,7 @@ describe('how a rating shows', () => {
 		expect([el.textContent, el.getAttribute('title')]).toEqual(['Very Deadly', '1 × Bear for 4 heroes, level 2 · 11.5 of 8 monster levels']);
 		expect(el.className).toBe('ev-rate diff-very-deadly');
 		const row = document.body.createDiv();
-		const line = row.createDiv({ cls: 'nimble-cmpx-row-pills' });
+		const line = row.createDiv({ cls: 'ev-cmpx-row-pills' });
 		line.createDiv({ text: 'SRD' });
 		rateRow(row, null, '');
 		expect(line.textContent).toBe('SRD');
@@ -61,7 +61,7 @@ describe('how a rating shows', () => {
 		const el = document.body.createDiv();
 		const base = { party: '4 heroes, level 1', openParty: () => {} };
 		renderFightStatus(el, { ...base, count: 0, now: { label: 'Trivial', total: '0 of 8 monster levels' }, then: { count: 2, name: 'Goblin', rating: hard } });
-		expect(el.querySelectorAll('.nimble-difficulty')).toHaveLength(1);
+		expect(el.querySelectorAll('.ev-difficulty')).toHaveLength(1);
 		expect(el.textContent).toBe('No monsters yet · 4 heroes, level 1Very Deadlywith 2 × Goblin');
 		renderFightStatus(el, { ...base, count: 1, now: hard });
 		expect(el.textContent).toBe('Very Deadly1 monster · 4 heroes, level 1');

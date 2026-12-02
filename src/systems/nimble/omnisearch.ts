@@ -33,7 +33,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 				meta: [m.group, [m.size !== 'Medium' ? m.size : '', m.type].filter(Boolean).join(' '), m.habitat].filter(Boolean).join(' · '),
 			}
 			: {
-				kind: 'monster', iconClass: ['nimble-spot-level', `role-${monsterRole(m)}`], badge: formatLevel(m.level) || '–',
+				kind: 'monster', iconClass: ['ev-spot-level', `role-${monsterRole(m)}`], badge: formatLevel(m.level) || '–',
 				title: adding ? `Add ${count} × ${entry.name}` : entry.name,
 				meta: `${describeMonster(entry)}${entry.pack ? ` · ${entry.pack}` : entry.bundled ? (m.source ? ` · ${m.source}` : '') : ' · your note'}`,
 				tag: adding ? 'Add to encounter' : 'Adversary',
@@ -62,7 +62,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 	const entryRow = (e: Entry): OmnisearchRow => {
 		const look: OmnisearchRow['look'] = { kind: 'entry', title: e.name, meta: e.detail, tag: ENTRY_KIND_LABEL[e.kind] };
 		if (e.monster && !plugin.hideStats(e.monster.filePath)) {
-			look.iconClass = ['nimble-spot-level', `role-${monsterRole(e.monster.monster)}`];
+			look.iconClass = ['ev-spot-level', `role-${monsterRole(e.monster.monster)}`];
 			look.badge = e.badge ?? '–';
 			if (!player) look.alone = foeAlone(plugin, e.monster.monster) ?? undefined;
 		} else if (e.hit) {

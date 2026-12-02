@@ -111,7 +111,7 @@ export class CompendiumView extends ItemView {
 	/** Narrow layout: the list or the selected entry. */
 	private showPane(detail: boolean): void {
 		this.layout?.toggleClass('show-detail', detail);
-		if (detail) this.layout?.querySelector('.nimble-cmpx-detail')?.scrollTo({ top: 0 });
+		if (detail) this.layout?.querySelector('.ev-cmpx-detail')?.scrollTo({ top: 0 });
 	}
 
 	/** Show one entry ("monster:goblin", "spell:fireball"). */
@@ -131,13 +131,13 @@ export class CompendiumView extends ItemView {
 	private build(): void {
 		const root = this.containerEl.children[1] as HTMLElement;
 		root.empty();
-		root.addClass('nimble-bestiary', 'nimble-compendium');
+		root.addClass('ev-bestiary', 'ev-compendium');
 		applyLook(root, 'nimble');
 		const prev = this.browser?.currentSegment;
 		if (this.browser) this.removeChild(this.browser);
 		this.lore = this.plugin.hideStats();
 		root.toggleClass('is-lore', this.lore);
-		const layout = this.layout = root.createDiv({ cls: 'nimble-cmpx-layout' });
+		const layout = this.layout = root.createDiv({ cls: 'ev-cmpx-layout' });
 		layout.toggleClass('is-narrow', this.narrow);
 		const plugin = this.plugin;
 		const lore = this.lore;
@@ -175,7 +175,7 @@ export class CompendiumView extends ItemView {
 		});
 		this.browser = this.addChild(browser);
 
-		const notice = layout.querySelector('.nimble-cmpx-side')?.createEl('details', { cls: 'bestiary-attribution' });
+		const notice = layout.querySelector('.ev-cmpx-side')?.createEl('details', { cls: 'bestiary-attribution' });
 		if (notice) {
 			const summary = notice.createEl('summary');
 			summary.createSpan({ text: 'Nimble TTRPG © Nimble Co. · ' });

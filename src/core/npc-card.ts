@@ -84,7 +84,7 @@ class NpcCard extends MarkdownRenderChild {
 		const el = this.containerEl;
 		el.empty();
 		// The card's narrow layout is a container query on this wrapper (see src/styles/46-core-npc-cards.css).
-		el.addClass('nimble-npc-wrap');
+		el.addClass('ev-npc-wrap');
 		applyLook(el, this.plugin.system(this.path).id);
 		const fm = this.frontmatter();
 		const ext = extensionFor(this.plugin, this.path, 'npc');
@@ -98,33 +98,33 @@ class NpcCard extends MarkdownRenderChild {
 		const role = def.role || fmText(fm.role);
 
 		const player = this.plugin.playerView(this.path);
-		const card = el.createDiv({ cls: 'nimble-npc-card' });
+		const card = el.createDiv({ cls: 'ev-npc-card' });
 		// A player's card is their own notes, written from outside: no stats, and never a secret (not even blurred).
 		if (player) card.addClass('is-player');
-		this.renderPortrait(card.createDiv({ cls: 'nimble-npc-portrait' }), fm, name, role);
+		this.renderPortrait(card.createDiv({ cls: 'ev-npc-portrait' }), fm, name, role);
 
-		const head = card.createDiv({ cls: 'nimble-npc-head' });
-		head.createDiv({ cls: 'nimble-npc-name', text: name });
-		if (role) head.createDiv({ cls: 'nimble-npc-role', text: role });
+		const head = card.createDiv({ cls: 'ev-npc-head' });
+		head.createDiv({ cls: 'ev-npc-name', text: name });
+		if (role) head.createDiv({ cls: 'ev-npc-role', text: role });
 		this.renderFacts(head, fm);
 		drawSystemExtras(this.plugin, head, ext, this.path, fm);
 
 		const fields = player ? def.fields.filter(f => !SECRET_KEYS.includes(f.key)) : def.fields;
 		if (!fields.length) { card.addClass('is-brief'); return; }
-		const rows = card.createDiv({ cls: 'nimble-npc-fields' });
+		const rows = card.createDiv({ cls: 'ev-npc-fields' });
 		if (player) {
-			const h = rows.createDiv({ cls: 'nimble-npc-fields-head' });
-			setIcon(h.createSpan({ cls: 'nimble-npc-fields-icon' }), evIcon('feather'));
+			const h = rows.createDiv({ cls: 'ev-npc-fields-head' });
+			setIcon(h.createSpan({ cls: 'ev-npc-fields-icon' }), evIcon('feather'));
 			h.createSpan({ text: 'What we know · your notes' });
 		}
 		for (const f of fields) {
 			const secret = SECRET_KEYS.includes(f.key);
-			const row = rows.createDiv({ cls: 'nimble-npc-field' });
+			const row = rows.createDiv({ cls: 'ev-npc-field' });
 			row.dataset.field = f.key;
-			const label = row.createDiv({ cls: 'nimble-npc-label' });
-			if (secret) setIcon(label.createSpan({ cls: 'nimble-npc-label-icon' }), evIcon('eye'));
+			const label = row.createDiv({ cls: 'ev-npc-label' });
+			if (secret) setIcon(label.createSpan({ cls: 'ev-npc-label-icon' }), evIcon('eye'));
 			label.createSpan({ text: f.label });
-			const value = row.createDiv({ cls: 'nimble-npc-value' });
+			const value = row.createDiv({ cls: 'ev-npc-value' });
 			if (!f.value) { value.addClass('is-empty'); value.setText('—'); continue; }
 			if (secret) this.hideSecret(row, value);
 			guardLinks(value, this.app, this.path);
@@ -139,22 +139,22 @@ class NpcCard extends MarkdownRenderChild {
 	 */
 	private renderFacts(head: HTMLElement, fm: Record<string, unknown>): void {
 		const f = npcFacts(fm);
-		if (f.details.length) head.createDiv({ cls: 'nimble-npc-details', text: f.details.join(' · ') });
+		if (f.details.length) head.createDiv({ cls: 'ev-npc-details', text: f.details.join(' · ') });
 		// Each fact keeps its label beside its value (a flag, "Faction", the faction).
 		const links: [EvIconName, string, string | undefined][] = [['flag', 'Faction', f.faction], ['castle', 'Found at', f.location], ['book', 'First met', f.firstMet]];
 		const shown = links.filter(([, , v]) => v);
 		if (shown.length) {
-			const row = head.createDiv({ cls: 'nimble-npc-links' });
+			const row = head.createDiv({ cls: 'ev-npc-links' });
 			for (const [icon, label, v] of shown) {
-				const item = row.createSpan({ cls: 'nimble-npc-link' });
-				setIcon(item.createSpan({ cls: 'nimble-npc-link-icon' }), evIcon(icon));
-				item.createSpan({ cls: 'nimble-npc-link-label', text: label });
-				appendRichText(item.createSpan({ cls: 'nimble-npc-link-value' }), v ?? '');
+				const item = row.createSpan({ cls: 'ev-npc-link' });
+				setIcon(item.createSpan({ cls: 'ev-npc-link-icon' }), evIcon(icon));
+				item.createSpan({ cls: 'ev-npc-link-label', text: label });
+				appendRichText(item.createSpan({ cls: 'ev-npc-link-value' }), v ?? '');
 			}
 			oneLineLinks(row);
 			wireWikiLinks(row, this.app, this.path);
 		}
-		const pills = head.createDiv({ cls: 'nimble-npc-pills' });
+		const pills = head.createDiv({ cls: 'ev-npc-pills' });
 		this.pill(pills, 'status', f.status, NPC_STATUSES, { alive: 'heart-pulse', dead: 'skull', missing: 'search', unknown: 'circle-help' });
 		this.pill(pills, 'attitude', f.attitude, NPC_ATTITUDES, { friendly: 'smile', neutral: 'meh', hostile: 'angry', unknown: 'circle-help' });
 		if (!pills.childElementCount) pills.remove();
@@ -164,7 +164,7 @@ class NpcCard extends MarkdownRenderChild {
 	private pill(parent: HTMLElement, key: 'status' | 'attitude', value: string | undefined, options: readonly string[], icons: Record<string, string>): void {
 		if (!value) return;
 		const b = pill(parent, {
-			tag: 'button', cls: `nimble-npc-pill npc-${key} is-${value.replace(/[^a-z]+/g, '-')}`, text: value[0].toUpperCase() + value.slice(1),
+			tag: 'button', cls: `ev-npc-pill npc-${key} is-${value.replace(/[^a-z]+/g, '-')}`, text: value[0].toUpperCase() + value.slice(1),
 			attr: { 'aria-label': `${key === 'status' ? 'Status' : 'Attitude'}: ${value}. Click to change.` },
 		});
 		b.addEventListener('click', (e) => {
@@ -202,15 +202,15 @@ class NpcCard extends MarkdownRenderChild {
 			if (pos) img.setCssProps({ '--nimble-portrait-position': pos });
 			frame.setAttr('aria-label', 'Click to enlarge');
 			frame.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); new PortraitModal(this.app, portrait, name, role).open(); });
-			const edit = frame.createEl('button', { cls: 'nimble-npc-portrait-edit clickable-icon', attr: { 'aria-label': 'Change portrait' } });
+			const edit = frame.createEl('button', { cls: 'ev-npc-portrait-edit clickable-icon', attr: { 'aria-label': 'Change portrait' } });
 			setIcon(edit, 'image-plus');
 			edit.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.menu(e, portrait); });
 			// Right-click, or a long press on touch screens (where there's no hover to reveal the button).
 			onLongPress(frame, (e) => this.menu(e, portrait));
 		} else {
 			frame.addClass('is-empty');
-			setIcon(frame.createDiv({ cls: 'nimble-npc-portrait-icon' }), 'user-round');
-			frame.createDiv({ cls: 'nimble-npc-portrait-hint', text: Platform.isMobile ? 'Add portrait' : 'Add portrait or drop an image' });
+			setIcon(frame.createDiv({ cls: 'ev-npc-portrait-icon' }), 'user-round');
+			frame.createDiv({ cls: 'ev-npc-portrait-hint', text: Platform.isMobile ? 'Add portrait' : 'Add portrait or drop an image' });
 			frame.setAttr('role', 'button');
 			frame.setAttr('tabindex', '0');
 			frame.setAttr('aria-label', 'Add portrait');
@@ -238,7 +238,7 @@ class NpcCard extends MarkdownRenderChild {
 	}
 
 	private upload(): void {
-		const input = this.containerEl.createEl('input', { type: 'file', cls: 'nimble-hidden', attr: { accept: 'image/*' } });
+		const input = this.containerEl.createEl('input', { type: 'file', cls: 'ev-hidden', attr: { accept: 'image/*' } });
 		input.addEventListener('change', () => {
 			const file = input.files?.[0];
 			input.remove();
@@ -299,15 +299,15 @@ class PortraitModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-portrait-modal');
+		this.modalEl.addClass('ev-portrait-modal');
 		const { contentEl } = this;
-		contentEl.createEl('img', { cls: 'nimble-portrait-full', attr: { src: this.portrait.src, alt: `Portrait of ${this.name}` } });
-		const cap = contentEl.createDiv({ cls: 'nimble-portrait-caption' });
-		cap.createDiv({ cls: 'nimble-npc-name', text: this.name });
-		if (this.role) cap.createDiv({ cls: 'nimble-npc-role', text: this.role });
+		contentEl.createEl('img', { cls: 'ev-portrait-full', attr: { src: this.portrait.src, alt: `Portrait of ${this.name}` } });
+		const cap = contentEl.createDiv({ cls: 'ev-portrait-caption' });
+		cap.createDiv({ cls: 'ev-npc-name', text: this.name });
+		if (this.role) cap.createDiv({ cls: 'ev-npc-role', text: this.role });
 		const file = this.portrait.file;
 		if (file && Platform.isDesktopApp) {
-			const btn = cap.createEl('button', { cls: 'nimble-portrait-popout' });
+			const btn = cap.createEl('button', { cls: 'ev-portrait-popout' });
 			setIcon(btn.createSpan(), 'picture-in-picture-2');
 			btn.createSpan({ text: 'Show in its own window' });
 			btn.addEventListener('click', () => {

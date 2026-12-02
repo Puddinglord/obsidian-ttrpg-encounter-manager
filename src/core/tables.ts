@@ -18,17 +18,17 @@ export function dcPills(el: HTMLElement): void {
 		table.querySelectorAll('tbody tr').forEach((tr) => {
 			const td = tr.children[col] as HTMLElement | undefined;
 			if (!td) return;
-			if (td.querySelector('.nimble-dc')) { any = true; return; }
+			if (td.querySelector('.ev-dc')) { any = true; return; }
 			if (td.childElementCount) return;
 			const text = td.textContent?.trim() ?? '';
 			const dash = /^[—–-]$/.test(text);
 			if (!dash && !/^\d+$/.test(text)) return;
 			any = true;
-			td.addClass('nimble-dc-cell');
+			td.addClass('ev-dc-cell');
 			td.empty();
-			td.createSpan({ cls: `nimble-dc${dash ? ' is-none' : ''}`, text });
+			td.createSpan({ cls: `ev-dc${dash ? ' is-none' : ''}`, text });
 		});
-		if (any) heads[col].addClass('nimble-dc-cell');
+		if (any) heads[col].addClass('ev-dc-cell');
 	});
 }
 
@@ -38,13 +38,13 @@ const styledDocs = new Set<Document>();
 /** Puts the "Styled tables" class on a window's body, per the setting. Call for each pop-out window. */
 export function styleTablesIn(plugin: EmberVaultPlugin, doc: Document): void {
 	styledDocs.add(doc);
-	doc.body.toggleClass('nimble-tables', plugin.settings.styleTables);
+	doc.body.toggleClass('ev-tables', plugin.settings.styleTables);
 }
 
 export function registerTables(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownPostProcessor((el) => {
 		// Tables in boxes are always styled; tables in notes only with "Styled tables" on.
-		if (plugin.settings.styleTables || el.closest('.nimble-box-body')) dcPills(el);
+		if (plugin.settings.styleTables || el.closest('.ev-box-body')) dcPills(el);
 	});
 	// Every window open now: the main one (the settings tab toggles it there too) and pop-outs.
 	const docs = () => {
@@ -55,6 +55,6 @@ export function registerTables(plugin: EmberVaultPlugin): void {
 	const apply = () => docs().forEach(doc => { if (doc.defaultView) styleTablesIn(plugin, doc); else styledDocs.delete(doc); });
 	apply();
 	plugin.app.workspace.onLayoutReady(apply);
-	plugin.register(() => { styledDocs.forEach(doc => doc.body?.removeClass('nimble-tables')); styledDocs.clear(); });
+	plugin.register(() => { styledDocs.forEach(doc => doc.body?.removeClass('ev-tables')); styledDocs.clear(); });
 	(plugin as unknown as { applyTableStyle: () => void }).applyTableStyle = apply;
 }

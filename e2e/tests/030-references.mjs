@@ -9,12 +9,12 @@ const rectsOverlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b
 
 test('reading view: inline references resolve, unknown ones are flagged', async (o) => {
 	await o.openFile('Adventure.md');
-	await o.waitFor(() => o.page.evaluate((R) => document.querySelectorAll(`${R} .nimble-inline-ref`).length === 5, R),
+	await o.waitFor(() => o.page.evaluate((R) => document.querySelectorAll(`${R} .ev-inline-ref`).length === 5, R),
 		{ timeout: 5000, what: 'reading view to render 5 inline references' });
 	const r = await o.page.evaluate((R) => ({
-		found: [...document.querySelectorAll(`${R} .nimble-inline-found .nimble-inline-name`)].map(e => e.textContent),
-		bundled: document.querySelectorAll(`${R} .nimble-inline-found.is-bundled`).length,
-		missing: [...document.querySelectorAll(`${R} .nimble-inline-unresolved`)].map(e => e.dataset.nimbleRef),
+		found: [...document.querySelectorAll(`${R} .ev-inline-found .ev-inline-name`)].map(e => e.textContent),
+		bundled: document.querySelectorAll(`${R} .ev-inline-found.is-bundled`).length,
+		missing: [...document.querySelectorAll(`${R} .ev-inline-unresolved`)].map(e => e.dataset.nimbleRef),
 	}), R);
 	// The vault's Goblin note wins over the bundled Goblin.
 	assert.deepEqual(r.found, ['Goblin', 'Goblin Boss', 'Young Dragon', 'Goblin']);
@@ -27,9 +27,9 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 	await resetEncounter(o);
 	await o.openFile('Goblin Court.md');
 	await parkMouse(o);
-	const krogg = o.page.locator(`${R} .nimble-inline-found.is-bundled`, { hasText: 'Krogg, Goblin King' });
+	const krogg = o.page.locator(`${R} .ev-inline-found.is-bundled`, { hasText: 'Krogg, Goblin King' });
 	await krogg.waitFor({ timeout: 5000 });
-	await krogg.locator('.nimble-inline-name').hover();
+	await krogg.locator('.ev-inline-name').hover();
 	await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
 	const p = await o.page.evaluate((P) => {
 		const el = document.querySelector(P);
@@ -40,7 +40,7 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 			more: el.querySelectorAll('.statblock-actions .statblock-action-more').length,
 			source: el.querySelector('.monster-source')?.textContent,
 			// The note's block, a size down, in Nimble's look.
-			block: [...(el.querySelector('.nimble-statblock')?.classList ?? [])].filter(c => c === 'is-compact' || c === 'ev-sys-nimble').sort(),
+			block: [...(el.querySelector('.ev-statblock')?.classList ?? [])].filter(c => c === 'is-compact' || c === 'ev-sys-nimble').sort(),
 		};
 	}, PREVIEW);
 	assert.deepEqual(p.block, ['ev-sys-nimble', 'is-compact']);
@@ -61,12 +61,12 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 	// Turning the bundled bestiary off leaves the reference unresolved.
 	try {
 		await o.eval((app, plugin) => { plugin.settings.bundledBestiary = false; plugin.runtime('nimble').loadBundledBestiary(); });
-		await o.waitFor(() => o.page.evaluate((R) => [...document.querySelectorAll(`${R} .nimble-inline-unresolved`)].some(e => e.dataset.nimbleRef === 'Krogg, Goblin King'), R),
+		await o.waitFor(() => o.page.evaluate((R) => [...document.querySelectorAll(`${R} .ev-inline-unresolved`)].some(e => e.dataset.nimbleRef === 'Krogg, Goblin King'), R),
 			{ timeout: 3000, what: 'Krogg to go unresolved' });
 	} finally {
 		await o.eval((app, plugin) => { plugin.settings.bundledBestiary = true; plugin.runtime('nimble').loadBundledBestiary(); });
 	}
-	await o.waitFor(() => o.page.evaluate((R) => !document.querySelector(`${R} .nimble-inline-unresolved`), R), { timeout: 3000, what: 'Krogg to resolve again' });
+	await o.waitFor(() => o.page.evaluate((R) => !document.querySelector(`${R} .ev-inline-unresolved`), R), { timeout: 3000, what: 'Krogg to resolve again' });
 });
 
 test('add several: the Add menu asks how many, the field takes keys, Enter adds them', async (o) => {
@@ -75,7 +75,7 @@ test('add several: the Add menu asks how many, the field takes keys, Enter adds 
 	await parkMouse(o);
 	const M = '.modal.nimble-count-modal';
 	const openDialog = async () => {
-		await o.page.locator(`${R} .nimble-inline-name`, { hasText: /^Goblin$/ }).first().hover();
+		await o.page.locator(`${R} .ev-inline-name`, { hasText: /^Goblin$/ }).first().hover();
 		await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
 		await o.page.locator(`${PREVIEW} .statblock-action-more`).click();
 		const titles = await menuTitles(o);
@@ -129,7 +129,7 @@ test('add several: the Add menu asks how many, the field takes keys, Enter adds 
 test('live preview: inline references render, raw text returns under the cursor', async (o) => {
 	await o.openFile('Adventure.md', 'source');
 	await o.page.waitForTimeout(300);
-	const count = await o.page.locator(`${S} .cm-content .nimble-inline-ref`).count();
+	const count = await o.page.locator(`${S} .cm-content .ev-inline-ref`).count();
 	assert.equal(count, 5);
 	// Put the cursor inside the first reference: it should show as raw text.
 	await o.eval((app) => {
@@ -140,21 +140,21 @@ test('live preview: inline references render, raw text returns under the cursor'
 		editor.focus();
 	});
 	await o.page.waitForTimeout(200);
-	assert.equal(await o.page.locator(`${S} .cm-content .nimble-inline-ref`).count(), 4);
+	assert.equal(await o.page.locator(`${S} .cm-content .ev-inline-ref`).count(), 4);
 	await o.page.screenshot({ path: join(ARTIFACTS, 'showcase-live-preview.png') });
 });
 
 test('hover preview shows, then closes on Escape and on note change', async (o) => {
 	await o.openFile('Adventure.md');
 	await parkMouse(o); // start with the pointer off every reference
-	await o.page.locator(`${R} .nimble-inline-name`, { hasText: 'Young Dragon' }).hover();
+	await o.page.locator(`${R} .ev-inline-name`, { hasText: 'Young Dragon' }).hover();
 	await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
 	assert.equal(await o.page.locator(`${PREVIEW} .monster-name`).textContent(), 'Young Dragon');
 	await o.page.screenshot({ path: join(ARTIFACTS, 'showcase-hover.png') });
 	await o.page.keyboard.press('Escape');
 	assert.equal(await o.page.locator(PREVIEW).count(), 0);
 
-	await o.page.locator(`${R} .nimble-inline-name`, { hasText: 'Goblin Boss' }).hover();
+	await o.page.locator(`${R} .ev-inline-name`, { hasText: 'Goblin Boss' }).hover();
 	await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
 	await o.openFile('Bestiary/Goblin.md');
 	assert.equal(await o.page.locator(PREVIEW).count(), 0);
@@ -164,11 +164,11 @@ test('hover preview is interactive: roll dice inside it, it pins, never covers i
 	await resetEncounter(o);
 	await o.openFile('Adventure.md');
 	await parkMouse(o); // start with the pointer off every reference
-	const anchor = o.page.locator(`${R} .nimble-inline-name`, { hasText: 'Goblin Boss' });
+	const anchor = o.page.locator(`${R} .ev-inline-name`, { hasText: 'Goblin Boss' });
 	await anchor.hover();
 	await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
 	const rects = await o.page.evaluate(([P, R]) => {
-		const a = [...document.querySelectorAll(`${R} .nimble-inline-name`)].find(e => e.textContent === 'Goblin Boss').getBoundingClientRect();
+		const a = [...document.querySelectorAll(`${R} .ev-inline-name`)].find(e => e.textContent === 'Goblin Boss').getBoundingClientRect();
 		const p = document.querySelector(P).getBoundingClientRect();
 		return { a: { left: a.left, right: a.right, top: a.top, bottom: a.bottom }, p: { left: p.left, right: p.right, top: p.top, bottom: p.bottom } };
 	}, [PREVIEW, R]);
@@ -176,7 +176,7 @@ test('hover preview is interactive: roll dice inside it, it pins, never covers i
 	assert.equal(await o.page.locator(`${PREVIEW}.is-pinned`).count(), 0);
 
 	// Move into the preview and roll the Scimitar damage.
-	const dice = o.page.locator(`${PREVIEW} .nimble-dice.is-clickable`, { hasText: '1d6+2' });
+	const dice = o.page.locator(`${PREVIEW} .ev-dice.is-clickable`, { hasText: '1d6+2' });
 	await dice.hover();
 	await o.page.waitForTimeout(500); // longer than the hide delay: it must stay open
 	assert.equal(await o.page.locator(PREVIEW).count(), 1);
@@ -205,19 +205,19 @@ test('hover preview is interactive: roll dice inside it, it pins, never covers i
 
 test('clicking an inline reference opens a quick look; Open page (or Cmd-click) goes to the note', async (o) => {
 	await o.openFile('Adventure.md');
-	const Q = '.modal.nimble-record-modal';
-	await o.page.locator(`${R} .nimble-inline-name`, { hasText: 'Goblin Boss' }).click();
+	const Q = '.modal.ev-record-modal';
+	await o.page.locator(`${R} .ev-inline-name`, { hasText: 'Goblin Boss' }).click();
 	await o.waitFor(async () => (await o.page.locator(Q).count()) === 1, { what: 'the quick-look modal' });
 	assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), 'Adventure.md', 'no page jump');
 	assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Goblin Boss');
-	assert.equal(await o.page.locator(`${Q} .nimble-statblock .monster-name`).textContent(), 'Goblin Boss');
+	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Goblin Boss');
 	assert.equal(await o.page.locator(PREVIEW).count(), 0);
 	await o.page.locator(`${Q} .record-btn`, { hasText: 'Open page' }).click();
 	await o.page.waitForTimeout(400);
 	assert.equal(await o.page.locator(Q).count(), 0);
 	assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), 'Bestiary/Goblin Boss.md');
 	await o.openFile('Adventure.md');
-	await o.page.locator(`${R} .nimble-inline-name`, { hasText: 'Goblin Boss' }).click({ modifiers: ['Meta'] });
+	await o.page.locator(`${R} .ev-inline-name`, { hasText: 'Goblin Boss' }).click({ modifiers: ['Meta'] });
 	await o.page.waitForTimeout(400);
 	assert.equal(await o.page.locator(Q).count(), 0, 'Cmd-click skips the quick look');
 	await o.eval((app) => { app.workspace.getLeavesOfType('markdown').slice(1).forEach(l => l.detach()); });
@@ -226,11 +226,11 @@ test('clicking an inline reference opens a quick look; Open page (or Cmd-click) 
 test('index updates live: new, renamed and deleted monsters', async (o) => {
 	await o.openFile('Adventure.md');
 	await o.eval((app) => app.vault.create('Bestiary/Mire Owlbear.md', '```nimble\nname: Mire Owlbear\nhp: 30\n```\n'));
-	await o.waitFor(() => o.page.evaluate((R) => !document.querySelector(`${R} .nimble-inline-unresolved`), R), { timeout: 5000, what: 'Mire Owlbear to resolve' });
+	await o.waitFor(() => o.page.evaluate((R) => !document.querySelector(`${R} .ev-inline-unresolved`), R), { timeout: 5000, what: 'Mire Owlbear to resolve' });
 	await o.eval((app) => app.fileManager.renameFile(app.vault.getAbstractFileByPath('Bestiary/Mire Owlbear.md'), 'Bestiary/Mire Owlbear (Swamp).md'));
 	await o.waitFor(() => o.eval((app, plugin) => plugin.runtime('nimble').index.get('Mire Owlbear')?.filePath === 'Bestiary/Mire Owlbear (Swamp).md'), { timeout: 5000, what: 'rename to be indexed' });
 	await o.eval((app) => app.vault.delete(app.vault.getAbstractFileByPath('Bestiary/Mire Owlbear (Swamp).md')));
-	await o.waitFor(() => o.page.evaluate((R) => !!document.querySelector(`${R} .nimble-inline-unresolved`), R), { timeout: 5000, what: 'Mire Owlbear to go unresolved' });
+	await o.waitFor(() => o.page.evaluate((R) => !!document.querySelector(`${R} .ev-inline-unresolved`), R), { timeout: 5000, what: 'Mire Owlbear to go unresolved' });
 });
 
 test('autocomplete inserts a monster reference', async (o) => {
@@ -245,7 +245,7 @@ test('autocomplete inserts a monster reference', async (o) => {
 	// The list updates per keystroke; wait for it to reflect the full query.
 	// Substring matches rank above fuzzy matches from the bundled bestiary.
 	await o.waitFor(() => o.page.evaluate(() => {
-		const names = [...document.querySelectorAll('.suggestion-container .nimble-suggestion-name')].map(e => e.textContent);
+		const names = [...document.querySelectorAll('.suggestion-container .ev-suggestion-name')].map(e => e.textContent);
 		return names[0] === 'Goblin Boss';
 	}), { timeout: 3000, what: '"Goblin Boss" to be the top suggestion' });
 	await o.page.keyboard.press('Enter');
@@ -261,9 +261,9 @@ test('autocomplete inserts a monster reference', async (o) => {
 	});
 	await o.page.keyboard.type('`nimble:krogg', { delay: 30 });
 	await o.waitFor(() => o.page.evaluate(() => {
-		const first = document.querySelector('.suggestion-container .nimble-suggestion');
-		return first?.querySelector('.nimble-suggestion-name')?.textContent === 'Krogg, Goblin King'
-			&& /Monsters & More/.test(first.querySelector('.nimble-suggestion-note')?.textContent || '');
+		const first = document.querySelector('.suggestion-container .ev-suggestion');
+		return first?.querySelector('.ev-suggestion-name')?.textContent === 'Krogg, Goblin King'
+			&& /Monsters & More/.test(first.querySelector('.ev-suggestion-note')?.textContent || '');
 	}), { timeout: 3000, what: 'Krogg to be suggested from the bundled bestiary' });
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(200);
@@ -277,7 +277,7 @@ test('autocomplete inserts a monster reference', async (o) => {
 		editor.focus();
 	});
 	await o.page.keyboard.type('`nimble:spell:flame d', { delay: 30 });
-	await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .nimble-suggestion-name')?.textContent === 'Flame Dart'),
+	await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .ev-suggestion-name')?.textContent === 'Flame Dart'),
 		{ timeout: 3000, what: 'Flame Dart suggested' });
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(200);
@@ -287,13 +287,13 @@ test('autocomplete inserts a monster reference', async (o) => {
 test('inline compendium refs: spells, features, classes and conditions resolve; click opens the card, hover previews it', async (o) => {
 	await resetEncounter(o);
 	await o.openFile('Compendium refs.md', 'preview');
-	const found = `${R} .nimble-inline-ref.nimble-inline-found.is-compendium`;
+	const found = `${R} .ev-inline-ref.ev-inline-found.is-compendium`;
 	await o.waitFor(async () => (await o.page.locator(found).count()) === 10, { timeout: 5000, what: 'ten compendium refs' });
 	const info = await o.page.evaluate((R) => ({
-		kinds: [...document.querySelectorAll(`${R} .nimble-inline-ref.is-compendium`)].map(e => [...e.classList].find(c => c.startsWith('kind-'))),
-		names: [...document.querySelectorAll(`${R} .nimble-inline-ref.is-compendium .nimble-inline-name`)].map(e => e.textContent),
-		monsters: [...document.querySelectorAll(`${R} .nimble-inline-found:not(.is-compendium) .nimble-inline-name`)].map(e => e.textContent),
-		unresolved: [...document.querySelectorAll(`${R} .nimble-inline-unresolved`)].map(e => e.querySelector('.nimble-inline-name')?.textContent),
+		kinds: [...document.querySelectorAll(`${R} .ev-inline-ref.is-compendium`)].map(e => [...e.classList].find(c => c.startsWith('kind-'))),
+		names: [...document.querySelectorAll(`${R} .ev-inline-ref.is-compendium .ev-inline-name`)].map(e => e.textContent),
+		monsters: [...document.querySelectorAll(`${R} .ev-inline-found:not(.is-compendium) .ev-inline-name`)].map(e => e.textContent),
+		unresolved: [...document.querySelectorAll(`${R} .ev-inline-unresolved`)].map(e => e.querySelector('.ev-inline-name')?.textContent),
 	}), R);
 	assert.deepEqual(info.kinds, ['kind-feature', 'kind-spell', 'kind-spell', 'kind-class', 'kind-subclass', 'kind-feature', 'kind-feature', 'kind-item', 'kind-ancestry', 'kind-condition']);
 	assert.deepEqual(info.names, ['Lay on Hands', 'Flame Dart', 'Flame Dart', 'Oathsworn', 'Oath of Vengeance', 'Blur', 'Blinding Aura', 'Short Sword', 'Dwarf', 'Dazed']);
@@ -301,20 +301,20 @@ test('inline compendium refs: spells, features, classes and conditions resolve; 
 	assert.deepEqual(info.unresolved, ['Not A Real Spell']);
 
 	// Click: the card in a dialog.
-	await o.page.locator(found, { hasText: 'Flame Dart' }).first().locator('.nimble-inline-name').click();
+	await o.page.locator(found, { hasText: 'Flame Dart' }).first().locator('.ev-inline-name').click();
 	await o.page.locator('.modal.nimble-cmp-modal').waitFor({ timeout: 3000 });
 	assert.match(await o.page.locator('.modal.nimble-cmp-modal').innerText(), /Flame Dart/);
 	await o.page.keyboard.press('Escape');
 	await o.waitFor(async () => (await o.page.locator('.modal.nimble-cmp-modal').count()) === 0, { what: 'the card to close' });
 	// The class page lists the class level by level.
-	await o.page.locator(found, { hasText: 'Oathsworn' }).locator('.nimble-inline-name').click();
+	await o.page.locator(found, { hasText: 'Oathsworn' }).locator('.ev-inline-name').click();
 	await o.page.locator('.modal.nimble-cmp-modal .nimble-cmp-levels').first().waitFor({ timeout: 3000 });
 	assert.ok(await o.page.locator('.modal.nimble-cmp-modal .nimble-cmp-level').count() >= 10, 'class levels');
 	await o.page.keyboard.press('Escape');
 
 	// Hover: the same card as a preview.
 	await parkMouse(o);
-	await o.page.locator(found, { hasText: 'Dazed' }).locator('.nimble-inline-name').hover();
+	await o.page.locator(found, { hasText: 'Dazed' }).locator('.ev-inline-name').hover();
 	await o.page.waitForSelector(`${PREVIEW}.is-compendium`, { timeout: 3000 });
 	assert.match(await o.page.locator(PREVIEW).innerText(), /Dazed/);
 	await parkMouse(o);
@@ -322,6 +322,6 @@ test('inline compendium refs: spells, features, classes and conditions resolve; 
 	// Live Preview renders the same pills.
 	await o.openFile('Compendium refs.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 0, ch: 0 }); });
-	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-inline-ref.is-compendium`).count()) === 10, { timeout: 5000, what: 'compendium refs in Live Preview' });
-	assert.equal(await o.page.locator(`${S} .nimble-inline-unresolved`).count(), 1);
+	await o.waitFor(async () => (await o.page.locator(`${S} .ev-inline-ref.is-compendium`).count()) === 10, { timeout: 5000, what: 'compendium refs in Live Preview' });
+	assert.equal(await o.page.locator(`${S} .ev-inline-unresolved`).count(), 1);
 });

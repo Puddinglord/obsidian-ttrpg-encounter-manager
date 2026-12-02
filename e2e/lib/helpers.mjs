@@ -11,7 +11,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const R = '.markdown-reading-view';
 export const S = '.markdown-source-view';
 export const T = '.nimble-encounter-tracker';
-export const PREVIEW = '#nimble-hover-preview-active';
+export const PREVIEW = '#ev-hover-preview-active';
 
 export const PARTY = [
 	{ id: 'hero-aria', name: 'Aria', level: 2, maxHp: 10, defense: 14, maxWounds: 6, className: 'Shadowmancer' },
@@ -22,7 +22,7 @@ export const PARTY = [
 export async function resetEncounter(o, { party = [] } = {}) {
 	await o.eval(async (app, plugin, party) => {
 		plugin.hover.hide();
-		document.querySelectorAll('.nimble-popover, .menu').forEach(n => n.remove());
+		document.querySelectorAll('.ev-popover, .menu').forEach(n => n.remove());
 		document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click()); // a dialog left open by a failed test
 		plugin.settings.multipleEncounters = false;
 		plugin.settings.encounters = [];
@@ -110,21 +110,21 @@ export async function parkMouse(o) {
 
 // Compendium
 
-export const CMP = '.nimble-compendium';
+export const CMP = '.ev-compendium';
 /** Entry rows (not suggestions) in a compendium list. */
-export const cmpRows = (o, root = CMP) => o.page.locator(`${root} .nimble-cmpx-row[data-id]`);
-export const cmpNames = (o, root = CMP) => o.page.locator(`${root} .nimble-cmpx-row[data-id] .nimble-cmpx-row-name > span:first-child`).allTextContents();
-export const cmpRow = (o, name, root = CMP) => cmpRows(o, root).filter({ has: o.page.locator('.nimble-cmpx-row-name > span:first-child', { hasText: exact(name) }) });
+export const cmpRows = (o, root = CMP) => o.page.locator(`${root} .ev-cmpx-row[data-id]`);
+export const cmpNames = (o, root = CMP) => o.page.locator(`${root} .ev-cmpx-row[data-id] .ev-cmpx-row-name > span:first-child`).allTextContents();
+export const cmpRow = (o, name, root = CMP) => cmpRows(o, root).filter({ has: o.page.locator('.ev-cmpx-row-name > span:first-child', { hasText: exact(name) }) });
 /** Finished chips as [key, value] (a chip still waiting for its value isn't one). */
-export const cmpChips = (o, root = CMP) => o.page.evaluate((root) => [...document.querySelectorAll(`${root} .nimble-cmpx-chip:not(.is-pending)`)]
-	.map(c => [c.querySelector('.nimble-cmpx-chip-key')?.textContent ?? '', c.querySelector('.nimble-cmpx-chip-value')?.textContent ?? '']), root);
+export const cmpChips = (o, root = CMP) => o.page.evaluate((root) => [...document.querySelectorAll(`${root} .ev-cmpx-chip:not(.is-pending)`)]
+	.map(c => [c.querySelector('.ev-cmpx-chip-key')?.textContent ?? '', c.querySelector('.ev-cmpx-chip-value')?.textContent ?? '']), root);
 /** A fresh Compendium tab (a tab left open keeps its tab, chips and search). */
 export async function openCompendiumTab(o) {
 	await o.eval(async (app) => {
 		app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach());
 		await app.commands.executeCommandById('nimble-gm:open-bestiary');
 	});
-	await o.page.waitForSelector(`${CMP} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
+	await o.page.waitForSelector(`${CMP} .ev-cmpx-row[data-id]`, { timeout: 5000 });
 }
 export async function closeCompendiumTab(o) {
 	await o.eval((app) => app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach()));
@@ -132,7 +132,7 @@ export async function closeCompendiumTab(o) {
 
 // Campaign panel, menus, vault files
 
-export const CP = '.nimble-campaign-view';
+export const CP = '.ev-campaign-view';
 export const cgroup = (o, folder) => o.page.locator(`${CP} .campaign-group[data-folder="${folder}"]`);
 export const crow = (o, path) => o.page.locator(`${CP} .campaign-note[data-path="${path}"]`);
 export const menuTitles = (o) => o.page.evaluate(() => [...document.querySelectorAll('.menu .menu-item-title')].map(e => e.textContent));
@@ -148,10 +148,10 @@ export const pickCondition5e = async (o, row, name) => {
 /** Type into the 5e tracker's HP keypad (the HP language: 7, 7r, +7, t7, =7) and apply. */
 export const hpPad5e = async (o, row, keys) => {
 	await row.locator('.dnd5e-hp-text, .dnd5e-focus-hp-btn').first().click();
-	await o.page.locator('.nimble-hp-pad').waitFor();
+	await o.page.locator('.ev-hp-pad').waitFor();
 	await o.page.keyboard.type(keys);
 	await o.page.keyboard.press('Enter');
-	await o.page.locator('.nimble-hp-pad').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+	await o.page.locator('.ev-hp-pad').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
 };
 /** Import…'s main button, then Done when it shows what it wrote; until the dialog has closed. */
 export const importAndClose = async (o, M) => {
@@ -194,12 +194,12 @@ export async function endCampaign(o, name) {
 /** Open the New note picker from a folder's + button. */
 export async function openPicker(o, folder) {
 	await cgroup(o, folder).locator('.campaign-group-head button.campaign-add-scene').click();
-	await o.page.locator('.nimble-new-note').waitFor();
+	await o.page.locator('.ev-new-note').waitFor();
 }
 export async function createFromPicker(o, name, kind) {
-	if (kind) await o.page.locator(`.nimble-new-note .nimble-starter[data-kind="${kind}"]`).click();
-	await o.page.locator('.nimble-new-note .nimble-name-input').fill(name);
-	await o.page.locator('.nimble-new-note .nimble-name-input').press('Enter');
+	if (kind) await o.page.locator(`.ev-new-note .ev-starter[data-kind="${kind}"]`).click();
+	await o.page.locator('.ev-new-note .ev-name-input').fill(name);
+	await o.page.locator('.ev-new-note .ev-name-input').press('Enter');
 }
 
 // Character sheet
@@ -221,7 +221,7 @@ export async function camp(o, sheet, which) {
 
 /** Roll from the roll dialog a sheet roll opens. */
 export async function rollThrough(o) {
-	const d = o.page.locator('.modal.nimble-roll-dialog');
+	const d = o.page.locator('.modal.ev-roll-dialog');
 	await d.waitFor({ timeout: 3000 });
 	await d.locator('.rd-roll').click();
 	await d.waitFor({ state: 'detached', timeout: 3000 });

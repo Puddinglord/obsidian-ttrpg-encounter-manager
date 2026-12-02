@@ -2,7 +2,7 @@
    KEPT FROM EARLIER VERSIONS
    ============================================ */
 
-.nimble-error {
+.ev-error {
 	color: var(--text-error);
 	padding: 1rem;
 	background: var(--background-secondary);
@@ -13,13 +13,13 @@
 /* Edit in the builder: a pencil on a monster, spell or item block in a note, in either game. Live Preview's own
    "edit source" button takes the corner, so ours sits beside it there. On the block's paper (its game's look). */
 :is(.block-language-nimble, .block-language-nimble-spell, .block-language-nimble-item, .block-language-5e, .block-language-5e-spell, .block-language-5e-item) { position: relative; }
-button.nimble-block-edit { position: absolute; top: 0.55rem; right: 0.55rem; z-index: 2; width: 2rem; height: 2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--ev-r-md, var(--radius-s)); background: var(--ev-surface, var(--background-primary)); border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text-2, var(--text-muted)); opacity: 0; transition: opacity 0.15s ease; }
-button.nimble-block-edit:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
-button.nimble-block-edit svg { width: 15px; height: 15px; }
-:is(.block-language-nimble, .block-language-nimble-spell, .block-language-nimble-item, .block-language-5e, .block-language-5e-spell, .block-language-5e-item, .ev-content-block):hover > button.nimble-block-edit, button.nimble-block-edit:focus-visible { opacity: 1; }
+button.ev-block-edit { position: absolute; top: 0.55rem; right: 0.55rem; z-index: 2; width: 2rem; height: 2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--ev-r-md, var(--radius-s)); background: var(--ev-surface, var(--background-primary)); border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text-2, var(--text-muted)); opacity: 0; transition: opacity 0.15s ease; }
+button.ev-block-edit:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+button.ev-block-edit svg { width: 15px; height: 15px; }
+:is(.block-language-nimble, .block-language-nimble-spell, .block-language-nimble-item, .block-language-5e, .block-language-5e-spell, .block-language-5e-item, .ev-content-block):hover > button.ev-block-edit, button.ev-block-edit:focus-visible { opacity: 1; }
 .ev-content-block { position: relative; }
-.markdown-source-view button.nimble-block-edit { right: 2.6rem; }
-body.is-mobile button.nimble-block-edit { opacity: 0.85; }
+.markdown-source-view button.ev-block-edit { right: 2.6rem; }
+body.is-mobile button.ev-block-edit { opacity: 0.85; }
 
 /* Homebrew spells and items (```nimble-spell / ```nimble-item, ```5e-spell / ```5e-item): the compendium's card for
    the thing, framed as a card in the note on its game's paper: the encounter block's frame in Nimble, the NPC
@@ -42,7 +42,7 @@ body.is-mobile button.nimble-block-edit { opacity: 0.85; }
 .ev-content-new-icon svg { width: 14px; height: 14px; }
 
 /* Stat block hints (statblock-issues.ts): one quiet line under a hand-written block, opening into notes. */
-.nimble-statblock + .nimble-issues { margin-top: -0.6rem; }
+.ev-statblock + .nimble-issues { margin-top: -0.6rem; }
 .nimble-issues { margin: 0.4rem 0 1rem; font-size: var(--font-ui-small); color: var(--text-muted); }
 .nimble-issues button.nimble-issues-toggle { display: inline-flex; align-items: center; gap: 0.4rem; height: auto; min-height: 1.75rem; padding: 0.15rem 0.55rem 0.15rem 0.4rem; background: transparent; box-shadow: none; border: 1px solid transparent; border-radius: var(--radius-s); color: var(--text-muted); font-size: var(--font-ui-small); font-weight: 500; cursor: pointer; }
 .nimble-issues button.nimble-issues-toggle:hover, .nimble-issues.is-open button.nimble-issues-toggle { background: var(--background-modifier-hover); color: var(--text-normal); }
@@ -112,10 +112,10 @@ body.is-phone .nimble-issues button.nimble-issue-fix, body.is-tablet .nimble-iss
 
 
 
-.nimble-statblock button:focus-visible,
+.ev-statblock button:focus-visible,
 .nimble-encounter-tracker button:focus-visible,
 .nimble-encounter-tracker [role="button"]:focus-visible,
-.nimble-dice.is-clickable:focus-visible,
+.ev-dice.is-clickable:focus-visible,
 .condition-picker .picker-option:focus-visible {
 	outline: 2px solid var(--interactive-accent);
 	outline-offset: 1px;
@@ -126,18 +126,18 @@ body.is-phone .nimble-issues button.nimble-issue-fix, body.is-tablet .nimble-iss
 .notice .ev-roll-toast { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; color: inherit; font: 500 13.5px/18px var(--ev-font-ui, var(--font-interface)); }
 .notice .ev-roll-toast .ev-roll-icon { grid-row: 1; display: inline-flex; opacity: 0.9; }
 .notice .ev-roll-toast .ev-roll-icon svg { width: 18px; height: 18px; display: block; }
-.notice .ev-roll-toast .nimble-roll-notice-label { font-weight: 650; overflow-wrap: anywhere; }
+.notice .ev-roll-toast .ev-roll-notice-label { font-weight: 650; overflow-wrap: anywhere; }
 .notice .ev-roll-toast .ev-roll-line { grid-column: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
-.notice .ev-roll-toast .nimble-roll-notice-detail { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.notice .ev-roll-toast .ev-roll-notice-detail { opacity: 0.75; font-variant-numeric: tabular-nums; }
 .notice .ev-roll-toast .ev-roll-result { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .notice .ev-roll-toast .ev-roll-eq { opacity: 0.6; }
-.notice .ev-roll-toast .nimble-roll-notice-total { font: 700 24px/26px var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
-.notice .ev-roll-toast.ev-sys-dnd5e .nimble-roll-notice-total { font: 600 27px/26px var(--ev-font-display); }
+.notice .ev-roll-toast .ev-roll-notice-total { font: 700 24px/26px var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.notice .ev-roll-toast.ev-sys-dnd5e .ev-roll-notice-total { font: 600 27px/26px var(--ev-font-display); }
 .notice .ev-roll-toast .ev-roll-tag { align-self: center; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 3px; background: rgb(255 255 255 / 0.18); font: 800 11px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.06em; }
 .notice .ev-roll-toast.is-crit .ev-roll-tag { background: var(--ev-red, var(--color-red)); color: #fff; }
 .notice .ev-roll-toast.ev-sys-dnd5e.is-crit .ev-roll-tag { background: var(--ev-accent); }
 
-.nimble-error {
+.ev-error {
 	font-size: 0.9em;
 }
 

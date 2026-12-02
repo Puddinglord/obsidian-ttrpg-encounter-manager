@@ -300,7 +300,7 @@ class ClassBuilder extends ContentBuilder {
 		const f = field(panel, 'Stats', { wide: true });
 		f.control.addClass('is-stack');
 		f.aside.createSpan({ cls: 'ncb-aside-hint', text: 'Tap a box for a key stat, a triangle for a save' });
-		const sheet = f.control.createDiv({ cls: 'nimble-sheet ns-sheet ncb-sheet' });
+		const sheet = f.control.createDiv({ cls: 'ev-sheet ns-sheet ncb-sheet' });
 		const row = sheet.createDiv({ cls: 'ns-stats ncb-stats' });
 		for (const stat of STATS) {
 			const cell = row.createDiv({ cls: 'ns-stat ncb-stat' });

@@ -5,7 +5,7 @@
 // writes to its note and a tracker to its fight.
 //
 // The markup keeps the class names it was born with (`ns-meter…`, `ns-step`):
-// Nimble's sheet styles them inside `.nimble-sheet`; any other game wraps its
+// Nimble's sheet styles them inside `.ev-sheet`; any other game wraps its
 // meters in `.ev-vitals` and sets the colours (src/styles/62-nimble-sheet-hp-tabs-camp.css, "Hit points
 // and mana"). Nimble's action dots and Wound pips stay in nimble/vitals-ui.ts.
 

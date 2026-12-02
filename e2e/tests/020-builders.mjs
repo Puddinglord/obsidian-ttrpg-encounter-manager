@@ -7,12 +7,12 @@ import { ARTIFACTS, R, resetEncounter } from '../lib/helpers.mjs';
 
 test('monster builder: a quick build makes a note with a clean stat block', async (o) => {
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.page.locator(`${B} .eb-panel.is-active input`).first().fill('Quick Bear');
 	// One level up from the party's (1), then Create from the first step.
 	await o.page.locator(`${B} button[aria-label="Higher level"]`).click();
 	assert.equal(await o.page.locator(`${B} .eb-level-value`).textContent(), '2');
-	assert.match(await o.page.locator(`${B} .eb-preview .nimble-statblock`).textContent(), /Quick Bear/);
+	assert.match(await o.page.locator(`${B} .eb-preview .ev-statblock`).textContent(), /Quick Bear/);
 	await o.page.locator(`${B} .eb-create`).click();
 	await o.page.locator(B).waitFor({ state: 'detached' });
 	const text = await o.eval((app) => app.vault.adapter.read('Bestiary/Quick Bear.md'));
@@ -20,14 +20,14 @@ test('monster builder: a quick build makes a note with a clean stat block', asyn
 	assert.match(text, /```nimble\nname: Quick Bear\nlevel: 2\nsize: Medium\nhp: 31\nattacks:\n- \*\*Strike\.\*\* 1d8\+6\.\n```/);
 	// The new note opens in the editor (Live Preview), its block rendered there.
 	const leaf = '.workspace-leaf.mod-active';
-	await o.page.locator(`${leaf} .nimble-statblock >> visible=true`).first().waitFor();
+	await o.page.locator(`${leaf} .ev-statblock >> visible=true`).first().waitFor();
 	assert.equal(await o.page.locator(`${leaf} .nimble-issues`).count(), 0);
 	assert.ok(await o.eval((app, plugin) => !!plugin.runtime('nimble').index.get('Quick Bear')));
 });
 
 test('monster builder: a solo from a template, re-levelled, with stats typed first', async (o) => {
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.page.locator(`${B} .eb-panel.is-active input`).first().fill('Goblin Warlord');
 	await o.page.locator(`${B} input[data-field="Copy a monster"]`).fill('goblin boss');
 	await o.page.locator(`${B} .eb-search-row.is-selected`, { hasText: 'Goblin Boss' }).waitFor();
@@ -54,12 +54,12 @@ test('monster builder: a solo from a template, re-levelled, with stats typed fir
 	assert.match(text, /hp: 44\/hero/);
 	assert.match(text, /actionText: After each hero's turn, choose one:/);
 	assert.match(text, /lastStand: Regains \d+ HP per hero and fights on\./);
-	await o.page.locator('.workspace-leaf.mod-active .nimble-statblock >> visible=true').first().waitFor();
+	await o.page.locator('.workspace-leaf.mod-active .ev-statblock >> visible=true').first().waitFor();
 	assert.equal(await o.page.locator('.workspace-leaf.mod-active .nimble-issues').count(), 0);
 });
 
 test('spell and item builders: homebrew lands in a note, renders as a card and joins the compendium', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-spell'));
 	await o.page.locator(`${B} .eb-panel.is-active input`).first().fill('Ember Lash');
 	await o.page.locator(`${B} button[aria-label="Higher tier"]`).click();
@@ -87,13 +87,13 @@ test('spell and item builders: homebrew lands in a note, renders as a card and j
 });
 
 test('builder ways in: Edit on a block writes it back, /new-spell builds in place, the compendium has New', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	// Edit a hand-written stat block: change its HP, Save writes the block back.
 	const goblin = await o.eval((app) => app.vault.adapter.read('Bestiary/Goblin.md'));
 	await o.openFile('Bestiary/Goblin.md');
 	const block = o.page.locator(`${R} .block-language-nimble`).first();
 	await block.hover();
-	await block.locator('.nimble-block-edit').click();
+	await block.locator('.ev-block-edit').click();
 	await o.page.locator(B).waitFor();
 	assert.equal(await o.page.locator(`${B} .eb-panel.is-active input`).first().inputValue(), 'Goblin');
 	assert.equal(await o.page.locator(`${B} input[data-field="Copy a monster"]`).count(), 0); // editing, not copying
@@ -131,8 +131,8 @@ test('builder ways in: Edit on a block writes it back, /new-spell builds in plac
 
 	// The compendium's New button opens the builder for the tab you're on.
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:open-bestiary'));
-	await o.page.locator('.nimble-cmpx-new').first().waitFor();
-	await o.page.locator('.nimble-cmpx-new').first().click();
+	await o.page.locator('.ev-cmpx-new').first().waitFor();
+	await o.page.locator('.ev-cmpx-new').first().click();
 	await o.page.locator(B).waitFor();
 	assert.equal(await o.page.locator(`${B} .eb-kind.is-active`).textContent(), 'Monster');
 	await o.page.keyboard.press('Escape');
@@ -140,7 +140,7 @@ test('builder ways in: Edit on a block writes it back, /new-spell builds in plac
 });
 
 test('builder Edit on spell and item blocks: one change is written back, the rest stays as written', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	// Fields the builder has no control for (Reaction, Touch, class, a wand, "varies", slots) and no damage or price.
 	const spell = ['name: Ward', 'school: Wind', 'tier: 1', 'actions: Reaction', 'range: Touch', 'class: Mage', 'source: My book', 'text: +2 armor until your next turn.'];
 	const item = ['name: Wand of Sparks', 'category: wand', 'subcategory: arcane', 'rarity: varies', 'range: 8', 'slots: 1', 'charges: 3', 'source: Mine', 'text: Shoots sparks.'];
@@ -153,7 +153,7 @@ test('builder Edit on spell and item blocks: one change is written back, the res
 		const block = o.page.locator(`${R} .block-language-${lang}`).first();
 		await block.waitFor();
 		await block.hover();
-		await block.locator('.nimble-block-edit').click();
+		await block.locator('.ev-block-edit').click();
 		await o.page.locator(B).waitFor();
 	};
 
@@ -180,13 +180,13 @@ test('builder Edit on spell and item blocks: one change is written back, the res
 });
 
 test('builder Edit asks before Save drops lines the block can\'t read', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.eval(async (app) => { await app.vault.create('Edit Unread.md', '# Gust\n\n```nimble-spell\nname: Gust\nschool: Wind\ntier: 1\nflavour: very windy\ntext: Pushes.\n```\n'); });
 	await o.openFile('Edit Unread.md');
 	const block = o.page.locator(`${R} .block-language-nimble-spell`).first();
 	await block.waitFor();
 	await block.hover();
-	await block.locator('.nimble-block-edit').click();
+	await block.locator('.ev-block-edit').click();
 	await o.page.locator(B).waitFor();
 	const ask = o.page.locator('.modal', { hasText: 'Save without the lines it can\'t read?' });
 	// Keep editing: nothing written, the builder stays open.
@@ -206,7 +206,7 @@ test('builder Edit asks before Save drops lines the block can\'t read', async (o
 });
 
 test('monster builder: a minion, with the party level\'s die, joins the tracker as a group', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
 	await o.page.locator(`${B} .eb-panel.is-active input`).first().fill('Pack Rat');
 	await o.page.locator(`${B} .eb-seg-btn`, { hasText: /^Minion$/ }).click();
@@ -222,7 +222,7 @@ test('monster builder: a minion, with the party level\'s die, joins the tracker 
 });
 
 test('builder feedback round: type-to-filter, sliding segments, a die per attack, review fixes, folder pill', async (o) => {
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
 	await o.page.locator(`${B} .eb-panel.is-active input`).first().fill('Grave Hound');
 	// Type: "und" narrows to the compendium's Undead; ↓ Enter picks it.
@@ -237,14 +237,14 @@ test('builder feedback round: type-to-filter, sliding segments, a die per attack
 	assert.equal(await type.inputValue(), rows[0]);
 	assert.match(rows[0], /undead/i);
 	// The thumb slides under the picked size.
-	const thumb = async () => o.page.evaluate(() => { const t = document.querySelector('.modal.nimble-entity-builder .eb-panel.is-active .is-wrap .eb-seg-thumb'); return t && getComputedStyle(t).transform; });
+	const thumb = async () => o.page.evaluate(() => { const t = document.querySelector('.modal.ev-entity-builder .eb-panel.is-active .is-wrap .eb-seg-thumb'); return t && getComputedStyle(t).transform; });
 	const before = await thumb();
 	await o.page.locator(`${B} .eb-panel.is-active .eb-seg-btn`, { hasText: 'Huge' }).click();
 	await o.page.waitForTimeout(350);
 	assert.notEqual(await thumb(), before);
 	// Role slides too, even though picking it redraws the step: sampled mid-slide, the thumb is between the two.
 	const mid = await o.page.evaluate(async () => {
-		const seg = () => document.querySelector('.modal.nimble-entity-builder .eb-panel.is-active .eb-seg');
+		const seg = () => document.querySelector('.modal.ev-entity-builder .eb-panel.is-active .eb-seg');
 		const x = () => new DOMMatrix(getComputedStyle(seg().querySelector('.eb-seg-thumb')).transform).m41;
 		const start = x();
 		[...seg().querySelectorAll('.eb-seg-btn')].find(b => b.textContent.includes('Minion')).click();
@@ -302,8 +302,8 @@ test('builder feedback round: type-to-filter, sliding segments, a die per attack
 });
 
 test('builder asks before discarding: Cancel, Escape and the x, only once something is filled in', async (o) => {
-	const B = '.modal.nimble-entity-builder';
-	const ask = '.modal:not(.nimble-entity-builder)';
+	const B = '.modal.ev-entity-builder';
+	const ask = '.modal:not(.ev-entity-builder)';
 	// Untouched: Cancel just closes.
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-spell'));
 	await o.page.locator(`${B} .eb-back`).click();
@@ -327,7 +327,7 @@ test('builder asks before discarding: Cancel, Escape and the x, only once someth
 	await o.openFile('Bestiary/Goblin.md');
 	const block = o.page.locator(`${R} .block-language-nimble`).first();
 	await block.hover();
-	await block.locator('.nimble-block-edit').click();
+	await block.locator('.ev-block-edit').click();
 	await o.page.locator(`${B} .modal-close-button`).click();
 	await o.page.locator(B).waitFor({ state: 'detached' });
 	assert.equal(await o.page.locator(ask).count(), 0);

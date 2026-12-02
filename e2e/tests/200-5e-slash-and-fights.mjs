@@ -21,8 +21,8 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		await o.openFile(note, 'source');
 		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 		const type = async (t) => { await o.page.keyboard.type(t, { delay: 15 }); await o.page.waitForTimeout(250); };
-		const menu = o.page.locator('.suggestion-container .nimble-slash-item');
-		const titles = () => menu.locator('.nimble-slash-title').allInnerTexts();
+		const menu = o.page.locator('.suggestion-container .ev-slash-item');
+		const titles = () => menu.locator('.ev-slash-title').allInnerTexts();
 
 		// The bare menu offers 5e's commands, not Nimble's builders.
 		await type('/');
@@ -35,12 +35,12 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		// /encounter: four level-3 heroes, 4 Goblin Warriors + an Ogre = 650 XP, past Low: Moderate.
 		await type('/enc 4 goblin warrior, ogre');
 		await o.waitFor(async () => /Ogre/.test(await menu.first().textContent()), { what: 'encounter suggestion' });
-		assert.match(await menu.first().locator('.nimble-slash-badge').innerText(), /^Moderate$/i);
-		assert.match(await menu.first().locator('.nimble-slash-detail').innerText(), /650 XP/);
+		assert.match(await menu.first().locator('.ev-slash-badge').innerText(), /^Moderate$/i);
+		assert.match(await menu.first().locator('.ev-slash-detail').innerText(), /650 XP/);
 		await o.page.keyboard.press('Enter');
 		await type('Boss: /monster ogre');
 		await o.waitFor(async () => (await titles())[0] === 'Ogre', { what: 'Ogre first' });
-		assert.match(await menu.first().locator('.nimble-slash-detail').innerText(), /CR 2/);
+		assert.match(await menu.first().locator('.ev-slash-detail').innerText(), /CR 2/);
 		await o.page.keyboard.press('Enter');
 		await type('/spell school:evocation level:3 class:wiz');
 		await o.waitFor(async () => (await titles()).includes('Fireball'), { what: 'Fireball by its facets' });
@@ -137,7 +137,7 @@ test('fights follow the campaign: each campaign keeps its own, and the tracker s
 
 test('5e: Add to fight from Omnisearch and the quick look; "2 goblin warrior" adds two', async (o) => {
 	const C = 'Campaigns/Add Coast';
-	const SP = '.modal-container .prompt.nimble-omnisearch';
+	const SP = '.modal-container .prompt.ev-omnisearch';
 	const count = () => o.eval((app, plugin) => plugin.runtime('dnd5e').fights.fight.combatants.map(c => c.label));
 	try {
 		await o.eval(async (app, plugin, C) => {

@@ -448,7 +448,7 @@ class Dnd5eQuickLook extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-record-modal', 'dnd5e-quick-look');
+		this.modalEl.addClass('ev-record-modal', 'dnd5e-quick-look');
 		applyLook(this.modalEl, 'dnd5e');
 		const lore = this.rt.plugin.hideStats(this.entry.filePath, this.sourcePath || undefined);
 		const head = this.contentEl.createDiv({ cls: 'record-head' });

@@ -351,7 +351,7 @@ export class CharacterSheetRenderer extends Component {
 		const st = this.state;
 		const root = this.root;
 		root.empty();
-		root.addClass('nimble-sheet', 'ns-sheet');
+		root.addClass('ev-sheet', 'ns-sheet');
 		applyLook(root, 'nimble');
 		root.toggleClass('is-editing', st.editing);
 		root.toggleClass('is-dying', s.dying);
@@ -386,7 +386,7 @@ export class CharacterSheetRenderer extends Component {
 	/** Character notes hide their Properties box (cssclass nimble-sheet-note); the sheet's eye button shows it. */
 	private applyProps(): void {
 		const leaf = this.root.closest('.workspace-leaf-content');
-		leaf?.querySelectorAll('.nimble-sheet-note').forEach(el => el.toggleClass('nimble-show-props', this.state.propsShown));
+		leaf?.querySelectorAll('.nimble-sheet-note').forEach(el => el.toggleClass('ev-show-props', this.state.propsShown));
 	}
 
 	private iconButton(parent: HTMLElement, icon: string, label: string, onClick: (e: MouseEvent) => void, cls = ''): HTMLButtonElement {
@@ -1460,7 +1460,7 @@ class SheetBlock extends MarkdownRenderChild {
 		const link = this.source.match(/^\s*(?:character|note)\s*:\s*(.+?)\s*$/im)?.[1]?.replace(/^"|"$/g, '').replace(/^\[\[|\]\]$/g, '').replace(/\|.*$/, '');
 		const file = link ? this.plugin.app.metadataCache.getFirstLinkpathDest(link, this.ctx.sourcePath) : this.plugin.app.vault.getFileByPath(this.ctx.sourcePath);
 		if (!file) {
-			const err = this.containerEl.createDiv({ cls: 'nimble-error' });
+			const err = this.containerEl.createDiv({ cls: 'ev-error' });
 			err.createEl('strong', { text: 'Character sheet: ' });
 			err.appendText(link ? `no note called "${link}".` : 'save this note first.');
 			return;

@@ -14,7 +14,7 @@ test('slash commands: /encounter, /monster, /add, /roll', async (o) => {
 	await o.openFile('Slash.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 	const type = async (t) => { await o.page.keyboard.type(t, { delay: 15 }); await o.page.waitForTimeout(250); };
-	const menu = o.page.locator('.suggestion-container .nimble-slash-item');
+	const menu = o.page.locator('.suggestion-container .ev-slash-item');
 
 	await type('/');
 	await o.waitFor(async () => (await menu.count()) > 10, { what: 'the slash menu' });
@@ -22,7 +22,7 @@ test('slash commands: /encounter, /monster, /add, /roll', async (o) => {
 	await o.page.keyboard.press('Enter');
 	await type('3 goblin minion, krogg');
 	await o.waitFor(async () => /Krogg/.test(await menu.first().textContent()), { what: 'encounter suggestion' });
-	assert.match(await menu.first().locator('.nimble-slash-badge').textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
+	assert.match(await menu.first().locator('.ev-slash-badge').textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
 	await o.page.keyboard.press('Enter');
 	await type('Boss: /monster krogg');
 	await o.page.keyboard.press('Enter');
@@ -42,8 +42,8 @@ test('slash commands: /encounter, /monster, /add, /roll', async (o) => {
 
 test('Omnisearch: a monster says how hard it is for the party on its own, and "3 …" how hard the fight gets', async (o) => {
 	await resetEncounter(o);
-	const box = o.page.locator('.nimble-omnisearch .prompt-input');
-	const row = o.page.locator('.nimble-omnisearch .nimble-spot-row', { hasText: 'Young Dragon' }).first();
+	const box = o.page.locator('.ev-omnisearch .prompt-input');
+	const row = o.page.locator('.ev-omnisearch .ev-spot-row', { hasText: 'Young Dragon' }).first();
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
 	await box.waitFor();
 	await box.fill('young dragon');
@@ -52,10 +52,10 @@ test('Omnisearch: a monster says how hard it is for the party on its own, and "3
 	const alone = await levels('.ev-rate');
 	assert.match(await row.locator('.ev-rate').textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
 	assert.match(await row.locator('.ev-rate').getAttribute('aria-label'), /^1 × Young Dragon for /);
-	assert.equal(await row.locator('.nimble-difficulty').count(), 0, 'the dark tag is the fight\'s');
+	assert.equal(await row.locator('.ev-difficulty').count(), 0, 'the dark tag is the fight\'s');
 	await box.fill('3 young dragon');
-	await row.locator('.nimble-difficulty').waitFor({ timeout: 4000 });
-	assert.equal(await levels('.nimble-difficulty'), alone * 3, 'three are three times one');
+	await row.locator('.ev-difficulty').waitFor({ timeout: 4000 });
+	assert.equal(await levels('.ev-difficulty'), alone * 3, 'three are three times one');
 	assert.equal(await row.locator('.ev-rate').count(), 0);
 	await o.page.keyboard.press('Escape');
 });
@@ -78,9 +78,9 @@ test('slash: long names keep their whole text beside a rating, and the menu stay
 				await o.eval((app) => { app.workspace.leftSplit.collapse(); app.workspace.rightSplit.collapse(); const ed = app.workspace.activeEditor.editor; ed.setValue('# Prep\n\n'); ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 				await o.page.keyboard.type(typed, { delay: 12 });
 				// Measured in one go, and again if the menu redrew meanwhile.
-				const measure = () => o.page.evaluate(() => [...document.querySelectorAll('.suggestion-container .nimble-slash-item')].filter(e => e.querySelector('.nimble-slash-badge')).map((e) => {
-					const t = e.querySelector('.nimble-slash-title');
-					const badge = e.querySelector('.nimble-slash-badge').getBoundingClientRect();
+				const measure = () => o.page.evaluate(() => [...document.querySelectorAll('.suggestion-container .ev-slash-item')].filter(e => e.querySelector('.ev-slash-badge')).map((e) => {
+					const t = e.querySelector('.ev-slash-title');
+					const badge = e.querySelector('.ev-slash-badge').getBoundingClientRect();
 					const box = e.closest('.suggestion-container').getBoundingClientRect();
 					return { name: t.textContent, cut: t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1, badgeIn: badge.left >= box.left && badge.right <= box.right, inWindow: box.left >= 0 && box.right <= window.innerWidth };
 				}));
@@ -114,8 +114,8 @@ test('slash: /quest links a quest from this campaign, finished ones last; /hook 
 		await o.openFile('Campaigns/Questing/Chapter 1/Opening Scene.md', 'source');
 		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lineCount(), ch: 0 }); ed.replaceSelection('\n'); ed.focus(); });
 		const type = async (t) => { await o.page.keyboard.type(t, { delay: 15 }); await o.page.waitForTimeout(250); };
-		const menu = o.page.locator('.suggestion-container .nimble-slash-item');
-		const titles = () => menu.locator('.nimble-slash-title').allInnerTexts();
+		const menu = o.page.locator('.suggestion-container .ev-slash-item');
+		const titles = () => menu.locator('.ev-slash-title').allInnerTexts();
 
 		// Bare /quest lists them all, open quests first; the finished one is last.
 		await type('/quest');
@@ -123,7 +123,7 @@ test('slash: /quest links a quest from this campaign, finished ones last; /hook 
 		await o.page.keyboard.press('Enter');
 		await o.waitFor(async () => (await titles()).length === 3, { what: 'the quest list' });
 		assert.deepEqual(await titles(), ['The Missing Caravan', 'Vecna: The Hand', 'Clear the Mine']);
-		assert.match(await menu.first().locator('.nimble-slash-detail').innerText(), /active · side · from Tobren Kask/);
+		assert.match(await menu.first().locator('.ev-slash-detail').innerText(), /active · side · from Tobren Kask/);
 		// Typing narrows it; Enter writes the link.
 		await type('carav');
 		await o.waitFor(async () => (await titles()).join() === 'The Missing Caravan', { what: 'the search to narrow' });
@@ -137,7 +137,7 @@ test('slash: /quest links a quest from this campaign, finished ones last; /hook 
 		// No match: says where quests are made, and writes nothing.
 		await type('/quest dragon');
 		await o.waitFor(async () => /No quest matches "dragon"/.test((await titles()).join()), { what: 'the no-match row' });
-		assert.match(await menu.first().locator('.nimble-slash-detail').innerText(), /Campaign panel/);
+		assert.match(await menu.first().locator('.ev-slash-detail').innerText(), /Campaign panel/);
 		await o.page.keyboard.press('Escape');
 		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; const l = ed.lastLine(); ed.replaceRange('', { line: l, ch: ed.getLine(l).lastIndexOf('/quest dragon') }, { line: l, ch: ed.getLine(l).length }); ed.replaceSelection('\n'); });
 		// /hook is the quest box now.
@@ -175,31 +175,31 @@ test('link pills: links to quests, places and party members show their icon, in 
 		const pills = (root) => o.page.evaluate((root) => [...document.querySelectorAll(`.workspace-leaf.mod-active ${root}`)].map(a => `${a.textContent.trim()}:${a.className.match(/kind-\w+/)?.[0] ?? ''}:${a.querySelector('svg')?.classList[1] ?? ''}`), root);
 
 		await o.openFile(P, 'preview');
-		await o.waitFor(async () => (await pills('.markdown-reading-view a.nimble-note-link')).length === 3, { what: 'three pills in reading view' });
-		assert.deepEqual(await pills('.markdown-reading-view a.nimble-note-link'), ['Find the Bell:kind-quest:lucide-flag', 'Belltower:kind-location:lucide-map-pin', 'Ada:kind-character:lucide-shield']);
-		assert.equal(await o.page.locator('.workspace-leaf.mod-active .markdown-reading-view a.internal-link:not(.nimble-note-link)').innerText(), 'Loose', 'a plain note stays a plain link');
+		await o.waitFor(async () => (await pills('.markdown-reading-view a.ev-note-link')).length === 3, { what: 'three pills in reading view' });
+		assert.deepEqual(await pills('.markdown-reading-view a.ev-note-link'), ['Find the Bell:kind-quest:lucide-flag', 'Belltower:kind-location:lucide-map-pin', 'Ada:kind-character:lucide-shield']);
+		assert.equal(await o.page.locator('.workspace-leaf.mod-active .markdown-reading-view a.internal-link:not(.ev-note-link)').innerText(), 'Loose', 'a plain note stays a plain link');
 
 		// Pills on lines that wrap under each other keep some space between them.
 		await o.eval(async (app, _p, P) => { await app.vault.modify(app.vault.getAbstractFileByPath(P), 'Do [[Find the Bell]] at [[Belltower]] with [[Ada]]. See [[Loose]].\n\n' + 'Then [[Belltower]] and [[Find the Bell]] with [[Ada]], '.repeat(12) + '\n'); }, P);
 		const rowGap = () => o.page.evaluate(() => {
-			const rs = [...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view a.nimble-note-link')].map(a => a.getBoundingClientRect());
+			const rs = [...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view a.ev-note-link')].map(a => a.getBoundingClientRect());
 			const gaps = rs.flatMap(r => rs.filter(q => q.top > r.bottom - 2 && q.top - r.bottom < 20).map(q => q.top - r.bottom));
 			return gaps.length ? Math.min(...gaps) : null;
 		});
 		await o.waitFor(async () => (await rowGap()) !== null, { what: 'pills on wrapped lines' });
 		assert.ok((await rowGap()) >= 2, `pills on wrapped lines have space between them (${await rowGap()}px)`);
 		await o.eval(async (app, _p, P) => { await app.vault.modify(app.vault.getAbstractFileByPath(P), 'Do [[Find the Bell]] at [[Belltower]] with [[Ada]]. See [[Loose]].\n'); }, P);
-		await o.waitFor(async () => (await pills('.markdown-reading-view a.nimble-note-link')).length === 3, { what: 'back to three pills' });
+		await o.waitFor(async () => (await pills('.markdown-reading-view a.ev-note-link')).length === 3, { what: 'back to three pills' });
 
 		// A finished quest's pill shows a tick.
 		await o.eval(async (app) => { await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath('Campaigns/Pills/Quests/Find the Bell.md'), (fm) => { fm.status = 'completed'; }); });
-		await o.waitFor(async () => (await pills('.markdown-reading-view a.nimble-note-link.is-quest-done')).join() === 'Find the Bell:kind-quest:lucide-circle-check', { what: 'the quest pill to tick' });
+		await o.waitFor(async () => (await pills('.markdown-reading-view a.ev-note-link.is-quest-done')).join() === 'Find the Bell:kind-quest:lucide-circle-check', { what: 'the quest pill to tick' });
 
 		// Live Preview: the same kinds, as an icon before a tinted link.
 		await o.openFile(P, 'source');
 		await o.eval((app) => { app.workspace.activeEditor.editor.setCursor({ line: 1, ch: 0 }); });
-		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .markdown-source-view .nimble-note-lp-icon').count()) === 3, { what: 'three pill icons in Live Preview' });
-		const lp = await o.page.evaluate(() => [...document.querySelectorAll('.workspace-leaf.mod-active .markdown-source-view .nimble-note-lp-icon')].map(s => s.className.match(/kind-\w+/)?.[0]));
+		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .markdown-source-view .ev-note-lp-icon').count()) === 3, { what: 'three pill icons in Live Preview' });
+		const lp = await o.page.evaluate(() => [...document.querySelectorAll('.workspace-leaf.mod-active .markdown-source-view .ev-note-lp-icon')].map(s => s.className.match(/kind-\w+/)?.[0]));
 		assert.deepEqual(lp, ['kind-quest', 'kind-location', 'kind-character']);
 	} finally {
 		await o.eval(async (app, plugin) => {
@@ -219,17 +219,17 @@ test('slash: /spell opens the compendium dialog; Enter writes the reference and 
 	});
 	await o.openFile('Slash spell.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
-	const menu = o.page.locator('.suggestion-container .nimble-slash-item');
+	const menu = o.page.locator('.suggestion-container .ev-slash-item');
 	await o.page.keyboard.type('She casts /spell', { delay: 15 });
 	await o.waitFor(async () => /\/spell/.test((await menu.first().textContent().catch(() => '')) || ''), { what: 'the /spell command' });
 	await o.page.keyboard.press('Enter');
-	const M = '.modal.nimble-cmpx-modal';
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`, { timeout: 3000 });
+	const M = '.modal.ev-cmpx-modal';
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`, { timeout: 3000 });
 	assert.equal(await o.page.locator(`${M} .modal-title`).textContent(), 'Insert a spell');
-	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .nimble-cmpx-input`), M), { timeout: 3000, what: 'the dialog search box focused' });
-	assert.ok((await o.page.locator(`${M} .nimble-cmpx-row[data-id]`).first().getAttribute('data-id')).startsWith('spell:'), 'set to spells');
+	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .ev-cmpx-input`), M), { timeout: 3000, what: 'the dialog search box focused' });
+	assert.ok((await o.page.locator(`${M} .ev-cmpx-row[data-id]`).first().getAttribute('data-id')).startsWith('spell:'), 'set to spells');
 	await o.page.keyboard.type('flame dart', { delay: 15 });
-	await o.waitFor(async () => (await o.page.locator(`${M} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === 'Flame Dart', { timeout: 3000, what: 'Flame Dart selected' });
+	await o.waitFor(async () => (await o.page.locator(`${M} .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === 'Flame Dart', { timeout: 3000, what: 'Flame Dart selected' });
 	await o.page.keyboard.press('Enter');
 	await o.waitFor(async () => (await o.page.locator(M).count()) === 0, { what: 'the dialog to close' });
 	await o.waitFor(() => o.page.evaluate(() => !!document.activeElement?.closest('.cm-editor')), { timeout: 3000, what: 'focus back in the editor' });
@@ -242,7 +242,7 @@ test('slash: /spell opens the compendium dialog; Enter writes the reference and 
 	await o.page.keyboard.type('/monster', { delay: 15 });
 	await o.waitFor(async () => /\/monster/.test((await menu.first().textContent().catch(() => '')) || ''), { what: 'the /monster command' });
 	await o.page.keyboard.press('Enter');
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`, { timeout: 3000 });
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`, { timeout: 3000 });
 	assert.equal(await o.page.locator(`${M} .modal-title`).textContent(), 'Insert a monster');
 	await o.page.keyboard.press('Escape');
 	await o.waitFor(async () => (await o.page.locator(M).count()) === 0, { what: 'Escape to close the dialog' });
@@ -268,7 +268,7 @@ test('boxes: /treasure inserts one, the icon editor restyles and saves; NPCs lin
 	});
 	await o.openFile('Box.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
-	const menu = o.page.locator('.suggestion-container .nimble-slash-item');
+	const menu = o.page.locator('.suggestion-container .ev-slash-item');
 	await o.page.keyboard.type('/treasure', { delay: 15 });
 	await o.waitFor(async () => /treasure/i.test((await menu.first().textContent()) || ''), { what: 'the /treasure command' });
 	await o.page.keyboard.press('Enter');
@@ -279,11 +279,11 @@ test('boxes: /treasure inserts one, the icon editor restyles and saves; NPCs lin
 
 	// Reading view: restyle through the icon popover, then check the fence line.
 	await o.openFile('Box.md', 'preview');
-	const box = o.page.locator(`${R} .nimble-box.box-treasure`);
+	const box = o.page.locator(`${R} .ev-box.box-treasure`);
 	await o.waitFor(async () => (await box.count()) === 1, { what: 'the treasure box' });
-	assert.match(await box.locator('.nimble-box-body').innerText(), /A silver key/);
-	await box.locator('.nimble-box-icon').click();
-	const pop = o.page.locator('.nimble-box-editor');
+	assert.match(await box.locator('.ev-box-body').innerText(), /A silver key/);
+	await box.locator('.ev-box-icon').click();
+	const pop = o.page.locator('.ev-box-editor');
 	await pop.locator('.bxe-tab', { hasText: 'Look' }).click();
 	await pop.locator('[data-color="red"]').click();
 	await pop.locator('[data-style="parchment"]').click();
@@ -304,12 +304,12 @@ test('boxes: /treasure inserts one, the icon editor restyles and saves; NPCs lin
 	await o.openFile('Campaigns/Test/Test.md', 'preview');
 	await o.page.waitForTimeout(600);
 	await o.eval((app, plugin) => plugin.rerenderNotes());
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).count()) === 1, { what: 'the NPC chip' });
-	const mentions = await o.page.locator(`${R} .nimble-npc-mention`).allInnerTexts();
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).count()) === 1, { what: 'the NPC chip' });
+	const mentions = await o.page.locator(`${R} .ev-npc-mention`).allInnerTexts();
 	assert.deepEqual(mentions, ['Captain Mara', 'Mara Vell']);
 	// Clicking an NPC opens their note in the quick look; you stay on the page.
-	await o.page.locator(`${R} .nimble-npc-link`).click();
-	const Q = '.modal.nimble-record-modal';
+	await o.page.locator(`${R} .ev-npc-link`).click();
+	const Q = '.modal.ev-record-modal';
 	await o.waitFor(async () => (await o.page.locator(Q).count()) === 1, { what: 'the NPC quick look' });
 	assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Mara Vell');
 	assert.equal(await o.page.locator(`${Q} .record-sub`).textContent(), 'Smuggler');

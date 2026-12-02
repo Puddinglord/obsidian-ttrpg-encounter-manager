@@ -202,7 +202,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		super();
 		this.q = source.query;
 		this.segment = o.segment;
-		this.root = parent.createDiv({ cls: 'nimble-cmpx' });
+		this.root = parent.createDiv({ cls: 'ev-cmpx' });
 		applyLook(this.root, source.system);
 		if (o.detail) this.root.addClass('has-detail');
 	}
@@ -298,21 +298,21 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	private build(): void {
 		const r = this.root;
 		r.empty();
-		if (this.o.status) this.statusEl = r.createDiv({ cls: 'nimble-cmpx-status ev-fight-status' });
+		if (this.o.status) this.statusEl = r.createDiv({ cls: 'ev-cmpx-status ev-fight-status' });
 		if (this.o.segments.length > 1) {
 			r.addClass('has-segments');
-			this.segEl = r.createDiv({ cls: `nimble-cmpx-segments${this.o.segments.length > 5 ? ' is-crowded' : ''}`, attr: { role: 'tablist' } });
+			this.segEl = r.createDiv({ cls: `ev-cmpx-segments${this.o.segments.length > 5 ? ' is-crowded' : ''}`, attr: { role: 'tablist' } });
 			this.drawSegments();
 		}
-		const side = r.createDiv({ cls: 'nimble-cmpx-side' });
-		if (this.o.detail) this.detailEl = r.createDiv({ cls: 'nimble-cmpx-detail' });
+		const side = r.createDiv({ cls: 'ev-cmpx-side' });
+		if (this.o.detail) this.detailEl = r.createDiv({ cls: 'ev-cmpx-detail' });
 
-		const bar = side.createDiv({ cls: 'nimble-cmpx-searchbar' });
-		const field = bar.createDiv({ cls: 'nimble-cmpx-field' });
-		setIcon(field.createSpan({ cls: 'nimble-cmpx-search-icon' }), evIcon('search'));
-		this.chipsEl = field.createDiv({ cls: 'nimble-cmpx-chips' });
+		const bar = side.createDiv({ cls: 'ev-cmpx-searchbar' });
+		const field = bar.createDiv({ cls: 'ev-cmpx-field' });
+		setIcon(field.createSpan({ cls: 'ev-cmpx-search-icon' }), evIcon('search'));
+		this.chipsEl = field.createDiv({ cls: 'ev-cmpx-chips' });
 		this.input = this.chipsEl.createEl('input', {
-			type: 'text', cls: 'nimble-cmpx-input',
+			type: 'text', cls: 'ev-cmpx-input',
 			attr: { placeholder: this.o.placeholder ?? this.placeholder(), spellcheck: 'false', autocomplete: 'off', enterkeyhint: 'search' },
 		});
 		field.addEventListener('mousedown', (e) => { if (e.target === field || e.target === this.chipsEl) { e.preventDefault(); this.input.focus(); } });
@@ -335,31 +335,31 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		this.input.addEventListener('keydown', (e) => this.onKey(e));
 		this.input.addEventListener('click', () => this.scheduleRefresh());
 
-		this.sortBtn = bar.createEl('button', { cls: 'clickable-icon nimble-cmpx-sort', attr: { 'aria-label': 'Sort', 'aria-expanded': 'false' } });
+		this.sortBtn = bar.createEl('button', { cls: 'clickable-icon ev-cmpx-sort', attr: { 'aria-label': 'Sort', 'aria-expanded': 'false' } });
 		this.sortBtn.addEventListener('click', () => { this.sortOpen = !this.sortOpen; if (this.sortOpen) this.panelOpen = false; this.drawPanel(); this.drawSortPanel(); });
-		this.filterBtn = bar.createEl('button', { cls: 'clickable-icon nimble-cmpx-filter', attr: { 'aria-label': 'Filters', 'aria-expanded': 'false' } });
+		this.filterBtn = bar.createEl('button', { cls: 'clickable-icon ev-cmpx-filter', attr: { 'aria-label': 'Filters', 'aria-expanded': 'false' } });
 		setIcon(this.filterBtn, evIcon('sliders'));
 		this.filterBtn.addEventListener('click', () => { this.panelOpen = !this.panelOpen; if (this.panelOpen) this.sortOpen = false; this.drawSortPanel(); this.drawPanel(); this.input.focus(); });
 		if (this.o.onNew) {
-			const nb = this.newBtn = bar.createEl('button', { cls: 'clickable-icon nimble-cmpx-new' });
+			const nb = this.newBtn = bar.createEl('button', { cls: 'clickable-icon ev-cmpx-new' });
 			setIcon(nb, evIcon('plus'));
 			nb.addEventListener('click', (ev) => this.o.onNew!(this.segment, ev));
 			this.drawNew();
 		}
 		if (this.o.more) {
-			const mb = bar.createEl('button', { cls: 'clickable-icon nimble-cmpx-more', attr: { 'aria-label': 'More' } });
+			const mb = bar.createEl('button', { cls: 'clickable-icon ev-cmpx-more', attr: { 'aria-label': 'More' } });
 			setIcon(mb, evIcon('more'));
 			mb.addEventListener('click', (ev) => { const m = new Menu(); this.o.more!(m); m.showAtMouseEvent(ev); });
 		}
 
-		this.sortEl = side.createDiv({ cls: 'nimble-cmpx-sortpanel' });
-		this.panelEl = side.createDiv({ cls: 'nimble-cmpx-panel' });
-		this.countEl = side.createDiv({ cls: 'nimble-cmpx-count' });
-		this.listEl = side.createDiv({ cls: 'nimble-cmpx-list', attr: { role: 'listbox' } });
+		this.sortEl = side.createDiv({ cls: 'ev-cmpx-sortpanel' });
+		this.panelEl = side.createDiv({ cls: 'ev-cmpx-panel' });
+		this.countEl = side.createDiv({ cls: 'ev-cmpx-count' });
+		this.listEl = side.createDiv({ cls: 'ev-cmpx-list', attr: { role: 'listbox' } });
 		// A picker's keys run along the foot of the whole dialog, so they never wrap under the list.
 		const foot = !!this.o.clickPicks && !!this.o.detail;
 		r.toggleClass('has-foot', foot);
-		this.hintEl = (foot ? r : side).createDiv({ cls: 'nimble-cmpx-hints' });
+		this.hintEl = (foot ? r : side).createDiv({ cls: 'ev-cmpx-hints' });
 	}
 
 	/** The New button says what it makes on this tab, and hides where nothing can be made. */
@@ -386,11 +386,11 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 			const s = this.q.segmentDef(id);
 			const label = this.o.lore && s.playerLabel ? s.playerLabel : s.label;
 			const b = el.createEl('button', {
-				cls: `nimble-cmpx-seg${id === this.segment ? ' is-active' : ''}`,
+				cls: `ev-cmpx-seg${id === this.segment ? ' is-active' : ''}`,
 				attr: { role: 'tab', 'aria-selected': String(id === this.segment), 'aria-label': `${label}  ${ALT}${i < 9 ? i + 1 : 0}`, tabindex: '-1', 'data-segment': id },
 			});
-			setIcon(b.createSpan({ cls: 'nimble-cmpx-seg-icon' }), s.icon);
-			b.createSpan({ cls: 'nimble-cmpx-seg-label', text: label });
+			setIcon(b.createSpan({ cls: 'ev-cmpx-seg-icon' }), s.icon);
+			b.createSpan({ cls: 'ev-cmpx-seg-label', text: label });
 			b.addEventListener('mousedown', (e) => e.preventDefault()); // keep typing
 			b.addEventListener('click', () => { this.setSegment(id); this.input.focus(); });
 		});
@@ -415,7 +415,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 				return f.key === 'is' ? f.values.some(v => flags.has(v.toLowerCase())) : keys.has(f.key);
 			});
 		}
-		this.segEl?.querySelectorAll<HTMLElement>('.nimble-cmpx-seg').forEach(b => {
+		this.segEl?.querySelectorAll<HTMLElement>('.ev-cmpx-seg').forEach(b => {
 			const on = b.dataset.segment === id;
 			b.toggleClass('is-active', on);
 			b.setAttr('aria-selected', String(on));
@@ -510,7 +510,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		this.countEl.empty();
 		this.countEl.createSpan({ text: n === total ? `${total} ${total === 1 ? 'entry' : 'entries'}` : `${n} of ${total}` });
 		const chain = r.chain.map((c, i) => `${i ? '' : 'by '}${c.def.key === 'relevance' ? 'best match' : c.def.label.toLowerCase()}${c.desc ? ' ↓' : ''}`).join(', then ');
-		this.countEl.createSpan({ cls: 'nimble-cmpx-count-sort', text: ` · ${chain.replace(/^by best match/, 'best match')}` });
+		this.countEl.createSpan({ cls: 'ev-cmpx-count-sort', text: ` · ${chain.replace(/^by best match/, 'best match')}` });
 	}
 
 	private drawSortButton(): void {
@@ -541,9 +541,9 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		const set = (next: SortSpec[]) => { this.sorts = next; this.refresh(); };
 		const keep = (e: Event) => e.preventDefault(); // keep typing in the box
 		current.forEach((spec, i) => {
-			const row = p.createDiv({ cls: 'nimble-cmpx-sort-row' });
-			row.createSpan({ cls: 'nimble-cmpx-sort-label', text: i ? 'then by' : 'Sort by' });
-			const sel = row.createEl('select', { cls: 'dropdown nimble-cmpx-sort-key' });
+			const row = p.createDiv({ cls: 'ev-cmpx-sort-row' });
+			row.createSpan({ cls: 'ev-cmpx-sort-label', text: i ? 'then by' : 'Sort by' });
+			const sel = row.createEl('select', { cls: 'dropdown ev-cmpx-sort-key' });
 			for (const def of offered) {
 				if (def.key === 'relevance' && (i > 0 || !words)) continue;
 				if (def.key !== spec.key && current.some(x => x.key === def.key)) continue;
@@ -552,34 +552,34 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 			sel.addEventListener('change', () => set(current.map((x, j) => (j === i ? { key: sel.value, desc: x.desc } : x))));
 			const def = this.q.sortByKey(spec.key);
 			if (def?.value) {
-				const dir = row.createEl('button', { cls: 'nimble-cmpx-sort-dir', attr: { 'aria-label': spec.desc ? 'Descending: click for ascending' : 'Ascending: click for descending' } });
+				const dir = row.createEl('button', { cls: 'ev-cmpx-sort-dir', attr: { 'aria-label': spec.desc ? 'Descending: click for ascending' : 'Ascending: click for descending' } });
 				setIcon(dir.createSpan(), evIcon(spec.desc ? 'sort-descending' : 'sort-ascending'));
 				dir.createSpan({ text: spec.desc ? 'High → low' : 'Low → high' });
 				dir.addEventListener('mousedown', keep);
 				dir.addEventListener('click', () => set(current.map((x, j) => (j === i ? { ...x, desc: !x.desc } : x))));
 			}
 			if (current.length > 1) {
-				const x = row.createEl('button', { cls: 'clickable-icon nimble-cmpx-sort-x', attr: { 'aria-label': 'Remove this sort' } });
+				const x = row.createEl('button', { cls: 'clickable-icon ev-cmpx-sort-x', attr: { 'aria-label': 'Remove this sort' } });
 				setIcon(x, evIcon('x'));
 				x.addEventListener('mousedown', keep);
 				x.addEventListener('click', () => set(current.filter((_, j) => j !== i)));
 			}
 		});
-		const foot = p.createDiv({ cls: 'nimble-cmpx-sort-foot' });
+		const foot = p.createDiv({ cls: 'ev-cmpx-sort-foot' });
 		const unused = offered.filter(d => d.key !== 'relevance' && d.value && !current.some(x => x.key === d.key));
 		if (unused.length) {
-			const add = foot.createEl('button', { cls: 'nimble-cmpx-sort-add' });
+			const add = foot.createEl('button', { cls: 'ev-cmpx-sort-add' });
 			setIcon(add.createSpan(), evIcon('plus'));
 			add.createSpan({ text: 'Then by…' });
 			add.addEventListener('mousedown', keep);
 			add.addEventListener('click', () => set([...current, { key: unused[0].key, desc: false }]));
 		}
 		if (this.sorts.length) {
-			const reset = foot.createEl('button', { cls: 'nimble-cmpx-sort-reset', text: 'Reset' });
+			const reset = foot.createEl('button', { cls: 'ev-cmpx-sort-reset', text: 'Reset' });
 			reset.addEventListener('mousedown', keep);
 			reset.addEventListener('click', () => set([]));
 		}
-		foot.createSpan({ cls: 'nimble-cmpx-panel-tip', text: 'Or type it: sort:level,name or sort:-tier' });
+		foot.createSpan({ cls: 'ev-cmpx-panel-tip', text: 'Or type it: sort:level,name or sort:-tier' });
 	}
 
 	/** Pills for the tab's common filters; a click adds or removes the chip. */
@@ -592,10 +592,10 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		const pool = (this.result?.entries ?? []);
 		const base = this.entries().filter(e => (this.segment === 'all' || e.segments.includes(this.segment)) && (!this.o.only || this.o.only(e)));
 		if (this.o.prefer) {
-			const row = p.createDiv({ cls: 'nimble-cmpx-panel-row' });
-			row.createSpan({ cls: 'nimble-cmpx-panel-label', text: 'Show' });
-			const pills = row.createDiv({ cls: 'nimble-cmpx-pills' });
-			const b = pills.createEl('button', { cls: `nimble-cmpx-pill${this.preferOnly ? ' is-active' : ''}`, text: this.o.prefer.label, attr: { tabindex: '-1' } });
+			const row = p.createDiv({ cls: 'ev-cmpx-panel-row' });
+			row.createSpan({ cls: 'ev-cmpx-panel-label', text: 'Show' });
+			const pills = row.createDiv({ cls: 'ev-cmpx-pills' });
+			const b = pills.createEl('button', { cls: `ev-cmpx-pill${this.preferOnly ? ' is-active' : ''}`, text: this.o.prefer.label, attr: { tabindex: '-1' } });
 			b.addEventListener('mousedown', (e) => e.preventDefault());
 			b.addEventListener('click', () => { this.preferOnly = !this.preferOnly; this.refresh(); });
 		}
@@ -606,16 +606,16 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 			if (values.length < 2) continue;
 			const numeric = !!f.numeric;
 			if (!numeric) values = values.slice(0, this.source.panelLimit?.(key) ?? 16);
-			const row = p.createDiv({ cls: 'nimble-cmpx-panel-row' });
-			row.createSpan({ cls: 'nimble-cmpx-panel-label', text: f.label });
-			const pills = row.createDiv({ cls: 'nimble-cmpx-pills' });
+			const row = p.createDiv({ cls: 'ev-cmpx-panel-row' });
+			row.createSpan({ cls: 'ev-cmpx-panel-label', text: f.label });
+			const pills = row.createDiv({ cls: 'ev-cmpx-pills' });
 			const inPool = new Set(this.q.facetCounts(pool, key).map(v => v.value.toLowerCase()));
 			for (const v of values) {
 				const value = this.q.tokenValue(key, v.value);
 				const token = `${f.key}:${quoteValue(value)}`;
 				const on = this.field.has(token);
 				const b = pills.createEl('button', {
-					cls: `nimble-cmpx-pill${on ? ' is-active' : ''}${!on && !inPool.has(v.value.toLowerCase()) ? ' is-empty' : ''}`,
+					cls: `ev-cmpx-pill${on ? ' is-active' : ''}${!on && !inPool.has(v.value.toLowerCase()) ? ' is-empty' : ''}`,
 					attr: { tabindex: '-1', title: `${f.key}:${value} · ${v.count}` },
 				});
 				b.createSpan({ text: this.source.pillText?.(key, value) ?? v.value });
@@ -628,7 +628,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 				});
 			}
 		}
-		const tips = p.createDiv({ cls: 'nimble-cmpx-panel-tip' });
+		const tips = p.createDiv({ cls: 'ev-cmpx-panel-tip' });
 		tips.setText(this.source.panelTip ?? 'Type filters too: key:value, -key:value');
 	}
 
@@ -645,18 +645,18 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		const firstEntry = nSug < 0 ? this.rows.length : nSug;
 		if (!this.rows.length) {
 			this.drawStatus();
-			list.createDiv({ cls: 'nimble-cmpx-empty', text: this.field.chips.length ? 'Nothing matches. Remove a filter or try fewer words.' : 'Nothing matches.' });
+			list.createDiv({ cls: 'ev-cmpx-empty', text: this.field.chips.length ? 'Nothing matches. Remove a filter or try fewer words.' : 'Nothing matches.' });
 			return;
 		}
 		let lastGroup: string | null = null;
 		const draw = (from: number, to: number) => {
 			for (let i = from; i < Math.min(to, this.rows.length); i++) {
 				const row = this.rows[i];
-				if (i === firstEntry && firstEntry > 0) list.createDiv({ cls: 'nimble-cmpx-divider' });
+				if (i === firstEntry && firstEntry > 0) list.createDiv({ cls: 'ev-cmpx-divider' });
 				if (row.type === 'entry' && r?.grouped && r.sort.group) {
 					const g = r.sort.group(row.e);
 					// The heading's words in a span, so a game whose face sits high or low can nudge them onto the centre line.
-					if (g !== lastGroup) { list.createDiv({ cls: 'nimble-cmpx-group' }).createSpan({ cls: 'nimble-cmpx-group-text', text: g }); lastGroup = g; }
+					if (g !== lastGroup) { list.createDiv({ cls: 'ev-cmpx-group' }).createSpan({ cls: 'ev-cmpx-group-text', text: g }); lastGroup = g; }
 				}
 				this.rowEls[i] = row.type === 'suggestion' ? this.suggestionRow(list, row.s, i) : row.type === 'custom' ? this.customRow(list, row.text, i) : this.entryRow(list, row.e, i);
 			}
@@ -674,14 +674,14 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	}
 
 	private suggestionRow(list: HTMLElement, s: Suggestion, i: number): HTMLElement {
-		const el = list.createDiv({ cls: `nimble-cmpx-row is-suggestion kind-${s.kind}`, attr: { role: 'option', 'data-index': String(i) } });
-		setIcon(el.createSpan({ cls: 'nimble-cmpx-row-badge' }), suggestionIcon(s));
-		const text = el.createDiv({ cls: 'nimble-cmpx-row-text' });
+		const el = list.createDiv({ cls: `ev-cmpx-row is-suggestion kind-${s.kind}`, attr: { role: 'option', 'data-index': String(i) } });
+		setIcon(el.createSpan({ cls: 'ev-cmpx-row-badge' }), suggestionIcon(s));
+		const text = el.createDiv({ cls: 'ev-cmpx-row-text' });
 		const m = s.label.match(/^([-!]?[a-z]+:)(.*)$/i);
-		const name = text.createDiv({ cls: 'nimble-cmpx-row-name' });
-		if (m) { name.createSpan({ cls: 'nimble-cmpx-token-key', text: m[1] }); name.createSpan({ text: m[2] }); } else name.setText(s.label);
-		text.createDiv({ cls: 'nimble-cmpx-row-meta', text: s.detail });
-		if (i === 0) el.createSpan({ cls: 'nimble-cmpx-kbd', text: 'Tab' });
+		const name = text.createDiv({ cls: 'ev-cmpx-row-name' });
+		if (m) { name.createSpan({ cls: 'ev-cmpx-token-key', text: m[1] }); name.createSpan({ text: m[2] }); } else name.setText(s.label);
+		text.createDiv({ cls: 'ev-cmpx-row-meta', text: s.detail });
+		if (i === 0) el.createSpan({ cls: 'ev-cmpx-kbd', text: 'Tab' });
 		el.addEventListener('mousedown', (e) => e.preventDefault());
 		el.addEventListener('click', () => this.field.apply(s));
 		el.addEventListener('mousemove', (ev) => { if (this.moved(ev) && this.sel !== i) { this.sel = i; this.highlight(false); this.drawHints(); } });
@@ -689,11 +689,11 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	}
 
 	private customRow(list: HTMLElement, text: string, i: number): HTMLElement {
-		const el = list.createDiv({ cls: 'nimble-cmpx-row is-custom', attr: { role: 'option', 'data-index': String(i) } });
-		setIcon(el.createSpan({ cls: 'nimble-cmpx-row-badge' }), evIcon('edit'));
-		const t = el.createDiv({ cls: 'nimble-cmpx-row-text' });
-		t.createDiv({ cls: 'nimble-cmpx-row-name', text: this.o.custom!.label(text) });
-		t.createDiv({ cls: 'nimble-cmpx-row-meta', text: 'Not in the compendium: added by name.' });
+		const el = list.createDiv({ cls: 'ev-cmpx-row is-custom', attr: { role: 'option', 'data-index': String(i) } });
+		setIcon(el.createSpan({ cls: 'ev-cmpx-row-badge' }), evIcon('edit'));
+		const t = el.createDiv({ cls: 'ev-cmpx-row-text' });
+		t.createDiv({ cls: 'ev-cmpx-row-name', text: this.o.custom!.label(text) });
+		t.createDiv({ cls: 'ev-cmpx-row-meta', text: 'Not in the compendium: added by name.' });
 		el.addEventListener('mousedown', (e) => e.preventDefault());
 		el.addEventListener('click', (ev) => this.o.custom!.run(text, ev));
 		el.addEventListener('mousemove', (ev) => { if (this.moved(ev) && this.sel !== i) { this.sel = i; this.highlight(false); } });
@@ -701,38 +701,38 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 	}
 
 	private entryRow(list: HTMLElement, e: E, i: number): HTMLElement {
-		const el = list.createDiv({ cls: `nimble-cmpx-row kind-${e.kind}`, attr: { role: 'option', 'data-index': String(i), 'data-id': e.id } });
-		const badge = el.createSpan({ cls: 'nimble-cmpx-row-badge' });
+		const el = list.createDiv({ cls: `ev-cmpx-row kind-${e.kind}`, attr: { role: 'option', 'data-index': String(i), 'data-id': e.id } });
+		const badge = el.createSpan({ cls: 'ev-cmpx-row-badge' });
 		this.source.drawBadge(badge, e, this.o.lore);
 		el.addClass('is-card');
-		const body = el.createDiv({ cls: 'nimble-cmpx-row-text' });
-		const head = body.createDiv({ cls: 'nimble-cmpx-row-head' });
-		const name = head.createDiv({ cls: 'nimble-cmpx-row-name' });
+		const body = el.createDiv({ cls: 'ev-cmpx-row-text' });
+		const head = body.createDiv({ cls: 'ev-cmpx-row-head' });
+		const name = head.createDiv({ cls: 'ev-cmpx-row-name' });
 		name.createSpan({ text: e.name });
 		// The tags lead as one strip (what it is on All, a role or Draft, where it's from), then the facts as chips;
 		// then a line of the entry's own words.
-		const pillLine = body.createDiv({ cls: 'nimble-cmpx-row-pills' });
-		const tags = pillLine.createDiv({ cls: 'nimble-cmpx-row-src' });
+		const pillLine = body.createDiv({ cls: 'ev-cmpx-row-pills' });
+		const tags = pillLine.createDiv({ cls: 'ev-cmpx-row-src' });
 		// Facts clip as a group at the end of the line (a chip that doesn't fit drops out whole); the tags always show.
-		const pillRow = pillLine.createDiv({ cls: 'nimble-cmpx-row-facts' });
-		if (this.segment === 'all') tags.createSpan({ cls: `nimble-cmpx-pill-tag is-kind kind-${e.kind}`, text: this.q.schema.kindLabel(e.kind) });
+		const pillRow = pillLine.createDiv({ cls: 'ev-cmpx-row-facts' });
+		if (this.segment === 'all') tags.createSpan({ cls: `ev-cmpx-pill-tag is-kind kind-${e.kind}`, text: this.q.schema.kindLabel(e.kind) });
 		const pills = this.source.pills(e, this.o.lore).slice(0, this.source.maxPills?.(e) ?? 5);
 		for (const p of pills) {
-			const cls = `nimble-cmpx-pill-tag${p.tone ? ` tone-${p.tone}` : ''}`;
+			const cls = `ev-cmpx-pill-tag${p.tone ? ` tone-${p.tone}` : ''}`;
 			const into = p.tag ? tags : pillRow;
 			if (p.icon) pill(into, { icon: p.icon, text: p.text, cls });
 			else into.createSpan({ cls, text: p.text });
 		}
-		if (!pills.length && e.detail) pillRow.createSpan({ cls: 'nimble-cmpx-pill-tag', text: e.detail });
+		if (!pills.length && e.detail) pillRow.createSpan({ cls: 'ev-cmpx-pill-tag', text: e.detail });
 		const snippet = this.source.snippet?.(e, this.o.lore);
-		if (snippet) body.createDiv({ cls: 'nimble-cmpx-row-snippet', text: snippet });
+		if (snippet) body.createDiv({ cls: 'ev-cmpx-row-snippet', text: snippet });
 		this.source.tags?.(e, tags, this.o.lore);
-		if (this.o.isTaken?.(e)) { el.addClass('is-taken'); tags.createSpan({ cls: 'nimble-cmpx-pill-tag nimble-cmpx-tag is-taken', text: 'Added' }); }
+		if (this.o.isTaken?.(e)) { el.addClass('is-taken'); tags.createSpan({ cls: 'ev-cmpx-pill-tag ev-cmpx-tag is-taken', text: 'Added' }); }
 		this.o.decorate?.(e, el, this.count);
 		pillLine.toggleClass('is-empty', !pillLine.hasClass('is-rated') && ![pillRow, tags].some(x => x.hasChildNodes()));
 		const btn = this.o.rowButton?.(e);
 		if (btn) {
-			const b = el.createEl('button', { cls: 'clickable-icon nimble-cmpx-row-btn', attr: { 'aria-label': btn.label, tabindex: '-1' } });
+			const b = el.createEl('button', { cls: 'clickable-icon ev-cmpx-row-btn', attr: { 'aria-label': btn.label, tabindex: '-1' } });
 			setIcon(b, btn.icon);
 			b.addEventListener('mousedown', (ev) => ev.preventDefault());
 			b.addEventListener('click', (ev) => { ev.stopPropagation(); btn.run(ev); });
@@ -757,7 +757,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 
 	private highlight(scroll = true): void {
 		this.drawStatus();
-		this.listEl.querySelectorAll('.nimble-cmpx-row.is-selected').forEach(r => { r.removeClass('is-selected'); r.setAttr('aria-selected', 'false'); });
+		this.listEl.querySelectorAll('.ev-cmpx-row.is-selected').forEach(r => { r.removeClass('is-selected'); r.setAttr('aria-selected', 'false'); });
 		const el = this.rowEls[this.sel];
 		if (!el) return;
 		el.addClass('is-selected');
@@ -778,7 +778,7 @@ export class CompendiumBrowser<E extends CompendiumEntry, S extends string = str
 		h.empty();
 		h.toggle(this.o.hints !== false);
 		if (this.o.hints === false) return;
-		const add = (key: string, what: string) => { const s = h.createSpan({ cls: 'nimble-cmpx-hint' }); s.createSpan({ cls: 'nimble-cmpx-kbd', text: key }); s.appendText(what); };
+		const add = (key: string, what: string) => { const s = h.createSpan({ cls: 'ev-cmpx-hint' }); s.createSpan({ cls: 'ev-cmpx-kbd', text: key }); s.appendText(what); };
 		const row = this.rows[this.sel];
 		const e = this.selectedEntry();
 		add('↑↓', 'move');

@@ -36,7 +36,7 @@ export class DiceWorkshopModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-dice-workshop');
+		this.modalEl.addClass('ev-dice-workshop');
 		this.titleEl.setText('Dice Workshop');
 		this.draw();
 	}
@@ -77,8 +77,8 @@ export class DiceWorkshopModal extends Modal {
 	}
 
 	private field(parent: HTMLElement, label: string): HTMLElement {
-		const f = parent.createDiv({ cls: 'nimble-workshop-field' });
-		f.createSpan({ cls: 'nimble-workshop-label', text: label });
+		const f = parent.createDiv({ cls: 'ev-workshop-field' });
+		f.createSpan({ cls: 'ev-workshop-label', text: label });
 		return f;
 	}
 
@@ -87,13 +87,13 @@ export class DiceWorkshopModal extends Modal {
 		c.empty();
 
 		// Look and primary die
-		const top = c.createDiv({ cls: 'nimble-workshop-top' });
+		const top = c.createDiv({ cls: 'ev-workshop-top' });
 		const looks: Record<string, string> = { '': 'My dice' };
 		for (const s of allStyles(this.d)) looks[s.id] = s.model ? `${s.name} (3D)` : s.name;
 		const look = this.field(top, 'Look');
 		this.select(look, 'Look', looks, this.style, v => { this.style = v; this.draw(); }, { 'data-field': 'look' });
 		if (this.style) {
-			const keep = look.createEl('button', { cls: 'nimble-workshop-keep', text: 'Use for all dice' });
+			const keep = look.createEl('button', { cls: 'ev-workshop-keep', text: 'Use for all dice' });
 			keep.addEventListener('click', () => {
 				const said = useForAllDice(this.d, this.style);
 				this.save();
@@ -105,15 +105,15 @@ export class DiceWorkshopModal extends Modal {
 		this.select(prim, 'Explosions', Object.fromEntries([1, 2, 3, 4, 5].map(n => [String(n), `${n} explosion${n > 1 ? 's' : ''}`])), String(this.explosions), v => { this.explosions = Number(v); }, { 'data-field': 'explosions' });
 
 		// Tests, each beside its effect
-		const list = c.createDiv({ cls: 'nimble-workshop-tests' });
-		const head = list.createDiv({ cls: 'nimble-workshop-row is-head' });
+		const list = c.createDiv({ cls: 'ev-workshop-tests' });
+		const head = list.createDiv({ cls: 'ev-workshop-row is-head' });
 		head.createSpan({ text: 'Test' });
 		head.createSpan({ text: 'Effect' });
 		const effects = Object.fromEntries(EFFECTS.map(e => [e.id, e.label]));
 		for (const t of TESTS) {
-			const row = list.createDiv({ cls: `nimble-workshop-row is-${t.id}` });
-			const go = row.createEl('button', { cls: `nimble-workshop-moment is-${t.id}`, attr: { 'data-event': t.id, 'aria-label': `Roll: ${t.label}` } });
-			setIcon(go.createSpan({ cls: 'nimble-workshop-play' }), 'play');
+			const row = list.createDiv({ cls: `ev-workshop-row is-${t.id}` });
+			const go = row.createEl('button', { cls: `ev-workshop-moment is-${t.id}`, attr: { 'data-event': t.id, 'aria-label': `Roll: ${t.label}` } });
+			setIcon(go.createSpan({ cls: 'ev-workshop-play' }), 'play');
 			go.createSpan({ text: t.label });
 			go.addEventListener('click', () => this.run(t.id));
 			if (t.id === 'pool') { this.drawPool(row); continue; }
@@ -126,14 +126,14 @@ export class DiceWorkshopModal extends Modal {
 		}
 
 		// Size and motion: sliders stacked on the left, choices stacked on the right.
-		const motion = c.createDiv({ cls: 'nimble-workshop-motion' });
-		const sliders = motion.createDiv({ cls: 'nimble-workshop-motion-col' });
-		const choices = motion.createDiv({ cls: 'nimble-workshop-motion-col' });
+		const motion = c.createDiv({ cls: 'ev-workshop-motion' });
+		const sliders = motion.createDiv({ cls: 'ev-workshop-motion-col' });
+		const choices = motion.createDiv({ cls: 'ev-workshop-motion-col' });
 		const slider = (label: string, min: number, max: number, step: number, value: number, unit: string, set: (v: number) => void) => {
 			const f = this.field(sliders, label);
 			const input = f.createEl('input', { type: 'range', cls: 'slider', attr: { min: String(min), max: String(max), step: String(step), 'aria-label': label } });
 			input.value = String(value);
-			const out = f.createSpan({ cls: 'nimble-workshop-value' });
+			const out = f.createSpan({ cls: 'ev-workshop-value' });
 			const show = () => out.setText(`${input.value}${unit}`);
 			show();
 			input.addEventListener('input', show);
@@ -147,25 +147,25 @@ export class DiceWorkshopModal extends Modal {
 
 		// Reduced motion or no WebGL: the buttons above can't throw anything, so say why.
 		const blocked = dice3dBlockedText();
-		if (blocked) c.createDiv({ cls: 'setting-item-description nimble-dice-blocked', text: blocked });
-		this.resultEl = c.createDiv({ cls: 'nimble-workshop-result', attr: { 'aria-live': 'polite' } });
+		if (blocked) c.createDiv({ cls: 'setting-item-description ev-dice-blocked', text: blocked });
+		this.resultEl = c.createDiv({ cls: 'ev-workshop-result', attr: { 'aria-live': 'polite' } });
 		if (!this.plugin.settings.dice3d) this.resultEl.setText('3D dice are off in settings.');
 	}
 
 	/** Dice chips: click adds one, right-click or long-press takes one away. */
 	private drawPool(row: HTMLElement): void {
-		const pool = row.createDiv({ cls: 'nimble-workshop-pool' });
+		const pool = row.createDiv({ cls: 'ev-workshop-pool' });
 		let total = 0;
 		for (const n of this.pool.values()) total += n;
 		for (const sides of SIZES) {
 			const n = this.pool.get(sides) ?? 0;
-			const chip = pool.createEl('button', { cls: `nimble-workshop-die${n ? ' has-dice' : ''}`, attr: { 'data-sides': String(sides), 'aria-label': `d${sides}: ${n} (click to add, right-click or long-press to remove)` } });
-			chip.createSpan({ cls: 'nimble-workshop-die-name', text: `d${sides}` });
-			if (n) chip.createSpan({ cls: 'nimble-workshop-die-count', text: String(n) });
+			const chip = pool.createEl('button', { cls: `ev-workshop-die${n ? ' has-dice' : ''}`, attr: { 'data-sides': String(sides), 'aria-label': `d${sides}: ${n} (click to add, right-click or long-press to remove)` } });
+			chip.createSpan({ cls: 'ev-workshop-die-name', text: `d${sides}` });
+			if (n) chip.createSpan({ cls: 'ev-workshop-die-count', text: String(n) });
 			chip.addEventListener('click', () => { if (total < MAX_POOL) { this.pool.set(sides, n + 1); this.draw(); } });
 			onLongPress(chip, () => { this.pool.set(sides, Math.max(0, n - 1)); this.draw(); });
 		}
-		const clear = pool.createEl('button', { cls: 'nimble-workshop-clear clickable-icon', attr: { 'aria-label': 'Clear the pool' } });
+		const clear = pool.createEl('button', { cls: 'ev-workshop-clear clickable-icon', attr: { 'aria-label': 'Clear the pool' } });
 		setIcon(clear, 'x');
 		clear.addEventListener('click', () => { this.pool.clear(); this.draw(); });
 	}

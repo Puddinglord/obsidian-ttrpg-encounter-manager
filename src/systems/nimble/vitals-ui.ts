@@ -2,7 +2,7 @@
 // encounter tracker's quick look. An HP or mana bar with − and + either side
 // and a calculator, a row of action dots, a row of Wound pips. Each takes the
 // values to show and what to do when tapped, so the sheet writes to the note
-// and the tracker to the fight. Styled by the sheet's CSS (inside .nimble-sheet).
+// and the tracker to the fight. Styled by the sheet's CSS (inside .ev-sheet).
 
 import { setIcon } from 'obsidian';
 import { reducedMotion } from '../../core/celebrate';

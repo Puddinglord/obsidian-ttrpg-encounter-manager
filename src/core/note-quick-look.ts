@@ -32,7 +32,7 @@ class NoteQuickLook extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-record-modal');
+		this.modalEl.addClass('ev-record-modal');
 		applyLook(this.modalEl, this.target.system);
 		this.component.load();
 		void this.render();

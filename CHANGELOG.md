@@ -8,6 +8,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ### Changed
 
+- If you style Ember Vault with your own CSS snippet: the classes both games share are now named `ev-…` instead of `nimble-…` (`.nimble-statblock` is `.ev-statblock`, `.nimble-sheet` is `.ev-sheet`). Classes only Nimble uses keep their names, and nothing in your notes changes: fences, callouts and `cssclasses: nimble-sheet-note` stay as they are.
+- In Nimble's tracker, dragging a row to reorder it lifts the row and slides the others apart, as in 5e.
 - Temp HP in the Nimble tracker work as in 5e: a new amount only replaces what a monster or hero has when it's larger. `t0` clears them, in both games.
 
 ### Fixed

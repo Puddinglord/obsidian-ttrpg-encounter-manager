@@ -87,11 +87,11 @@ describe('the shared search field', () => {
 		const { f, chipsEl, type } = field();
 		f.set('type:Undead ');
 		type('school:');
-		expect(chipsEl.querySelectorAll('.nimble-cmpx-chip').length).toBe(2);
-		expect(chipsEl.querySelectorAll('.nimble-cmpx-chip.is-pending').length).toBe(1);
-		const first = chipsEl.querySelector('.nimble-cmpx-chip');
+		expect(chipsEl.querySelectorAll('.ev-cmpx-chip').length).toBe(2);
+		expect(chipsEl.querySelectorAll('.ev-cmpx-chip.is-pending').length).toBe(1);
+		const first = chipsEl.querySelector('.ev-cmpx-chip');
 		type('n');
-		expect(chipsEl.querySelector('.nimble-cmpx-chip')).toBe(first);
+		expect(chipsEl.querySelector('.ev-cmpx-chip')).toBe(first);
 	});
 });
 

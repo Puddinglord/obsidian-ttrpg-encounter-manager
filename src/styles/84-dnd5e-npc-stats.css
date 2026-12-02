@@ -2,7 +2,7 @@
    sheet's dress (the design study's 70n): head (fold, source, Add to fight), vitals (AC shield, HP meter, four
    tiles), six small plaques with their saves, skills, senses and languages, then actions. Its own container,
    so it fits the card it's in (a note, a hover card, a phone). */
-.nimble-npc-card > .dnd5e-npc-stats { grid-column: 1 / -1; order: 1; margin-top: 14px; }
+.ev-npc-card > .dnd5e-npc-stats { grid-column: 1 / -1; order: 1; margin-top: 14px; }
 .dnd5e-npc-stats {
 	--d5-dmg-w: 7rem;
 	container: d5npc / inline-size;
@@ -28,7 +28,7 @@
 .dnd5e-npc-src { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
 .dnd5e-npc-src small { font: italic 400 14px/18px var(--ev-font-display); color: var(--ev-text-2); }
 /* A reference lifts itself to sit on a sentence's line; in this row it centres like the rest. */
-.dnd5e-npc-src .nimble-inline-ref { top: 0; }
+.dnd5e-npc-src .ev-inline-ref { top: 0; }
 .dnd5e-npc-changed { display: inline-flex; align-items: center; gap: 5px; }
 /* The NPC's own number (over the linked block's): a small oxblood diamond. */
 .dnd5e-npc-own { display: inline-block; flex: none; width: 6px; height: 6px; transform: rotate(45deg); background: var(--ev-accent); box-shadow: 0 0 0 1.5px var(--ev-surface); }

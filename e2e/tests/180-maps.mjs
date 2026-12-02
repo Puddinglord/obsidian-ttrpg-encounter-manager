@@ -19,12 +19,12 @@ test('map pins: a click shows the note in a quick look over the map; Cmd/Ctrl-cl
 		});
 		await o.openFile('Pin Map.md', 'preview');
 		// The pin's own box is a point; its badge is what you click.
-		const pin = o.page.locator(`${M} .nimble-map-pin .nimble-map-pin-inner`).first();
-		await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} .nimble-map img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
+		const pin = o.page.locator(`${M} .ev-map-pin .ev-map-pin-inner`).first();
+		await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} .ev-map img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
 		await pin.waitFor({ state: 'visible', timeout: 10000 });
 		// Show pin labels shows them (a small image counts as zoomed out; a label without a key still shows), and hides them.
-		const label = o.page.locator(`${M} .nimble-map-pin .pin-label-full`).first();
-		const toggle = o.page.locator(`${M} .nimble-map-btn[aria-label="Show pin labels"]`);
+		const label = o.page.locator(`${M} .ev-map-pin .pin-label-full`).first();
+		const toggle = o.page.locator(`${M} .ev-map-btn[aria-label="Show pin labels"]`);
 		assert.equal(await label.isVisible(), true, 'labels show by default');
 		await toggle.click();
 		await o.waitFor(async () => !(await label.isVisible()), { what: 'labels hidden' });
@@ -51,10 +51,10 @@ test('map tokens come from the campaign\'s game: Nimble\'s encounter, then 5e\'s
 	await resetEncounter(o);
 	const C = 'Campaigns/Token Coast';
 	const M = '.workspace-leaf.mod-active .markdown-reading-view';
-	const trayNames = () => o.page.locator(`${M} .nimble-map-token.in-tray .nimble-map-token-name`).allInnerTexts();
+	const trayNames = () => o.page.locator(`${M} .ev-map-token.in-tray .ev-map-token-name`).allInnerTexts();
 	const openMap = async (path) => {
 		await o.openFile(path, 'preview');
-		const btn = o.page.locator(`${M} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`);
+		const btn = o.page.locator(`${M} .ev-map-btn[aria-label="Show the current encounter as tokens"]`);
 		await btn.waitFor({ timeout: 5000 });
 		await btn.click();
 	};
@@ -97,10 +97,10 @@ test('map tokens come from the campaign\'s game: Nimble\'s encounter, then 5e\'s
 			const n = await trayNames();
 			return n.length === 2 && n.every(x => /^Goblin Warrior/.test(x));
 		}, { what: '5e fighters in the tray' });
-		await o.waitFor(async () => (await o.page.locator(`${M} .nimble-map-tray-title`).innerText().catch(() => '')) === 'Bridge', { what: 'the 5e fight\'s name over the tray' });
+		await o.waitFor(async () => (await o.page.locator(`${M} .ev-map-tray-title`).innerText().catch(() => '')) === 'Bridge', { what: 'the 5e fight\'s name over the tray' });
 		// A change in the fight redraws the tokens.
 		await o.eval((app, plugin) => { plugin.runtime("dnd5e").fights.change(f => { f.combatants[0].hp = 0; }); });
-		await o.waitFor(async () => (await o.page.locator(`${M} .nimble-map-token.in-tray.is-down`).count()) === 1, { what: 'the downed goblin' });
+		await o.waitFor(async () => (await o.page.locator(`${M} .ev-map-token.in-tray.is-down`).count()) === 1, { what: 'the downed goblin' });
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			for (const f of ['Token Map.md', C]) { const x = app.vault.getAbstractFileByPath(f); if (x) await app.vault.delete(x, true); }

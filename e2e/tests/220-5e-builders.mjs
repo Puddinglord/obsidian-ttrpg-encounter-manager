@@ -8,7 +8,7 @@ import { ARTIFACTS, R, read } from '../lib/helpers.mjs';
 test('5e builders: /new-monster writes a ```5e block with 2024 numbers, Edit reopens it, /new-spell makes a homebrew spell that 5e:spell: and /spell find, New item… is 5e\'s', async (o) => {
 	const C = 'Campaigns/Forge Coast';
 	const note = `${C}/Forge.md`;
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	// Create from any step; on the last one it's the Next button.
 	const create = async () => {
 		const c = o.page.locator(`${B} .eb-create`);
@@ -69,7 +69,7 @@ test('5e builders: /new-monster writes a ```5e block with 2024 numbers, Edit reo
 		const block = o.page.locator(`${R} .block-language-5e`).first();
 		await block.waitFor();
 		await block.hover();
-		await block.locator('.nimble-block-edit').click();
+		await block.locator('.ev-block-edit').click();
 		await o.page.locator(B).waitFor();
 		assert.equal(await o.page.locator(`${B} .eb-panel.is-active input[data-field="Name"]`).inputValue(), 'Ember Hound');
 		// The block opens as fields again: the armor, and the breath as a saving throw.
@@ -104,8 +104,8 @@ test('5e builders: /new-monster writes a ```5e block with 2024 numbers, Edit reo
 		await o.eval(async (app, _p, C) => { await app.vault.create(`${C}/Lash.md`, 'She casts `5e:spell:Ember Lash`.\n'); }, C);
 		await o.openFile(`${C}/Lash.md`, 'preview');
 		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.kind-spell`).count()) === 1, { what: 'the homebrew spell reference' });
-		await o.page.locator(`${R} .dnd5e-ref.kind-spell .nimble-inline-name`).hover();
-		await o.waitFor(async () => /A whip of fire/.test(await o.page.locator('.nimble-hover-preview .dnd5e-card').innerText().catch(() => '')), { what: 'homebrew card on hover' });
+		await o.page.locator(`${R} .dnd5e-ref.kind-spell .ev-inline-name`).hover();
+		await o.waitFor(async () => /A whip of fire/.test(await o.page.locator('.ev-hover-preview .dnd5e-card').innerText().catch(() => '')), { what: 'homebrew card on hover' });
 		await o.page.keyboard.press('Escape');
 
 		// New item… in a 5e campaign is 5e's item builder: a weapon with its damage, properties and mastery.

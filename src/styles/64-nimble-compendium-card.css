@@ -28,8 +28,8 @@
 /* Where it's from: a footnote under the text. */
 .nimble-cmp-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; font-size: 0.75rem; line-height: normal; color: var(--text-faint); }
 .nimble-cmp-body > .nimble-cmp-source { margin-top: 0.1rem; }
-.nimble-cmp-draft { display: inline-flex; align-items: center; height: 1.1rem; padding: 0 0.4rem; border-radius: 999px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.35rem; }
-.nimble-cmp-source .nimble-cmp-draft { margin-left: 0; }
+.ev-cmp-draft { display: inline-flex; align-items: center; height: 1.1rem; padding: 0 0.4rem; border-radius: 999px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.35rem; }
+.nimble-cmp-source .ev-cmp-draft { margin-left: 0; }
 
 .nimble-cmp-link { color: var(--text-accent); text-decoration: none; cursor: pointer; }
 .nimble-cmp-link:hover { text-decoration: underline; }
@@ -98,12 +98,12 @@ button.nimble-cmp-back:hover { background: var(--background-modifier-active-hove
 .nimble-cmp-faq-item .nimble-cmp-text { margin: 0.25rem 0 0; }
 
 /* In the hover preview: a little wider for cards, a little tighter, and the card scrolls within the preview's max height. */
-.nimble-hover-preview.is-compendium { width: min(460px, calc(100vw - 24px)); overscroll-behavior: contain; }
-.nimble-hover-preview.is-compendium .hover-preview-body { padding: 0.9rem 1rem 1rem; }
-.nimble-hover-preview.is-compendium .nimble-cmp-card { gap: 0.8rem; }
-.nimble-hover-preview.is-compendium .nimble-cmp-head { padding-bottom: 0.75rem; }
-.nimble-hover-preview.is-compendium .nimble-cmp-name { font-size: 1.25rem; }
-.nimble-hover-preview.is-compendium :is(.nimble-cmp-body, .nimble-cmp-page) { gap: 0.7rem; }
+.ev-hover-preview.is-compendium { width: min(460px, calc(100vw - 24px)); overscroll-behavior: contain; }
+.ev-hover-preview.is-compendium .hover-preview-body { padding: 0.9rem 1rem 1rem; }
+.ev-hover-preview.is-compendium .nimble-cmp-card { gap: 0.8rem; }
+.ev-hover-preview.is-compendium .nimble-cmp-head { padding-bottom: 0.75rem; }
+.ev-hover-preview.is-compendium .nimble-cmp-name { font-size: 1.25rem; }
+.ev-hover-preview.is-compendium :is(.nimble-cmp-body, .nimble-cmp-page) { gap: 0.7rem; }
 
 /* The card, as Nimble's books and sheet set it (design study: #nimble/compendium): a page framed in the sheet's
    charcoal like the campaign cards, the kind over the name in Vollkorn heavy italic, the detail line in the
@@ -144,15 +144,15 @@ button.nimble-cmp-back:hover { background: var(--background-modifier-active-hove
 .nimble-cmp-card .nimble-cmp-text { line-height: 21px; }
 .nimble-cmp-card .nimble-cmp-text > strong:first-child { font: italic 900 15px/21px var(--ev-font-name); }
 .nimble-cmp-card .nimble-cmp-list { padding-left: 20px; line-height: 21px; }
-.nimble-cmp-card .nimble-dice { padding: 0 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ev-line-strong); background: var(--ev-surface); color: inherit; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nimble-cmp-card .nimble-dice.is-clickable { border-bottom: 0; color: inherit; }
-.nimble-cmp-card .nimble-dice.is-clickable:hover, .nimble-cmp-card .nimble-dice.is-clickable:focus-visible { background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.nimble-cmp-card .ev-dice { padding: 0 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ev-line-strong); background: var(--ev-surface); color: inherit; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nimble-cmp-card .ev-dice.is-clickable { border-bottom: 0; color: inherit; }
+.nimble-cmp-card .ev-dice.is-clickable:hover, .nimble-cmp-card .ev-dice.is-clickable:focus-visible { background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
 .nimble-cmp-card :is(.ev-term, .nimble-condition-ref) { border-bottom: 1.5px dotted var(--ev-text-2); border-radius: 0; }
 .nimble-cmp-card :is(.ev-term, .nimble-condition-ref):hover { border-bottom-color: currentColor; background: none; }
 /* Where it's from, and a playtest draft as a tag (dark, white text). */
 .nimble-cmp-card .nimble-cmp-source { gap: 8px; margin-top: 0; font: 500 12px/16px var(--ev-font-ui); color: var(--ev-text-2); }
-:is(.nimble-cmp-card, .nimble-omnisearch) .nimble-cmp-draft { display: inline-flex; align-items: center; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); font: 700 10.5px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.05em; text-transform: uppercase; }
-.nimble-cmp-card .nimble-cmp-source .nimble-cmp-draft { margin-left: 0; }
+:is(.nimble-cmp-card, .ev-omnisearch) .ev-cmp-draft { display: inline-flex; align-items: center; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); font: 700 10.5px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.05em; text-transform: uppercase; }
+.nimble-cmp-card .nimble-cmp-source .ev-cmp-draft { margin-left: 0; }
 /* A class page: khaki ribbons over its sections, a charcoal box for each level, feature names in Vollkorn. */
 .nimble-cmp-card .nimble-cmp-section-title { margin: 6px 0 0; padding: 5px 10px 4px; border: 0; border-radius: 2px; background: var(--ev-band); color: var(--ev-band-text); font: italic 900 15px/19px var(--ev-font-name); letter-spacing: 0; text-transform: none; }
 .nimble-cmp-card .nimble-cmp-level { grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ev-line); }
@@ -193,8 +193,8 @@ button.nimble-cmp-back:hover { background: var(--background-modifier-active-hove
 /* A homebrew block frames the card itself (the note's card, homebrew-block.ts): the card inside drops its own frame. */
 .nimble-homebrew.ev-sys-nimble > .nimble-cmp-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 /* In a hover preview the card is the page: a little tighter. */
-.nimble-hover-preview .nimble-cmp-card.ev-sys-nimble { padding: 14px 16px 12px; }
-.nimble-hover-preview .nimble-cmp-card .nimble-cmp-name { font-size: 24px; }
+.ev-hover-preview .nimble-cmp-card.ev-sys-nimble { padding: 14px 16px 12px; }
+.ev-hover-preview .nimble-cmp-card .nimble-cmp-name { font-size: 24px; }
 /* The card's dialog: on the game's paper, the card framed on it. */
 .modal.nimble-cmp-modal.ev-sys-nimble { background: var(--ev-bg); }
 body:not(.is-phone) .modal.nimble-cmp-modal.ev-sys-nimble .modal-content { padding: 1.25rem; }
@@ -204,11 +204,11 @@ body:not(.is-phone) .modal.nimble-cmp-modal.ev-sys-nimble .nimble-cmp-head { pad
 .modal.nimble-cmp-modal.ev-sys-nimble button.nimble-cmp-back:hover { background: var(--ev-surface-2); }
 
 /* Omnisearch: compendium rows and the picker's filter chips */
-.nimble-omnisearch .nimble-spot-meta.is-text { font-size: 0.74rem; color: var(--text-faint); -webkit-line-clamp: 2; }
-.nimble-omnisearch .suggestion-item.is-taken { opacity: 0.6; }
-.nimble-omnisearch .nimble-omnisearch-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--background-modifier-border); }
-.nimble-omnisearch .nimble-omnisearch-title { width: 100%; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.1rem; }
-.nimble-omnisearch .nimble-omnisearch-chip { height: 1.75rem; padding: 0 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; box-shadow: none; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); color: var(--text-muted); }
-.nimble-omnisearch .nimble-omnisearch-chip:hover { color: var(--text-normal); border-color: var(--interactive-accent); }
-.nimble-omnisearch .nimble-omnisearch-chip.is-active { background: var(--interactive-accent); border-color: var(--interactive-accent); color: var(--text-on-accent); }
+.ev-omnisearch .ev-spot-meta.is-text { font-size: 0.74rem; color: var(--text-faint); -webkit-line-clamp: 2; }
+.ev-omnisearch .suggestion-item.is-taken { opacity: 0.6; }
+.ev-omnisearch .nimble-omnisearch-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--background-modifier-border); }
+.ev-omnisearch .nimble-omnisearch-title { width: 100%; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.1rem; }
+.ev-omnisearch .nimble-omnisearch-chip { height: 1.75rem; padding: 0 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; box-shadow: none; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); color: var(--text-muted); }
+.ev-omnisearch .nimble-omnisearch-chip:hover { color: var(--text-normal); border-color: var(--interactive-accent); }
+.ev-omnisearch .nimble-omnisearch-chip.is-active { background: var(--interactive-accent); border-color: var(--interactive-accent); color: var(--text-on-accent); }
 

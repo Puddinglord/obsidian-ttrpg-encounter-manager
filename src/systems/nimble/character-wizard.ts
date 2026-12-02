@@ -555,7 +555,7 @@ class CharacterWizard extends Modal {
 		const place = panel.createDiv({ cls: 'lu-field' });
 		const label = dialogLabel(place, 'Stats', this.picked ? `Swap ${this.picked} with…` : 'Tap two to swap', 'lu-place-hint');
 		label.el.addClass('lu-place-label');
-		const sheet = place.createDiv({ cls: 'nimble-sheet ns-sheet lu-sheet' });
+		const sheet = place.createDiv({ cls: 'ev-sheet ns-sheet lu-sheet' });
 		const row = sheet.createDiv({ cls: 'ns-stats lu-place-row' });
 		for (const stat of STATS) {
 			const save = cls?.saves?.adv?.toUpperCase() === stat ? 'adv' : cls?.saves?.dis?.toUpperCase() === stat ? 'dis' : null;

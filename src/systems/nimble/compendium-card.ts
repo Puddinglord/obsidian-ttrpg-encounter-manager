@@ -89,7 +89,7 @@ export function renderSource(parent: HTMLElement, e: { source?: string; page?: n
 	if (!e.source && !e.page && !e.draft) return;
 	const row = parent.createDiv({ cls: 'nimble-cmp-source' });
 	if (e.source || e.page) row.createSpan({ text: [e.source, e.page ? `p. ${e.page}` : ''].filter(Boolean).join(' · ') });
-	if (e.draft) row.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft', attr: { title: 'From a playtest draft: may change before release' } });
+	if (e.draft) row.createSpan({ cls: 'ev-cmp-draft', text: 'Draft', attr: { title: 'From a playtest draft: may change before release' } });
 }
 
 /** Paragraphs of rules text ("\n\n" between paragraphs, "\n" kept as line breaks, "•" bullets as a list). */
@@ -363,7 +363,7 @@ export function renderClassPage(parent: HTMLElement, c: ClassEntry, o: CardOptio
 			const d = page.createEl('details', { cls: 'nimble-cmp-details nimble-cmp-subclass' });
 			const sum = summaryRow(d, s.name);
 			if (s.story) sum.createSpan({ cls: 'nimble-cmp-tag', text: 'Story' });
-			if (s.draft && !c.draft) sum.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft' });
+			if (s.draft && !c.draft) sum.createSpan({ cls: 'ev-cmp-draft', text: 'Draft' });
 			const body = d.createDiv({ cls: 'nimble-cmp-details-body' });
 			if (s.flavor) body.createDiv({ cls: 'nimble-cmp-subclass-flavor', text: s.flavor });
 			renderSubclassBody(body, s, o, false);

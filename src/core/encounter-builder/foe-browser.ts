@@ -29,7 +29,7 @@ class FoeBrowser<E extends CompendiumEntry, S extends string, D> extends Compone
 			primary: () => ({ label: 'Add', run: (e, _ev, n) => host.add({ name: o.name(e) }, n) }),
 			decorate: (e, row, count) => {
 				this.rows.set(row, { name: o.name(e), count });
-				const line = row.querySelector<HTMLElement>('.nimble-cmpx-row-pills');
+				const line = row.querySelector<HTMLElement>('.ev-cmpx-row-pills');
 				line?.prepend(line.createSpan({ cls: 'ev-rate xb-makes' }));
 				line?.addClass('is-rated');
 				row.createDiv({ cls: 'xb-row-in', attr: { 'data-foe': o.name(e) } });
@@ -58,7 +58,7 @@ class FoeBrowser<E extends CompendiumEntry, S extends string, D> extends Compone
 	private mark(root: HTMLElement): void {
 		const host = this.host;
 		const now = host.difficulty();
-		const rows = root.matches('.nimble-cmpx-row') ? [root] : [...root.querySelectorAll<HTMLElement>('.nimble-cmpx-row')];
+		const rows = root.matches('.ev-cmpx-row') ? [root] : [...root.querySelectorAll<HTMLElement>('.ev-cmpx-row')];
 		for (const row of rows) {
 			const r = this.rows.get(row);
 			const el = row.querySelector<HTMLElement>('.xb-makes');
@@ -69,7 +69,7 @@ class FoeBrowser<E extends CompendiumEntry, S extends string, D> extends Compone
 		root.querySelectorAll<HTMLElement>('.xb-row-in').forEach((el) => {
 			const name = el.dataset.foe ?? '';
 			const n = this.host.countOf(name);
-			const row = el.closest('.nimble-cmpx-row');
+			const row = el.closest('.ev-cmpx-row');
 			row?.toggleClass('is-peeked', this.host.peeked()?.toLowerCase() === name.toLowerCase());
 			if (el.dataset.n === String(n)) return;
 			el.dataset.n = String(n);

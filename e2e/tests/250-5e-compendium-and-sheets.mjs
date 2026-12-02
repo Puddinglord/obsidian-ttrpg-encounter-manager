@@ -20,53 +20,53 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 		// Open compendium in a 5e campaign is the 5e one: the shared browser, with tabs, typed filters and chips.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:open-bestiary'); });
 		await o.page.locator(V).waitFor({ timeout: 5000 });
-		const input = o.page.locator(`${V} .nimble-cmpx-input`);
-		const selected = () => o.page.locator(`${V} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name`).innerText().catch(() => '');
-		const tab = (name) => o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: name }).click();
+		const input = o.page.locator(`${V} .ev-cmpx-input`);
+		const selected = () => o.page.locator(`${V} .ev-cmpx-row.is-selected .ev-cmpx-row-name`).innerText().catch(() => '');
+		const tab = (name) => o.page.locator(`${V} .ev-cmpx-seg`, { hasText: name }).click();
 		await tab('Spells');
 		await input.fill('fireball');
 		await o.waitFor(async () => (await selected()) === 'Fireball', { what: 'Fireball selected' });
-		const card = o.page.locator(`${V} .nimble-cmpx-detail .dnd5e-card`);
+		const card = o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card`);
 		assert.match(await card.innerText(), /Level 3 Evocation[\s\S]*Casting Time\s*Action[\s\S]*Range\s*150 feet/);
-		await card.locator('.nimble-dice.is-clickable').first().click();
+		await card.locator('.ev-dice.is-clickable').first().click();
 		await o.waitFor(async () => /8d6/.test(await o.eval((app, plugin) => plugin.settings.rollLog[0]?.expression ?? '')), { what: 'fireball damage rolled' });
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-compendium.png') });
 
 		// Typed filters become chips: level 3 evocation wizard spells.
 		await input.fill('');
 		await input.pressSequentially('school:evocation level:3 class:wizard ', { delay: 20 });
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-chip`).count()) === 3, { what: 'three filter chips' });
-		const rows = o.page.locator(`${V} .nimble-cmpx-row.is-card .nimble-cmpx-row-name`);
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-chip`).count()) === 3, { what: 'three filter chips' });
+		const rows = o.page.locator(`${V} .ev-cmpx-row.is-card .ev-cmpx-row-name`);
 		await o.waitFor(async () => (await rows.allInnerTexts()).includes('Fireball'), { what: 'Fireball in the filtered list' });
 		assert.ok(!(await rows.allInnerTexts()).includes('Magic Missile'));
 		// Monsters sort by CR, with headings; a filter suggestion completes as you type.
 		await tab('Monsters');
-		await o.waitFor(async () => /^CR /.test(await o.page.locator(`${V} .nimble-cmpx-group`).first().innerText().catch(() => '')), { what: 'CR headings' });
+		await o.waitFor(async () => /^CR /.test(await o.page.locator(`${V} .ev-cmpx-group`).first().innerText().catch(() => '')), { what: 'CR headings' });
 		await input.pressSequentially('type:und', { delay: 20 });
-		await o.waitFor(async () => /type:\s*Undead/.test(await o.page.locator(`${V} .nimble-cmpx-row.is-suggestion`).first().innerText().catch(() => '')), { what: 'type:Undead suggested' });
+		await o.waitFor(async () => /type:\s*Undead/.test(await o.page.locator(`${V} .ev-cmpx-row.is-suggestion`).first().innerText().catch(() => '')), { what: 'type:Undead suggested' });
 		await o.page.keyboard.press('Tab');
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-chip`, { hasText: /Undead/ }).count()) === 1, { what: 'Undead chip' });
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-chip`, { hasText: /Undead/ }).count()) === 1, { what: 'Undead chip' });
 		await o.waitFor(async () => (await rows.allInnerTexts()).includes('Zombie'), { what: 'Zombie listed' });
 
 		// The 2014 rules print it the 2014 way.
 		await o.page.locator(`${V} .dnd5e-cmp-editions button`, { hasText: '2014' }).click();
 		await tab('Spells');
-		await o.page.locator(`${V} .nimble-cmpx-input`).fill('fireball');
-		await o.waitFor(async () => /3rd-level evocation/.test(await o.page.locator(`${V} .nimble-cmpx-detail .dnd5e-card-line`).innerText().catch(() => '')), { what: '2014 Fireball' });
+		await o.page.locator(`${V} .ev-cmpx-input`).fill('fireball');
+		await o.waitFor(async () => /3rd-level evocation/.test(await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card-line`).innerText().catch(() => '')), { what: '2014 Fireball' });
 		// A class page: hit die and the level table with spell slots.
 		await tab('Classes');
-		await o.page.locator(`${V} .nimble-cmpx-input`).fill('wizard');
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-detail .dnd5e-level-table tr`).count()) === 21, { what: 'wizard level table' });
-		assert.match(await o.page.locator(`${V} .nimble-cmpx-detail .dnd5e-card`).innerText(), /Hit Die\s*d6/);
+		await o.page.locator(`${V} .ev-cmpx-input`).fill('wizard');
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-level-table tr`).count()) === 21, { what: 'wizard level table' });
+		assert.match(await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card`).innerText(), /Hit Die\s*d6/);
 
 		// References: a spell, an item, and a bare name that's a condition.
 		await o.openFile(`${C}/Spells.md`, 'preview');
 		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.dnd5e-hit`).count()) === 3, { what: 'three compendium refs' });
 		assert.deepEqual(await o.page.locator(`${R} .dnd5e-ref.dnd5e-hit`).evaluateAll(els => els.map(e => [...e.classList].find(c => c.startsWith('kind-')))), ['kind-spell', 'kind-item', 'kind-condition']);
-		await o.page.locator(`${R} .dnd5e-ref.kind-spell .nimble-inline-name`).hover();
-		await o.waitFor(async () => (await o.page.locator('.nimble-hover-preview .dnd5e-card.kind-spell').count()) === 1, { what: 'spell hover card' });
+		await o.page.locator(`${R} .dnd5e-ref.kind-spell .ev-inline-name`).hover();
+		await o.waitFor(async () => (await o.page.locator('.ev-hover-preview .dnd5e-card.kind-spell').count()) === 1, { what: 'spell hover card' });
 		await o.page.keyboard.press('Escape');
-		await o.page.locator(`${R} .dnd5e-ref.kind-item .nimble-inline-name`).click();
+		await o.page.locator(`${R} .dnd5e-ref.kind-item .ev-inline-name`).click();
 		await o.page.locator('.modal.dnd5e-card-modal .dnd5e-card.kind-item').waitFor({ timeout: 3000 });
 		await o.page.keyboard.press('Escape');
 
@@ -79,22 +79,22 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 			editor.focus();
 		}, C);
 		await o.page.keyboard.type('`5e:spell:magic miss', { delay: 30 });
-		await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .nimble-suggestion-name')?.textContent === 'Magic Missile'), { timeout: 5000, what: 'Magic Missile suggested' });
+		await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .ev-suggestion-name')?.textContent === 'Magic Missile'), { timeout: 5000, what: 'Magic Missile suggested' });
 		await o.page.keyboard.press('Enter');
 		await o.page.waitForTimeout(200);
 		assert.equal(await o.eval((app) => app.workspace.activeEditor.editor.getLine(0)), 'Cast `5e:spell:Magic Missile`');
 
 		// Omnisearch finds spells in a 5e campaign.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:spotlight'); });
-		const SP = '.modal-container .prompt.nimble-omnisearch';
+		const SP = '.modal-container .prompt.ev-omnisearch';
 		await o.page.locator(`${SP} .prompt-input`).fill('magic missile');
 		await o.waitFor(async () => /Magic Missile[\s\S]*Spell/i.test(await o.page.locator(`${SP} .suggestion-item`).first().innerText().catch(() => '')), { what: 'spell in Omnisearch' });
 		// Typed filters work in a 5e campaign's Omnisearch too: a chip in 5e's words, 5e entries that match.
 		await o.page.locator(`${SP} .prompt-input`).fill('school:evocation ');
 		await o.waitFor(async () => (await cmpChips(o, SP)).length === 1, { timeout: 3000, what: 'the School chip in 5e Omnisearch' });
 		assert.deepEqual(await cmpChips(o, SP), [['School', 'evocation']]);
-		await o.waitFor(async () => (await o.page.locator(`${SP} .spot-entry .nimble-spot-name`).allInnerTexts()).includes('Fireball'), { timeout: 3000, what: 'Fireball for school:evocation' });
-		const evocation = await o.page.locator(`${SP} .spot-entry .nimble-spot-name`).allInnerTexts();
+		await o.waitFor(async () => (await o.page.locator(`${SP} .spot-entry .ev-spot-name`).allInnerTexts()).includes('Fireball'), { timeout: 3000, what: 'Fireball for school:evocation' });
+		const evocation = await o.page.locator(`${SP} .spot-entry .ev-spot-name`).allInnerTexts();
 		assert.ok(!evocation.includes('Mage Hand'), `only evocation spells: ${evocation.slice(0, 8)}`);
 		assert.equal(await o.page.locator(`${SP} .suggestion-item.spot-lookup`).count(), 1, 'the lookup row');
 		await o.page.keyboard.press('Escape');
@@ -123,7 +123,7 @@ test('5e character sheets: New character makes a 2024 wizard; the sheet rolls, t
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.system().id)) === 'dnd5e', { what: '5e campaign active' });
 
 		// New character is 5e's wizard in a 5e campaign: who, abilities, skills, subclass and spells.
-		const B = '.modal.nimble-entity-builder';
+		const B = '.modal.ev-entity-builder';
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:new-character'); });
 		await o.page.locator(B).waitFor({ timeout: 3000 });
 		assert.equal(await o.page.locator(`${B} .eb-kind.is-active`).innerText(), 'Character');
@@ -209,9 +209,9 @@ test('5e character sheets: New character makes a 2024 wizard; the sheet rolls, t
 
 		// HP: 5 damage on the keypad, then − twice and + once add up to one change of 1 damage.
 		await o.page.locator(`${S} .ns-meter-calc`).click();
-		await o.page.locator('.nimble-hp-pad').waitFor();
+		await o.page.locator('.ev-hp-pad').waitFor();
 		await o.page.keyboard.type('5');
-		assert.match(await o.page.locator('.nimble-hp-pad .hp-pad-preview').innerText(), /→ 15\/20/);
+		assert.match(await o.page.locator('.ev-hp-pad .hp-pad-preview').innerText(), /→ 15\/20/);
 		await o.page.keyboard.press('Enter');
 		await o.waitFor(async () => (await fm()).hp === 15, { what: 'HP 15' });
 		await o.waitFor(async () => (await o.page.locator(`${S} .dnd5e-sheet-hp-cur`).innerText()) === '15', { what: 'bar shows 15' });
@@ -232,9 +232,9 @@ test('5e character sheets: New character makes a 2024 wizard; the sheet rolls, t
 		// Add item and Add spell open the compendium, filtered to what they add.
 		const pickIn = async (query, name) => {
 			const M = '.modal.dnd5e-cmpx-modal';
-			await o.page.locator(`${M} .nimble-cmpx-input`).waitFor({ timeout: 3000 });
-			await o.page.locator(`${M} .nimble-cmpx-input`).fill(query);
-			await o.waitFor(async () => (await o.page.locator(`${M} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === name, { what: `${name} selected` });
+			await o.page.locator(`${M} .ev-cmpx-input`).waitFor({ timeout: 3000 });
+			await o.page.locator(`${M} .ev-cmpx-input`).fill(query);
+			await o.waitFor(async () => (await o.page.locator(`${M} .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === name, { what: `${name} selected` });
 			await o.page.keyboard.press('Enter');
 			await o.page.locator(M).waitFor({ state: 'detached' });
 		};

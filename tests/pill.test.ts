@@ -28,17 +28,17 @@ describe('pill(): one markup for every pill', () => {
 describe('refPill(): inline references look the same in every game', () => {
 	it('a compendium entry: [icon | name], the name a link', () => {
 		const { el, name } = refPill({ cls: 'dnd5e-ref is-compendium kind-spell', icon: { name: 'wand-2', label: 'Spell' }, name: 'Fireball' });
-		expect([...el.classList]).toEqual(['nimble-inline-ref', 'dnd5e-ref', 'is-compendium', 'kind-spell', 'nimble-inline-found']);
-		expect([...el.children].map(c => c.className)).toEqual(['nimble-inline-kind', 'nimble-inline-name']);
+		expect([...el.classList]).toEqual(['ev-inline-ref', 'dnd5e-ref', 'is-compendium', 'kind-spell', 'ev-inline-found']);
+		expect([...el.children].map(c => c.className)).toEqual(['ev-inline-kind', 'ev-inline-name']);
 		expect(name.tagName).toBe('A');
 		expect(name.textContent).toBe('Fireball');
 	});
 	it('a monster: [level | name]; a name that finds nothing: [name | ?]', () => {
 		const { el } = refPill({ badge: { text: '1/4', title: 'CR 1/4' }, name: 'Goblin Warrior' });
-		expect([...el.children].map(c => c.className)).toEqual(['nimble-inline-level', 'nimble-inline-name']);
+		expect([...el.children].map(c => c.className)).toEqual(['ev-inline-level', 'ev-inline-name']);
 		const missing = refPill({ name: 'Nobody', unknown: { title: 'Not found', label: 'Unknown monster' } }).el;
-		expect(missing.classList.contains('nimble-inline-unresolved')).toBe(true);
-		expect(missing.classList.contains('nimble-inline-found')).toBe(false);
-		expect(missing.querySelector('.nimble-inline-unknown')?.getAttribute('aria-label')).toBe('Unknown monster');
+		expect(missing.classList.contains('ev-inline-unresolved')).toBe(true);
+		expect(missing.classList.contains('ev-inline-found')).toBe(false);
+		expect(missing.querySelector('.ev-inline-unknown')?.getAttribute('aria-label')).toBe('Unknown monster');
 	});
 });

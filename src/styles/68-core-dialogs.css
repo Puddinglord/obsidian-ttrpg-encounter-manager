@@ -56,47 +56,47 @@
 
 /* The roll dialog (nimble/roll-dialog.ts): the dice on a screen, Advantage and Modifier over their controls, the
    dice to spend as tiles. Advantage isn't coloured: its value says it, with the sheet's ▲ / ▼. */
-.nimble-roll-dialog .rd-mode { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
-.nimble-roll-dialog .rd-mode > .seg-thumb, .nimble-roll-dialog .rd-seg > .seg-thumb { border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, transparent); }
-.nimble-roll-dialog button.rd-mode-btn { justify-content: center; gap: 5px; min-width: 0; height: 36px; padding: 0 6px; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 14px/normal var(--ev-font-ui, var(--font-interface)); }
-.nimble-roll-dialog button.rd-mode-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog button.rd-mode-btn.is-on { color: var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog .rd-mode-mark { display: inline-flex; width: 11px; height: 11px; color: currentColor; }
-.nimble-roll-dialog .rd-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); }
-.nimble-roll-dialog .rd-expr { font: 700 26px/30px var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
-.nimble-roll-dialog .rd-cost { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--text-normal)); color: var(--ev-on-bar, var(--background-primary)); font: 700 12px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.02em; }
-.nimble-roll-dialog .rd-edge, .nimble-roll-dialog .rd-mod { display: grid; gap: 8px; }
-.nimble-roll-dialog .rd-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
-.nimble-roll-dialog button.rd-seg-btn { justify-content: center; min-width: 0; height: 34px; padding: 0; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 15px/normal var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
-.nimble-roll-dialog button.rd-seg-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog button.rd-seg-btn.is-on { color: var(--ev-text, var(--text-normal)); font-weight: 800; }
-.nimble-roll-dialog button.rd-seg-btn:focus-visible { box-shadow: 0 0 0 2px var(--ev-line-strong, var(--background-modifier-border-focus)); }
-.nimble-roll-dialog .rd-reason { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
-.nimble-roll-dialog .rd-step { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
-.nimble-roll-dialog button.rd-step-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog button.rd-step-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-text, #000) 8%, var(--ev-surface-2, var(--background-secondary))); }
-.nimble-roll-dialog button.rd-step-btn:disabled { opacity: 0.35; cursor: default; }
-.nimble-roll-dialog .rd-step-btn svg { width: 16px; height: 16px; display: block; }
-.nimble-roll-dialog .rd-step-value { min-width: 3.2rem; text-align: center; font: 700 20px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.ev-roll-dialog .rd-mode { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.ev-roll-dialog .rd-mode > .seg-thumb, .ev-roll-dialog .rd-seg > .seg-thumb { border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, transparent); }
+.ev-roll-dialog button.rd-mode-btn { justify-content: center; gap: 5px; min-width: 0; height: 36px; padding: 0 6px; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 14px/normal var(--ev-font-ui, var(--font-interface)); }
+.ev-roll-dialog button.rd-mode-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog button.rd-mode-btn.is-on { color: var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog .rd-mode-mark { display: inline-flex; width: 11px; height: 11px; color: currentColor; }
+.ev-roll-dialog .rd-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); }
+.ev-roll-dialog .rd-expr { font: 700 26px/30px var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.ev-roll-dialog .rd-cost { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--text-normal)); color: var(--ev-on-bar, var(--background-primary)); font: 700 12px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.02em; }
+.ev-roll-dialog .rd-edge, .ev-roll-dialog .rd-mod { display: grid; gap: 8px; }
+.ev-roll-dialog .rd-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.ev-roll-dialog button.rd-seg-btn { justify-content: center; min-width: 0; height: 34px; padding: 0; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 15px/normal var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.ev-roll-dialog button.rd-seg-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog button.rd-seg-btn.is-on { color: var(--ev-text, var(--text-normal)); font-weight: 800; }
+.ev-roll-dialog button.rd-seg-btn:focus-visible { box-shadow: 0 0 0 2px var(--ev-line-strong, var(--background-modifier-border-focus)); }
+.ev-roll-dialog .rd-reason { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-roll-dialog .rd-step { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.ev-roll-dialog button.rd-step-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog button.rd-step-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-text, #000) 8%, var(--ev-surface-2, var(--background-secondary))); }
+.ev-roll-dialog button.rd-step-btn:disabled { opacity: 0.35; cursor: default; }
+.ev-roll-dialog .rd-step-btn svg { width: 16px; height: 16px; display: block; }
+.ev-roll-dialog .rd-step-value { min-width: 3.2rem; text-align: center; font: 700 20px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
 /* A pool of dice to put in: a tile; in the roll, a full outline and a filled tick. */
-.nimble-roll-dialog .rd-spend { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); cursor: pointer; }
-.nimble-roll-dialog .rd-spend:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
-.nimble-roll-dialog .rd-spend:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog .rd-spend.is-on { background: var(--ev-surface-2, var(--background-secondary)); box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
-.nimble-roll-dialog .rd-spend-check { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--ev-r-sm, 3px); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong, var(--background-modifier-border)); color: transparent; }
-.nimble-roll-dialog .rd-spend.is-on .rd-spend-check { background: var(--ev-bar, var(--text-normal)); box-shadow: none; color: var(--ev-on-bar, var(--background-primary)); }
-.nimble-roll-dialog .rd-spend-check svg { width: 13px; height: 13px; display: block; }
-.nimble-roll-dialog .rd-spend-label { flex: 1 1 auto; display: grid; gap: 1px; min-width: 0; }
-.nimble-roll-dialog .rd-spend-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.nimble-roll-dialog .rd-spend-title { font: italic 800 16px/20px var(--ev-font-name, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nimble-roll-dialog .rd-spend-dmg { flex: none; display: inline-flex; color: var(--ev-ochre, var(--text-muted)); }
-.nimble-roll-dialog .rd-spend-dmg svg { width: 15px; height: 15px; display: block; }
-.nimble-roll-dialog .rd-spend-have { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
-.nimble-roll-dialog .rd-spend .rd-step { flex: none; }
+.ev-roll-dialog .rd-spend { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); cursor: pointer; }
+.ev-roll-dialog .rd-spend:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-roll-dialog .rd-spend:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog .rd-spend.is-on { background: var(--ev-surface-2, var(--background-secondary)); box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
+.ev-roll-dialog .rd-spend-check { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--ev-r-sm, 3px); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong, var(--background-modifier-border)); color: transparent; }
+.ev-roll-dialog .rd-spend.is-on .rd-spend-check { background: var(--ev-bar, var(--text-normal)); box-shadow: none; color: var(--ev-on-bar, var(--background-primary)); }
+.ev-roll-dialog .rd-spend-check svg { width: 13px; height: 13px; display: block; }
+.ev-roll-dialog .rd-spend-label { flex: 1 1 auto; display: grid; gap: 1px; min-width: 0; }
+.ev-roll-dialog .rd-spend-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ev-roll-dialog .rd-spend-title { font: italic 800 16px/20px var(--ev-font-name, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-roll-dialog .rd-spend-dmg { flex: none; display: inline-flex; color: var(--ev-ochre, var(--text-muted)); }
+.ev-roll-dialog .rd-spend-dmg svg { width: 15px; height: 15px; display: block; }
+.ev-roll-dialog .rd-spend-have { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.ev-roll-dialog .rd-spend .rd-step { flex: none; }
 @media (pointer: coarse) {
-	.nimble-roll-dialog button.rd-step-btn { width: 44px; height: 44px; }
-	.nimble-roll-dialog button.rd-seg-btn, .nimble-roll-dialog button.rd-mode-btn { height: 40px; }
+	.ev-roll-dialog button.rd-step-btn { width: 44px; height: 44px; }
+	.ev-roll-dialog button.rd-seg-btn, .ev-roll-dialog button.rd-mode-btn { height: 40px; }
 }
-body.is-tablet :is(.nimble-roll-dialog button.rd-seg-btn, .nimble-roll-dialog button.rd-mode-btn, .nimble-roll-dialog button.rd-step-btn, .ev-dialog .ev-keys > button, .ev-dialog .ev-seg > button), body.is-tablet .nimble-sheet button.ns-action-dot { padding: 0; }
+body.is-tablet :is(.ev-roll-dialog button.rd-seg-btn, .ev-roll-dialog button.rd-mode-btn, .ev-roll-dialog button.rd-step-btn, .ev-dialog .ev-keys > button, .ev-dialog .ev-seg > button), body.is-tablet .ev-sheet button.ns-action-dot { padding: 0; }
 body.is-tablet .ev-dialog button.ev-dialog-btn { padding-left: 14px; padding-right: 14px; }
 

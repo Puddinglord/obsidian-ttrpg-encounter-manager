@@ -33,10 +33,10 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 		await p.waitForTimeout(400);
 		const before = (await creatures(o)).find(c => c.label.startsWith('Goblin Taskmaster'));
 		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.hp-display'));
-		assert.equal(await p.locator('.nimble-hp-pad').count(), 1, 'HP calculator opens on tap');
+		assert.equal(await p.locator('.ev-hp-pad').count(), 1, 'HP calculator opens on tap');
 		for (const k of ['1', '5']) await tap(p.locator('.hp-pad-keys button', { hasText: exact(k) }));
 		assert.match(await p.locator('.hp-pad-preview').innerText(), /15 − 10 \(Medium armor\) = 5/);
-		assert.equal(await p.locator('.nimble-hp-pad.is-sheet').count(), 1, 'a bottom sheet on phones');
+		assert.equal(await p.locator('.ev-hp-pad.is-sheet').count(), 1, 'a bottom sheet on phones');
 		await tap(p.locator('.hp-pad-apply'));
 		const after = (await creatures(o)).find(c => c.label.startsWith('Goblin Taskmaster'));
 		assert.equal(after.hp, before.hp - 5);
@@ -44,26 +44,26 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 		// The condition picker is a bottom sheet: tap the row to put it on the card, then its condition button.
 		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.creature-label'));
 		await tap(p.locator(`${T} .ev-card.creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.add-condition-btn'));
-		assert.equal(await p.locator('.nimble-popover.is-sheet').count(), 1, 'popover is a sheet on phones');
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover').forEach(n => n.remove()));
+		assert.equal(await p.locator('.ev-popover.is-sheet').count(), 1, 'popover is a sheet on phones');
+		await p.evaluate(() => document.querySelectorAll('.ev-popover').forEach(n => n.remove()));
 
 		// Narrow compendium: list → monster → back; filters behind a toggle.
 		await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
 		await p.waitForTimeout(500);
-		const layout = p.locator('.nimble-compendium .nimble-cmpx-layout');
+		const layout = p.locator('.ev-compendium .ev-cmpx-layout');
 		assert.match(await layout.getAttribute('class'), /is-narrow/);
-		assert.equal(await p.locator('.nimble-compendium .nimble-cmpx-panel').isVisible(), false, 'filters start collapsed');
-		assert.notEqual(await p.evaluate(() => document.activeElement?.className ?? ''), 'nimble-cmpx-input', 'no keyboard popping up on open');
-		const third = p.locator('.nimble-compendium .nimble-cmpx-row[data-id]').nth(2);
-		const thirdName = await third.locator('.nimble-cmpx-row-name > span:first-child').textContent();
+		assert.equal(await p.locator('.ev-compendium .ev-cmpx-panel').isVisible(), false, 'filters start collapsed');
+		assert.notEqual(await p.evaluate(() => document.activeElement?.className ?? ''), 'ev-cmpx-input', 'no keyboard popping up on open');
+		const third = p.locator('.ev-compendium .ev-cmpx-row[data-id]').nth(2);
+		const thirdName = await third.locator('.ev-cmpx-row-name > span:first-child').textContent();
 		await tap(third);
 		assert.match(await layout.getAttribute('class'), /show-detail/);
-		assert.equal(await p.locator('.nimble-compendium .nimble-cmpx-list').isVisible(), false);
-		assert.equal(await p.locator('.nimble-compendium .nimble-cmpx-detail .monster-name').textContent(), thirdName);
-		await tap(p.locator('.nimble-compendium .nimble-cmpx-detail .bestiary-back'));
+		assert.equal(await p.locator('.ev-compendium .ev-cmpx-list').isVisible(), false);
+		assert.equal(await p.locator('.ev-compendium .ev-cmpx-detail .monster-name').textContent(), thirdName);
+		await tap(p.locator('.ev-compendium .ev-cmpx-detail .bestiary-back'));
 		assert.doesNotMatch(await layout.getAttribute('class'), /show-detail/);
-		await tap(p.locator('.nimble-compendium .nimble-cmpx-filter'));
-		assert.equal(await p.locator('.nimble-compendium .nimble-cmpx-panel').isVisible(), true);
+		await tap(p.locator('.ev-compendium .ev-cmpx-filter'));
+		assert.equal(await p.locator('.ev-compendium .ev-cmpx-panel').isVisible(), true);
 		await o.eval((app) => app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach()));
 
 		// Map: two-finger pinch zooms in; a tap on a pin opens its card.
@@ -77,8 +77,8 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 			await app.workspace.getLeaf(false).openFile(f, { state: { mode: 'preview' } });
 		});
 		await p.waitForTimeout(900);
-		const vp = p.locator(`${R} .nimble-map-viewport`);
-		const scale = () => p.evaluate((r) => Number(/scale\(([\d.]+)\)/.exec(document.querySelector(`${r} .nimble-map-stage`).style.transform)?.[1] ?? 0), R);
+		const vp = p.locator(`${R} .ev-map-viewport`);
+		const scale = () => p.evaluate((r) => Number(/scale\(([\d.]+)\)/.exec(document.querySelector(`${r} .ev-map-stage`).style.transform)?.[1] ?? 0), R);
 		const s0 = await scale();
 		assert.ok(s0 > 0, 'map fitted');
 		const b = await vp.boundingBox();
@@ -88,13 +88,13 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		const s1 = await scale();
 		assert.ok(s1 > s0 * 2, `pinch zooms in (${s0} → ${s1})`);
-		await o.eval((app, plugin) => document.querySelector('.markdown-reading-view .nimble-map-viewport').focus());
+		await o.eval((app, plugin) => document.querySelector('.markdown-reading-view .ev-map-viewport').focus());
 		await p.keyboard.press('0'); // fit again so the pin is on screen
-		await tap(p.locator(`${R} .nimble-map-pin`).first());
-		assert.equal(await p.locator('.nimble-popover.nimble-pin-card').count(), 1, 'tapping a pin opens its card');
+		await tap(p.locator(`${R} .ev-map-pin`).first());
+		assert.equal(await p.locator('.ev-popover.ev-pin-card').count(), 1, 'tapping a pin opens its card');
 		assert.equal(await p.locator('.menu').count(), 0, 'no stray long-press menu');
 	} finally {
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover, .modal-container, .menu').forEach(n => n.remove()));
+		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval((app) => app.emulateMobile(false));
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 		await cdp.send('Emulation.clearDeviceMetricsOverride');
@@ -112,20 +112,20 @@ test('3D dice: an attack roll animates, then the notice shows the result', async
 		document.querySelectorAll('.notice').forEach(n => n.remove());
 		plugin.rollDice('3d6+2', 'Dice test', 'attack');
 	});
-	await o.waitFor(async () => (await o.page.locator('canvas.nimble-dice3d-overlay').count()) === 1, { what: 'the 3D dice overlay' });
-	assert.equal(await o.page.locator('.nimble-roll-notice').count(), 0, 'the notice waits for the dice');
-	await o.waitFor(async () => (await o.page.locator('.nimble-roll-notice').count()) === 1, { what: 'the roll notice after landing', timeout: 8000 });
-	assert.match(await o.page.locator('.nimble-roll-notice').innerText(), /Dice test/);
+	await o.waitFor(async () => (await o.page.locator('canvas.ev-dice3d-overlay').count()) === 1, { what: 'the 3D dice overlay' });
+	assert.equal(await o.page.locator('.ev-roll-notice').count(), 0, 'the notice waits for the dice');
+	await o.waitFor(async () => (await o.page.locator('.ev-roll-notice').count()) === 1, { what: 'the roll notice after landing', timeout: 8000 });
+	assert.match(await o.page.locator('.ev-roll-notice').innerText(), /Dice test/);
 	// Dice are the top layer, above modals, notices and menus.
 	const layers = await o.page.evaluate(() => {
 		const z = (sel) => { const el = document.querySelector(sel); return el ? Number(getComputedStyle(el).zIndex) : null; };
 		const probe = (cls) => { const d = document.createElement('div'); d.className = cls; document.body.appendChild(d); const v = Number(getComputedStyle(d).zIndex); d.remove(); return v; };
-		return { dice: z('canvas.nimble-dice3d-overlay'), modal: probe('modal-container'), notice: probe('notice-container'), menu: probe('menu') };
+		return { dice: z('canvas.ev-dice3d-overlay'), modal: probe('modal-container'), notice: probe('notice-container'), menu: probe('menu') };
 	});
 	assert.ok(layers.dice > layers.modal && layers.dice > layers.notice && layers.dice > layers.menu, `dice above everything ${JSON.stringify(layers)}`);
 	// The overlay fades away afterwards and never blocks clicks.
-	assert.equal(await o.page.evaluate(() => getComputedStyle(document.querySelector('canvas.nimble-dice3d-overlay') ?? document.body).pointerEvents), 'none');
-	await o.waitFor(async () => (await o.page.locator('canvas.nimble-dice3d-overlay').count()) === 0, { what: 'the overlay to go away', timeout: 8000 });
+	assert.equal(await o.page.evaluate(() => getComputedStyle(document.querySelector('canvas.ev-dice3d-overlay') ?? document.body).pointerEvents), 'none');
+	await o.waitFor(async () => (await o.page.locator('canvas.ev-dice3d-overlay').count()) === 0, { what: 'the overlay to go away', timeout: 8000 });
 	await o.eval((app, plugin) => { plugin.settings.dice3d = false; document.querySelectorAll('.notice').forEach(n => n.remove()); });
 });
 
@@ -145,34 +145,34 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	await o.waitFor(() => o.eval((app, plugin) => plugin.campaigns.campaigns.some(c => c.folder === 'Campaigns/Card')), { what: 'the campaign indexed' });
 	await o.eval((app, plugin) => plugin.campaigns.setActive('Campaigns/Card'));
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'preview');
-	const cardEl = o.page.locator(`${R} .nimble-npc-card`);
+	const cardEl = o.page.locator(`${R} .ev-npc-card`);
 	await o.waitFor(async () => (await cardEl.count()) === 1, { what: 'the NPC card' });
-	assert.equal(await cardEl.locator('.nimble-npc-name').innerText(), 'Marta Hale', 'name from the note title');
-	assert.match(await cardEl.locator('.nimble-npc-role').innerText(), /miller's widow/i, 'role from properties');
-	assert.equal(await cardEl.locator('.nimble-npc-field').count(), 4);
-	assert.equal(await cardEl.locator('.nimble-npc-value.is-empty').count(), 1, 'empty voice shows a dash');
-	assert.equal(await cardEl.locator('.nimble-npc-portrait.is-empty').count(), 1, 'no portrait yet: an add slot');
+	assert.equal(await cardEl.locator('.ev-npc-name').innerText(), 'Marta Hale', 'name from the note title');
+	assert.match(await cardEl.locator('.ev-npc-role').innerText(), /miller's widow/i, 'role from properties');
+	assert.equal(await cardEl.locator('.ev-npc-field').count(), 4);
+	assert.equal(await cardEl.locator('.ev-npc-value.is-empty').count(), 1, 'empty voice shows a dash');
+	assert.equal(await cardEl.locator('.ev-npc-portrait.is-empty').count(), 1, 'no portrait yet: an add slot');
 
 	// Secret starts blurred and reveals on click.
-	const secret = cardEl.locator('.nimble-npc-field.is-secret');
-	assert.notEqual(await secret.locator('.nimble-npc-value').evaluate(el => getComputedStyle(el).filter), 'none');
-	await secret.locator('.nimble-npc-value').click();
-	await o.waitFor(async () => (await secret.locator('.nimble-npc-value').evaluate(el => getComputedStyle(el).filter)) === 'none', { what: 'the secret to unblur' });
+	const secret = cardEl.locator('.ev-npc-field.is-secret');
+	assert.notEqual(await secret.locator('.ev-npc-value').evaluate(el => getComputedStyle(el).filter), 'none');
+	await secret.locator('.ev-npc-value').click();
+	await o.waitFor(async () => (await secret.locator('.ev-npc-value').evaluate(el => getComputedStyle(el).filter)) === 'none', { what: 'the secret to unblur' });
 
 	// Choose an image from the vault through the slot's menu.
-	await cardEl.locator('.nimble-npc-portrait').click();
+	await cardEl.locator('.ev-npc-portrait').click();
 	await o.page.locator('.menu .menu-item', { hasText: 'Choose from vault' }).click();
 	await o.page.keyboard.type('marta.png', { delay: 10 });
 	await o.page.keyboard.press('Enter');
 	await o.waitFor(async () => /portrait: "?\[\[.*marta\.png\]\]/.test(await o.eval((app) => app.vault.adapter.read('Campaigns/Card/NPCs/Marta Hale.md'))), { what: 'the portrait property' });
-	const img = o.page.locator(`${R} .nimble-npc-card .nimble-npc-portrait img`);
+	const img = o.page.locator(`${R} .ev-npc-card .ev-npc-portrait img`);
 	await o.waitFor(async () => (await img.count()) === 1 && await img.evaluate(el => el.complete && el.naturalWidth > 0), { what: 'the portrait to render' });
 
 	// Click to enlarge.
-	await o.page.locator(`${R} .nimble-npc-card .nimble-npc-portrait`).click();
-	const modal = o.page.locator('.modal.nimble-portrait-modal');
+	await o.page.locator(`${R} .ev-npc-card .ev-npc-portrait`).click();
+	const modal = o.page.locator('.modal.ev-portrait-modal');
 	await o.waitFor(async () => (await modal.count()) === 1, { what: 'the portrait lightbox' });
-	assert.match(await modal.locator('.nimble-portrait-caption').innerText(), /Marta Hale/);
+	assert.match(await modal.locator('.ev-portrait-caption').innerText(), /Marta Hale/);
 	await o.page.keyboard.press('Escape');
 
 	// Campaign panel shows the portrait as the NPC's avatar.
@@ -189,7 +189,7 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	await o.openFile('Campaigns/Card/Hello.md', 'preview');
 	const npcLink = o.page.locator(`${R} a.internal-link`, { hasText: 'Marta Hale' }).first();
 	await npcLink.waitFor();
-	const popCard = o.page.locator('.popover.hover-popover .nimble-npc-card');
+	const popCard = o.page.locator('.popover.hover-popover .ev-npc-card');
 	await o.waitFor(async () => {
 		if (await popCard.count()) return true;
 		await o.page.mouse.move(5, 5);
@@ -203,9 +203,9 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 		const box = (sel) => card.querySelector(sel).getBoundingClientRect();
 		const c = card.getBoundingClientRect();
 		return {
-			card: Math.round(c.width), portrait: Math.round(box('.nimble-npc-portrait').width),
-			name: Math.round(box('.nimble-npc-name').width), nameLines: Math.round(box('.nimble-npc-name').height / parseFloat(getComputedStyle(card.querySelector('.nimble-npc-name')).lineHeight)),
-			value: Math.round(box('.nimble-npc-value').width), inside: box('.nimble-npc-value').right <= c.right + 1,
+			card: Math.round(c.width), portrait: Math.round(box('.ev-npc-portrait').width),
+			name: Math.round(box('.ev-npc-name').width), nameLines: Math.round(box('.ev-npc-name').height / parseFloat(getComputedStyle(card.querySelector('.ev-npc-name')).lineHeight)),
+			value: Math.round(box('.ev-npc-value').width), inside: box('.ev-npc-value').right <= c.right + 1,
 		};
 	});
 	const inPop = await readable(popCard);
@@ -217,7 +217,7 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	await o.page.mouse.move(5, 5);
 	await o.page.keyboard.press('Escape');
 	// The same card embedded in another note (![[Marta Hale]]) at full width keeps the wide layout.
-	const embedded = o.page.locator(`${R} .markdown-embed .nimble-npc-card`);
+	const embedded = o.page.locator(`${R} .markdown-embed .ev-npc-card`);
 	await o.waitFor(async () => (await embedded.count()) === 1, { what: 'the embedded card' });
 	const wide = await readable(embedded);
 	assert.ok(wide.card > 420 && wide.value > 150, `embedded card is readable: ${JSON.stringify(wide)}`);
@@ -225,7 +225,7 @@ test('NPC card: empty portrait slot, choose an image, secret blur, lightbox, pan
 	// Live Preview renders the card too.
 	await o.openFile('Campaigns/Card/NPCs/Marta Hale.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lastLine(), ch: 0 }); });
-	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-npc-card img`).count()) === 1, { what: 'the card in Live Preview' });
+	await o.waitFor(async () => (await o.page.locator(`${S} .ev-npc-card img`).count()) === 1, { what: 'the card in Live Preview' });
 	// Left behind, a lone campaign is made active again by the next change to any note, redrawing every open one mid-test.
 	await endCampaign(o, 'Card');
 });

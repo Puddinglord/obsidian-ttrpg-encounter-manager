@@ -66,7 +66,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 
 	constructor(private plugin: EmberVaultPlugin, private onClosed?: () => void) {
 		super(plugin.app);
-		this.modalEl.addClass('nimble-omnisearch');
+		this.modalEl.addClass('ev-omnisearch');
 		// The rows are the campaign's game (its monsters, its compendium): Omnisearch wears its look.
 		applyLook(this.modalEl, plugin.system().id);
 		this.source = plugin.system().omnisearch?.(plugin);
@@ -99,9 +99,9 @@ export class OmnisearchModal extends SuggestModal<Item> {
 		const filters = this.source?.filters;
 		if (filters) this.chips(filters);
 		// Dice one tap away, without typing.
-		const row = createDiv({ cls: 'nimble-omnisearch-dice' });
+		const row = createDiv({ cls: 'ev-omnisearch-dice' });
 		for (const d of QUICK_DICE) {
-			const b = row.createEl('button', { cls: 'nimble-omnisearch-die', text: d.replace(/^1d/, 'd'), attr: { 'aria-label': `Roll ${d}`, tabindex: '-1' } });
+			const b = row.createEl('button', { cls: 'ev-omnisearch-die', text: d.replace(/^1d/, 'd'), attr: { 'aria-label': `Roll ${d}`, tabindex: '-1' } });
 			b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the cursor in the search box
 			b.addEventListener('click', () => this.roll(d, true));
 		}
@@ -112,10 +112,10 @@ export class OmnisearchModal extends SuggestModal<Item> {
 	/** The system's typed filters, as chips exactly as in the compendium. */
 	private chips(filters: OmnisearchFilters): void {
 		// The chips sit in the box, before the text.
-		const chipsEl = createDiv({ cls: 'nimble-cmpx-chips nimble-spot-chips' });
+		const chipsEl = createDiv({ cls: 'ev-cmpx-chips ev-spot-chips' });
 		this.inputEl.before(chipsEl);
 		chipsEl.appendChild(this.inputEl);
-		this.inputEl.addClass('nimble-cmpx-input');
+		this.inputEl.addClass('ev-cmpx-input');
 		this.field = new FilterField({
 			input: this.inputEl,
 			chipsEl,
@@ -273,12 +273,12 @@ export class OmnisearchModal extends SuggestModal<Item> {
 	// Rows
 
 	renderSuggestion(i: Item, el: HTMLElement): void {
-		el.addClass('nimble-spot-row', `spot-${i.kind === 'row' ? i.row.look.kind : i.kind}`);
-		const icon = el.createSpan({ cls: 'nimble-spot-icon' });
-		const text = el.createDiv({ cls: 'nimble-spot-text' });
-		const name = text.createDiv({ cls: 'nimble-spot-name' });
-		const meta = (t: string) => { if (t) text.createDiv({ cls: 'nimble-spot-meta', text: t }); };
-		const tag = (t: string) => el.createSpan({ cls: 'nimble-spot-tag', text: t });
+		el.addClass('ev-spot-row', `spot-${i.kind === 'row' ? i.row.look.kind : i.kind}`);
+		const icon = el.createSpan({ cls: 'ev-spot-icon' });
+		const text = el.createDiv({ cls: 'ev-spot-text' });
+		const name = text.createDiv({ cls: 'ev-spot-name' });
+		const meta = (t: string) => { if (t) text.createDiv({ cls: 'ev-spot-meta', text: t }); };
+		const tag = (t: string) => el.createSpan({ cls: 'ev-spot-tag', text: t });
 		switch (i.kind) {
 			case 'roll':
 				setIcon(icon, evIcon('dice'));
@@ -292,18 +292,18 @@ export class OmnisearchModal extends SuggestModal<Item> {
 				if (l.badge !== undefined) icon.setText(l.badge);
 				else if (l.icon) setIcon(icon, l.icon);
 				name.setText(l.title);
-				if (l.draft) name.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft' });
+				if (l.draft) name.createSpan({ cls: 'ev-cmp-draft', text: 'Draft' });
 				// A rating leads the second line, so the name keeps the row's width.
 				if (l.alone) {
-					const line = text.createDiv({ cls: 'nimble-spot-rated' });
+					const line = text.createDiv({ cls: 'ev-spot-rated' });
 					foeRating(line, l.alone.rating, l.alone.what);
-					line.createSpan({ cls: 'nimble-spot-meta', text: l.meta ?? '' });
+					line.createSpan({ cls: 'ev-spot-meta', text: l.meta ?? '' });
 					if (l.tag) tag(l.tag);
 				} else if (l.rating) {
 					text.addClass('is-rated');
-					const line = text.createDiv({ cls: 'nimble-spot-rated' });
+					const line = text.createDiv({ cls: 'ev-spot-rated' });
 					difficultyTag(line, l.rating);
-					line.createSpan({ cls: 'nimble-spot-meta', text: l.meta ?? '' });
+					line.createSpan({ cls: 'ev-spot-meta', text: l.meta ?? '' });
 				} else {
 					meta(l.meta ?? '');
 					if (l.tag) tag(l.tag);
@@ -312,7 +312,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 			}
 			case 'npc': {
 				const portrait = portraitOf(this.app, i.npc.path);
-				if (portrait) renderAvatar(icon, portrait, 'nimble-spot-avatar');
+				if (portrait) renderAvatar(icon, portrait, 'ev-spot-avatar');
 				else setIcon(icon, evIcon('user'));
 				name.setText(i.npc.name);
 				meta([i.npc.role, i.npc.aliases.length ? `aka ${i.npc.aliases.join(', ')}` : ''].filter(Boolean).join(' · '));
@@ -328,7 +328,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 			case 'condition':
 				setIcon(icon, evIcon('condition'));
 				name.setText(i.condition.name);
-				text.createDiv({ cls: 'nimble-spot-meta is-long', text: i.condition.description });
+				text.createDiv({ cls: 'ev-spot-meta is-long', text: i.condition.description });
 				tag('Condition');
 				break;
 			case 'command':
@@ -340,7 +340,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 				el.addClass('is-filter');
 				setIcon(icon, suggestionIcon(i.s));
 				const m = i.s.label.match(/^([-!]?[a-z]+:)(.*)$/i);
-				if (m) { name.createSpan({ cls: 'nimble-cmpx-token-key', text: m[1] }); name.createSpan({ text: m[2] }); } else name.setText(i.s.label);
+				if (m) { name.createSpan({ cls: 'ev-cmpx-token-key', text: m[1] }); name.createSpan({ text: m[2] }); } else name.setText(i.s.label);
 				meta(i.s.detail);
 				tag(i.s.kind === 'key' ? 'Filter by' : 'Filter');
 				break;
@@ -445,7 +445,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 		const r = this.plugin.rollDice(expression, '');
 		if (!stay || !r) return;
 		// Kept open: show the last result where the eyes already are.
-		let out = this.diceRow?.querySelector<HTMLElement>('.nimble-omnisearch-result');
-		if (!out && this.diceRow) out = this.diceRow.createSpan({ cls: 'nimble-omnisearch-result', attr: { 'aria-live': 'polite' } });
+		let out = this.diceRow?.querySelector<HTMLElement>('.ev-omnisearch-result');
+		if (!out && this.diceRow) out = this.diceRow.createSpan({ cls: 'ev-omnisearch-result', attr: { 'aria-live': 'polite' } });
 		out?.setText(`${r.expression} → ${r.total}${r.detail && r.detail !== String(r.total) ? `  (${r.detail})` : ''}`);
 	}}

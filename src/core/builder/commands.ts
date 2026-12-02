@@ -52,7 +52,7 @@ export async function rewriteBlock(plugin: EmberVaultPlugin, el: HTMLElement, ct
  */
 export function addEditButton(plugin: EmberVaultPlugin, el: HTMLElement, ctx: MarkdownPostProcessorContext, o: { system: string; kind: EntityKind; lang: string; source: string; seed: unknown; unread?: number }): void {
 	if (!kindAvailable(o.system, o.kind) || !ctx.getSectionInfo(el)) return;
-	const btn = el.createEl('button', { cls: 'nimble-block-edit clickable-icon', attr: { 'aria-label': `Edit in the ${o.kind} builder` } });
+	const btn = el.createEl('button', { cls: 'ev-block-edit clickable-icon', attr: { 'aria-label': `Edit in the ${o.kind} builder` } });
 	// On the block's paper, in its game's look and icons.
 	applyLook(btn, o.system);
 	setIcon(btn, evIcon('edit'));

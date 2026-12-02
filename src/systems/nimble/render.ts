@@ -63,7 +63,7 @@ export interface RenderOptions {
 export function renderStatblock(container: HTMLElement, monster: NimbleMonster, opts: RenderOptions): HTMLElement {
 	if (opts.lore) return renderLoreCard(container, monster, opts);
 	const role = monsterRole(monster);
-	const block = container.createDiv({ cls: 'nimble-statblock' });
+	const block = container.createDiv({ cls: 'ev-statblock' });
 	applyLook(block, 'nimble');
 	if (opts.variant !== 'block') block.addClass('inline');
 	if (opts.variant === 'hover') block.addClass('hover-preview');
@@ -138,7 +138,7 @@ function renderActionBar(block: HTMLElement, actions: StatblockAction[] | undefi
 
 /** The player's view of a monster: a lore card with no stats. */
 export function renderLoreCard(container: HTMLElement, m: NimbleMonster, opts: RenderOptions): HTMLElement {
-	const block = container.createDiv({ cls: 'nimble-statblock nimble-lore-card' });
+	const block = container.createDiv({ cls: 'ev-statblock nimble-lore-card' });
 	applyLook(block, 'nimble');
 	if (opts.variant !== 'block') block.addClass('inline');
 	if (opts.variant === 'hover') block.addClass('hover-preview');
@@ -379,7 +379,7 @@ export function markDamageTypes(el: HTMLElement): void {
 		const text = n.textContent ?? '';
 		// The dice are their own element when they roll ("[2d6] fire"), or plain text when they don't.
 		const prev = n.previousSibling;
-		const afterDice = prev?.nodeType === Node.ELEMENT_NODE && (prev as Element).classList.contains('nimble-dice') ? DAMAGE_WORD.exec(text) : null;
+		const afterDice = prev?.nodeType === Node.ELEMENT_NODE && (prev as Element).classList.contains('ev-dice') ? DAMAGE_WORD.exec(text) : null;
 		const hits: { at: number; word: string }[] = [];
 		if (afterDice) hits.push({ at: afterDice[1].length, word: afterDice[2] });
 		for (const m of text.matchAll(DAMAGE_AFTER_DICE)) hits.push({ at: (m.index ?? 0) + m[1].length, word: m[2] });

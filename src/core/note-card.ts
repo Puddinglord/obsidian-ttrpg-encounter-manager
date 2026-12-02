@@ -18,12 +18,12 @@ export function drawSystemExtras(plugin: EmberVaultPlugin, el: HTMLElement, ext:
 	const player = plugin.playerView(path);
 	const stats = noteStats(ext.fields, fm, player);
 	if (stats.length) {
-		const row = el.createDiv({ cls: 'nimble-note-stats' });
+		const row = el.createDiv({ cls: 'ev-note-stats' });
 		for (const s of stats) {
-			const chip = row.createSpan({ cls: 'nimble-note-stat' });
+			const chip = row.createSpan({ cls: 'ev-note-stat' });
 			chip.dataset.field = s.key;
-			chip.createSpan({ cls: 'nimble-note-stat-label', text: s.label });
-			chip.createSpan({ cls: 'nimble-note-stat-value', text: s.value });
+			chip.createSpan({ cls: 'ev-note-stat-label', text: s.label });
+			chip.createSpan({ cls: 'ev-note-stat-value', text: s.value });
 		}
 	}
 	ext.card?.(el, { path, fm, player });
@@ -74,7 +74,7 @@ export function cardWithoutBlock(
 		const cache = plugin.app.metadataCache.getFileCache(file);
 		const fm = cache?.frontmatter ?? (ctx.frontmatter as Record<string, unknown> | undefined) ?? {};
 		if (!is(fm, (cache && getAllTags(cache)) ?? [])) return;
-		const holder = el.createDiv({ cls: 'nimble-auto-card' });
+		const holder = el.createDiv({ cls: 'ev-auto-card' });
 		void plugin.app.vault.cachedRead(file).then((text) => {
 			if (opening.test(text)) holder.remove();
 			else draw(holder, ctx, file);
@@ -129,7 +129,7 @@ class NoteCard extends MarkdownRenderChild {
 				if (seq !== this.seq) return;
 				const el = this.containerEl;
 				el.empty();
-				const wrap = el.createDiv({ cls: `nimble-note-card kind-${kind}` });
+				const wrap = el.createDiv({ cls: `ev-note-card kind-${kind}` });
 				applyLook(wrap, this.plugin.system(path).id);
 				const player = this.plugin.playerView(path);
 				drawCampaignCard(wrap, kind, { plugin: this.plugin, path, fm, text, player, extras: (at) => drawSystemExtras(this.plugin, at, ext, path, fm) });
@@ -140,7 +140,7 @@ class NoteCard extends MarkdownRenderChild {
 		}
 		const el = this.containerEl;
 		el.empty();
-		const card = el.createDiv({ cls: `nimble-note-card kind-${kind}` });
+		const card = el.createDiv({ cls: `ev-note-card kind-${kind}` });
 		applyLook(card, this.plugin.system(path).id);
 		drawSystemExtras(this.plugin, card, ext, path, fm);
 		if (!card.childElementCount) card.remove();

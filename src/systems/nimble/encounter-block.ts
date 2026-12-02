@@ -70,7 +70,7 @@ class EncounterBlockChild extends MarkdownRenderChild {
 
 	private render(): void {
 		// Don't yank the block out from under an open count editor or balance popover.
-		if (this.containerEl.querySelector('.encounter-count:focus, .nimble-difficulty:focus')) return;
+		if (this.containerEl.querySelector('.encounter-count:focus, .ev-difficulty:focus')) return;
 		this.containerEl.empty();
 		renderEncounterBlock(this.plugin, this.containerEl, this.def, this.ctx, this.source);
 	}
@@ -85,7 +85,7 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 	const save = (next: EncounterDef) => void writeEncounterBlock(plugin.app, el, ctx, source, next);
 	// In a campaign you play in, the same block is your battle notes.
 	if (!preview && plugin.playerView(ctx.sourcePath)) { renderBattleNotes(plugin, el, def, ctx, save); return; }
-	const card = el.createDiv({ cls: 'nimble-encounter-block' });
+	const card = el.createDiv({ cls: 'ev-encounter-block' });
 	applyLook(card, 'nimble');
 	const head = card.createDiv({ cls: 'encounter-block-head' });
 	setIcon(head.createSpan({ cls: 'encounter-block-icon' }), evIcon('swords'));
@@ -95,10 +95,10 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 	const levels = partyLevels(plugin);
 	const rating = rateEncounter(found.map(f => ({ monster: f.monster, count: f.count })), levels);
 	if (found.length && preview) {
-		head.createSpan({ cls: `nimble-difficulty ${ratingCls(rating)}` }).createSpan({ text: rating.label });
+		head.createSpan({ cls: `ev-difficulty ${ratingCls(rating)}` }).createSpan({ text: rating.label });
 	} else if (found.length) {
 		const chip = head.createEl('button', {
-			cls: `nimble-difficulty ${ratingCls(rating)} is-button`,
+			cls: `ev-difficulty ${ratingCls(rating)} is-button`,
 			attr: { 'aria-label': 'Balance', title: 'Balance' },
 		});
 		chip.createSpan({ text: rating.label });

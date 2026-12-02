@@ -35,15 +35,15 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.settings.rollLog[0]?.expression)) === '1d20+4', { what: 'attack roll logged' });
 
 		// References: the edition's monster, the other edition's when this one hasn't got it, and an unknown name.
-		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.nimble-inline-found`).count()) === 2, { what: 'two found refs' });
-		const refs = await o.page.evaluate((R) => [...document.querySelectorAll(`${R} .dnd5e-ref`)].map(r => ({ name: r.dataset.dnd5eRef, cr: r.querySelector('.nimble-inline-level')?.textContent ?? null, found: r.classList.contains('nimble-inline-found') })), R);
+		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.ev-inline-found`).count()) === 2, { what: 'two found refs' });
+		const refs = await o.page.evaluate((R) => [...document.querySelectorAll(`${R} .dnd5e-ref`)].map(r => ({ name: r.dataset.dnd5eRef, cr: r.querySelector('.ev-inline-level')?.textContent ?? null, found: r.classList.contains('ev-inline-found') })), R);
 		assert.deepEqual(refs, [{ name: 'Goblin Warrior', cr: '1/4', found: true }, { name: 'Goblin', cr: '1/4', found: true }, { name: 'Nobody Knows', cr: null, found: false }]);
 
 		// Hover: the stat block card. Click: a quick look.
-		const warrior = o.page.locator(`${R} .dnd5e-ref`).first().locator('.nimble-inline-name');
+		const warrior = o.page.locator(`${R} .dnd5e-ref`).first().locator('.ev-inline-name');
 		await warrior.hover();
-		await o.waitFor(async () => (await o.page.locator('.nimble-hover-preview .dnd5e-statblock').count()) === 1, { what: 'hover card' });
-		assert.match(await o.page.locator('.nimble-hover-preview .dnd5e-name').innerText(), /Goblin Warrior/i);
+		await o.waitFor(async () => (await o.page.locator('.ev-hover-preview .dnd5e-statblock').count()) === 1, { what: 'hover card' });
+		assert.match(await o.page.locator('.ev-hover-preview .dnd5e-name').innerText(), /Goblin Warrior/i);
 		await o.page.keyboard.press('Escape');
 		await warrior.click();
 		const look = o.page.locator('.modal.dnd5e-quick-look');
@@ -60,19 +60,19 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 		assert.match(copied, /```5e\nname: Goblin Warrior\nedition: 2024\n[\s\S]*cr: 1\/4[\s\S]*```/);
 		await o.page.keyboard.press('Escape');
 		await o.openFile(note, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.nimble-inline-found`).count()) === 2, { what: 'refs again' });
-		await o.page.locator(`${R} .dnd5e-ref`).first().locator('.nimble-inline-name').click();
+		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.ev-inline-found`).count()) === 2, { what: 'refs again' });
+		await o.page.locator(`${R} .dnd5e-ref`).first().locator('.ev-inline-name').click();
 		await o.waitFor(async () => (await o.page.locator('.modal.dnd5e-quick-look button', { hasText: 'Open note' }).count()) === 1, { what: 'the copy is the one referenced' });
 		assert.equal(await o.page.locator('.modal.dnd5e-quick-look button', { hasText: 'Copy to vault' }).count(), 0);
 		await o.page.keyboard.press('Escape');
 
 		// Omnisearch in a 5e campaign: 5e monsters with their CR, no Nimble bestiary; Enter is a quick look.
 		await o.eval(async (app, plugin, C) => { await plugin.campaigns.setActive(C); app.commands.executeCommandById('nimble-gm:spotlight'); }, C);
-		const SP = '.modal-container .prompt.nimble-omnisearch';
+		const SP = '.modal-container .prompt.ev-omnisearch';
 		await o.page.locator(`${SP} .prompt-input`).waitFor();
 		await o.page.locator(`${SP} .prompt-input`).fill('goblin');
-		await o.waitFor(async () => (await o.page.locator(`${SP} .suggestion-item .nimble-spot-name`).allInnerTexts()).includes('Goblin Warrior'), { what: '5e goblin in Omnisearch' });
-		const spotNames = await o.page.locator(`${SP} .suggestion-item .nimble-spot-name`).allInnerTexts();
+		await o.waitFor(async () => (await o.page.locator(`${SP} .suggestion-item .ev-spot-name`).allInnerTexts()).includes('Goblin Warrior'), { what: '5e goblin in Omnisearch' });
+		const spotNames = await o.page.locator(`${SP} .suggestion-item .ev-spot-name`).allInnerTexts();
 		assert.ok(!spotNames.includes('Goblin Taskmaster'), 'no Nimble monsters in a 5e campaign');
 		assert.match(await o.page.locator(`${SP} .suggestion-item`, { hasText: 'Goblin Warrior' }).first().innerText(), /1\/4[\s\S]*Goblin Warrior[\s\S]*CR 1\/4/);
 		await o.page.locator(`${SP} .suggestion-item`, { hasText: 'Goblin Warrior' }).first().click();
@@ -92,8 +92,8 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 			editor.focus();
 		}, C);
 		await o.page.keyboard.type('`5e:adult red', { delay: 30 });
-		await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .nimble-suggestion-name')?.textContent === 'Adult Red Dragon'), { timeout: 5000, what: 'Adult Red Dragon suggested' });
-		assert.match(await o.page.locator('.suggestion-container .nimble-suggestion-note').first().innerText(), /CR 17/);
+		await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .ev-suggestion-name')?.textContent === 'Adult Red Dragon'), { timeout: 5000, what: 'Adult Red Dragon suggested' });
+		assert.match(await o.page.locator('.suggestion-container .ev-suggestion-note').first().innerText(), /CR 17/);
 		await o.page.keyboard.press('Enter');
 		await o.page.waitForTimeout(200);
 		assert.equal(await o.eval((app) => app.workspace.activeEditor.editor.getLine(0)), 'Meet the `5e:Adult Red Dragon`');
@@ -105,8 +105,8 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 		});
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.edition('Campaigns/Old Rules/Notes.md'))) === '2014', { what: '2014 campaign' });
 		await o.openFile('Campaigns/Old Rules/Notes.md', 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.nimble-inline-found`).count()) === 1, { what: 'goblin ref' });
-		await o.page.locator(`${R} .dnd5e-ref .nimble-inline-name`).click();
+		await o.waitFor(async () => (await o.page.locator(`${R} .dnd5e-ref.ev-inline-found`).count()) === 1, { what: 'goblin ref' });
+		await o.page.locator(`${R} .dnd5e-ref .ev-inline-name`).click();
 		await o.page.locator('.modal.dnd5e-quick-look .dnd5e-statblock.ed-2014').waitFor({ timeout: 3000 });
 		assert.match(await o.page.locator('.modal.dnd5e-quick-look .dnd5e-statblock').innerText(), /Armor Class\s*15 \(leather armor, shield\)[\s\S]*Challenge\s*1\/4 \(50 XP\)/);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-2014.png') });
@@ -114,7 +114,7 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 
 		// Live Preview draws them too.
 		await o.openFile('Campaigns/Old Rules/Notes.md', 'source');
-		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .markdown-source-view .dnd5e-ref.nimble-inline-found').count()) === 1, { what: 'live preview ref' });
+		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .markdown-source-view .dnd5e-ref.ev-inline-found').count()) === 1, { what: 'live preview ref' });
 	} finally {
 		await o.eval(async (app, plugin) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
@@ -141,8 +141,8 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 		const block = o.page.locator(`${R} .dnd5e-encounter`);
 		await o.waitFor(async () => (await block.count()) === 1, { what: '5e encounter block' });
 		// Four level-3 heroes: Low 600, Moderate 900, High 1,600. 4 × 50 + 450 = 650 XP.
-		await o.waitFor(async () => /^Moderate$/i.test(await block.locator('.nimble-difficulty').innerText().catch(() => '')), { what: 'Moderate: past the Low budget' });
-		assert.match((await block.locator('.nimble-difficulty').getAttribute('title')) ?? (await block.locator('.nimble-difficulty').getAttribute('aria-label')), /650 XP[\s\S]*Low: 600 XP[\s\S]*High: 1,600 XP[\s\S]*2024 rules/);
+		await o.waitFor(async () => /^Moderate$/i.test(await block.locator('.ev-difficulty').innerText().catch(() => '')), { what: 'Moderate: past the Low budget' });
+		assert.match((await block.locator('.ev-difficulty').getAttribute('title')) ?? (await block.locator('.ev-difficulty').getAttribute('aria-label')), /650 XP[\s\S]*Low: 600 XP[\s\S]*High: 1,600 XP[\s\S]*2024 rules/);
 		assert.deepEqual(await block.locator('.dnd5e-encounter-xp').allInnerTexts(), ['200 XP', '450 XP']);
 
 		// Run: a fresh fight in the 5e tracker, set up row by row.
@@ -189,7 +189,7 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 		await hpPad5e(o, ogre, '10');
 		await o.waitFor(async () => (await hp('Ogre')) === 58, { what: 'ogre damaged' });
 		await ogre.locator('.dnd5e-focus-hp-btn').click();
-		const pad = o.page.locator('.nimble-hp-pad');
+		const pad = o.page.locator('.ev-hp-pad');
 		await pad.waitFor();
 		await o.page.keyboard.type('6r');
 		assert.match(await pad.locator('.hp-pad-preview').innerText(), /→ 55\/68 · takes 3 \(resisted\)/);
@@ -272,7 +272,7 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 		// A defeated monster folds away under Defeated, still in the fight: its group's HP asks which one.
 		await o.page.locator(L).first().locator('.dnd5e-hp-text').click();
 		await o.page.locator('.dnd5e-member-pick', { hasText: 'Goblin Warrior 4' }).click();
-		await o.page.locator('.nimble-hp-pad').waitFor();
+		await o.page.locator('.ev-hp-pad').waitFor();
 		await o.page.keyboard.type('50');
 		await o.page.keyboard.press('Enter');
 		await o.waitFor(async () => (await o.page.locator(`${T} .dnd5e-tracker-defeated .dnd5e-combatant`).count()) === 1, { what: 'goblin defeated' });
@@ -331,7 +331,7 @@ test('5e encounters: timed conditions run out, damage effects prompt at the star
 
 		// Frightened for 2 rounds, from the picker (a row's menu): two taps and a duration. The row says so.
 		await addFor('Goblin Warrior');
-		await o.page.locator('.condition-picker .nimble-segmented button', { hasText: exact('2') }).click();
+		await o.page.locator('.condition-picker .ev-segmented button', { hasText: exact('2') }).click();
 		await o.page.locator('.condition-picker .condition-option[aria-label="Frightened"]').click();
 		await o.waitFor(async () => (await of('Goblin Warrior')).rounds.Frightened === 2, { what: 'Frightened, 2 rounds' });
 		await o.waitFor(async () => /Frightened · 2 rd/.test(await row('Goblin Warrior').locator('.dnd5e-row-sub').innerText().catch(() => '')), { what: 'the row says so' });
@@ -346,7 +346,7 @@ test('5e encounters: timed conditions run out, damage effects prompt at the star
 		await addFor('Goblin Warrior 2');
 		await o.page.locator('.condition-picker .condition-search').fill('Seared');
 		await o.page.locator('.condition-picker .ev-cond-new').click();
-		const ed = o.page.locator('.nimble-popover.condition-editor');
+		const ed = o.page.locator('.ev-popover.condition-editor');
 		await ed.locator('.ev-cond-add-trigger', { hasText: 'Damage' }).click();
 		await ed.locator('.ev-trigger-dice').fill('3');
 		await ed.locator('.ev-trigger-type').fill('Fire');

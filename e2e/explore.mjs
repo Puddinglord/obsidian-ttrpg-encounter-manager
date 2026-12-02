@@ -15,8 +15,8 @@ try {
 	await o.openFile('Adventure.md');
 	await page.waitForTimeout(800);
 	findings.inlineAfterStartup = await page.evaluate(() => ({
-		found: document.querySelectorAll('.markdown-reading-view .nimble-inline-found').length,
-		unresolved: [...document.querySelectorAll('.markdown-reading-view .nimble-inline-unresolved')].map(e => e.textContent),
+		found: document.querySelectorAll('.markdown-reading-view .ev-inline-found').length,
+		unresolved: [...document.querySelectorAll('.markdown-reading-view .ev-inline-unresolved')].map(e => e.textContent),
 	}));
 	await shot('01-adventure-reading');
 
@@ -24,7 +24,7 @@ try {
 	await o.openFile('Adventure.md', 'source');
 	await page.waitForTimeout(800);
 	findings.inlineInLivePreview = await page.evaluate(() => ({
-		found: document.querySelectorAll('.markdown-source-view .nimble-inline-ref').length,
+		found: document.querySelectorAll('.markdown-source-view .ev-inline-ref').length,
 	}));
 	await shot('02-adventure-live-preview');
 
@@ -35,14 +35,14 @@ try {
 		await shot('03-' + f.replace(/[/ ]/g, '_'));
 	}
 	findings.edge = await page.evaluate(() => {
-		const blocks = [...document.querySelectorAll('.markdown-reading-view .nimble-statblock')];
+		const blocks = [...document.querySelectorAll('.markdown-reading-view .ev-statblock')];
 		return {
 			count: blocks.length,
 			names: blocks.map(b => b.querySelector('.monster-name-inline, .monster-name')?.textContent),
 			xssFired: !!window.__nimbleXss,
 			injectedTags: blocks.map(b => b.querySelectorAll('b, i, img').length),
 			snakeLinkHtml: blocks[0]?.querySelector('.ability-item')?.innerHTML,
-			errors: [...document.querySelectorAll('.nimble-error')].map(e => e.textContent),
+			errors: [...document.querySelectorAll('.ev-error')].map(e => e.textContent),
 			tildeRendered: document.body.innerText.includes('Tilde Toad'),
 		};
 	});
@@ -51,7 +51,7 @@ try {
 
 	// 3. Encounter tracker: rapid adds, label numbering after removal
 	await o.openFile('Bestiary/Goblin.md');
-	await page.click('.markdown-reading-view .nimble-statblock .add-btn');
+	await page.click('.markdown-reading-view .ev-statblock .add-btn');
 	await page.waitForTimeout(600);
 	await o.eval((app, plugin) => {
 		const g = plugin.runtime('nimble').index.get('Goblin');
@@ -92,11 +92,11 @@ try {
 	// Hover preview
 	await o.openFile('Adventure.md');
 	await page.waitForTimeout(500);
-	const ref = page.locator('.markdown-reading-view .nimble-inline-name').first();
+	const ref = page.locator('.markdown-reading-view .ev-inline-name').first();
 	if (await ref.count()) {
 		await ref.hover();
 		await page.waitForTimeout(700);
-		findings.hoverPreview = await page.locator('#nimble-hover-preview-active').count();
+		findings.hoverPreview = await page.locator('#ev-hover-preview-active').count();
 		await shot('07-hover-preview');
 	}
 

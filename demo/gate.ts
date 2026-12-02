@@ -159,7 +159,7 @@ async function play(): Promise<void> {
 		if (result) { result.hidden = false; window.requestAnimationFrame(() => result.classList.add('is-shown')); }
 		await wait(reduceMotion ? 300 : 1100);
 		if (reduceMotion) { gate.classList.add('is-leaving'); await wait(300); finish(); return; }
-		activeDocument.querySelector('.nimble-dice3d-overlay')?.classList.add('is-fading');
+		activeDocument.querySelector('.ev-dice3d-overlay')?.classList.add('is-fading');
 		await burnAway(window.innerWidth / 2, window.innerHeight / 2);
 		finish();
 	};

@@ -23,10 +23,10 @@ const S = `${MAIN} .markdown-source-view`;
 const SIZER = `${R} .markdown-preview-sizer`;
 const T = '.nimble-encounter-tracker';
 const TR5 = '.workspace-leaf-content[data-type="nimble-dnd5e-tracker"]';
-const CP = '.nimble-campaign-view';
+const CP = '.ev-campaign-view';
 const CMP = '.workspace-leaf-content[data-type="nimble-bestiary"]';
 const CV5 = '.workspace-leaf-content[data-type="nimble-dnd5e-compendium"]';
-const EB = '.modal.nimble-entity-builder';
+const EB = '.modal.ev-entity-builder';
 
 const NQ = 'Campaigns/The Old Quarter';
 const BJ = "Campaigns/Brakka's Journal";
@@ -160,10 +160,10 @@ const dotSteps = (root, dot) => async (c) => {
 
 /** The states for a compendium: one per tab. */
 const tabStates = (root) => async (c) => {
-	const labels = await c.page.locator(`${root} .nimble-cmpx-seg`).allInnerTexts();
+	const labels = await c.page.locator(`${root} .ev-cmpx-seg`).allInnerTexts();
 	return labels.map((label, i) => ({
 		name: `tab-${slug(label)}`,
-		go: async () => { await c.page.locator(`${root} .nimble-cmpx-seg`).nth(i).click(); await c.wait(500); await c.page.mouse.move(2, 2); },
+		go: async () => { await c.page.locator(`${root} .ev-cmpx-seg`).nth(i).click(); await c.wait(500); await c.page.mouse.move(2, 2); },
 	}));
 };
 
@@ -177,10 +177,10 @@ async function toList(c, view) {
 async function newFromCompendium(c, view, kind) {
 	if (view === CMP) await c.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
 	else await c.cmd('open-bestiary');
-	await c.page.locator(`${view} .nimble-cmpx-seg`).first().waitFor({ timeout: 5000 });
-	await c.page.locator(`${view} .nimble-cmpx-seg`).first().click();
+	await c.page.locator(`${view} .ev-cmpx-seg`).first().waitFor({ timeout: 5000 });
+	await c.page.locator(`${view} .ev-cmpx-seg`).first().click();
 	await c.wait(300);
-	await c.page.locator(`${view} .nimble-cmpx-new`).click();
+	await c.page.locator(`${view} .ev-cmpx-new`).click();
 	await c.wait(300);
 	const items = c.page.locator('.menu .menu-item');
 	const titles = await items.allInnerTexts();
@@ -253,7 +253,7 @@ async function fight5e(c) {
 // the surfaces
 
 /** The encounter builder, a shot of every step with two monsters in the fight. */
-const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+const XB = '.modal.ev-entity-builder[data-kind="encounter"]';
 const encounterBuilder = (open, q) => {
 	const to = (label) => async (c) => { await c.page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await c.wait(600); };
 	return {
@@ -263,12 +263,12 @@ const encounterBuilder = (open, q) => {
 			await c.cmd('build-encounter');
 			await c.page.locator(XB).waitFor({ timeout: 5000 });
 			await to('Monsters')(c);
-			await c.page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+			await c.page.locator(`${XB} .ev-cmpx-input`).fill(q);
 			await c.wait(300);
-			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click();
-			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click();
-			await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).nth(1).click();
-			await c.page.locator(`${XB} .nimble-cmpx-input`).fill('');
+			await c.page.locator(`${XB} .ev-cmpx-row.is-card`).first().click();
+			await c.page.locator(`${XB} .ev-cmpx-row.is-card`).first().click();
+			await c.page.locator(`${XB} .ev-cmpx-row.is-card`).nth(1).click();
+			await c.page.locator(`${XB} .ev-cmpx-input`).fill('');
 			await to('Notes')(c);
 			await c.page.locator(`${XB} .xb-chip`, { hasText: 'Terrain' }).click();
 			await c.page.keyboard.type('Waist-high reeds and a rotten footbridge.');
@@ -278,8 +278,8 @@ const encounterBuilder = (open, q) => {
 			name: 'peek',
 			go: async () => {
 				await to('Monsters')(c);
-				await c.page.locator(`${XB} .nimble-cmpx-row.is-card`).nth(2).scrollIntoViewIfNeeded();
-				await c.page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+				await c.page.locator(`${XB} .ev-cmpx-row.is-card`).nth(2).scrollIntoViewIfNeeded();
+				await c.page.locator(`${XB} .ev-cmpx-row.is-card .ev-cmpx-row-btn`).nth(2).click();
 				await c.wait(500);
 				await c.page.mouse.move(2, 2);
 			},
@@ -290,47 +290,47 @@ const encounterBuilder = (open, q) => {
 const nimble = [
 	// Character sheets: Brakka's tabs, Ilse the Mage's spells, a dying hero, the class panel with its rules and the face picker.
 	{
-		name: 'sheet', mode: 'content', root: `${R} .nimble-sheet`,
+		name: 'sheet', mode: 'content', root: `${R} .ev-sheet`,
 		setup: async (c) => { await c.restore(`${BJ}/Party/Brakka.md`); await c.campaign(BJ); await c.open(`${BJ}/Party/Brakka.md`); },
-		states: ['actions', 'features', 'inventory', 'notes'].map(t => ({ name: t, go: async (c) => { await c.click(`${R} .nimble-sheet .ns-tab[data-tab="${t}"]`); } })),
+		states: ['actions', 'features', 'inventory', 'notes'].map(t => ({ name: t, go: async (c) => { await c.click(`${R} .ev-sheet .ns-tab[data-tab="${t}"]`); } })),
 	},
 	{
-		name: 'sheet-caster', mode: 'content', root: `${R} .nimble-sheet`,
-		setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Party/Ilse.md`); await c.click(`${R} .nimble-sheet .ns-tab[data-tab="spells"]`); },
+		name: 'sheet-caster', mode: 'content', root: `${R} .ev-sheet`,
+		setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Party/Ilse.md`); await c.click(`${R} .ev-sheet .ns-tab[data-tab="spells"]`); },
 	},
 	{
-		name: 'sheet-dying', mode: 'content', root: `${R} .nimble-sheet`,
+		name: 'sheet-dying', mode: 'content', root: `${R} .ev-sheet`,
 		setup: async (c) => { await c.open(`${V}/Dara Ashfall.md`); },
 	},
 	{
-		name: 'sheet-class-rules', mode: 'content', root: `${R} .nimble-sheet`,
+		name: 'sheet-class-rules', mode: 'content', root: `${R} .ev-sheet`,
 		setup: async (c) => {
 			await c.restore(`${BJ}/Party/Tomas.md`);
 			await c.campaign(BJ);
 			await c.open(`${BJ}/Party/Tomas.md`);
-			await c.click(`${R} .nimble-sheet .ns-class .ns-feat-name`, { hasText: 'Lay on Hands' });
+			await c.click(`${R} .ev-sheet .ns-class .ns-feat-name`, { hasText: 'Lay on Hands' });
 		},
 	},
 	{
-		name: 'sheet-face-picker', mode: 'content', root: `${R} .nimble-sheet`,
+		name: 'sheet-face-picker', mode: 'content', root: `${R} .ev-sheet`,
 		setup: async (c) => {
 			await c.restore(`${BJ}/Party/Brakka.md`);
 			await c.campaign(BJ);
 			await c.open(`${BJ}/Party/Brakka.md`);
-			await c.click(`${R} .nimble-sheet .ns-tab[data-tab="actions"]`);
-			await c.click(`${R} .nimble-sheet .ns-class .ns-btn`, { hasText: /^\s*Rage\s*$/ });
+			await c.click(`${R} .ev-sheet .ns-tab[data-tab="actions"]`);
+			await c.click(`${R} .ev-sheet .ns-class .ns-btn`, { hasText: /^\s*Rage\s*$/ });
 			await c.wait(400);
-			await c.click(`${R} .nimble-sheet .ns-class .ns-held-die.is-empty`);
+			await c.click(`${R} .ev-sheet .ns-class .ns-held-die.is-empty`);
 			await c.page.locator(`${R} .ev-face-pick`).first().waitFor({ timeout: 3000 });
 		},
 	},
 	{
-		name: 'roll-dialog', mode: 'window', root: '.modal.nimble-roll-dialog',
+		name: 'roll-dialog', mode: 'window', root: '.modal.ev-roll-dialog',
 		setup: async (c) => {
 			await c.campaign(BJ);
 			await c.open(`${BJ}/Party/Brakka.md`);
-			await c.click(`${R} .nimble-sheet .ns-stat .ns-stat-box`);
-			await c.page.locator('.modal.nimble-roll-dialog').waitFor({ timeout: 3000 });
+			await c.click(`${R} .ev-sheet .ns-stat .ns-stat-box`);
+			await c.page.locator('.modal.ev-roll-dialog').waitFor({ timeout: 3000 });
 		},
 	},
 	{
@@ -346,7 +346,7 @@ const nimble = [
 			await c.campaign(BJ);
 			await c.open(`${BJ}/Sessions/Session 1 - Down the Cellar Stair.md`);
 			await c.cmd('open-my-character');
-			await c.page.locator('.nimble-character-view .nimble-sheet').first().waitFor({ timeout: 5000 });
+			await c.page.locator('.nimble-character-view .ev-sheet').first().waitFor({ timeout: 5000 });
 		},
 	},
 	// The tracker mid-fight: Brakka on the card (Dazed), hurt hounds in the queue; the legendary beat; a minion group.
@@ -387,14 +387,14 @@ const nimble = [
 		}),
 	},
 	{
-		name: 'hp-keypad', mode: 'sidebar', side: 'right', root: '.nimble-hp-pad',
+		name: 'hp-keypad', mode: 'sidebar', side: 'right', root: '.ev-hp-pad',
 		setup: async (c) => {
 			await nimbleFight(c, [['Quicksilver Hound', 3]], (st, enc, by) => { st.setActing(enc.id, by('Wren').id); });
 			const row = c.page.locator(`${T} .creature-item`).filter({ has: c.page.locator('.creature-label', { hasText: 'Quicksilver Hound-3' }) }).first();
 			await row.locator('.hp-display').click();
-			await c.page.locator('.nimble-hp-pad').waitFor({ timeout: 3000 });
+			await c.page.locator('.ev-hp-pad').waitFor({ timeout: 3000 });
 			await c.page.keyboard.type('9');
-			const vuln = c.page.locator('.nimble-hp-pad button', { hasText: 'Vulnerable' });
+			const vuln = c.page.locator('.ev-hp-pad button', { hasText: 'Vulnerable' });
 			if (await vuln.count()) await vuln.first().click();
 			await c.wait(300);
 		},
@@ -408,24 +408,24 @@ const nimble = [
 		},
 	},
 	// Encounter blocks: the GM's and a player's battle note.
-	{ name: 'encounter-block', mode: 'content', root: `${R} .nimble-encounter-block`, setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q3 The Calcinator.md`); } },
+	{ name: 'encounter-block', mode: 'content', root: `${R} .ev-encounter-block`, setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q3 The Calcinator.md`); } },
 	{ name: 'battle-note', mode: 'content', root: SIZER, setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Sessions/Session 1 - Down the Cellar Stair.md`); } },
 	{
-		name: 'battle-note-edit', mode: 'window', root: '.modal.nimble-battle-modal',
-		setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Sessions/Session 1 - Down the Cellar Stair.md`); await c.click(`${R} button[aria-label="Edit these battle notes"]`); await c.page.locator('.modal.nimble-battle-modal').waitFor({ timeout: 3000 }); },
+		name: 'battle-note-edit', mode: 'window', root: '.modal.ev-battle-modal',
+		setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Sessions/Session 1 - Down the Cellar Stair.md`); await c.click(`${R} button[aria-label="Edit these battle notes"]`); await c.page.locator('.modal.ev-battle-modal').waitFor({ timeout: 3000 }); },
 	},
 	// Stat blocks.
-	{ name: 'statblock', mode: 'content', root: `${R} .nimble-statblock`, setup: async (c) => { await c.campaign(NQ); await c.open(`${NQ}/Monsters/Quicksilver Hound.md`); } },
-	{ name: 'statblock-legendary', mode: 'content', root: `${R} .nimble-statblock`, setup: async (c) => { await c.open(`${V}/Krogg.md`); } },
-	{ name: 'statblock-minion', mode: 'content', root: `${R} .nimble-statblock`, setup: async (c) => { await c.open(`${V}/Goblin Sneak.md`); } },
+	{ name: 'statblock', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.campaign(NQ); await c.open(`${NQ}/Monsters/Quicksilver Hound.md`); } },
+	{ name: 'statblock-legendary', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.open(`${V}/Krogg.md`); } },
+	{ name: 'statblock-minion', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.open(`${V}/Goblin Sneak.md`); } },
 	{ name: 'statblock-hints', mode: 'content', root: SIZER, setup: async (c) => { await c.open(`${V}/Hand-written Bear.md`); const t = c.page.locator(`${R} .nimble-issues-toggle, ${R} .nimble-issues-summary`).first(); if (await t.count()) { await t.click(); await c.wait(300); } } },
 	{
-		name: 'quick-look', mode: 'window', root: '.modal.nimble-record-modal',
+		name: 'quick-look', mode: 'window', root: '.modal.ev-record-modal',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.open(`${V}/Nimble References.md`);
-			await c.click(`${R} .nimble-inline-ref.nimble-inline-found .nimble-inline-name`, { hasText: 'Krogg' });
-			await c.page.locator('.modal.nimble-record-modal').waitFor({ timeout: 3000 });
+			await c.click(`${R} .ev-inline-ref.ev-inline-found .ev-inline-name`, { hasText: 'Krogg' });
+			await c.page.locator('.modal.ev-record-modal').waitFor({ timeout: 3000 });
 		},
 	},
 	// NPC, quest, place and session cards, GM and player.
@@ -446,100 +446,100 @@ const nimble = [
 	},
 	// The compendium: every tab, a class page, a monster, the filters, and the dialog.
 	{
-		name: 'compendium', mode: 'content', root: `${CMP} .nimble-compendium`,
-		setup: async (c) => { await c.campaign(NQ); await c.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); }); await c.page.locator(`${CMP} .nimble-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
+		name: 'compendium', mode: 'content', root: `${CMP} .ev-compendium`,
+		setup: async (c) => { await c.campaign(NQ); await c.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); }); await c.page.locator(`${CMP} .ev-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
 		states: tabStates(CMP),
 	},
 	{
-		name: 'compendium-pages', mode: 'content', root: `${CMP} .nimble-compendium`,
-		setup: async (c) => { await c.campaign(NQ); await c.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); }); await c.page.locator(`${CMP} .nimble-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
+		name: 'compendium-pages', mode: 'content', root: `${CMP} .ev-compendium`,
+		setup: async (c) => { await c.campaign(NQ); await c.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); }); await c.page.locator(`${CMP} .ev-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
 		states: [
-			{ name: 'class', go: async (c) => { await c.eval((app) => { const l = app.workspace.getLeavesOfType('nimble-bestiary')[0]; l?.view.select('class:oathsworn'); }); await c.page.locator(`${CMP} .nimble-cmp-card.kind-class`).first().waitFor({ timeout: 3000 }); const s = c.page.locator(`${CMP} .nimble-cmpx-detail .nimble-cmp-summary`).first(); if (await s.count()) await s.click(); await c.wait(300); } },
+			{ name: 'class', go: async (c) => { await c.eval((app) => { const l = app.workspace.getLeavesOfType('nimble-bestiary')[0]; l?.view.select('class:oathsworn'); }); await c.page.locator(`${CMP} .nimble-cmp-card.kind-class`).first().waitFor({ timeout: 3000 }); const s = c.page.locator(`${CMP} .ev-cmpx-detail .nimble-cmp-summary`).first(); if (await s.count()) await s.click(); await c.wait(300); } },
 			{ name: 'spell', go: async (c) => { await c.eval((app) => { const l = app.workspace.getLeavesOfType('nimble-bestiary')[0]; l?.view.select('spell:pyroclasm'); }); await c.wait(500); } },
-			{ name: 'monster', go: async (c) => { await toList(c, CMP); await c.page.locator(`${CMP} .nimble-cmpx-seg`).first().click(); await c.page.locator(`${CMP} .nimble-cmpx-input`).fill('krogg'); await c.wait(500); await c.page.locator(`${CMP} .nimble-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
-			{ name: 'filters', go: async (c) => { await toList(c, CMP); await c.page.locator(`${CMP} .nimble-cmpx-input`).fill(''); await c.page.locator(`${CMP} .nimble-cmpx-input`).pressSequentially('level:2 role:solo ', { delay: 20 }); await c.click(`${CMP} .nimble-cmpx-filter`); await c.page.mouse.move(2, 2); } },
-			{ name: 'sorting', go: async (c) => { await toList(c, CMP); await c.click(`${CMP} .nimble-cmpx-sort`); await c.page.mouse.move(2, 2); } },
+			{ name: 'monster', go: async (c) => { await toList(c, CMP); await c.page.locator(`${CMP} .ev-cmpx-seg`).first().click(); await c.page.locator(`${CMP} .ev-cmpx-input`).fill('krogg'); await c.wait(500); await c.page.locator(`${CMP} .ev-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
+			{ name: 'filters', go: async (c) => { await toList(c, CMP); await c.page.locator(`${CMP} .ev-cmpx-input`).fill(''); await c.page.locator(`${CMP} .ev-cmpx-input`).pressSequentially('level:2 role:solo ', { delay: 20 }); await c.click(`${CMP} .ev-cmpx-filter`); await c.page.mouse.move(2, 2); } },
+			{ name: 'sorting', go: async (c) => { await toList(c, CMP); await c.click(`${CMP} .ev-cmpx-sort`); await c.page.mouse.move(2, 2); } },
 		],
 	},
 	// The tracker's Add monster: the fight's difficulty under the list.
 	{
-		name: 'compendium-pick-monster', mode: 'window', root: '.modal.nimble-cmpx-modal',
+		name: 'compendium-pick-monster', mode: 'window', root: '.modal.ev-cmpx-modal',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.open(`${CH}/Q1 Entry Chamber.md`);
 			await c.cmd('add-monster');
-			await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 });
-			await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-input').fill('2 goblin');
+			await c.page.locator('.modal.ev-cmpx-modal .ev-cmpx-row[data-id]').first().waitFor({ timeout: 5000 });
+			await c.page.locator('.modal.ev-cmpx-modal .ev-cmpx-input').fill('2 goblin');
 			await c.wait(500);
 		},
 	},
 	{
-		name: 'compendium-dialog', mode: 'window', root: '.modal.nimble-cmpx-modal',
-		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q1 Entry Chamber.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('hound'); await c.wait(500); },
+		name: 'compendium-dialog', mode: 'window', root: '.modal.ev-cmpx-modal',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q1 Entry Chamber.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.ev-cmpx-modal .ev-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('hound'); await c.wait(500); },
 	},
 	// "3 goblin": the rows that add them, each with how hard the fight gets (the longest names, so they have to wrap).
 	{
-		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('12 alaric'); await c.wait(600); },
+		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.locator('.ev-omnisearch .prompt-input').fill('12 alaric'); await c.wait(600); },
 	},
 	{
-		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
+		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.locator('.ev-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
 	},
 	{
-		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${NQ}/Slash.md`);
 			await c.open(`${NQ}/Slash.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/add 12 alaric', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 	},
 	{
-		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${NQ}/Slash Encounter.md`);
 			await c.open(`${NQ}/Slash Encounter.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/encounter 2 alaric draegoth, 4 florindris, 12 heytet', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 	},
 	{
-		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.keyboard.type('level:2 alchemist'); await c.wait(600); },
+		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q2 Mercury Pool.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.keyboard.type('level:2 alchemist'); await c.wait(600); },
 	},
 	{
-		name: 'slash-menu', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-menu', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${NQ}/Slash.md`);
 			await c.open(`${NQ}/Slash.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-item').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-item').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 		states: [
 			{ name: 'all', go: async () => {} },
-			{ name: 'encounter', go: async (c) => { await c.page.keyboard.type('enc', { delay: 15 }); await c.wait(250); await c.page.keyboard.press('Enter'); await c.wait(250); await c.page.keyboard.type('3 goblin minion, krogg', { delay: 15 }); await c.page.locator('.suggestion-container .nimble-slash-badge').first().waitFor({ timeout: 3000 }).catch(() => {}); } },
+			{ name: 'encounter', go: async (c) => { await c.page.keyboard.type('enc', { delay: 15 }); await c.wait(250); await c.page.keyboard.press('Enter'); await c.wait(250); await c.page.keyboard.type('3 goblin minion, krogg', { delay: 15 }); await c.page.locator('.suggestion-container .ev-slash-badge').first().waitFor({ timeout: 3000 }).catch(() => {}); } },
 		],
 	},
 	{ name: 'references', mode: 'content', root: SIZER, setup: async (c) => { await c.campaign(NQ); await c.open(`${V}/Nimble References.md`); } },
 	{ name: 'references-live-preview', mode: 'content', root: `${S} .cm-contentContainer`, setup: async (c) => { await c.campaign(NQ); await c.open(`${V}/Nimble References.md`, 'source'); await c.eval((app) => { const ed = app.workspace.activeEditor?.editor; ed?.setCursor({ line: 0, ch: 0 }); }); } },
 	{
-		name: 'hover-card', mode: 'window', root: '.nimble-hover-preview', hover: true, phone: false, // no hover on a touch screen
+		name: 'hover-card', mode: 'window', root: '.ev-hover-preview', hover: true, phone: false, // no hover on a touch screen
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.open(`${V}/Nimble References.md`);
-			await c.page.locator(`${R} .nimble-inline-name`, { hasText: 'Krogg' }).first().hover();
-			await c.page.locator('.nimble-hover-preview .nimble-statblock').first().waitFor({ timeout: 4000 });
-			await c.page.locator('.nimble-hover-preview').first().hover({ position: { x: 4, y: 4 } });
+			await c.page.locator(`${R} .ev-inline-name`, { hasText: 'Krogg' }).first().hover();
+			await c.page.locator('.ev-hover-preview .ev-statblock').first().waitFor({ timeout: 4000 });
+			await c.page.locator('.ev-hover-preview').first().hover({ position: { x: 4, y: 4 } });
 			await c.wait(400);
 		},
 	},
@@ -576,7 +576,7 @@ const nimble = [
 		setup: async (c) => {
 			await c.campaign(BJ);
 			await c.open(`${BJ}/Party/Brakka.md`);
-			await c.click(`${R} .nimble-sheet .ns-camp`);
+			await c.click(`${R} .ev-sheet .ns-camp`);
 			await c.click('.modal.ns-camp-dialog .ns-camp-card', { hasText: 'Level up' });
 			await c.page.locator('.modal.nimble-levelup').waitFor({ timeout: 5000 });
 			await c.wait(400);
@@ -588,9 +588,9 @@ const nimble = [
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.open(`${V}/Nimble References.md`);
-			await c.page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Hound' }).first().hover();
-			await c.page.locator('.nimble-hover-preview .statblock-action-more').first().waitFor({ timeout: 4000 });
-			await c.page.locator('.nimble-hover-preview .statblock-action-more').first().click();
+			await c.page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Hound' }).first().hover();
+			await c.page.locator('.ev-hover-preview .statblock-action-more').first().waitFor({ timeout: 4000 });
+			await c.page.locator('.ev-hover-preview .statblock-action-more').first().click();
 			await c.click('.menu .menu-item', { hasText: 'Add several' });
 			await c.page.locator('.modal.nimble-count-modal').waitFor({ timeout: 3000 });
 			const tougher = c.page.locator('.modal.nimble-count-modal .nimble-count-seg', { hasText: 'Tougher' });
@@ -600,24 +600,24 @@ const nimble = [
 	},
 	encounterBuilder(async (c) => { await c.campaign(NQ); await c.open(`${CH}/Q1 Entry Chamber.md`); }, 'quicksilver'),
 	{
-		name: 'map', mode: 'content', root: `${R} .nimble-map`,
+		name: 'map', mode: 'content', root: `${R} .ev-map`,
 		setup: async (c) => {
 			await nimbleFight(c, [['Quicksilver Hound', 2], ['Mercury Ooze', 1]]);
 			await c.eval((app) => app.workspace.rightSplit.collapse());
 			await c.open(`${CH}/Map - The Quicksilver Vaults.md`);
-			const tok = c.page.locator(`${R} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`);
+			const tok = c.page.locator(`${R} .ev-map-btn[aria-label="Show the current encounter as tokens"]`);
 			if (await tok.count()) { await tok.first().click(); await c.wait(600); }
 		},
 	},
 	{ name: 'homebrew', mode: 'content', root: SIZER, setup: async (c) => { await c.campaign(NQ); await c.open(`${NQ}/Homebrew.md`); } },
 	{
-		name: 'import-content', mode: 'window', root: '.modal.nimble-import-content',
+		name: 'import-content', mode: 'window', root: '.modal.ev-import-content',
 		setup: async (c) => {
 			await c.campaign(NQ);
 			await c.open(`${CH}/Q1 Entry Chamber.md`);
 			await c.cmd('import-content');
-			await c.page.locator('.modal.nimble-import-content textarea').fill(c.pack('nimble-lantern-road.json'));
-			await c.page.locator('.modal.nimble-import-content .nimble-pack-head').waitFor({ timeout: 5000 });
+			await c.page.locator('.modal.ev-import-content textarea').fill(c.pack('nimble-lantern-road.json'));
+			await c.page.locator('.modal.ev-import-content .ev-pack-head').waitFor({ timeout: 5000 });
 			await c.wait(400);
 		},
 	},
@@ -702,12 +702,12 @@ const dnd5e = [
 		},
 	},
 	{
-		name: 'hp-keypad', mode: 'sidebar', side: 'right', root: '.nimble-hp-pad',
+		name: 'hp-keypad', mode: 'sidebar', side: 'right', root: '.ev-hp-pad',
 		setup: async (c) => {
 			await fight5e(c);
 			const row = c.page.locator(`${TR5} .dnd5e-combatant`, { has: c.page.locator('.dnd5e-combatant-name', { hasText: 'Ogre' }) }).first();
 			await row.locator('.dnd5e-hp-text, .dnd5e-focus-hp-btn').first().click();
-			await c.page.locator('.nimble-hp-pad').waitFor({ timeout: 3000 });
+			await c.page.locator('.ev-hp-pad').waitFor({ timeout: 3000 });
 			await c.page.keyboard.type('12');
 			await c.wait(300);
 		},
@@ -725,8 +725,8 @@ const dnd5e = [
 	{ name: 'encounter-block', mode: 'content', root: `${R} .dnd5e-encounter`, setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.page.locator(`${R} .dnd5e-encounter`).first().waitFor({ timeout: 5000 }); } },
 	{ name: 'battle-note', mode: 'content', root: SIZER, setup: async (c) => { await c.campaign(XP); await c.open(`${XP}/Sessions/Session 1 - The Bridge.md`); await c.page.locator(`${R} .dnd5e-battle-notes`).first().waitFor({ timeout: 5000 }); } },
 	{
-		name: 'battle-note-edit', mode: 'window', root: '.modal.nimble-battle-modal',
-		setup: async (c) => { await c.campaign(XP); await c.open(`${XP}/Sessions/Session 1 - The Bridge.md`); await c.click(`${R} button[aria-label="Edit these battle notes"]`); await c.page.locator('.modal.nimble-battle-modal').waitFor({ timeout: 3000 }); },
+		name: 'battle-note-edit', mode: 'window', root: '.modal.ev-battle-modal',
+		setup: async (c) => { await c.campaign(XP); await c.open(`${XP}/Sessions/Session 1 - The Bridge.md`); await c.click(`${R} button[aria-label="Edit these battle notes"]`); await c.page.locator('.modal.ev-battle-modal').waitFor({ timeout: 3000 }); },
 	},
 	// The compendium as a picker (pick mode): the tracker's Add monster, the sheet's Add spell and Add item, an NPC's From a stat block.
 	{
@@ -741,8 +741,8 @@ const dnd5e = [
 				if (leaf) await app.workspace.revealLeaf(leaf);
 			});
 			await c.click(`${TR5} button.dnd5e-tracker-add`);
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').waitFor({ timeout: 3000 });
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').fill('2 goblin');
+			await c.page.locator('.modal.dnd5e-cmpx-modal .ev-cmpx-input').waitFor({ timeout: 3000 });
+			await c.page.locator('.modal.dnd5e-cmpx-modal .ev-cmpx-input').fill('2 goblin');
 			await c.wait(500);
 		},
 	},
@@ -753,7 +753,7 @@ const dnd5e = [
 			await c.open(`${X5}/Party/Ilse Vane.md`);
 			await c.click(`${R} .dnd5e-tab[data-tab="${tab}"]`);
 			await c.click(`${R} .dnd5e-sheet-add`, { hasText: label });
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 4000 });
+			await c.page.locator('.modal.dnd5e-cmpx-modal .ev-cmpx-row[data-id]').first().waitFor({ timeout: 4000 });
 			await c.wait(400);
 		},
 	})),
@@ -763,8 +763,8 @@ const dnd5e = [
 			await c.campaign(X5);
 			await c.open(`${X5}/NPCs/Old Tam.md`);
 			await c.click(`${R} .dnd5e-npc-btn`, { hasText: 'From a stat block' });
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').waitFor({ timeout: 3000 });
-			await c.page.locator('.modal.dnd5e-cmpx-modal .nimble-cmpx-input').fill('bandit');
+			await c.page.locator('.modal.dnd5e-cmpx-modal .ev-cmpx-input').waitFor({ timeout: 3000 });
+			await c.page.locator('.modal.dnd5e-cmpx-modal .ev-cmpx-input').fill('bandit');
 			await c.wait(500);
 		},
 	},
@@ -776,7 +776,7 @@ const dnd5e = [
 			await c.campaign(folder);
 			await c.eval(async (app, _p, [from, to]) => { const f = app.vault.getAbstractFileByPath(to); const text = await app.vault.read(app.vault.getAbstractFileByPath(from)); if (f) await app.vault.modify(f, text); else await app.vault.create(to, text); }, [`${X5}/References.md`, `${folder}/References.md`]);
 			await c.open(`${folder}/References.md`);
-			await c.page.locator(`${R} .dnd5e-ref .nimble-inline-name`, { hasText: 'Young Red Dragon' }).first().click();
+			await c.page.locator(`${R} .dnd5e-ref .ev-inline-name`, { hasText: 'Young Red Dragon' }).first().click();
 			await c.page.locator('.modal.dnd5e-quick-look .dnd5e-statblock').waitFor({ timeout: 4000 });
 		},
 	})),
@@ -794,70 +794,70 @@ const dnd5e = [
 		setup: async (c) => { await c.campaign(XP); await c.open(`${XP}/Sessions/Session 1 - The Bridge.md`); await c.eval(async (app, plugin) => { app.workspace.leftSplit.expand(); await plugin.openCampaignView(); }); await c.page.locator(`${CP} .campaign-group`).first().waitFor({ timeout: 5000 }); },
 	},
 	{
-		name: 'compendium', mode: 'content', root: `${CV5} .nimble-compendium`,
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('open-bestiary'); await c.page.locator(`${CV5} .nimble-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
+		name: 'compendium', mode: 'content', root: `${CV5} .ev-compendium`,
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('open-bestiary'); await c.page.locator(`${CV5} .ev-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
 		states: tabStates(CV5),
 	},
 	{
-		name: 'compendium-pages', mode: 'content', root: `${CV5} .nimble-compendium`,
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('open-bestiary'); await c.page.locator(`${CV5} .nimble-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
+		name: 'compendium-pages', mode: 'content', root: `${CV5} .ev-compendium`,
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('open-bestiary'); await c.page.locator(`${CV5} .ev-cmpx-row[data-id]`).first().waitFor({ timeout: 5000 }); },
 		states: [
-			{ name: 'class', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .nimble-cmpx-seg`, { hasText: 'Classes' }).first().click(); await c.page.locator(`${CV5} .nimble-cmpx-input`).fill('wizard'); await c.wait(500); await c.page.locator(`${CV5} .nimble-cmpx-row[data-id]`).first().click(); await c.wait(600); } },
-			{ name: 'spell', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .nimble-cmpx-seg`, { hasText: 'Spells' }).first().click(); await c.page.locator(`${CV5} .nimble-cmpx-input`).fill('fireball'); await c.wait(500); await c.page.locator(`${CV5} .nimble-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
-			{ name: 'monster', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .nimble-cmpx-seg`, { hasText: 'Monsters' }).first().click(); await c.page.locator(`${CV5} .nimble-cmpx-input`).fill('young red dragon'); await c.wait(500); await c.page.locator(`${CV5} .nimble-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
-			{ name: 'filters', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .nimble-cmpx-seg`, { hasText: 'Spells' }).first().click(); await c.page.locator(`${CV5} .nimble-cmpx-input`).fill(''); await c.page.locator(`${CV5} .nimble-cmpx-input`).pressSequentially('level:3 school:evocation ', { delay: 20 }); await c.click(`${CV5} .nimble-cmpx-filter`); await c.page.mouse.move(2, 2); } },
+			{ name: 'class', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .ev-cmpx-seg`, { hasText: 'Classes' }).first().click(); await c.page.locator(`${CV5} .ev-cmpx-input`).fill('wizard'); await c.wait(500); await c.page.locator(`${CV5} .ev-cmpx-row[data-id]`).first().click(); await c.wait(600); } },
+			{ name: 'spell', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .ev-cmpx-seg`, { hasText: 'Spells' }).first().click(); await c.page.locator(`${CV5} .ev-cmpx-input`).fill('fireball'); await c.wait(500); await c.page.locator(`${CV5} .ev-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
+			{ name: 'monster', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .ev-cmpx-seg`, { hasText: 'Monsters' }).first().click(); await c.page.locator(`${CV5} .ev-cmpx-input`).fill('young red dragon'); await c.wait(500); await c.page.locator(`${CV5} .ev-cmpx-row[data-id]`).first().click(); await c.wait(500); } },
+			{ name: 'filters', go: async (c) => { await toList(c, CV5); await c.page.locator(`${CV5} .ev-cmpx-seg`, { hasText: 'Spells' }).first().click(); await c.page.locator(`${CV5} .ev-cmpx-input`).fill(''); await c.page.locator(`${CV5} .ev-cmpx-input`).pressSequentially('level:3 school:evocation ', { delay: 20 }); await c.click(`${CV5} .ev-cmpx-filter`); await c.page.mouse.move(2, 2); } },
 		],
 	},
 	{
-		name: 'compendium-dialog', mode: 'window', root: '.modal.nimble-cmpx-modal',
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('goblin'); await c.wait(500); },
+		name: 'compendium-dialog', mode: 'window', root: '.modal.ev-cmpx-modal',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('search-compendium'); await c.page.locator('.modal.ev-cmpx-modal .ev-cmpx-row[data-id]').first().waitFor({ timeout: 5000 }); await c.page.keyboard.type('goblin'); await c.wait(500); },
 	},
 	// "3 goblin": the rows that add them, each with how hard the fight gets (the longest names, so they have to wrap).
 	{
-		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('12 animated rug'); await c.wait(600); },
+		name: 'omnisearch-add', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.locator('.ev-omnisearch .prompt-input').fill('12 animated rug'); await c.wait(600); },
 	},
 	{
-		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.locator('.nimble-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
+		name: 'omnisearch-monsters', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.locator('.ev-omnisearch .prompt-input').fill('goblin'); await c.wait(600); },
 	},
 	{
-		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-add', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(X5);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${X5}/Slash.md`);
 			await c.open(`${X5}/Slash.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/add 12 animated rug', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 	},
 	{
-		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-encounter', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(X5);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${X5}/Slash Encounter.md`);
 			await c.open(`${X5}/Slash Encounter.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/encounter 4 animated rug, 12 swarm of venomous, 3 giant constrictor', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-badge[class*="diff-"]').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 	},
 	{
-		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.nimble-omnisearch',
-		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.nimble-omnisearch .prompt-input').waitFor(); await c.page.keyboard.type('school:evocation fire'); await c.wait(600); },
+		name: 'omnisearch', mode: 'window', root: '.modal-container .prompt.ev-omnisearch',
+		setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/Chapter 1/Road Ambush.md`); await c.cmd('spotlight'); await c.page.locator('.ev-omnisearch .prompt-input').waitFor(); await c.page.keyboard.type('school:evocation fire'); await c.wait(600); },
 	},
 	{
-		name: 'slash-menu', mode: 'window', root: '.suggestion-container:has(.nimble-slash-item)',
+		name: 'slash-menu', mode: 'window', root: '.suggestion-container:has(.ev-slash-item)',
 		setup: async (c) => {
 			await c.campaign(X5);
 			await c.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.modify(f, '# Prep\n\n'); else await app.vault.create(path, '# Prep\n\n'); }, `${X5}/Slash.md`);
 			await c.open(`${X5}/Slash.md`, 'source');
 			await c.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 			await c.page.keyboard.type('/', { delay: 15 });
-			await c.page.locator('.suggestion-container .nimble-slash-item').first().waitFor({ timeout: 3000 });
+			await c.page.locator('.suggestion-container .ev-slash-item').first().waitFor({ timeout: 3000 });
 			await c.wait(300);
 		},
 		states: [
@@ -868,13 +868,13 @@ const dnd5e = [
 	{ name: 'references', mode: 'content', root: SIZER, setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/References.md`); } },
 	{ name: 'references-live-preview', mode: 'content', root: `${S} .cm-contentContainer`, setup: async (c) => { await c.campaign(X5); await c.open(`${X5}/References.md`, 'source'); await c.eval((app) => { app.workspace.activeEditor?.editor?.setCursor({ line: 0, ch: 0 }); }); } },
 	{
-		name: 'hover-card', mode: 'window', root: '.nimble-hover-preview', hover: true, phone: false, // no hover on a touch screen
+		name: 'hover-card', mode: 'window', root: '.ev-hover-preview', hover: true, phone: false, // no hover on a touch screen
 		setup: async (c) => {
 			await c.campaign(X5);
 			await c.open(`${X5}/References.md`);
-			await c.page.locator(`${R} .dnd5e-ref .nimble-inline-name`, { hasText: 'Young Red Dragon' }).first().hover();
-			await c.page.locator('.nimble-hover-preview').first().waitFor({ timeout: 4000 });
-			await c.page.locator('.nimble-hover-preview').first().hover({ position: { x: 4, y: 4 } });
+			await c.page.locator(`${R} .dnd5e-ref .ev-inline-name`, { hasText: 'Young Red Dragon' }).first().hover();
+			await c.page.locator('.ev-hover-preview').first().waitFor({ timeout: 4000 });
+			await c.page.locator('.ev-hover-preview').first().hover({ position: { x: 4, y: 4 } });
 			await c.wait(500);
 		},
 	},
@@ -925,13 +925,13 @@ const dnd5e = [
 		},
 	},
 	{
-		name: 'import-content', mode: 'window', root: '.modal.nimble-import-content',
+		name: 'import-content', mode: 'window', root: '.modal.ev-import-content',
 		setup: async (c) => {
 			await c.campaign(X5);
 			await c.open(`${X5}/Chapter 1/Road Ambush.md`);
 			await c.cmd('import-content');
-			await c.page.locator('.modal.nimble-import-content textarea').fill(c.pack('5e-hearth-and-cinder.json'));
-			await c.page.locator('.modal.nimble-import-content .nimble-pack-head').waitFor({ timeout: 5000 });
+			await c.page.locator('.modal.ev-import-content textarea').fill(c.pack('5e-hearth-and-cinder.json'));
+			await c.page.locator('.modal.ev-import-content .ev-pack-head').waitFor({ timeout: 5000 });
 			await c.wait(400);
 		},
 	},
@@ -945,12 +945,12 @@ const dnd5e = [
 		},
 	},
 	{
-		name: 'map', mode: 'content', root: `${R} .nimble-map`,
+		name: 'map', mode: 'content', root: `${R} .ev-map`,
 		setup: async (c) => {
 			await fight5e(c);
 			await c.eval((app) => app.workspace.rightSplit.collapse());
 			await c.open(`${X5}/Chapter 1/The Bridge Map.md`);
-			const tok = c.page.locator(`${R} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`);
+			const tok = c.page.locator(`${R} .ev-map-btn[aria-label="Show the current encounter as tokens"]`);
 			if (await tok.count()) { await tok.first().click(); await c.wait(600); }
 		},
 	},
@@ -959,7 +959,7 @@ const dnd5e = [
 
 const shared = [
 	{
-		name: 'party-editor', mode: 'window', root: '.modal.nimble-party-modal',
+		name: 'party-editor', mode: 'window', root: '.modal.ev-party-modal',
 		setup: async (c) => {
 			await c.campaign(null);
 			await c.eval((app, plugin) => {
@@ -970,7 +970,7 @@ const shared = [
 				];
 				plugin.openParty();
 			});
-			await c.page.locator('.modal.nimble-party-modal').waitFor({ timeout: 4000 });
+			await c.page.locator('.modal.ev-party-modal').waitFor({ timeout: 4000 });
 		},
 	},
 	{
@@ -983,8 +983,8 @@ const shared = [
 		},
 	},
 	{
-		name: 'new-campaign', mode: 'window', root: '.modal.nimble-new-campaign',
-		setup: async (c) => { await c.cmd('new-campaign'); await c.page.locator('.modal.nimble-new-campaign').waitFor({ timeout: 4000 }); await c.page.locator('.modal.nimble-new-campaign input[type="text"]').first().fill('The Long Road'); },
+		name: 'new-campaign', mode: 'window', root: '.modal.ev-new-campaign',
+		setup: async (c) => { await c.cmd('new-campaign'); await c.page.locator('.modal.ev-new-campaign').waitFor({ timeout: 4000 }); await c.page.locator('.modal.ev-new-campaign input[type="text"]').first().fill('The Long Road'); },
 	},
 ];
 

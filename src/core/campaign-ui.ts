@@ -605,7 +605,7 @@ export function promptChapter(plugin: EmberVaultPlugin, c: Campaign): void {
 	new NamePrompt(plugin.app, 'New chapter', 'Chapter name, e.g. The Sunless Citadel', `Chapter ${c.chapters.length + 1}`, 'Create',
 		(name) => void openNew(plugin, plugin.campaigns.createChapter(c, name, label || undefined)),
 		(el) => {
-			const l = el.createEl('input', { type: 'text', cls: 'nimble-name-input', attr: { placeholder: 'Short label (optional): Act 1, Prelude, Part 2…', 'aria-label': 'Chapter label' } });
+			const l = el.createEl('input', { type: 'text', cls: 'ev-name-input', attr: { placeholder: 'Short label (optional): Act 1, Prelude, Part 2…', 'aria-label': 'Chapter label' } });
 			l.addEventListener('input', () => { label = l.value.trim(); });
 		}).open();
 }

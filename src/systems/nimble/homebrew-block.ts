@@ -23,7 +23,7 @@ export function registerHomebrewBlocks(plugin: EmberVaultPlugin): void {
 		plugin.registerMarkdownCodeBlockProcessor(lang, (source, el, ctx) => {
 			const hit = homebrewHit(kind, source);
 			if (!hit) {
-				const err = el.createDiv({ cls: 'nimble-error' });
+				const err = el.createDiv({ cls: 'ev-error' });
 				err.createEl('strong', { text: `This ${kind} needs a name. ` });
 				err.appendText(`Add a line like "name: ${kind === 'spell' ? 'Ember Lash' : 'Lantern of Echoes'}" to this block.`);
 				return;

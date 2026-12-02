@@ -49,7 +49,7 @@ class RecordModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-record-modal');
+		this.modalEl.addClass('ev-record-modal');
 		// Nimble's paper and type, like the tracker it opens over.
 		applyLook(this.modalEl, 'nimble');
 		this.component.load();
@@ -189,7 +189,7 @@ class RecordModal extends Modal {
 
 		// The character sheet's own pieces (HP bar, Wounds, action dots, the End-style pill, conditions),
 		// driving the fight instead of the note.
-		const sheet = strip.createDiv({ cls: 'nimble-sheet ns-embed' });
+		const sheet = strip.createDiv({ cls: 'ev-sheet ns-embed' });
 		const hpCmd = (cmd: HpCommand) => { store.applyHp(enc, c.id, cmd); };
 		const meters = sheet.createDiv({ cls: 'ns-meters' });
 		if (isMinionGroup(c)) {

@@ -168,22 +168,22 @@ export class SlashSuggest extends EditorSuggest<SlashItem> {
 	}
 
 	renderSuggestion(item: SlashItem, el: HTMLElement): void {
-		el.addClass('nimble-slash-item');
+		el.addClass('ev-slash-item');
 		// Each row in the note's game look (its type, its accent on the chosen row); the menu itself stays Obsidian's.
 		applyLook(el, this.plugin.system(this.context?.file?.path).id);
-		setIcon(el.createDiv({ cls: 'nimble-slash-icon' }), gameIcon(item.icon));
-		const text = el.createDiv({ cls: 'nimble-slash-text' });
-		text.createDiv({ cls: `nimble-slash-title${item.title.startsWith('/') ? ' is-command' : ''}`, text: item.title });
+		setIcon(el.createDiv({ cls: 'ev-slash-icon' }), gameIcon(item.icon));
+		const text = el.createDiv({ cls: 'ev-slash-text' });
+		text.createDiv({ cls: `ev-slash-title${item.title.startsWith('/') ? ' is-command' : ''}`, text: item.title });
 		// A rating leads the second line, so the name (a whole list of monsters, in /encounter) keeps the row's width.
 		const rated = item.badge?.inline ? item.badge : undefined;
 		if (rated) {
 			text.addClass('is-rated');
-			const line = text.createDiv({ cls: 'nimble-slash-rated' });
-			line.createSpan({ cls: `nimble-slash-badge ${rated.cls || ''}`, text: rated.text, attr: rated.title ? { title: rated.title } : {} });
-			if (item.detail) line.createSpan({ cls: 'nimble-slash-detail', text: item.detail });
-		} else if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
-		if (item.badge?.color) el.createDiv({ cls: 'nimble-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
-		else if (item.badge && !rated) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
+			const line = text.createDiv({ cls: 'ev-slash-rated' });
+			line.createSpan({ cls: `ev-slash-badge ${rated.cls || ''}`, text: rated.text, attr: rated.title ? { title: rated.title } : {} });
+			if (item.detail) line.createSpan({ cls: 'ev-slash-detail', text: item.detail });
+		} else if (item.detail) text.createDiv({ cls: 'ev-slash-detail', text: item.detail });
+		if (item.badge?.color) el.createDiv({ cls: 'ev-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
+		else if (item.badge && !rated) el.createDiv({ cls: `ev-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
 	}
 
 	selectSuggestion(item: SlashItem): void {

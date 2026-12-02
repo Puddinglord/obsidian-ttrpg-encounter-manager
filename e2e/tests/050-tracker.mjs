@@ -12,7 +12,7 @@ test('add to encounter: button, shift-click, inline +, unique labels', async (o)
 	await o.page.click(`${R} .add-btn`);
 	await o.page.click(`${R} .add-btn`, { modifiers: ['Shift'] });
 	await o.openFile('Adventure.md');
-	await o.page.locator(`${R} .nimble-inline-found`, { hasText: 'Goblin Boss' }).locator('.nimble-inline-add-btn').click();
+	await o.page.locator(`${R} .ev-inline-found`, { hasText: 'Goblin Boss' }).locator('.nimble-inline-add-btn').click();
 	let list = await creatures(o);
 	assert.deepEqual(list.map(c => c.label), ['Goblin-1', 'Goblin-2', 'Goblin-3', 'Goblin Boss-1']);
 
@@ -39,12 +39,12 @@ test('add to encounter: button, shift-click, inline +, unique labels', async (o)
 test('add-monster search adds from anywhere', async (o) => {
 	await resetEncounter(o);
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:add-monster'));
-	const M = '.modal.nimble-cmpx-modal';
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`);
+	const M = '.modal.ev-cmpx-modal';
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`);
 	assert.equal(await o.page.locator(`${M} .modal-title`).textContent(), 'Add to the encounter');
-	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .nimble-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
+	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .ev-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
 	await o.page.keyboard.type('young dragon');
-	await o.waitFor(() => o.page.evaluate((M) => document.querySelector(`${M} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Young Dragon', M),
+	await o.waitFor(() => o.page.evaluate((M) => document.querySelector(`${M} .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child`)?.textContent === 'Young Dragon', M),
 		{ timeout: 3000, what: 'Young Dragon to be the selected result' });
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(200);
@@ -54,16 +54,16 @@ test('add-monster search adds from anywhere', async (o) => {
 
 test('add monster dialog: "3 goblin minion" makes one minion group', async (o) => {
 	await resetEncounter(o);
-	const M = '.modal.nimble-cmpx-modal';
-	const selected = `${M} .nimble-cmpx-row.is-selected`;
+	const M = '.modal.ev-cmpx-modal';
+	const selected = `${M} .ev-cmpx-row.is-selected`;
 	await o.page.locator(`${T} .tracker-add-monster`).click();
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`, { timeout: 3000 });
-	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .nimble-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`, { timeout: 3000 });
+	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .ev-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
 	await o.page.keyboard.type('3 goblin minion');
-	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Goblin Minion', selected),
+	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .ev-cmpx-row-name > span:first-child`)?.textContent === 'Goblin Minion', selected),
 		{ timeout: 3000, what: 'Goblin Minion as the first result' });
-	assert.match(await o.page.locator(`${selected} .nimble-cmpx-row-pills`).textContent(), /Minion/);
-	assert.ok(await o.page.locator(`${selected} .nimble-cmpx-row-badge.role-minion`).count(), 'minion badge');
+	assert.match(await o.page.locator(`${selected} .ev-cmpx-row-pills`).textContent(), /Minion/);
+	assert.ok(await o.page.locator(`${selected} .ev-cmpx-row-badge.role-minion`).count(), 'minion badge');
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(200);
 	const [group] = await creatures(o);
@@ -79,28 +79,28 @@ test('add monster dialog: "3 goblin minion" makes one minion group', async (o) =
 
 	// Unknown names say so.
 	await o.page.locator(`${T} .tracker-add-monster`).click();
-	await o.page.waitForSelector(`${M} .nimble-cmpx-input`, { timeout: 3000 });
-	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .nimble-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
+	await o.page.waitForSelector(`${M} .ev-cmpx-input`, { timeout: 3000 });
+	await o.waitFor(() => o.page.evaluate((M) => document.activeElement === document.querySelector(`${M} .ev-cmpx-input`), M), { timeout: 3000, what: 'the search box focused' });
 	await o.page.keyboard.type('zzz nobody');
-	await o.waitFor(async () => /Nothing matches/.test(await o.page.locator(`${M} .nimble-cmpx-empty`).textContent().catch(() => '')), { what: 'the empty state' });
+	await o.waitFor(async () => /Nothing matches/.test(await o.page.locator(`${M} .ev-cmpx-empty`).textContent().catch(() => '')), { what: 'the empty state' });
 
 	// Cmd/Ctrl+Enter adds ("2 goblin": two) and keeps the dialog open for the next monster.
 	await o.page.keyboard.press('ControlOrMeta+a');
 	await o.page.keyboard.type('2 goblin');
-	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected' });
+	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .ev-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected' });
 	// The line over the list: the fight as it stands, and with what's selected in it.
-	const status = (row) => o.page.locator(`${M} .nimble-cmpx-status .${row}`).innerText();
+	const status = (row) => o.page.locator(`${M} .ev-cmpx-status .${row}`).innerText();
 	await o.waitFor(async () => /with 2 × Goblin: no level, not counted/.test(await status('is-then')), { what: 'the line to say a monster with no level is not counted' });
-	await o.page.locator(`${M} .nimble-cmpx-input`).fill('2 young dragon');
+	await o.page.locator(`${M} .ev-cmpx-input`).fill('2 young dragon');
 	await o.waitFor(async () => /with 2 × Young Dragon$/.test(await status('is-then')), { what: 'the line to follow the selection' });
-	const spent = async (row) => Number(/^([\d.]+) of 4 monster levels$/.exec(await o.page.locator(`${M} .nimble-cmpx-status .${row} .nimble-difficulty`).getAttribute('aria-label'))[1]);
+	const spent = async (row) => Number(/^([\d.]+) of 4 monster levels$/.exec(await o.page.locator(`${M} .ev-cmpx-status .${row} .ev-difficulty`).getAttribute('aria-label'))[1]);
 	assert.ok(await spent('is-then') > await spent('is-now'), 'two dragons make it harder');
 	assert.match(await status('is-now'), /3 monsters/);
 	// Each row says how hard it is on its own, that many of it; one with no level says nothing.
 	assert.match(await o.page.locator(`${selected} .ev-rate`).textContent(), /^(Trivial|Easy|Medium|Hard|Deadly|Very Deadly)$/);
 	assert.match(await o.page.locator(`${selected} .ev-rate`).getAttribute('aria-label'), /^2 × Young Dragon for 4 level-1 heroes.* · [\d.]+ of 4 monster levels$/);
-	await o.page.locator(`${M} .nimble-cmpx-input`).fill('2 goblin');
-	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .nimble-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected again' });
+	await o.page.locator(`${M} .ev-cmpx-input`).fill('2 goblin');
+	await o.waitFor(() => o.page.evaluate((s) => document.querySelector(`${s} .ev-cmpx-row-name > span:first-child`)?.textContent === 'Goblin', selected), { timeout: 3000, what: 'Goblin selected again' });
 	assert.equal(await o.page.locator(`${selected} .ev-rate`).count(), 0, 'no rating without a level');
 	await o.page.keyboard.press('ControlOrMeta+Enter');
 	await o.waitFor(async () => (await creatures(o)).filter(c => /^Goblin-\d+$/.test(c.label)).length === 2, { what: 'two goblins' });
@@ -114,7 +114,7 @@ test('add monster dialog: "3 goblin minion" makes one minion group', async (o) =
 	const rowEl = cmpRow(o, 'Goblin Boss', M);
 	await rowEl.first().waitFor({ timeout: 3000 });
 	await rowEl.first().hover();
-	await rowEl.first().locator('.nimble-cmpx-row-btn').click({ modifiers: ['Shift'] });
+	await rowEl.first().locator('.ev-cmpx-row-btn').click({ modifiers: ['Shift'] });
 	await o.waitFor(async () => /2 in fight/.test(await rowEl.first().locator('.nimble-cmpx-infight').textContent()), { what: 'the in-fight badge' });
 	assert.equal(await o.page.locator(M).count(), 1, 'still open after adding from a row');
 	assert.equal((await creatures(o)).filter(c => c.label.startsWith('Goblin Boss')).length, 2);
@@ -134,10 +134,10 @@ test('turn flow: party, heroes go first in any order, the monsters\' side, the n
 	await o.page.locator(`${T} .quick-add-party`).click();
 	await o.page.waitForTimeout(100);
 	await o.page.locator(`${T} .tracker-add-monster`).click();
-	await o.page.waitForSelector('.nimble-cmpx-modal .nimble-cmpx-input', { timeout: 3000 });
-	await o.waitFor(() => o.page.evaluate(() => document.activeElement?.classList.contains('nimble-cmpx-input')), { timeout: 3000, what: 'the search box focused' });
+	await o.page.waitForSelector('.ev-cmpx-modal .ev-cmpx-input', { timeout: 3000 });
+	await o.waitFor(() => o.page.evaluate(() => document.activeElement?.classList.contains('ev-cmpx-input')), { timeout: 3000, what: 'the search box focused' });
 	await o.page.keyboard.type('3 goblin minion');
-	await o.waitFor(() => o.page.evaluate(() => document.querySelector('.nimble-cmpx-modal .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child')?.textContent === 'Goblin Minion'), { timeout: 3000, what: 'add monster results' });
+	await o.waitFor(() => o.page.evaluate(() => document.querySelector('.ev-cmpx-modal .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child')?.textContent === 'Goblin Minion'), { timeout: 3000, what: 'add monster results' });
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(150);
 	assert.deepEqual((await creatures(o)).map(c => [c.label, c.side]), [['Aria', 'hero'], ['Bram', 'hero'], ['Goblin Minion', 'monster']]);
@@ -225,7 +225,7 @@ test('tracker controls: calculator modes, quick look from the tracker, End and s
 	// Calculator by tapping: starts on Damage, switch to Heal, preview, apply.
 	await typeHp(o, 'Aria', '6');
 	await (await onCard(o, 'Aria')).locator('.hp-display').click();
-	const pad = o.page.locator('.nimble-hp-pad');
+	const pad = o.page.locator('.ev-hp-pad');
 	assert.equal(await pad.locator('.hp-pad-mode.is-active').textContent(), 'Damage');
 	await pad.locator('.hp-pad-mode', { hasText: 'Heal' }).click();
 	for (const k of ['3']) await pad.locator('.hp-pad-keys button', { hasText: exact(k) }).click();
@@ -233,7 +233,7 @@ test('tracker controls: calculator modes, quick look from the tracker, End and s
 	assert.equal(await pad.locator('.hp-pad-apply').textContent(), 'Heal 3');
 	await pad.locator('.hp-pad-apply').click();
 	assert.equal((await creatures(o)).find(c => c.label === 'Aria').hp, 7);
-	assert.equal(await o.page.locator('.nimble-hp-pad').count(), 0, 'closes after applying');
+	assert.equal(await o.page.locator('.ev-hp-pad').count(), 0, 'closes after applying');
 
 	// Crit toggle on a monster with armor shows the working.
 	// The only Goblin Boss and the only Krogg: shown without their numbers.
@@ -266,11 +266,11 @@ test('tracker controls: calculator modes, quick look from the tracker, End and s
 	assert.equal(await o.page.locator(`${T} .tracker-prompt`).count(), 0, 'no legendary helper card any more');
 
 	// The card's stat block button opens their sheet over the tracker, with the fight's state.
-	const Q = '.modal.nimble-record-modal';
+	const Q = '.modal.ev-record-modal';
 	const krogg = (await creatures(o)).find(c => c.label.startsWith('Krogg'));
 	await (await onCard(o, 'Krogg, Goblin King')).locator('.ev-card-sheet').click();
 	await o.waitFor(async () => (await o.page.locator(Q).count()) === 1, { what: 'the quick look' });
-	assert.equal(await o.page.locator(`${Q} .nimble-statblock .monster-name`).textContent(), 'Krogg, Goblin King');
+	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Krogg, Goblin King');
 	assert.match(await o.page.locator(`${Q} .record-sub`).textContent(), /Legendary|Solo/);
 	assert.equal(await o.page.locator(`${Q} .record-btn`, { hasText: 'Open in compendium' }).count(), 1);
 	// The strip is the sheet's own HP bar (tap it for the calculator), action dots, Wounds and turn pill.
@@ -367,10 +367,10 @@ test('typed damage, healing and set; invalid input is flagged', async (o) => {
 	await row.locator('.hp-display').click();
 	await o.page.keyboard.type('lots');
 	await o.page.keyboard.press('Enter');
-	assert.equal(await o.page.locator('.nimble-hp-pad').count(), 1, 'nothing to apply: the calculator stays open');
+	assert.equal(await o.page.locator('.ev-hp-pad').count(), 1, 'nothing to apply: the calculator stays open');
 	assert.equal((await creatures(o))[0].hp, 2);
 	await o.page.keyboard.press('Escape');
-	assert.equal(await o.page.locator('.nimble-hp-pad').count(), 0);
+	assert.equal(await o.page.locator('.ev-hp-pad').count(), 0);
 	assert.equal(await row.locator('.hp-display').textContent(), '2/12', 'the HP button never changes size or swaps out');
 
 	// Down at 0 HP, and back up.
@@ -478,8 +478,8 @@ test('conditions: durations count down at end of turn, X values, chip editor', a
 
 	// Dazed for 1 round.
 	await row.locator('.add-condition-btn').click();
-	await o.page.locator('.condition-picker .nimble-segmented button', { hasText: '1 rd' }).click();
-	assert.equal(await o.page.locator('.condition-picker .nimble-segmented button.is-active').textContent(), '1 rd');
+	await o.page.locator('.condition-picker .ev-segmented button', { hasText: '1 rd' }).click();
+	assert.equal(await o.page.locator('.condition-picker .ev-segmented button.is-active').textContent(), '1 rd');
 	await pickOption(o, 'Dazed').click();
 	assert.deepEqual((await creatures(o))[0].conditions, [{ name: 'Dazed', rounds: 1 }]);
 	const dazed = row.locator('.condition-tag', { hasText: 'Dazed' });
@@ -504,7 +504,7 @@ test('conditions: durations count down at end of turn, X values, chip editor', a
 
 	// Clicking a chip opens its editor: change the duration and X.
 	await empowered.click();
-	const editor = o.page.locator('.nimble-popover.condition-editor');
+	const editor = o.page.locator('.ev-popover.condition-editor');
 	await editor.waitFor({ timeout: 2000 });
 	assert.equal(await editor.locator('.popover-title').textContent(), 'Empowered 2');
 	// Lasts: Rounds, then up to 3 (each change applies as it's made).
@@ -515,14 +515,14 @@ test('conditions: durations count down at end of turn, X values, chip editor', a
 	assert.deepEqual((await creatures(o))[0].conditions, [{ name: 'Empowered', value: 2, rounds: 3 }]);
 	await o.page.keyboard.press('Escape');
 	await row.locator('.condition-tag', { hasText: 'Empowered' }).click();
-	await o.page.locator('.nimble-popover.condition-editor button', { hasText: exact('4') }).click();
+	await o.page.locator('.ev-popover.condition-editor button', { hasText: exact('4') }).click();
 	assert.deepEqual((await creatures(o))[0].conditions, [{ name: 'Empowered', value: 4, rounds: 3 }]);
 	assert.equal(await row.locator('.condition-tag', { hasText: 'Empowered' }).locator('.condition-rounds').textContent(), '3');
 
 	// × removes it.
 	await row.locator('.condition-tag', { hasText: 'Empowered' }).locator('.remove-condition').click();
 	assert.deepEqual((await creatures(o))[0].conditions, []);
-	assert.equal(await o.page.locator('.nimble-popover').count(), 0);
+	assert.equal(await o.page.locator('.ev-popover').count(), 0);
 });
 
 test('legendary: Bloodied and Last Stand prompts, acts after each hero', async (o) => {
@@ -544,7 +544,7 @@ test('legendary: Bloodied and Last Stand prompts, acts after each hero', async (
 	const bloodied = o.page.locator(`${T} .tracker-prompt.prompt-bloodied`);
 	assert.equal(await bloodied.locator('.prompt-title').textContent(), `${label} is Bloodied`);
 	assert.match(await bloodied.locator('.prompt-text').textContent(), /damage increases to 2d8\+2/);
-	assert.equal(await bloodied.locator('.nimble-dice').count(), 1);
+	assert.equal(await bloodied.locator('.ev-dice').count(), 1);
 	assert.equal(await row.locator('.nimble-phase-chip.is-on').textContent(), 'Bloodied');
 	assert.equal(await notices(o).then(n => n.filter(t => /Bloodied/.test(t)).length), 0, 'Bloodied is a tracker prompt, not a Notice');
 
@@ -609,10 +609,10 @@ test('creature menu: view stat block, duplicate, add note', async (o) => {
 	await resetEncounter(o);
 	await o.eval((app, plugin) => plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Goblin Boss').monster, 'Bestiary/Goblin Boss.md'));
 	await creatureMenu(o, 'Goblin Boss', 'View stat block');
-	const Q = '.modal.nimble-record-modal';
+	const Q = '.modal.ev-record-modal';
 	// The only Goblin Boss: shown without its number.
 	assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Goblin Boss');
-	assert.equal(await o.page.locator(`${Q} .nimble-statblock .monster-name`).textContent(), 'Goblin Boss');
+	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Goblin Boss');
 	await o.page.keyboard.press('Escape');
 	assert.equal(await o.page.locator(Q).count(), 0);
 

@@ -11,10 +11,10 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 	await withSheetNote(o, async () => {
 		await o.openFile(SHEET_NOTE);
 		const p = o.page;
-		const sheet = p.locator(`${R} .nimble-sheet`);
+		const sheet = p.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		const info = await p.evaluate((R) => {
-			const s = document.querySelector(`${R} .nimble-sheet`);
+			const s = document.querySelector(`${R} .ev-sheet`);
 			const txt = (sel) => [...s.querySelectorAll(sel)].map(e => e.textContent.trim());
 			return {
 				name: s.querySelector('.ns-name')?.textContent,
@@ -76,7 +76,7 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 
 		// A STR save: the roll dialog starts at advantage (Berserker ▲); roll it, labelled with the hero.
 		await sheet.locator('.ns-stat.is-adv .ns-stat-box').click();
-		const dlg = p.locator('.modal.nimble-roll-dialog');
+		const dlg = p.locator('.modal.ev-roll-dialog');
 		await dlg.waitFor();
 		// It opens on a STR check: no advantage (that's for saves).
 		assert.equal(await dlg.locator('.rd-mode-btn.is-on').innerText(), 'Check');
@@ -90,7 +90,7 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		assert.equal(await dlg.locator('.rd-edge-value').textContent(), 'Advantage');
 		assert.equal(await dlg.locator('.rd-seg-btn.is-on').textContent(), '+1');
 		await dlg.screenshot({ path: join(ARTIFACTS, 'roll-dialog-advantage.png') });
-		const segBad = await p.evaluate(pillOffenders, { root: '.modal.nimble-roll-dialog', tolerance: 1, selectors: PILL_SELECTORS });
+		const segBad = await p.evaluate(pillOffenders, { root: '.modal.ev-roll-dialog', tolerance: 1, selectors: PILL_SELECTORS });
 		assert.deepEqual(segBad, [], 'misaligned pills in the roll dialog');
 		await dlg.locator('.rd-roll').click();
 		await o.waitFor(() => o.eval((app, plugin) => plugin.settings.rollLog[0]?.label ?? null), { what: 'a save in the roll log' });
@@ -111,7 +111,7 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 
 		// Damage through the HP pad: 5 off 20.
 		await sheet.locator('.ns-hp').click();
-		await p.locator('.nimble-hp-pad').waitFor();
+		await p.locator('.ev-hp-pad').waitFor();
 		await p.keyboard.type('5');
 		await p.keyboard.press('Enter');
 		let fm = await waitFm(o, f => f.hp === 15, 'hp 15 in the frontmatter');
@@ -142,14 +142,14 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		if (held !== '1') console.log(`      held ${Date.now() - tDown}ms; ${(await p.evaluate(() => window.__evTap)).join('; ')}`);
 		assert.equal(held, '1', 'no redraw while the button is down');
 		await p.mouse.up();
-		await p.locator('.nimble-hp-pad').waitFor({ timeout: 3000 });
+		await p.locator('.ev-hp-pad').waitFor({ timeout: 3000 });
 		await p.waitForFunction((R) => !document.querySelector(`${R} .ns-hp`)?.dataset.e2eOld, R, { timeout: 3000 });
 		await p.keyboard.press('Escape');
-		await p.locator('.nimble-hp-pad').waitFor({ state: 'detached', timeout: 3000 });
+		await p.locator('.ev-hp-pad').waitFor({ state: 'detached', timeout: 3000 });
 
 		// Temp HP soaks first.
 		await sheet.locator('.ns-hp').click();
-		await p.locator('.nimble-hp-pad .hp-pad-mode', { hasText: 'Temp' }).click();
+		await p.locator('.ev-hp-pad .hp-pad-mode', { hasText: 'Temp' }).click();
 		await p.keyboard.type('4');
 		await p.keyboard.press('Enter');
 		await waitFm(o, f => f.temp_hp === 4, 'temp hp');
@@ -165,18 +165,18 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		// Inventory: add an item through the compendium dialog, set to items.
 		await sheet.locator('.ns-tab[data-tab="inventory"]').click();
 		await sheet.locator('.ns-tabpanel-inventory .ns-add.is-big').click();
-		const S = '.modal.nimble-cmpx-modal';
-		const sInput = p.locator(`${S} .nimble-cmpx-input`);
+		const S = '.modal.ev-cmpx-modal';
+		const sInput = p.locator(`${S} .ev-cmpx-input`);
 		await sInput.waitFor();
 		assert.match(await p.locator(`${S} .modal-title`).textContent(), /inventory/);
-		await o.waitFor(() => p.evaluate((S) => document.activeElement === document.querySelector(`${S} .nimble-cmpx-input`), S), { timeout: 3000, what: 'the search box focused' });
-		assert.equal(await p.locator(`${S} .nimble-cmpx-seg`).count(), 0, 'one tab: no segmented control');
-		const ids = () => p.evaluate((S) => [...document.querySelectorAll(`${S} .nimble-cmpx-row[data-id]`)].map(r => r.dataset.id), S);
+		await o.waitFor(() => p.evaluate((S) => document.activeElement === document.querySelector(`${S} .ev-cmpx-input`), S), { timeout: 3000, what: 'the search box focused' });
+		assert.equal(await p.locator(`${S} .ev-cmpx-seg`).count(), 0, 'one tab: no segmented control');
+		const ids = () => p.evaluate((S) => [...document.querySelectorAll(`${S} .ev-cmpx-row[data-id]`)].map(r => r.dataset.id), S);
 		assert.ok((await ids()).length > 20 && (await ids()).every(id => id.startsWith('item:')), 'only items');
 		// Weapons only, by a typed filter.
 		await p.keyboard.type('category:weapon ', { delay: 10 });
-		await o.waitFor(async () => (await p.locator(`${S} .nimble-cmpx-chip`).count()) === 1, { timeout: 3000, what: 'the category chip' });
-		assert.equal(await p.locator(`${S} .nimble-cmpx-chip-key`).textContent(), 'Category');
+		await o.waitFor(async () => (await p.locator(`${S} .ev-cmpx-chip`).count()) === 1, { timeout: 3000, what: 'the category chip' });
+		assert.equal(await p.locator(`${S} .ev-cmpx-chip-key`).textContent(), 'Category');
 		await o.waitFor(async () => (await ids()).some(id => id === 'item:battleaxe'), { timeout: 3000, what: 'weapons listed' });
 		assert.ok(!(await ids()).includes('item:healingpotion'), 'no potions among the weapons');
 		// Backspace reopens the chip (its value back in the box); clear it, and Backspace again drops the chip.
@@ -185,8 +185,8 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await p.keyboard.press('Delete');
 		await p.keyboard.press('Backspace');
 		await sInput.fill('healing potion');
-		await o.waitFor(async () => (await p.locator(`${S} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === 'Healing Potion', { timeout: 3000, what: 'Healing Potion selected' });
-		assert.equal(await p.locator(`${S} .nimble-cmpx-chip`).count(), 0, 'Backspace took the chip back');
+		await o.waitFor(async () => (await p.locator(`${S} .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === 'Healing Potion', { timeout: 3000, what: 'Healing Potion selected' });
+		assert.equal(await p.locator(`${S} .ev-cmpx-chip`).count(), 0, 'Backspace took the chip back');
 		await p.keyboard.press('Enter');
 		fm = await waitFm(o, f => f.inventory?.includes('Healing Potion'), 'the potion in the inventory');
 		assert.equal(await p.locator(S).count(), 0, 'picker closes');
@@ -211,17 +211,17 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		// Omnisearch's normal search finds compendium entries and opens their card.
 		await p.keyboard.press('Escape');
 		await o.eval((app, plugin) => plugin.toggleOmnisearch());
-		await p.locator('.modal-container .prompt.nimble-omnisearch .prompt-input').fill('battleaxe');
+		await p.locator('.modal-container .prompt.ev-omnisearch .prompt-input').fill('battleaxe');
 		await p.waitForTimeout(200);
-		const row = p.locator('.modal-container .prompt.nimble-omnisearch .suggestion-item.spot-compendium', { hasText: 'Battleaxe' });
+		const row = p.locator('.modal-container .prompt.ev-omnisearch .suggestion-item.spot-compendium', { hasText: 'Battleaxe' });
 		await row.first().click();
 		await p.locator('.modal.nimble-cmp-modal').waitFor();
 		assert.match(await p.locator('.modal.nimble-cmp-modal').innerText(), /1d10\+STR slashing/);
 		// Escape goes back to Omnisearch (still on "battleaxe"); a second Escape closes it.
 		await p.keyboard.press('Escape');
-		await p.locator('.modal-container .prompt.nimble-omnisearch .prompt-input').waitFor();
+		await p.locator('.modal-container .prompt.ev-omnisearch .prompt-input').waitFor();
 		await p.keyboard.press('Escape');
-		await o.waitFor(async () => (await p.locator('.modal-container .prompt.nimble-omnisearch').count()) === 0, { what: 'Omnisearch closed' });
+		await o.waitFor(async () => (await p.locator('.modal-container .prompt.ev-omnisearch').count()) === 0, { what: 'Omnisearch closed' });
 
 		// Edit mode: change a stat.
 		await sheet.locator('.ns-head-actions [aria-label="Edit details and stats"]').click();
@@ -325,10 +325,10 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await sheet.locator('.ns-tab[data-tab="inventory"]').click();
 		await sheet.screenshot({ path: join(ARTIFACTS, 'sheet-desktop-inventory.png') });
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:open-my-character'));
-		await p.locator('.nimble-character-view .nimble-sheet').waitFor();
+		await p.locator('.nimble-character-view .ev-sheet').waitFor();
 		assert.equal(await p.locator('.nimble-character-view .ns-name').innerText(), 'Thorga Ironbrow');
 		await p.waitForTimeout(700); // the sidebar slides open
-		const panel = await p.evaluate(() => { const v = document.querySelector('.nimble-character-view'); const sh = v.querySelector('.nimble-sheet'); return { view: v.clientWidth, sheet: sh.scrollWidth }; });
+		const panel = await p.evaluate(() => { const v = document.querySelector('.nimble-character-view'); const sh = v.querySelector('.ev-sheet'); return { view: v.clientWidth, sheet: sh.scrollWidth }; });
 		assert.ok(panel.sheet <= panel.view, `the sheet fits the panel: ${JSON.stringify(panel)}`);
 		await p.screenshot({ path: join(ARTIFACTS, 'sheet-panel.png') });
 		const clippedInPanel = await p.evaluate(() => [...document.querySelectorAll('.nimble-character-view :is(.ns-box-label, .ns-skill-name, .ns-stat-label, .ns-tab-label, .ns-rc-name, .ns-scroll-title, .ev-pill-text)')]
@@ -336,7 +336,7 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		assert.deepEqual(clippedInPanel, [], 'labels cut off in the Character panel');
 		// Tapping the sheet never scrolls the panel: an action dot and a wound pip, scrolled down.
 		const scroller = await p.evaluateHandle(() => {
-			const sheet = document.querySelector('.nimble-character-view .nimble-sheet');
+			const sheet = document.querySelector('.nimble-character-view .ev-sheet');
 			for (let el = sheet.parentElement; el; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
 			return null;
 		});
@@ -376,10 +376,10 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 test('character sheet: Live Preview renders it too, and New character writes a note', async (o) => {
 	await withSheetNote(o, async () => {
 		await o.openFile(SHEET_NOTE, 'source');
-		await o.page.locator(`${S} .nimble-sheet`).waitFor();
-		assert.equal(await o.page.locator(`${S} .nimble-sheet .ns-name`).innerText(), 'Thorga Ironbrow');
+		await o.page.locator(`${S} .ev-sheet`).waitFor();
+		assert.equal(await o.page.locator(`${S} .ev-sheet .ns-name`).innerText(), 'Thorga Ironbrow');
 		assert.ok(await o.page.evaluate((S) => [...document.querySelectorAll(`${S} .metadata-container`)].every(m => getComputedStyle(m).display === 'none'), S), 'properties hidden in Live Preview');
-		await o.page.locator(`${S} .nimble-sheet`).screenshot({ path: join(ARTIFACTS, 'sheet-live-preview.png') });
+		await o.page.locator(`${S} .ev-sheet`).screenshot({ path: join(ARTIFACTS, 'sheet-live-preview.png') });
 	});
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
 	const m = o.page.locator('.modal.nimble-newchar-modal');
@@ -421,7 +421,7 @@ test('character sheet: Live Preview renders it too, and New character writes a n
 	assert.equal(made.hp, 10);
 	assert.ok(made.inventory.some(i => (i.name ?? i) === 'Adventurer’s Garb'));
 	await o.openFile(WREN);
-	const wren = o.page.locator(`${R} .nimble-sheet`);
+	const wren = o.page.locator(`${R} .ev-sheet`);
 	await wren.waitFor();
 	await wren.locator('.ns-tab[data-tab="spells"]').click();
 	const spells = await wren.locator('.ns-row.is-spell .ns-row-name').allInnerTexts();
@@ -487,7 +487,7 @@ test('character sheet: level up through the subclass choice, with a school and U
 	}, path);
 	try {
 		await o.openFile(path, 'preview');
-		const sheet = o.page.locator(`${R} .nimble-sheet`);
+		const sheet = o.page.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		await camp(o, sheet, 'Level up');
 		const lv = o.page.locator('.modal.nimble-levelup');
@@ -541,7 +541,7 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 			await app.vault.create(path, '---\nnimble: character\nclass: Oathsworn\nlevel: 1\nstr: 2\ndex: 0\nint: 0\nwil: 2\nhp: 17\nhp_max: 17\ninventory:\n  - Mace\n  - Shortbow\n---\n\n```nimble-sheet\n```\n');
 		}, ODO);
 		await o.openFile(ODO, 'preview');
-		const sheet = p.locator(`${R} .nimble-sheet`);
+		const sheet = p.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		const held = sheet.locator('.ns-class .ns-feat', { hasText: 'Judgment Dice' });
 		const count = (f) => { const v = f.resources?.['Judgment Dice']; return typeof v === 'object' && v ? v.current : v; };
@@ -561,7 +561,7 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 		assert.deepEqual(await pick.locator('.ev-face').allInnerTexts(), ['1', '2', '3', '4', '5', '6'], 'a d6: its faces in one row');
 		assert.equal(await pick.locator('.ev-face-remove').count(), 0, 'nothing to remove when adding');
 		await sheet.locator('.ns-class').screenshot({ path: join(ARTIFACTS, 'sheet-face-picker.png') });
-		await measure(`${R} .nimble-sheet`);
+		await measure(`${R} .ev-sheet`);
 		await pick.locator('.ev-face', { hasText: '4' }).click();
 		await waitFmAt(o, ODO, f => count(f) === 1 && f.resources['Judgment Dice'].rolled?.[0] === 4, 'one Judgment Die showing 4');
 		// The other rolled in the app: the slots are full, so Roll is off.
@@ -583,10 +583,10 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 		await pick.locator('.ev-face', { hasText: '2' }).click();
 		await waitFmAt(o, ODO, f => count(f) === 2 && JSON.stringify(f.resources['Judgment Dice'].rolled) === '[6,2]', 'two dice, typed in: 6 and 2');
 		assert.equal(await sheet.locator('.ev-face-pick').count(), 0, 'the strip closes once a face is picked');
-		await measure(`${R} .nimble-sheet`);
+		await measure(`${R} .ev-sheet`);
 		// A bow is not a Reach attack: no Judgment Dice on it.
 		await sheet.locator('.ns-row.is-weapon', { hasText: 'Shortbow' }).locator('.ns-roll').click();
-		const dlg = p.locator('.modal.nimble-roll-dialog');
+		const dlg = p.locator('.modal.ev-roll-dialog');
 		await dlg.waitFor();
 		assert.equal(await dlg.locator('.rd-spend').count(), 0, 'no Judgment Dice on a ranged attack');
 		await p.keyboard.press('Escape');
@@ -599,7 +599,7 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 		// The faces typed in go into the roll as they are.
 		assert.match(await row.locator('.rd-spend-have').textContent(), /^\[6, 2\] = 8 · radiant$/);
 		await p.screenshot({ path: join(ARTIFACTS, 'roll-dialog-judgment.png') });
-		await measure('.modal.nimble-roll-dialog');
+		await measure('.modal.ev-roll-dialog');
 		await dlg.locator('.rd-roll').click();
 		const fm = await waitFmAt(o, ODO, f => count(f) === 0, 'Judgment Dice spent');
 		assert.equal(fm.actions, 2, 'the attack took an action');
@@ -611,9 +611,9 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 		// A reaction clicked twice before the sheet catches up is taken once: one roll, one action.
 		await sheet.locator('.ns-tab[data-tab="actions"]').click();
 		await p.evaluate((R) => { const foot = document.querySelector(`${R} .ns-rcard[data-reaction="Opportunity Attack"] .ns-rc-foot`); foot.click(); foot.click(); }, R);
-		await p.locator('.modal.nimble-roll-dialog').first().waitFor();
+		await p.locator('.modal.ev-roll-dialog').first().waitFor();
 		await p.waitForTimeout(600);
-		assert.equal(await p.locator('.modal.nimble-roll-dialog').count(), 1, 'one Opportunity Attack, not two');
+		assert.equal(await p.locator('.modal.ev-roll-dialog').count(), 1, 'one Opportunity Attack, not two');
 		await p.keyboard.press('Escape');
 		const afterReaction = await waitFmAt(o, ODO, f => Array.isArray(f.reactions_used), 'the reaction is recorded');
 		assert.deepEqual(afterReaction.reactions_used, ['Opportunity Attack']);
@@ -627,7 +627,7 @@ test('character sheet: Judgment Dice typed in from the table or rolled, all on t
 				await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(path), fm => { fm.conditions = ['Raging']; fm.resources = { 'Fury Dice': { current: 1, rolled: [3] } }; });
 			}, SHEET_NOTE);
 			await o.openFile(SHEET_NOTE, 'preview');
-			const thorga = p.locator(`${R} .nimble-sheet`);
+			const thorga = p.locator(`${R} .ev-sheet`);
 			await p.waitForFunction((R) => document.querySelector(`${R} .ns-class .ns-held-die .ns-die-num`)?.textContent === '3', R);
 			// Rage sits under the Fury Dice, on while Raging; its rules are the book's.
 			const rage = thorga.locator('.ns-feat[data-key="rage"]');
@@ -662,7 +662,7 @@ test("character sheet: Hunter's Mark keeps whoever the player names as their Qua
 			await app.vault.create(path, '---\nnimble: character\nclass: Hunter\nlevel: 1\nstr: 0\ndex: 2\nint: 0\nwil: 1\nhp: 13\nhp_max: 13\n---\n\n```nimble-sheet\n```\n');
 		}, WREN);
 		await o.openFile(WREN, 'preview');
-		const sheet = p.locator(`${R} .nimble-sheet`);
+		const sheet = p.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		const mark = sheet.locator('.ns-class .ns-feat', { hasText: /Hunter.s Mark/ });
 		assert.equal((await mark.locator('.ns-state.is-target').innerText()).trim(), 'No quarry');
@@ -708,7 +708,7 @@ test('character sheet: HP and mana bars, with − and +, and a calculator for ea
 			await app.vault.create(path, '---\nnimble: character\nclass: Mage\nlevel: 3\nstr: 0\ndex: 1\nint: 3\nwil: 1\nhp: 14\nhp_max: 20\ntemp_hp: 3\nmana: 6\nmana_max: 10\n---\n\n```nimble-sheet\n```\n');
 		}, ILSE);
 		await o.openFile(ILSE, 'preview');
-		const sheet = p.locator(`${R} .nimble-sheet`);
+		const sheet = p.locator(`${R} .ev-sheet`);
 		await sheet.waitFor();
 		const hp = sheet.locator('.ns-meter.is-hp');
 		const mana = sheet.locator('.ns-meter.is-mana');
@@ -772,7 +772,7 @@ test('character sheet: HP and mana bars, with − and +, and a calculator for ea
 		await waitFmAt(o, ILSE, f => f.mana === 6, 'regained 1 mana');
 		// The HP calculator from the bar: 7 damage (2 temp, then 5).
 		await hp.locator('.ns-meter-bar').click();
-		const pad = p.locator('.nimble-hp-pad');
+		const pad = p.locator('.ev-hp-pad');
 		await pad.waitFor();
 		await p.keyboard.type('7');
 		await pad.locator('.hp-pad-apply').click();
@@ -838,11 +838,11 @@ test('phone: character sheet at phone width, HP pad as a sheet, sticky tabs', as
 	try {
 		await withSheetNote(o, async () => {
 			await o.openFile(SHEET_NOTE);
-			const sheet = p.locator(`${R} .nimble-sheet`);
+			const sheet = p.locator(`${R} .ev-sheet`);
 			await sheet.waitFor();
 			// Nothing spills past the screen.
 			const spill = await p.evaluate((R) => {
-				const s = document.querySelector(`${R} .nimble-sheet`);
+				const s = document.querySelector(`${R} .ev-sheet`);
 				const r = s.getBoundingClientRect();
 				return [...s.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > r.right + 1 || b.left < r.left - 1); }).map(e => e.className).slice(0, 5);
 			}, R);
@@ -855,7 +855,7 @@ test('phone: character sheet at phone width, HP pad as a sheet, sticky tabs', as
 			await p.screenshot({ path: join(ARTIFACTS, 'sheet-phone-light.png') });
 
 			await tap(sheet.locator('.ns-hp'));
-			assert.equal(await p.locator('.nimble-hp-pad.is-sheet').count(), 1, 'HP pad is a bottom sheet');
+			assert.equal(await p.locator('.ev-hp-pad.is-sheet').count(), 1, 'HP pad is a bottom sheet');
 			for (const k of ['3']) await tap(p.locator('.hp-pad-keys button', { hasText: exact(k) }));
 			await tap(p.locator('.hp-pad-apply'));
 			await waitFm(o, f => f.hp === 17, 'hp 17');
@@ -887,7 +887,7 @@ test('phone: character sheet at phone width, HP pad as a sheet, sticky tabs', as
 			await p.screenshot({ path: join(ARTIFACTS, 'sheet-phone-dark.png') });
 		});
 	} finally {
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover, .modal-container, .menu').forEach(n => n.remove()));
+		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval(async (app, plugin) => { await plugin.saveSettings(); }); await p.waitForTimeout(400); // switching to and from phone mode reloads settings; don't let it read a half-written file
 		await o.eval((app) => app.emulateMobile(false));
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -951,7 +951,7 @@ test('phone: the character wizard fits a phone; two taps swap stats, the steps s
 		await p.waitForTimeout(500);
 		assert.notEqual(await m.locator('.lu-dot.is-active').innerText(), before, 'swiped to the next step');
 	} finally {
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover, .modal-container, .menu').forEach(n => n.remove()));
+		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval(async (app, plugin) => { await plugin.saveSettings(); }); await p.waitForTimeout(400);
 		await o.eval((app) => app.emulateMobile(false));
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -1010,7 +1010,7 @@ test('phone: the 5e character sheet fits a phone, its HP opens the keypad as a s
 
 		// The bar opens the keypad, a bottom sheet on a phone.
 		await tap(sheet.locator('.ns-meter-bar'));
-		assert.equal(await p.locator('.nimble-hp-pad.is-sheet').count(), 1, 'HP pad is a bottom sheet');
+		assert.equal(await p.locator('.ev-hp-pad.is-sheet').count(), 1, 'HP pad is a bottom sheet');
 		await tap(p.locator('.hp-pad-keys button', { hasText: exact('3') }));
 		await tap(p.locator('.hp-pad-apply'));
 		await o.waitFor(async () => (await o.eval((app, _p, path) => app.metadataCache.getCache(path)?.frontmatter?.hp, note)) === 17, { what: 'hp 17' });
@@ -1027,7 +1027,7 @@ test('phone: the 5e character sheet fits a phone, its HP opens the keypad as a s
 		await setTheme(o, 'theme-light');
 		await p.setViewportSize({ width: 320, height: 700 });
 		await p.waitForTimeout(400);
-		const W = '.modal.nimble-entity-builder';
+		const W = '.modal.ev-entity-builder';
 		const spills = () => p.evaluate((W) => {
 			const m = document.querySelector(W);
 			const r = m.getBoundingClientRect();
@@ -1058,7 +1058,7 @@ test('phone: the 5e character sheet fits a phone, its HP opens the keypad as a s
 		await closeBuilder();
 	} finally {
 		await setTheme(o, 'theme-light');
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover, .modal-container, .menu').forEach(n => n.remove()));
+		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval(async (app, plugin) => { await plugin.saveSettings(); }); await p.waitForTimeout(400);
 		await o.eval((app) => app.emulateMobile(false));
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });

@@ -8,7 +8,7 @@ import { ARTIFACTS, R, S, resetEncounter, exact, CP, cgroup, crow, menuTitles, c
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-const activeStarter = (o) => o.page.locator('.nimble-new-note .nimble-starter.is-active').getAttribute('data-kind');
+const activeStarter = (o) => o.page.locator('.ev-new-note .ev-starter.is-active').getAttribute('data-kind');
 
 test('campaign panel: a new campaign shows its empty starter folders, each with a +', async (o) => {
 	await freshCampaign(o, 'Fresh');
@@ -31,7 +31,7 @@ test('campaign panel: a new campaign shows its empty starter folders, each with 
 
 	// The dashboard block on the home note lists the same folders.
 	await o.openFile('Campaigns/Fresh/Fresh.md', 'preview');
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-campaign-block .campaign-section-name`).count()) === 7, { what: 'folders in the dashboard block (Party, Quests, NPCs, Locations, Sessions, Monsters, Assets)' });
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-campaign-block .campaign-section-name`).count()) === 7, { what: 'folders in the dashboard block (Party, Quests, NPCs, Locations, Sessions, Monsters, Assets)' });
 	await endCampaign(o, 'Fresh');
 });
 
@@ -66,7 +66,7 @@ test('campaign panel: a folder made in the file explorer shows up, and + adds a 
 	await cgroup(o, 'Campaigns/Fresh/Factions').waitFor();
 	assert.match(await cgroup(o, 'Campaigns/Fresh/Factions').locator('.campaign-empty').innerText(), /\+ New note/);
 	await openPicker(o, 'Campaigns/Fresh/Factions');
-	assert.equal(await o.page.locator('.nimble-new-note .modal-title').innerText(), 'New in Factions');
+	assert.equal(await o.page.locator('.ev-new-note .modal-title').innerText(), 'New in Factions');
 	assert.equal(await activeStarter(o), 'note');
 	await createFromPicker(o, 'Zhentarim');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Factions/Zhentarim.md'), { what: 'the new note' });
@@ -75,7 +75,7 @@ test('campaign panel: a folder made in the file explorer shows up, and + adds a 
 	await crow(o, 'Campaigns/Fresh/Factions/Zhentarim.md').waitFor();
 	// The empty-folder link opens the same picker.
 	await cgroup(o, 'Campaigns/Fresh/Locations').locator('.campaign-empty a').click();
-	await o.page.locator('.nimble-new-note').waitFor();
+	await o.page.locator('.ev-new-note').waitFor();
 	assert.equal(await activeStarter(o), 'location');
 	await o.page.keyboard.press('Escape');
 	await endCampaign(o, 'Fresh');
@@ -106,8 +106,8 @@ test('New note picker: each starter writes its template where it was opened', as
 	// Sessions: suggests the next session's name.
 	await openPicker(o, 'Campaigns/Fresh/Sessions');
 	assert.equal(await activeStarter(o), 'session');
-	assert.equal(await o.page.locator('.nimble-new-note .nimble-name-input').inputValue(), 'Session 1');
-	await o.page.locator('.nimble-new-note .nimble-name-input').press('Enter');
+	assert.equal(await o.page.locator('.ev-new-note .ev-name-input').inputValue(), 'Session 1');
+	await o.page.locator('.ev-new-note .ev-name-input').press('Enter');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Sessions/Session 1.md'), { what: 'the session log' });
 	assert.match(await read(o, 'Campaigns/Fresh/Sessions/Session 1.md'), /nimble: session\ndate: \d{4}-\d\d-\d\d/);
 
@@ -117,7 +117,7 @@ test('New note picker: each starter writes its template where it was opened', as
 	await createFromPicker(o, 'The Missing Caravan');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Quests/The Missing Caravan.md'), { what: 'the quest' });
 	assert.match(await read(o, 'Campaigns/Fresh/Quests/The Missing Caravan.md'), /nimble: quest\nstatus: available[\s\S]*```box quest title="The hook"[\s\S]*## Objectives[\s\S]*## The truth/);
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-box.box-quest, ${S} .nimble-box.box-quest`).count()) >= 1, { what: 'the hook box to render' });
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-box.box-quest, ${S} .ev-box.box-quest`).count()) >= 1, { what: 'the hook box to render' });
 	// A finished quest is ticked off and drops below the ones still open.
 	await o.eval(async (app) => {
 		await app.vault.create('Campaigns/Fresh/Quests/Clear the Mine.md', '---\nnimble: quest\nstatus: active\n---\n');
@@ -137,17 +137,17 @@ test('New note picker: each starter writes its template where it was opened', as
 
 	// Map: pick the image from the campaign's files.
 	await openPicker(o, 'Campaigns/Fresh/Factions');
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="map"]').click();
-	await o.page.locator('.nimble-new-note .nimble-starter-map select').selectOption('Campaigns/Fresh/Assets/cave.png');
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="map"]').click();
+	await o.page.locator('.ev-new-note .ev-starter-map select').selectOption('Campaigns/Fresh/Assets/cave.png');
 	await createFromPicker(o, 'Cave Map');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Factions/Cave Map.md'), { what: 'the map' });
 	assert.match(await read(o, 'Campaigns/Fresh/Factions/Cave Map.md'), /nimble: map[\s\S]*```nimble-map\nimage: \[\[cave\.png\]\]\npins:/);
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-map img, ${S} .nimble-map img`).count()) >= 1, { what: 'the map image to render' });
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-map img, ${S} .ev-map img`).count()) >= 1, { what: 'the map image to render' });
 
 	// Handout, chosen with the arrow keys from the tile before it.
 	await openPicker(o, 'Campaigns/Fresh/Factions');
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="monster"]').click();
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="monster"]').press('ArrowRight');
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="monster"]').click();
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="monster"]').press('ArrowRight');
 	assert.equal(await activeStarter(o), 'handout');
 	await createFromPicker(o, 'Letter from Iarno');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Factions/Letter from Iarno.md'), { what: 'the handout' });
@@ -156,19 +156,19 @@ test('New note picker: each starter writes its template where it was opened', as
 	// A chapter's + starts on Scene and puts it at the end of the chapter.
 	await openPicker(o, 'Campaigns/Fresh/Chapter 1');
 	assert.equal(await activeStarter(o), 'scene');
-	assert.equal(await o.page.locator('.nimble-new-note .nimble-starter[data-kind="session"]').count(), 0, 'no session logs in a chapter');
+	assert.equal(await o.page.locator('.ev-new-note .ev-starter[data-kind="session"]').count(), 0, 'no session logs in a chapter');
 	await createFromPicker(o, 'The Bridge');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Chapter 1/The Bridge.md'), { what: 'the scene' });
 	assert.match(await read(o, 'Campaigns/Fresh/Chapter 1/The Bridge.md'), /nimble: scene\norder: 2/);
 	await o.waitFor(async () => (await o.page.locator(`${CP} .campaign-group[data-folder="Campaigns/Fresh/Chapter 1"] .campaign-note-title`).allInnerTexts()).join() === 'Opening Scene,The Bridge', { what: 'the scene in the chapter' });
 
 	// An NPC asked for from a chapter is filed with the campaign's NPCs, and the dialog says so first.
-	const dest = o.page.locator('.nimble-new-note .nimble-starter-dest');
+	const dest = o.page.locator('.ev-new-note .ev-starter-dest');
 	await openPicker(o, 'Campaigns/Fresh/Chapter 1');
 	assert.equal(await dest.isVisible(), false, 'a scene stays in the chapter: nothing to say');
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="npc"]').click();
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="npc"]').click();
 	assert.match(await dest.innerText(), /campaign's NPCs folder/);
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="map"]').click();
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="map"]').click();
 	assert.equal(await dest.isVisible(), false, 'a chapter keeps its own maps');
 	await createFromPicker(o, 'Old Mother Silt', 'npc');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/NPCs/Old Mother Silt.md'), { what: 'the NPC in the NPCs folder' });
@@ -183,14 +183,14 @@ test('New note picker: each starter writes its template where it was opened', as
 	// The same from the top of the campaign: New note… → Location lands in Locations, not loose.
 	await o.page.locator(`${CP} .campaign-heading-folders button[aria-label="New note or folder"]`).click();
 	await clickMenu(o, 'New note…');
-	await o.page.locator('.nimble-new-note').waitFor();
+	await o.page.locator('.ev-new-note').waitFor();
 	await createFromPicker(o, 'The Docks', 'location');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Locations/The Docks.md'), { what: 'the location in Locations' });
 	// A renamed folder is used instead of making a second one.
 	await o.eval(async (app) => { await app.fileManager.renameFile(app.vault.getAbstractFileByPath('Campaigns/Fresh/NPCs'), 'Campaigns/Fresh/Characters'); });
 	await cgroup(o, 'Campaigns/Fresh/Characters').waitFor();
 	await openPicker(o, 'Campaigns/Fresh/Chapter 1');
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="npc"]').click();
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="npc"]').click();
 	assert.match(await dest.innerText(), /campaign's Characters folder/);
 	await createFromPicker(o, 'Wick');
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/Characters/Wick.md'), { what: 'the NPC in the renamed folder' });
@@ -224,7 +224,7 @@ test('campaign panel: Assets lists its files and + adds files from this device',
 	// The New note picker can add files instead, into the folder it came from.
 	await openPicker(o, 'Campaigns/Fresh/NPCs');
 	const chooser2 = o.page.waitForEvent('filechooser');
-	await o.page.locator('.nimble-new-note .nimble-starter-files').click();
+	await o.page.locator('.ev-new-note .ev-starter-files').click();
 	await (await chooser2).setFiles([{ name: 'portrait.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') }]);
 	await o.waitFor(() => exists(o, 'Campaigns/Fresh/NPCs/portrait.png'), { what: 'the file in NPCs' });
 	await crow(o, 'Campaigns/Fresh/NPCs/portrait.png').waitFor();
@@ -234,8 +234,8 @@ test('campaign panel: Assets lists its files and + adds files from this device',
 test('campaign panel: New folder makes a section you can add to', async (o) => {
 	await freshCampaign(o, 'Fresh');
 	await o.page.locator(`${CP} .campaign-heading-folders button[aria-label="New folder"]`).click();
-	await o.page.locator('.nimble-name-prompt .nimble-name-input').fill('Handouts');
-	await o.page.locator('.nimble-name-prompt .nimble-name-input').press('Enter');
+	await o.page.locator('.ev-name-prompt .ev-name-input').fill('Handouts');
+	await o.page.locator('.ev-name-prompt .ev-name-input').press('Enter');
 	await cgroup(o, 'Campaigns/Fresh/Handouts').waitFor();
 	assert.ok(await exists(o, 'Campaigns/Fresh/Handouts'));
 	await openPicker(o, 'Campaigns/Fresh/Handouts');
@@ -244,8 +244,8 @@ test('campaign panel: New folder makes a section you can add to', async (o) => {
 	// A second folder with the same name doesn't clash.
 	await o.page.locator(`${CP} .campaign-heading-folders button[aria-label="New note or folder"]`).click();
 	await clickMenu(o, 'New folder');
-	await o.page.locator('.nimble-name-prompt .nimble-name-input').fill('Handouts');
-	await o.page.locator('.nimble-name-prompt .nimble-name-input').press('Enter');
+	await o.page.locator('.ev-name-prompt .ev-name-input').fill('Handouts');
+	await o.page.locator('.ev-name-prompt .ev-name-input').press('Enter');
 	await cgroup(o, 'Campaigns/Fresh/Handouts 2').waitFor();
 	await endCampaign(o, 'Fresh');
 });
@@ -274,7 +274,7 @@ test('campaign panel: right-click to move, rename and delete notes, folders and 
 	// Rename.
 	await crow(o, 'Campaigns/Fresh/Chapter 1/Zhentarim.md').click({ button: 'right' });
 	await clickMenu(o, 'Rename…');
-	const input = o.page.locator('.nimble-name-prompt .nimble-name-input');
+	const input = o.page.locator('.ev-name-prompt .ev-name-input');
 	assert.equal(await input.inputValue(), 'Zhentarim');
 	await input.fill('The Black Network');
 	await input.press('Enter');
@@ -380,8 +380,8 @@ test('campaign panel: chapter files and maps are listed, real titles are kept, m
 	await (await chooser).setFiles([{ name: 'cave.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') }]);
 	await crow(o, `${CH}/cave.png`).waitFor();
 	await openPicker(o, CH);
-	await o.page.locator('.nimble-new-note .nimble-starter[data-kind="map"]').click();
-	await o.page.locator('.nimble-new-note .nimble-starter-map select').selectOption(`${CH}/cave.png`);
+	await o.page.locator('.ev-new-note .ev-starter[data-kind="map"]').click();
+	await o.page.locator('.ev-new-note .ev-starter-map select').selectOption(`${CH}/cave.png`);
 	await createFromPicker(o, 'Cave Map');
 	// The map has a row of its own (rename, move, delete), not just the button on the chapter.
 	await crow(o, `${CH}/Cave Map.md`).waitFor();
@@ -495,7 +495,7 @@ test("app look: all of Obsidian wears the active campaign's game, and follows it
 test('campaign panel: the search bar under the switcher opens Omnisearch; the key hint follows the setting', async (o) => {
 	await freshCampaign(o, 'Fresh');
 	const bar = o.page.locator(`${CP} .campaign-search`);
-	const SPOT = '.modal-container .prompt.nimble-omnisearch';
+	const SPOT = '.modal-container .prompt.ev-omnisearch';
 	assert.ok(await o.page.evaluate((cp) => document.querySelector(`${cp} .campaign-search`)?.previousElementSibling?.classList.contains('campaign-switcher'), CP), 'right under the switcher');
 	assert.equal(await bar.getAttribute('aria-label'), 'Search (opens Omnisearch)');
 
@@ -592,14 +592,14 @@ test('blocks inside callouts and lists: editing an encounter or a map rewrites o
 		await app.vault.create('Nested embed.md', `![[${note.replace('.md', '')}]]\n`);
 	}, [NOTE, BODY, PNG]);
 	await o.openFile(NOTE, 'preview');
-	const blocks = o.page.locator(`${R} .nimble-encounter-block`);
-	await o.waitFor(async () => (await blocks.count()) === 2 && (await o.page.locator(`${R} .nimble-map`).count()) === 2, { what: 'the nested blocks to render' });
+	const blocks = o.page.locator(`${R} .ev-encounter-block`);
+	await o.waitFor(async () => (await blocks.count()) === 2 && (await o.page.locator(`${R} .ev-map`).count()) === 2, { what: 'the nested blocks to render' });
 
 	// One more goblin, in the callout and then in the list item.
 	const bump = async (name) => {
-		const block = o.page.locator(`${R} .nimble-encounter-block`, { hasText: name });
+		const block = o.page.locator(`${R} .ev-encounter-block`, { hasText: name });
 		await block.locator('.encounter-count').first().click();
-		await o.page.locator('.nimble-popover button[aria-label="One more"]').click();
+		await o.page.locator('.ev-popover button[aria-label="One more"]').click();
 		await o.page.keyboard.press('Escape');
 		await o.page.waitForTimeout(500);
 	};
@@ -613,7 +613,7 @@ test('blocks inside callouts and lists: editing an encounter or a map rewrites o
 	// Add a pin to the map in the callout, then to the plain one.
 	const addPin = async (map, label) => {
 		await map.locator('button[aria-label="Add pin"]').click();
-		const view = map.locator('.nimble-map-viewport');
+		const view = map.locator('.ev-map-viewport');
 		await view.evaluate(el => el.scrollIntoView({ block: 'center' }));
 		await o.page.waitForTimeout(200);
 		const box = await view.boundingBox();
@@ -622,12 +622,12 @@ test('blocks inside callouts and lists: editing an encounter or a map rewrites o
 		await o.page.keyboard.press('Enter');
 		await o.page.waitForTimeout(500);
 	};
-	const maps = o.page.locator(`${R} .nimble-map`);
+	const maps = o.page.locator(`${R} .ev-map`);
 	await o.waitFor(async () => (await maps.first().locator('button[aria-label="Add pin"]').count()) === 1, { what: 'the map toolbar' });
 	await addPin(maps.first(), 'Kennel');
 	await o.waitFor(async () => /\| Kennel/.test(await read(o, NOTE)), { what: 'the callout map to save' });
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-map`).count()) === 2, { what: 'the maps to re-render' });
-	await addPin(o.page.locator(`${R} .nimble-map`).nth(1), 'Well');
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-map`).count()) === 2, { what: 'the maps to re-render' });
+	await addPin(o.page.locator(`${R} .ev-map`).nth(1), 'Well');
 	await o.waitFor(async () => /\| Well/.test(await read(o, NOTE)), { what: 'the plain map to save' });
 	text = await read(o, NOTE);
 	const lines = text.split('\n');
@@ -642,7 +642,7 @@ test('blocks inside callouts and lists: editing an encounter or a map rewrites o
 
 	// Embedded in another note: an edit either saves to the note the map lives in, or isn't offered. Never a pin that vanishes.
 	await o.openFile('Nested embed.md', 'preview');
-	const embedded = o.page.locator(`${R} .markdown-embed .nimble-map`);
+	const embedded = o.page.locator(`${R} .markdown-embed .ev-map`);
 	await o.waitFor(async () => (await embedded.count()) === 2, { what: 'the embedded maps' });
 	await o.page.waitForTimeout(700);
 	if (await embedded.nth(1).locator('button[aria-label="Add pin"]').count()) {

@@ -58,7 +58,7 @@ const RULES: Rule[] = [
 		re: /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/,
 		build: (m, parent) => {
 			parent.createEl('a', {
-				cls: 'nimble-wikilink internal-link',
+				cls: 'ev-wikilink internal-link',
 				text: (m[2] ?? m[1]).trim(),
 				attr: { 'data-link': m[1].trim() },
 			});
@@ -77,7 +77,7 @@ const DICE_RULE: Rule = {
 	lead: true,
 	build: (m, parent, opts) => {
 		const expression = m[0].replace(/\s+/g, '').replace('−', '-');
-		const span = parent.createSpan({ cls: 'nimble-dice', text: m[0], attr: { 'data-dice': expression } });
+		const span = parent.createSpan({ cls: 'ev-dice', text: m[0], attr: { 'data-dice': expression } });
 		opts.onDice?.(span, expression);
 	},
 };
@@ -87,7 +87,7 @@ function keywordRule(re: RegExp): Rule {
 		re,
 		lead: true,
 		build: (m, parent, opts) => {
-			const span = parent.createSpan({ cls: 'nimble-keyword', text: m[0] });
+			const span = parent.createSpan({ cls: 'ev-keyword', text: m[0] });
 			opts.onKeyword?.(span, m[0]);
 		},
 	};

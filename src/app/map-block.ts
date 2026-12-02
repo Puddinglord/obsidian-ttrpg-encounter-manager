@@ -76,21 +76,21 @@ class MapBlock extends MarkdownRenderChild {
 	private build(): void {
 		const root = this.containerEl;
 		root.empty();
-		root.addClass('nimble-map');
+		root.addClass('ev-map');
 		// In the look of the campaign's game: its paper, its colour on pins and tokens, its type in the tray.
 		applyLook(root, this.plugin.system(this.ctx.sourcePath).id);
 
 		const src = this.resolveImage();
 		if (!src) {
-			const err = root.createDiv({ cls: 'nimble-error' });
+			const err = root.createDiv({ cls: 'ev-error' });
 			err.createEl('strong', { text: 'Map image not found. ' });
 			err.appendText(this.def.image ? `Couldn't find "${this.def.image}". Put the image in your vault and use image: [[file name]].` : 'Add a line like image: [[My map.png]] to this block.');
 			return;
 		}
 
-		const bar = root.createDiv({ cls: 'nimble-map-toolbar' });
+		const bar = root.createDiv({ cls: 'ev-map-toolbar' });
 		const modeBtn = (mode: Mode, icon: string, label: string) => {
-			const b = pill(bar, { tag: 'button', icon: gameIcon(icon), text: label, cls: `nimble-map-btn${this.mode === mode ? ' is-active' : ''}`, attr: { 'aria-label': label, 'aria-pressed': String(this.mode === mode) } });
+			const b = pill(bar, { tag: 'button', icon: gameIcon(icon), text: label, cls: `ev-map-btn${this.mode === mode ? ' is-active' : ''}`, attr: { 'aria-label': label, 'aria-pressed': String(this.mode === mode) } });
 			b.onclick = () => { this.mode = this.mode === mode ? 'view' : mode; this.build(); };
 		};
 		this.editable = this.canSave();
@@ -102,15 +102,15 @@ class MapBlock extends MarkdownRenderChild {
 		// Tokens come from the GM's tracker, so a map in a campaign you play in doesn't offer them.
 		if (this.plugin.playerView(this.ctx.sourcePath)) this.showTokens = false;
 		else {
-			const tokens = pill(bar, { tag: 'button', icon: evIcon('swords'), text: 'Encounter tokens', cls: `nimble-map-btn${this.showTokens ? ' is-active' : ''}`, attr: { 'aria-label': 'Show the current encounter as tokens', 'aria-pressed': String(this.showTokens) } });
+			const tokens = pill(bar, { tag: 'button', icon: evIcon('swords'), text: 'Encounter tokens', cls: `ev-map-btn${this.showTokens ? ' is-active' : ''}`, attr: { 'aria-label': 'Show the current encounter as tokens', 'aria-pressed': String(this.showTokens) } });
 			tokens.onclick = () => { this.showTokens = !this.showTokens; this.build(); };
 		}
-		const labels = pill(bar, { tag: 'button', icon: evIcon('tag'), cls: `nimble-map-btn${this.showLabels ? ' is-active' : ''}`, attr: { 'aria-label': 'Show pin labels', 'aria-pressed': String(this.showLabels) } });
+		const labels = pill(bar, { tag: 'button', icon: evIcon('tag'), cls: `ev-map-btn${this.showLabels ? ' is-active' : ''}`, attr: { 'aria-label': 'Show pin labels', 'aria-pressed': String(this.showLabels) } });
 		labels.onclick = () => { this.showLabels = !this.showLabels; this.root?.toggleClass('hide-labels', !this.showLabels); labels.toggleClass('is-active', this.showLabels); labels.setAttr('aria-pressed', String(this.showLabels)); };
 		// Zoom out, in and Fit at the right, wrapping together so none is left alone on a line.
-		const zooms = bar.createDiv({ cls: 'nimble-map-zooms' });
+		const zooms = bar.createDiv({ cls: 'ev-map-zooms' });
 		const zoom = (icon: string, label: string, fn: () => void) => {
-			const b = zooms.createEl('button', { cls: 'clickable-icon nimble-map-zoom', attr: { 'aria-label': label } });
+			const b = zooms.createEl('button', { cls: 'clickable-icon ev-map-zoom', attr: { 'aria-label': label } });
 			setIcon(b, gameIcon(icon));
 			b.onclick = fn;
 		};
@@ -119,21 +119,21 @@ class MapBlock extends MarkdownRenderChild {
 		zoom('maximize', 'Fit map', () => this.fit());
 
 		if (this.mode !== 'view') {
-			root.createDiv({ cls: 'nimble-map-hint', text: this.mode === 'add' ? 'Click to drop a pin' : 'Drag pins to move them' });
+			root.createDiv({ cls: 'ev-map-hint', text: this.mode === 'add' ? 'Click to drop a pin' : 'Drag pins to move them' });
 		}
 
-		const body = root.createDiv({ cls: 'nimble-map-body' });
-		this.viewport = body.createDiv({ cls: `nimble-map-viewport mode-${this.mode}` });
+		const body = root.createDiv({ cls: 'ev-map-body' });
+		this.viewport = body.createDiv({ cls: `ev-map-viewport mode-${this.mode}` });
 		this.viewport.tabIndex = 0;
-		this.stage = this.viewport.createDiv({ cls: 'nimble-map-stage' });
+		this.stage = this.viewport.createDiv({ cls: 'ev-map-stage' });
 		this.img = this.stage.createEl('img', { attr: { src, alt: this.def.image, draggable: 'false' } });
 		if (this.def.grid) {
-			const grid = this.stage.createDiv({ cls: 'nimble-map-grid' });
+			const grid = this.stage.createDiv({ cls: 'ev-map-grid' });
 			grid.style.backgroundSize = `${100 / this.def.grid.cols}% ${100 / this.def.grid.rows}%`;
 		}
-		this.pinLayer = this.stage.createDiv({ cls: 'nimble-map-layer' });
-		this.tokenLayer = this.stage.createDiv({ cls: 'nimble-map-layer nimble-map-tokens' });
-		this.tray = body.createDiv({ cls: 'nimble-map-tray' });
+		this.pinLayer = this.stage.createDiv({ cls: 'ev-map-layer' });
+		this.tokenLayer = this.stage.createDiv({ cls: 'ev-map-layer ev-map-tokens' });
+		this.tray = body.createDiv({ cls: 'ev-map-tray' });
 		this.root?.toggleClass('hide-labels', !this.showLabels);
 
 		this.img.onload = () => { if (!this.fitted) this.fit(); else this.apply(); };
@@ -182,8 +182,8 @@ class MapBlock extends MarkdownRenderChild {
 		const pins = Array.from(this.pinLayer.children).filter((n): n is HTMLElement => n.instanceOf(HTMLElement));
 		// Every size first, then every change, so a pan lays the map out once rather than once per pin.
 		const sizes = pins.map(el => {
-			const lab = el.querySelector<HTMLElement>('.nimble-map-pin-label');
-			const inner = el.querySelector<HTMLElement>('.nimble-map-pin-inner');
+			const lab = el.querySelector<HTMLElement>('.ev-map-pin-label');
+			const inner = el.querySelector<HTMLElement>('.ev-map-pin-inner');
 			return { lab, w: lab?.offsetWidth ?? 0, h: lab?.offsetHeight ?? 0, pinH: inner?.offsetHeight ?? 0 };
 		});
 		pins.forEach((el, i) => {
@@ -301,7 +301,7 @@ class MapBlock extends MarkdownRenderChild {
 			const wasTap = !pan.moved;
 			pan = null;
 			if (!wasTap || e.type === 'pointercancel') return;
-			if ((e.target as HTMLElement).closest('.nimble-map-pin, .nimble-map-token')) return;
+			if ((e.target as HTMLElement).closest('.ev-map-pin, .ev-map-token')) return;
 			if (this.mode === 'add') {
 				const pos = this.toPercent(e.clientX, e.clientY);
 				new PinModal(this.app, { ...pos, label: '', kind: 'place' }, (pin) => { this.def.pins.push(pin); void this.save(); }).open();
@@ -327,7 +327,7 @@ class MapBlock extends MarkdownRenderChild {
 			else if (e.key === '0') this.fit();
 		});
 		this.registerDomEvent(vp, 'dblclick', (e: MouseEvent) => {
-			if ((e.target as HTMLElement).closest('.nimble-map-pin, .nimble-map-token')) return;
+			if ((e.target as HTMLElement).closest('.ev-map-pin, .ev-map-token')) return;
 			const p = local(e);
 			this.zoomAt(1.6, p.x, p.y);
 		});
@@ -339,13 +339,13 @@ class MapBlock extends MarkdownRenderChild {
 	private renderPins(): void {
 		this.pinLayer.empty();
 		this.def.pins.forEach((pin, i) => {
-			const el = this.pinLayer.createDiv({ cls: `nimble-map-pin kind-${pin.kind}`, attr: { role: 'button', tabindex: '0', 'aria-label': pin.label } });
+			const el = this.pinLayer.createDiv({ cls: `ev-map-pin kind-${pin.kind}`, attr: { role: 'button', tabindex: '0', 'aria-label': pin.label } });
 			el.style.left = `${pin.x}%`;
 			el.style.top = `${pin.y}%`;
-			const inner = el.createDiv({ cls: 'nimble-map-pin-inner' });
-			setIcon(inner.createDiv({ cls: 'nimble-map-pin-icon' }), PIN_ICON[pin.kind]);
+			const inner = el.createDiv({ cls: 'ev-map-pin-inner' });
+			setIcon(inner.createDiv({ cls: 'ev-map-pin-icon' }), PIN_ICON[pin.kind]);
 			// Zoomed out, labels shrink to their key ("N5") so a busy map stays readable.
-			const lab = inner.createDiv({ cls: 'nimble-map-pin-label' });
+			const lab = inner.createDiv({ cls: 'ev-map-pin-label' });
 			const key = /^([A-Za-z]{0,2}\d+[a-z]?)(?=[\s.:)\-–]|$)/.exec(pin.label.trim())?.[1];
 			lab.createSpan({ cls: 'pin-label-full', text: pin.label });
 			if (key) { lab.createSpan({ cls: 'pin-label-short', text: key }); el.addClass('has-key'); }
@@ -408,7 +408,7 @@ class MapBlock extends MarkdownRenderChild {
 		const pin = this.def.pins[i];
 		if (isPopoverOpenFor(el)) { closePopover(); return; }
 		openPopover(el, (pop, close) => {
-			pop.addClass('nimble-pin-card');
+			pop.addClass('ev-pin-card');
 			pop.createDiv({ cls: 'popover-title', text: pin.label });
 			if (pin.link) pop.createDiv({ cls: 'popover-body', text: pin.link.replace('#', ' › ') });
 			const row = pop.createDiv({ cls: 'pin-card-actions' });
@@ -512,13 +512,13 @@ class MapBlock extends MarkdownRenderChild {
 		if (!this.showTokens) return;
 		const fight = this.plugin.system(this.ctx.sourcePath).combatTokens?.(this.plugin);
 		if (!fight || !fight.tokens.length) {
-			this.tray.createDiv({ cls: 'nimble-map-tray-empty', text: 'No encounter running' });
+			this.tray.createDiv({ cls: 'ev-map-tray-empty', text: 'No encounter running' });
 			return;
 		}
 		const positions = this.tokenPositions();
-		const head = this.tray.createDiv({ cls: 'nimble-map-tray-head' });
-		head.createDiv({ cls: 'nimble-map-tray-title', text: fight.name, attr: { title: fight.name } });
-		head.createDiv({ cls: 'nimble-map-tray-hint', text: 'Drag onto the map' });
+		const head = this.tray.createDiv({ cls: 'ev-map-tray-head' });
+		head.createDiv({ cls: 'ev-map-tray-title', text: fight.name, attr: { title: fight.name } });
+		head.createDiv({ cls: 'ev-map-tray-hint', text: 'Drag onto the map' });
 		for (const c of fight.tokens) {
 			const pos = positions[c.id];
 			if (pos) this.placeToken(c, pos);
@@ -527,11 +527,11 @@ class MapBlock extends MarkdownRenderChild {
 	}
 
 	private tokenEl(parent: HTMLElement, c: CombatToken): HTMLElement {
-		const el = parent.createDiv({ cls: `nimble-map-token role-${c.role}`, attr: { title: c.title } });
+		const el = parent.createDiv({ cls: `ev-map-token role-${c.role}`, attr: { title: c.title } });
 		if (c.done) el.addClass('is-done');
 		if (c.down) el.addClass('is-down');
 		// Three letters ("YRD", "GW2") take a size down to stay inside the disc.
-		el.createSpan({ cls: `nimble-map-token-text${c.text.length > 2 ? ' is-long' : ''}`, text: c.text });
+		el.createSpan({ cls: `ev-map-token-text${c.text.length > 2 ? ' is-long' : ''}`, text: c.text });
 		c.hover?.(el);
 		return el;
 	}
@@ -562,14 +562,14 @@ class MapBlock extends MarkdownRenderChild {
 	private trayToken(c: CombatToken): void {
 		const el = this.tokenEl(this.tray, c);
 		el.addClass('in-tray');
-		el.createSpan({ cls: 'nimble-map-token-name', text: c.label });
+		el.createSpan({ cls: 'ev-map-token-name', text: c.label });
 		// Drag from the tray onto the map.
 		el.addEventListener('pointerdown', (e) => {
 			if (e.button !== 0) return;
 			e.preventDefault();
 			const doc = el.doc;
 			const win = doc.defaultView ?? window;
-			const ghost = doc.body.createDiv({ cls: 'nimble-map-token-ghost', text: c.label });
+			const ghost = doc.body.createDiv({ cls: 'ev-map-token-ghost', text: c.label });
 			// Keep the drag ours on touch, where the browser would otherwise scroll and cancel it.
 			try { el.setPointerCapture(e.pointerId); } catch { /* already lifted */ }
 			const move = (ev: PointerEvent) => { if (ev.pointerId === e.pointerId) { ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`; } };

@@ -657,7 +657,7 @@ export class EncounterTrackerView extends ItemView {
 				el.createDiv({ cls: 'popover-title', text: `How many ${c.monster.name}s attack this target?` });
 				const all = el.createEl('button', { cls: 'mod-cta group-attack-all', text: `All ${c.alive}` });
 				all.onclick = () => { close(); roll(c.alive ?? 0); };
-				const seg = el.createDiv({ cls: 'nimble-segmented' });
+				const seg = el.createDiv({ cls: 'ev-segmented' });
 				for (let n = 1; n < (c.alive ?? 0); n++) {
 					const b = seg.createEl('button', { text: String(n) });
 					b.onclick = () => { close(); roll(n); };

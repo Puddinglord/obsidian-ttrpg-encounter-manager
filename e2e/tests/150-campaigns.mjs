@@ -27,7 +27,7 @@ test('campaign pages open in reading view; sessions and new notes open for editi
 		await o.eval(async (app) => { await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath('Campaigns/Reading Room/Reading Room.md'), { state: { mode: 'source' } }); });
 		await o.eval(async (app, plugin) => { await plugin.openCampaignView(); });
 		await o.page.waitForTimeout(400);
-		await o.page.locator('.nimble-campaign-view .campaign-hero.is-mine').first().click();
+		await o.page.locator('.ev-campaign-view .campaign-hero.is-mine').first().click();
 		await o.waitFor(async () => (await o.eval((app) => app.workspace.getActiveFile()?.basename)) === 'Pip' && (await mode()) === 'preview', { what: 'roster click opens in reading view' });
 		// A chapter page reads too; a session log and a loose note open as Obsidian would (Source here).
 		await open('Campaigns/Reading Room/Chapter 1/Chapter 1.md');
@@ -53,7 +53,7 @@ test('campaign pages open in reading view; sessions and new notes open for editi
 });
 
 test('campaign properties as tags: empty ones stay hidden, and show once filled in', async (o) => {
-	const R = '.workspace-leaf.mod-active .nimble-props-tags .markdown-reading-view';
+	const R = '.workspace-leaf.mod-active .ev-props-tags .markdown-reading-view';
 	// 'shown', 'hidden', or 'missing' when Obsidian hasn't drawn it.
 	const tag = (key) => o.page.evaluate(([R, key]) => {
 		const el = document.querySelector(`${R} .metadata-property[data-property-key="${key}"]`);
@@ -96,7 +96,7 @@ test('campaign properties as tags: empty ones stay hidden, and show once filled 
 
 test('player bestiary: one row per creature with book pills, and your own notes on it', async (o) => {
 	await resetEncounter(o);
-	const B = '.nimble-compendium';
+	const B = '.ev-compendium';
 	try {
 		await o.eval(async (app, plugin) => {
 			const old = app.vault.getAbstractFileByPath('Campaigns/Beast Lore');
@@ -104,18 +104,18 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 			await plugin.campaigns.createCampaign({ name: 'Beast Lore', level: 1, heroes: 4, starter: false, role: 'player', character: 'Pip' });
 			await app.commands.executeCommandById('nimble-gm:open-bestiary');
 		});
-		await o.page.waitForSelector(`${B}.is-lore .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-		const input = o.page.locator(`${B} .nimble-cmpx-input`);
+		await o.page.waitForSelector(`${B}.is-lore .ev-cmpx-row[data-id]`, { timeout: 5000 });
+		const input = o.page.locator(`${B} .ev-cmpx-input`);
 		// Krogg is in Monsters & More and the GM Guide: one row, two book pills.
 		await input.fill('krogg');
 		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Krogg row' });
 		assert.deepEqual(await cmpNames(o, B), ['Krogg, Goblin King']);
-		assert.deepEqual(await o.page.locator(`${B} .nimble-cmpx-row[data-id] .bestiary-tag`).allTextContents(), ['M&M', 'GMG']);
-		assert.equal(await o.page.locator(`${B} .nimble-cmpx-row-badge.is-level`).count(), 0, 'no level badges for players');
+		assert.deepEqual(await o.page.locator(`${B} .ev-cmpx-row[data-id] .bestiary-tag`).allTextContents(), ['M&M', 'GMG']);
+		assert.equal(await o.page.locator(`${B} .ev-cmpx-row-badge.is-level`).count(), 0, 'no level badges for players');
 		// The row button copies a reference (players don't add monsters to fights).
-		assert.match(await cmpRows(o, B).first().locator('.nimble-cmpx-row-btn').getAttribute('aria-label'), /^Copy a reference/);
+		assert.match(await cmpRows(o, B).first().locator('.ev-cmpx-row-btn').getAttribute('aria-label'), /^Copy a reference/);
 		await cmpRows(o, B).first().click();
-		const card = o.page.locator(`${B} .nimble-cmpx-detail .nimble-lore-card`);
+		const card = o.page.locator(`${B} .ev-cmpx-detail .nimble-lore-card`);
 		assert.equal(await card.locator('.lore-source').count(), 2, 'both printings as source pills');
 		// Add notes: makes Campaigns/Beast Lore/Bestiary/Krogg, Goblin King.md and opens it.
 		await card.locator('.statblock-action', { hasText: 'Add notes' }).click();
@@ -127,13 +127,13 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		}, path);
 		await o.eval(async (app) => { await app.commands.executeCommandById('nimble-gm:open-bestiary'); });
 		await o.waitFor(() => o.page.evaluate((B) => document.querySelector(`${B} .nimble-creature-notes-body`)?.textContent.includes('garlic'), B), { timeout: 5000, what: 'your notes under the lore' });
-		await o.waitFor(async () => (await o.page.locator(`${B} .nimble-cmpx-row[data-id] .bestiary-tag`).allTextContents()).join() === 'M&M,GMG,Notes', { timeout: 3000, what: 'the Notes pill' });
+		await o.waitFor(async () => (await o.page.locator(`${B} .ev-cmpx-row[data-id] .bestiary-tag`).allTextContents()).join() === 'M&M,GMG,Notes', { timeout: 3000, what: 'the Notes pill' });
 		assert.equal(await card.locator('.statblock-action', { hasText: 'Open notes' }).count(), 1);
 		// is:noted: the creatures you've written about.
 		await input.fill('is:noted ');
 		await o.waitFor(async () => (await cmpChips(o, B)).length === 1, { timeout: 3000, what: 'the is:noted chip' });
 		await o.waitFor(async () => (await cmpNames(o, B)).join('|') === 'Krogg, Goblin King', { timeout: 3000, what: 'only Krogg under is:noted' });
-		await o.page.locator(`${B} .nimble-cmpx-chip-x`).click();
+		await o.page.locator(`${B} .ev-cmpx-chip-x`).click();
 		await input.fill('krogg');
 		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Krogg row again' });
 		await o.page.waitForTimeout(300);
@@ -144,7 +144,7 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		// The same notes, and both books, in a hover preview and a quick look from a note in the campaign.
 		await o.eval(async (app) => { await app.vault.create('Campaigns/Beast Lore/Rumours.md', 'They say `nimble:Krogg, Goblin King` is back.\n'); });
 		await o.openFile('Campaigns/Beast Lore/Rumours.md', 'preview');
-		const ref = o.page.locator('.markdown-reading-view .nimble-inline-name', { hasText: 'Krogg' });
+		const ref = o.page.locator('.markdown-reading-view .ev-inline-name', { hasText: 'Krogg' });
 		await ref.waitFor();
 		await ref.hover();
 		await o.page.waitForSelector(`${PREVIEW} .nimble-creature-notes`, { timeout: 4000 });
@@ -156,7 +156,7 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		await o.page.keyboard.press('Escape');
 		await o.page.waitForTimeout(400);
 		await ref.click();
-		const Q = '.modal.nimble-record-modal';
+		const Q = '.modal.ev-record-modal';
 		await o.page.waitForSelector(`${Q} .nimble-creature-notes`, { timeout: 4000 });
 		assert.match(await o.page.locator(`${Q} .nimble-creature-notes-body`).textContent(), /garlic/);
 		assert.equal(await o.page.locator(`${Q} .lore-source`).count(), 2, 'both books in the quick look');
@@ -208,9 +208,9 @@ test('campaigns keep their monsters apart: a player campaign never opens the GM\
 		await o.openFile('Campaigns/Iso Play/Session.md', 'preview');
 		const R = '.markdown-reading-view';
 		await p.waitForSelector(`${R} .nimble-battle-notes .battle-foe`, { timeout: 5000 });
-		const refs = await p.evaluate((R) => [...document.querySelectorAll(`${R} p .nimble-inline-ref`)].map(r => ({ name: r.dataset.nimbleRef, found: r.classList.contains('nimble-inline-found'), bundled: r.classList.contains('is-bundled') })), R);
+		const refs = await p.evaluate((R) => [...document.querySelectorAll(`${R} p .ev-inline-ref`)].map(r => ({ name: r.dataset.nimbleRef, found: r.classList.contains('ev-inline-found'), bundled: r.classList.contains('is-bundled') })), R);
 		assert.deepEqual(refs, [{ name: 'Quicksilver Hound', found: false, bundled: false }, { name: 'Ogre', found: true, bundled: true }]);
-		const foes = await p.evaluate((R) => [...document.querySelectorAll(`${R} .battle-foe`)].map(f => ({ text: f.textContent.replace(/\s+/g, ' ').trim(), bundled: !!f.querySelector('.nimble-inline-ref.is-bundled') })), R);
+		const foes = await p.evaluate((R) => [...document.querySelectorAll(`${R} .battle-foe`)].map(f => ({ text: f.textContent.replace(/\s+/g, ' ').trim(), bundled: !!f.querySelector('.ev-inline-ref.is-bundled') })), R);
 		assert.deepEqual(foes, [{ text: '2×Quicksilver Hound', bundled: false }, { text: '1×Ogre', bundled: true }]);
 		// The count has room on its left: it starts inside the chip's rounded end.
 		const pad = await p.evaluate((R) => {
@@ -234,7 +234,7 @@ test('campaigns keep their monsters apart: a player campaign never opens the GM\
 test('GM party: character sheets in a Party section, and the encounter party read from them', async (o) => {
 	await resetEncounter(o);
 	const p = o.page;
-	const V = '.nimble-campaign-view';
+	const V = '.ev-campaign-view';
 	try {
 		// A campaign run with a party entered by hand: shown, with a button to make sheets for it.
 		await o.eval(async (app, plugin) => {
@@ -293,10 +293,10 @@ test('GM party: character sheets in a Party section, and the encounter party rea
 		await p.locator(`${V} .campaign-roster`).screenshot({ path: join(ARTIFACTS, 'gm-party.png') });
 		// Settings › Party: heroes with sheets are read-only rows (their sheet keeps them current), with no Level up.
 		await o.eval((app) => { app.setting.open(); app.setting.openTabById('nimble-gm'); });
-		await p.waitForSelector('.vertical-tab-content .nimble-party-row.is-sheet', { timeout: 5000 });
-		assert.equal(await p.locator('.vertical-tab-content .nimble-party-row.is-sheet').count(), 3);
-		assert.equal(await p.locator('.vertical-tab-content .nimble-party-row:not(.is-sheet) input').count(), 0);
-		assert.equal(await p.locator('.vertical-tab-content .nimble-party-actions button', { hasText: 'Level up' }).count(), 0);
+		await p.waitForSelector('.vertical-tab-content .ev-party-row.is-sheet', { timeout: 5000 });
+		assert.equal(await p.locator('.vertical-tab-content .ev-party-row.is-sheet').count(), 3);
+		assert.equal(await p.locator('.vertical-tab-content .ev-party-row:not(.is-sheet) input').count(), 0);
+		assert.equal(await p.locator('.vertical-tab-content .ev-party-actions button', { hasText: 'Level up' }).count(), 0);
 		await o.eval((app) => app.setting.close());
 		// A new note's name never clashes with one already there, even by case ("wren" next to "Wren.md").
 		assert.equal(await o.eval((app, plugin) => plugin.campaigns.available('Campaigns/Iron Road/Party/wren.md')), 'Campaigns/Iron Road/Party/wren 2.md');
@@ -317,7 +317,7 @@ test('GM party: character sheets in a Party section, and the encounter party rea
 
 test('GM party: copy and move heroes to another campaign of the same game', async (o) => {
 	const p = o.page;
-	const V = '.nimble-campaign-view';
+	const V = '.ev-campaign-view';
 	const NAMES = ['Copy To', 'Copy Other', 'Copy From'];
 	const clean = () => o.eval(async (app, plugin, names) => {
 		for (const n of names) { const f = app.vault.getAbstractFileByPath(`Campaigns/${n}`); if (f) await app.vault.delete(f, true); }

@@ -1,30 +1,30 @@
 /* Notes whose page is a sheet (core/sheet-page.ts): the sheet is the title, and its button shows the properties. */
-.ev-sheet-page:not(.nimble-show-props) { --metadata-display-editing: none; --metadata-display-reading: none; }
-body .workspace-leaf-content .ev-sheet-page:not(.nimble-show-props) .metadata-container { display: none; }
+.ev-sheet-page:not(.ev-show-props) { --metadata-display-editing: none; --metadata-display-reading: none; }
+body .workspace-leaf-content .ev-sheet-page:not(.ev-show-props) .metadata-container { display: none; }
 .ev-sheet-page .inline-title { display: none; }
 
 /* Content packs (src/core/content): Import content, and the list in settings */
-.nimble-import-content .nimble-import-lead { margin-top: 0; color: var(--text-muted); }
-.nimble-import-content .nimble-import-pick { margin-bottom: 0.5rem; min-width: 0; }
+.ev-import-content .ev-import-lead { margin-top: 0; color: var(--text-muted); }
+.ev-import-content .nimble-import-pick { margin-bottom: 0.5rem; min-width: 0; }
 /* The browser's file picker is about 250px whatever the room: let it fit a phone-width dialog. */
-.nimble-import-content .nimble-import-pick input[type="file"] { max-width: 100%; }
-.nimble-import-content textarea.nimble-import-text { width: 100%; font-family: var(--font-monospace); font-size: 0.8rem; }
-.nimble-import-report { margin-top: 0.6rem; }
-.nimble-pack-head { display: flex; align-items: flex-start; gap: 0.5rem; }
-.nimble-pack-head .nimble-pack-icon { display: inline-flex; color: var(--interactive-accent); padding-top: 0.15rem; }
-.nimble-pack-head.is-error .nimble-pack-icon { color: var(--text-error); }
-.nimble-pack-name { font-weight: 650; }
-.nimble-pack-summary { font-size: 0.85rem; color: var(--text-muted); }
-.nimble-pack-head.is-error .nimble-pack-summary { color: var(--text-error); }
-.nimble-pack-notes { margin-top: 0.6rem; max-height: 14rem; overflow-y: auto; font-size: 0.82rem; }
-.nimble-pack-notes-title { font-weight: 650; margin-bottom: 0.2rem; }
-.nimble-pack-notes.is-rejected .nimble-pack-notes-title { color: var(--text-error); }
-.nimble-pack-note { padding: 0.15rem 0; color: var(--text-muted); }
-.nimble-pack-at { font-weight: 600; color: var(--text-normal); }
-.nimble-pack-list { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; }
-.nimble-pack-empty { color: var(--text-muted); font-size: 0.85rem; }
-.nimble-pack-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.6rem; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
-.nimble-pack-row.is-error { border-color: color-mix(in srgb, var(--text-error) 50%, transparent); }
-.nimble-pack-row.is-error .nimble-pack-summary { color: var(--text-error); }
+.ev-import-content .nimble-import-pick input[type="file"] { max-width: 100%; }
+.ev-import-content textarea.ev-import-text { width: 100%; font-family: var(--font-monospace); font-size: 0.8rem; }
+.ev-import-report { margin-top: 0.6rem; }
+.ev-pack-head { display: flex; align-items: flex-start; gap: 0.5rem; }
+.ev-pack-head .ev-pack-icon { display: inline-flex; color: var(--interactive-accent); padding-top: 0.15rem; }
+.ev-pack-head.is-error .ev-pack-icon { color: var(--text-error); }
+.ev-pack-name { font-weight: 650; }
+.ev-pack-summary { font-size: 0.85rem; color: var(--text-muted); }
+.ev-pack-head.is-error .ev-pack-summary { color: var(--text-error); }
+.ev-pack-notes { margin-top: 0.6rem; max-height: 14rem; overflow-y: auto; font-size: 0.82rem; }
+.ev-pack-notes-title { font-weight: 650; margin-bottom: 0.2rem; }
+.ev-pack-notes.is-rejected .ev-pack-notes-title { color: var(--text-error); }
+.ev-pack-note { padding: 0.15rem 0; color: var(--text-muted); }
+.ev-pack-at { font-weight: 600; color: var(--text-normal); }
+.ev-pack-list { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; }
+.ev-pack-empty { color: var(--text-muted); font-size: 0.85rem; }
+.ev-pack-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.6rem; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.ev-pack-row.is-error { border-color: color-mix(in srgb, var(--text-error) 50%, transparent); }
+.ev-pack-row.is-error .ev-pack-summary { color: var(--text-error); }
 /* A pack's tag is a dark source tag like Homebrew's (the rows' source-tag rule draws it; tags are dark with white text). */
 

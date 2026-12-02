@@ -24,7 +24,7 @@ function tagProperties(plugin: EmberVaultPlugin): void {
 		if (!(view instanceof MarkdownView)) continue;
 		const inCampaign = !!view.file && !!plugin.campaigns.of(view.file.path);
 		const on = inCampaign && plugin.settings.tagProperties;
-		view.containerEl.toggleClass('nimble-props-tags', on);
+		view.containerEl.toggleClass('ev-props-tags', on);
 		watchEmptyProperties(view, on, () => cardKeys(plugin, view));
 	}
 }
@@ -74,15 +74,15 @@ function watchEmptyProperties(view: MarkdownView, on: boolean, onCard: () => Set
 	const mark = () => {
 		const card = onCard();
 		reading.querySelectorAll<HTMLElement>('.metadata-property').forEach((el) => {
-			el.toggleClass('nimble-prop-on-card', card.has(el.dataset.propertyKey ?? ''));
+			el.toggleClass('ev-prop-on-card', card.has(el.dataset.propertyKey ?? ''));
 			const value = el.querySelector('.metadata-property-value');
 			const text = value?.querySelector('.metadata-input-longtext');
-			el.toggleClass('nimble-prop-empty', !!value && (!value.hasChildNodes() || (!!text && !text.hasChildNodes())));
+			el.toggleClass('ev-prop-empty', !!value && (!value.hasChildNodes() || (!!text && !text.hasChildNodes())));
 		});
 		// An NPC whose card shows everything: the row goes too, so the page doesn't open on a gap.
 		reading.querySelectorAll<HTMLElement>('.metadata-container').forEach((box) => {
 			const props = Array.from(box.querySelectorAll<HTMLElement>('.metadata-property'));
-			box.toggleClass('nimble-props-none', card.size > 0 && props.length > 0 && props.every(p => p.hasClass('nimble-prop-empty') || p.hasClass('nimble-prop-on-card') || BOOKKEEPING.includes(p.dataset.propertyKey ?? '')));
+			box.toggleClass('ev-props-none', card.size > 0 && props.length > 0 && props.every(p => p.hasClass('ev-prop-empty') || p.hasClass('ev-prop-on-card') || BOOKKEEPING.includes(p.dataset.propertyKey ?? '')));
 		});
 	};
 	// Only nodes coming and going are watched, so marking (a class change) doesn't wake it again.

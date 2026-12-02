@@ -81,17 +81,17 @@ test('player campaign: roster, lore cards, battle notes, GM tools hidden, switch
 		const block = o.page.locator(`${R} .nimble-battle-notes`);
 		await o.waitFor(async () => (await block.count()) === 1, { what: 'battle notes' });
 		assert.match(await block.locator('.battle-outcome').innerText(), /won/i);
-		assert.equal(await block.locator('.nimble-difficulty').count(), 0);
+		assert.equal(await block.locator('.ev-difficulty').count(), 0);
 		assert.equal(await block.locator('button', { hasText: 'Run' }).count(), 0);
 		assert.match(await block.innerText(), /4×[\s\S]*Goblin[\s\S]*Mystery Hag[\s\S]*40 gp[\s\S]*fled north/);
 		// References are names and lore: no level, no + to add.
-		const ref = o.page.locator(`${R} p .nimble-inline-ref`).first();
-		assert.equal(await ref.locator('.nimble-inline-level').count(), 0);
+		const ref = o.page.locator(`${R} p .ev-inline-ref`).first();
+		assert.equal(await ref.locator('.ev-inline-level').count(), 0);
 		assert.equal(await ref.locator('.nimble-inline-add-btn').count(), 0);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'player-session.png') });
 
 		// A quick look is a lore card.
-		await ref.locator('.nimble-inline-name').click();
+		await ref.locator('.ev-inline-name').click();
 		await o.waitFor(async () => (await o.page.locator('.modal .nimble-lore-card').count()) === 1, { what: 'lore card' });
 		assert.equal(await o.page.locator('.modal .nimble-lore-card .stat-badge').count(), 0);
 		assert.equal(await o.page.locator('.modal .nimble-lore-card .monster-attacks, .modal .nimble-lore-card .ability').count(), 0);
@@ -105,11 +105,11 @@ test('player campaign: roster, lore cards, battle notes, GM tools hidden, switch
 
 		// The compendium's creatures are names and lore: no levels, no stats.
 		await o.eval((app, plugin) => plugin.runtime('nimble').openBestiary());
-		await o.waitFor(async () => (await o.page.locator('.nimble-compendium.is-lore .nimble-cmpx-row[data-id]').count()) > 0, { what: 'lore compendium' });
-		assert.equal(await o.page.locator('.nimble-compendium .nimble-cmpx-seg[data-segment="adversaries"] .nimble-cmpx-seg-label').textContent(), 'Creatures');
-		assert.equal(await o.page.locator('.nimble-compendium .nimble-cmpx-row-badge.is-level').count(), 0);
-		await o.page.waitForSelector('.nimble-compendium .nimble-cmpx-detail .nimble-lore-card', { timeout: 3000 });
-		assert.equal(await o.page.locator('.nimble-compendium .nimble-cmpx-detail .stat-badge').count(), 0);
+		await o.waitFor(async () => (await o.page.locator('.ev-compendium.is-lore .ev-cmpx-row[data-id]').count()) > 0, { what: 'lore compendium' });
+		assert.equal(await o.page.locator('.ev-compendium .ev-cmpx-seg[data-segment="adversaries"] .ev-cmpx-seg-label').textContent(), 'Creatures');
+		assert.equal(await o.page.locator('.ev-compendium .ev-cmpx-row-badge.is-level').count(), 0);
+		await o.page.waitForSelector('.ev-compendium .ev-cmpx-detail .nimble-lore-card', { timeout: 3000 });
+		assert.equal(await o.page.locator('.ev-compendium .ev-cmpx-detail .stat-badge').count(), 0);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'player-bestiary.png') });
 
 		// Switch sides from Campaign settings: the same block is a GM encounter again.
@@ -119,7 +119,7 @@ test('player campaign: roster, lore cards, battle notes, GM tools hidden, switch
 		await o.waitFor(async () => /role/.test(await read(o, 'Campaigns/Ironbrow Saga/Ironbrow Saga.md')) === false, { what: 'role removed' });
 		await o.waitFor(async () => (await o.page.locator(`${CP} .campaign-role-pill`).first().innerText()) === 'GM', { what: 'GM pill' });
 		await o.openFile('Campaigns/Ironbrow Saga/Sessions/Session 1.md', 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .nimble-encounter-block .nimble-difficulty`).count()) === 1, { what: 'GM encounter block' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-encounter-block .ev-difficulty`).count()) === 1, { what: 'GM encounter block' });
 		assert.equal(await o.page.locator(`${R} .nimble-battle-notes`).count(), 0);
 	} finally {
 		await o.eval(async (app, plugin) => {

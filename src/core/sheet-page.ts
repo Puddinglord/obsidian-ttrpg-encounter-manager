@@ -3,11 +3,11 @@
 // (src/styles/85-core-sheet-page-content-packs.css). A sheet marks the view it's
 // drawn in, so this works for notes written before `cssclasses:
 // [nimble-sheet-note]` existed and for notes that never had it. The sheet's
-// own button shows the properties again (`nimble-show-props`, the class
+// own button shows the properties again (`ev-show-props`, the class
 // Nimble's sheet uses for the same thing).
 
 const PAGE = 'ev-sheet-page';
-const SHOWN = 'nimble-show-props';
+const SHOWN = 'ev-show-props';
 const HOST = 'ev-sheet-host';
 
 /** Mark the note view around `host` as a sheet's page. Call on every draw (the block may not be attached on the first). */

@@ -7,21 +7,21 @@ import type { RollLogEntry } from './types';
 import { evIcon } from './icons';
 import { applyLook } from './look';
 
-/** The toast's content for a roll, in `systemId`'s look. Classes kept for tests: nimble-roll-notice(-label|-total|-detail). */
+/** The toast's content for a roll, in `systemId`'s look. Classes kept for tests: ev-roll-notice(-label|-total|-detail). */
 export function rollToast(entry: Pick<RollLogEntry, 'label' | 'expression' | 'detail' | 'total' | 'outcome'>, systemId?: string): DocumentFragment {
 	return createFragment(f => {
-		const body = f.createDiv({ cls: ['nimble-roll-notice', 'ev-roll-toast', ...(entry.outcome ? [`is-${entry.outcome}`] : [])] });
+		const body = f.createDiv({ cls: ['ev-roll-notice', 'ev-roll-toast', ...(entry.outcome ? [`is-${entry.outcome}`] : [])] });
 		applyLook(body, systemId);
 		const d20 = /(^|[^\d])1?d20\b/i.test(entry.expression);
 		setIcon(body.createSpan({ cls: 'ev-roll-icon', attr: { 'aria-hidden': 'true' } }), evIcon(d20 ? 'd20' : 'dice'));
-		body.createDiv({ cls: 'nimble-roll-notice-label', text: entry.label });
+		body.createDiv({ cls: 'ev-roll-notice-label', text: entry.label });
 		const line = body.createDiv({ cls: 'ev-roll-line' });
-		line.createSpan({ cls: 'nimble-roll-notice-detail', text: `${entry.expression}: ${entry.detail}` });
+		line.createSpan({ cls: 'ev-roll-notice-detail', text: `${entry.expression}: ${entry.detail}` });
 		// "= 17 CRIT" stays together when the line wraps. A miss has no total worth showing: the tag stands where it would be.
 		const result = line.createSpan({ cls: 'ev-roll-result' });
 		if (entry.outcome !== 'miss') {
 			result.createSpan({ cls: 'ev-roll-eq', text: '=' });
-			result.createSpan({ cls: 'nimble-roll-notice-total', text: String(entry.total) });
+			result.createSpan({ cls: 'ev-roll-notice-total', text: String(entry.total) });
 		}
 		if (entry.outcome) result.createSpan({ cls: 'ev-roll-tag', text: entry.outcome === 'miss' ? 'MISS' : 'CRIT' });
 	});

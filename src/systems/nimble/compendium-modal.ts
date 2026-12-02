@@ -48,7 +48,7 @@ export class CompendiumModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-cmpx-modal');
+		this.modalEl.addClass('ev-cmpx-modal');
 		applyLook(this.modalEl, 'nimble');
 		this.titleEl.setText(this.o.title);
 		const o = this.o;

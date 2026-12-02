@@ -73,7 +73,7 @@ async function shootPage(name) {
 }
 
 /** Open the encounter builder and put a fight in it, stopping on its Monsters step. */
-const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+const XB = '.modal.ev-entity-builder[data-kind="encounter"]';
 const xbStep = async (label) => { await page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await page.waitForTimeout(650); };
 async function buildFight(adds, query) {
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
@@ -81,11 +81,11 @@ async function buildFight(adds, query) {
 	await page.locator(`${XB} .xb-name`).fill('Ambush in the storage vault');
 	await xbStep('Monsters');
 	for (const [q, n] of adds) {
-		await page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+		await page.locator(`${XB} .ev-cmpx-input`).fill(q);
 		await page.waitForTimeout(350);
-		for (let i = 0; i < n; i++) { await page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click(); await page.waitForTimeout(80); }
+		for (let i = 0; i < n; i++) { await page.locator(`${XB} .ev-cmpx-row.is-card`).first().click(); await page.waitForTimeout(80); }
 	}
-	await page.locator(`${XB} .nimble-cmpx-input`).fill(query);
+	await page.locator(`${XB} .ev-cmpx-input`).fill(query);
 	await page.waitForTimeout(400);
 	await page.mouse.move(2, 2);
 }
@@ -94,7 +94,7 @@ async function encounterBuilder(game, t, adds, query) {
 	await buildFight(adds, query);
 	const shot = async (name) => { await page.mouse.move(2, 2); await page.waitForTimeout(150); await shoot(`${game}-encounter-${name}${t}`, page.locator(XB), 0); };
 	await shot('monsters');
-	await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+	await page.locator(`${XB} .ev-cmpx-row.is-card .ev-cmpx-row-btn`).nth(2).click();
 	await page.waitForTimeout(500);
 	await shot('peek');
 	await xbStep('Plan'); await shot('plan');
@@ -156,13 +156,13 @@ try {
 			await shoot(`nimble-homebrew-item${t}`, hb.nth(1), 12);
 		}
 		// References and a hover card.
-		const ref = page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Hound' }).first();
+		const ref = page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Hound' }).first();
 		if (await ref.count()) {
 			await shoot(`nimble-refs${t}`, page.locator(`${R} p`, { hasText: 'circles' }).first(), 10);
 			await ref.hover();
-			await page.waitForSelector('.nimble-hover-preview', { timeout: 4000 }).catch(() => {});
+			await page.waitForSelector('.ev-hover-preview', { timeout: 4000 }).catch(() => {});
 			await page.waitForTimeout(500);
-			await shoot(`nimble-hover${t}`, page.locator('.nimble-hover-preview').first(), 12);
+			await shoot(`nimble-hover${t}`, page.locator('.ev-hover-preview').first(), 12);
 		}
 
 		// The encounter builder, step by step.
@@ -178,9 +178,9 @@ try {
 			const acts = nb.statblockActions ? null : null;
 			return !!e && !!acts;
 		});
-		await page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Hound' }).first().hover();
-		await page.waitForSelector('.nimble-hover-preview .statblock-action-more', { timeout: 4000 });
-		await page.locator('.nimble-hover-preview .statblock-action-more').click();
+		await page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Hound' }).first().hover();
+		await page.waitForSelector('.ev-hover-preview .statblock-action-more', { timeout: 4000 });
+		await page.locator('.ev-hover-preview .statblock-action-more').click();
 		await page.locator('.menu .menu-item', { hasText: 'Add several' }).click();
 		await page.waitForSelector('.modal.nimble-count-modal');
 		await page.waitForTimeout(300);
@@ -193,10 +193,10 @@ try {
 			nb.encounters.add(nb.index.get('Quicksilver Hound').monster, undefined, 3);
 			app.commands.executeCommandById('nimble-gm:add-monster');
 		});
-		await page.waitForSelector('.modal.nimble-cmpx-modal .nimble-cmpx-row[data-id]');
-		await page.locator('.modal.nimble-cmpx-modal .nimble-cmpx-input').fill('2 quicksilver');
+		await page.waitForSelector('.modal.ev-cmpx-modal .ev-cmpx-row[data-id]');
+		await page.locator('.modal.ev-cmpx-modal .ev-cmpx-input').fill('2 quicksilver');
 		await page.waitForTimeout(500);
-		await shoot(`nimble-add-monster${t}`, page.locator('.modal.nimble-cmpx-modal'));
+		await shoot(`nimble-add-monster${t}`, page.locator('.modal.ev-cmpx-modal'));
 
 		// The roll dialog and its result, from Brakka's sheet.
 		await clean();
@@ -204,13 +204,13 @@ try {
 		const stat = page.locator(`${R} .ns-stat .ns-stat-box`).first();
 		if (await stat.count()) {
 			await stat.click();
-			await page.waitForSelector('.modal.nimble-roll-dialog');
+			await page.waitForSelector('.modal.ev-roll-dialog');
 			await page.waitForTimeout(300);
-			await shoot(`nimble-roll-dialog${t}`, page.locator('.modal.nimble-roll-dialog'));
-			await page.locator('.modal.nimble-roll-dialog .rd-roll').click();
-			await page.waitForSelector('.nimble-roll-notice', { timeout: 8000 });
+			await shoot(`ev-roll-dialog${t}`, page.locator('.modal.ev-roll-dialog'));
+			await page.locator('.modal.ev-roll-dialog .rd-roll').click();
+			await page.waitForSelector('.ev-roll-notice', { timeout: 8000 });
 			await page.waitForTimeout(400);
-			await shoot(`nimble-roll-result${t}`, page.locator('.notice', { has: page.locator('.nimble-roll-notice') }).first(), 10);
+			await shoot(`nimble-roll-result${t}`, page.locator('.notice', { has: page.locator('.ev-roll-notice') }).first(), 10);
 		}
 
 		// The entity builder: New monster, New spell.
@@ -218,10 +218,10 @@ try {
 			await clean();
 			await open(`${NQ}/Homebrew.md`);
 			await o.eval((app, _p, k) => app.commands.executeCommandById(`nimble-gm:new-${k}`), kind);
-			await page.waitForSelector('.nimble-entity-builder .eb-panel.is-active');
-			await page.locator('.nimble-entity-builder .eb-panel.is-active input').first().fill(kind === 'monster' ? 'Cave Bear' : 'Silver Spark');
+			await page.waitForSelector('.ev-entity-builder .eb-panel.is-active');
+			await page.locator('.ev-entity-builder .eb-panel.is-active input').first().fill(kind === 'monster' ? 'Cave Bear' : 'Silver Spark');
 			await page.waitForTimeout(400);
-			await shoot(`nimble-builder-${kind}${t}`, page.locator('.modal.nimble-entity-builder'), 0);
+			await shoot(`nimble-builder-${kind}${t}`, page.locator('.modal.ev-entity-builder'), 0);
 		}
 
 		// The party editor (outside a campaign it's a dialog).
@@ -235,9 +235,9 @@ try {
 			];
 			plugin.openParty();
 		});
-		await page.waitForSelector('.modal.nimble-party-modal', { timeout: 4000 }).catch(() => {});
+		await page.waitForSelector('.modal.ev-party-modal', { timeout: 4000 }).catch(() => {});
 		await page.waitForTimeout(300);
-		await shoot(`party-editor${t}`, page.locator('.modal.nimble-party-modal'));
+		await shoot(`party-editor${t}`, page.locator('.modal.ev-party-modal'));
 
 		// The character wizard: New character's Stats (DEX picked to swap), and Level up's subclass for Brakka.
 		if (wanted(`nimble-new-character${t}`)) {
@@ -259,7 +259,7 @@ try {
 		if (wanted(`nimble-level-up${t}`)) {
 			await clean();
 			await open(`Campaigns/Brakka's Journal/Party/Brakka.md`);
-			await page.locator(`${R} .nimble-sheet .ns-camp >> visible=true`).first().click();
+			await page.locator(`${R} .ev-sheet .ns-camp >> visible=true`).first().click();
 			await page.locator('.modal.ns-camp-dialog .ns-camp-card', { hasText: 'Level up' }).click();
 			const lv = page.locator('.modal.nimble-levelup');
 			await lv.waitFor();
@@ -284,9 +284,9 @@ try {
 			await nb.addToEncounter(nb.index.get('Mercury Ooze').monster, undefined, 1);
 		}, NQ);
 		await open(`${NQ}/1 The Quicksilver Vaults/Map - The Quicksilver Vaults.md`);
-		const tokBtn = page.locator(`${R} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`);
+		const tokBtn = page.locator(`${R} .ev-map-btn[aria-label="Show the current encounter as tokens"]`);
 		if (await tokBtn.count()) { await tokBtn.click(); await page.waitForTimeout(600); }
-		await shoot(`nimble-map${t}`, page.locator(`${R} .nimble-map`).first(), 8);
+		await shoot(`nimble-map${t}`, page.locator(`${R} .ev-map`).first(), 8);
 
 		// ---- 5e ----
 		await clean();
@@ -300,28 +300,28 @@ try {
 		}
 		await open(`${X5}/Ambush.md`);
 		await shoot(`5e-refs${t}`, page.locator(`${R} p`, { hasText: 'far end' }).first(), 10);
-		const ref5 = page.locator(`${R} .dnd5e-ref .nimble-inline-name`).first();
+		const ref5 = page.locator(`${R} .dnd5e-ref .ev-inline-name`).first();
 		if (await ref5.count()) {
 			await ref5.hover();
-			await page.waitForSelector('.nimble-hover-preview', { timeout: 4000 }).catch(() => {});
+			await page.waitForSelector('.ev-hover-preview', { timeout: 4000 }).catch(() => {});
 			await page.waitForTimeout(500);
-			await shoot(`5e-hover${t}`, page.locator('.nimble-hover-preview').first(), 12);
+			await shoot(`5e-hover${t}`, page.locator('.ev-hover-preview').first(), 12);
 		}
 		// A roll's result in 5e: a d20 from the stat block in the hover card.
 		await clean();
 		await o.eval((app, plugin) => plugin.rollDice('1d20+4', 'Goblin Warrior · Scimitar', 'attack'));
-		await page.waitForSelector('.nimble-roll-notice', { timeout: 8000 });
+		await page.waitForSelector('.ev-roll-notice', { timeout: 8000 });
 		await page.waitForTimeout(400);
-		await shoot(`5e-roll-result${t}`, page.locator('.notice', { has: page.locator('.nimble-roll-notice') }).first(), 10);
+		await shoot(`5e-roll-result${t}`, page.locator('.notice', { has: page.locator('.ev-roll-notice') }).first(), 10);
 
 		for (const kind of ['monster', 'spell']) {
 			await clean();
 			await open(`${X5}/Homebrew.md`);
 			await o.eval((app, _p, k) => app.commands.executeCommandById(`nimble-gm:new-${k}`), kind);
-			await page.waitForSelector('.nimble-entity-builder .eb-panel.is-active');
-			await page.locator('.nimble-entity-builder .eb-panel.is-active input').first().fill(kind === 'monster' ? 'Ember Hound' : 'Cinder Ward');
+			await page.waitForSelector('.ev-entity-builder .eb-panel.is-active');
+			await page.locator('.ev-entity-builder .eb-panel.is-active input').first().fill(kind === 'monster' ? 'Ember Hound' : 'Cinder Ward');
 			await page.waitForTimeout(400);
-			await shoot(`5e-builder-${kind}${t}`, page.locator('.modal.nimble-entity-builder'), 0);
+			await shoot(`5e-builder-${kind}${t}`, page.locator('.modal.ev-entity-builder'), 0);
 		}
 
 		// 5e's New character on its Abilities step (the plaques, the summary on the banner), and Level up.
@@ -329,7 +329,7 @@ try {
 			await clean();
 			await open(`${X5}/Homebrew.md`);
 			await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
-			const W = '.modal.nimble-entity-builder';
+			const W = '.modal.ev-entity-builder';
 			await page.waitForSelector(`${W} .eb-panel.is-active`);
 			await page.locator(`${W} .eb-panel.is-active input[data-field="Name"]`).fill('Ilse Vane');
 			await page.locator(`${W} .eb-panel.is-active select[data-field="Class"]`).selectOption('Wizard');
@@ -354,9 +354,9 @@ try {
 		if (await run.count()) { await run.first().click(); await page.waitForTimeout(800); }
 		await clean();
 		await open(`${X5}/Bridge Map.md`);
-		const tok5 = page.locator(`${R} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`);
+		const tok5 = page.locator(`${R} .ev-map-btn[aria-label="Show the current encounter as tokens"]`);
 		if (await tok5.count()) { await tok5.click(); await page.waitForTimeout(600); }
-		await shoot(`5e-map${t}`, page.locator(`${R} .nimble-map`).first(), 8);
+		await shoot(`5e-map${t}`, page.locator(`${R} .ev-map`).first(), 8);
 
 		// 5e's encounter builder.
 		await clean();
@@ -370,7 +370,7 @@ try {
 		await open(`${NQ}/Homebrew.md`);
 		await buildFight([['quicksilver hound', 3], ['mercury ooze', 1]], 'quicksilver');
 		await shootPage(`nimble-encounter-builder-phone${t}`);
-		await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+		await page.locator(`${XB} .ev-cmpx-row.is-card .ev-cmpx-row-btn`).nth(2).click();
 		await page.waitForTimeout(600);
 		await shootPage(`nimble-encounter-peek-phone${t}`);
 
@@ -382,8 +382,8 @@ try {
 		const pstat = page.locator('.ns-stat-box:visible').first();
 		if (await pstat.count() && wanted(`nimble-roll-dialog-phone${t}`)) {
 			await pstat.click();
-			await page.waitForSelector('.modal.nimble-roll-dialog');
-			await page.locator('.modal.nimble-roll-dialog .rd-mode-btn', { hasText: 'Save' }).click();
+			await page.waitForSelector('.modal.ev-roll-dialog');
+			await page.locator('.modal.ev-roll-dialog .rd-mode-btn', { hasText: 'Save' }).click();
 			await page.waitForTimeout(400);
 			await shootPage(`nimble-roll-dialog-phone${t}`);
 		}
@@ -410,8 +410,8 @@ try {
 		await open(`${X5}/Homebrew.md`);
 		if (wanted(`5e-builder-phone${t}`)) {
 			await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-			await page.waitForSelector('.nimble-entity-builder .eb-panel.is-active');
-			await page.locator('.nimble-entity-builder .eb-panel.is-active input').first().fill('Ember Hound');
+			await page.waitForSelector('.ev-entity-builder .eb-panel.is-active');
+			await page.locator('.ev-entity-builder .eb-panel.is-active input').first().fill('Ember Hound');
 			await page.waitForTimeout(400);
 			await shootPage(`5e-builder-phone${t}`);
 		}

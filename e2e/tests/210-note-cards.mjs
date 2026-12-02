@@ -18,11 +18,11 @@ test('NPC card without the block: a hand-written NPC note still shows its card, 
 		}, C);
 		await o.waitFor(async () => (await o.eval((app, plugin, p) => plugin.system(p).id, `${C}/NPCs/Sildar.md`)) === 'dnd5e', { what: '5e campaign' });
 		await o.openFile(`${C}/NPCs/Sildar.md`, 'preview');
-		const card = o.page.locator(`${R} .nimble-npc-card`);
+		const card = o.page.locator(`${R} .ev-npc-card`);
 		await o.waitFor(async () => (await card.count()) === 1, { what: 'one card on a note with no block' });
-		assert.match(await card.locator('.nimble-npc-name').innerText(), /sildar/i);
-		assert.match(await card.locator('.nimble-npc-role').innerText(), /Knight of the Order/i);
-		assert.equal(await card.locator('.nimble-npc-portrait.is-empty').count(), 1, 'the portrait slot offers to add one');
+		assert.match(await card.locator('.ev-npc-name').innerText(), /sildar/i);
+		assert.match(await card.locator('.ev-npc-role').innerText(), /Knight of the Order/i);
+		assert.equal(await card.locator('.ev-npc-portrait.is-empty').count(), 1, 'the portrait slot offers to add one');
 		// 5e draws its stats as the mini sheet under the card: AC on its shield, HP on the meter.
 		await o.waitFor(async () => (await card.locator('.dnd5e-npc-stats .dnd5e-npc-ac b').innerText().catch(() => '')) === '16', { what: 'AC 16 on the mini sheet' });
 		assert.equal(await card.locator('.dnd5e-npc-stats .dnd5e-npc-hp-bar-max').innerText(), '27');
@@ -33,10 +33,10 @@ test('NPC card without the block: a hand-written NPC note still shows its card, 
 		assert.notEqual(await o.page.locator(`${R} .metadata-property[data-property-key="aliases"]`).evaluate(n => getComputedStyle(n).display), 'none');
 		// A note with its own block gets just the one card.
 		await o.openFile(`${C}/NPCs/Has Block.md`, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-card`).count()) >= 1, { what: 'the block card' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-card`).count()) >= 1, { what: 'the block card' });
 		await o.page.waitForTimeout(400);
-		assert.equal(await o.page.locator(`${R} .nimble-npc-card`).count(), 1);
-		assert.match(await o.page.locator(`${R} .nimble-npc-card`).innerText(), /Ink on her cuffs/);
+		assert.equal(await o.page.locator(`${R} .ev-npc-card`).count(), 1);
+		assert.match(await o.page.locator(`${R} .ev-npc-card`).innerText(), /Ink on her cuffs/);
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
@@ -64,11 +64,11 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 			await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(p), (fm) => { fm.ac = 15; fm.hp = '30 (4d8 + 12)'; fm.statblock = 'Bandit Captain'; });
 		}, npc.path);
 		await o.openFile(npc.path, 'preview');
-		const card = o.page.locator(`${R} .nimble-npc-card`);
+		const card = o.page.locator(`${R} .ev-npc-card`);
 		// A mini character sheet under the card: AC in its shield, HP as the meter, the Bandit Captain's abilities and actions.
 		const stats = card.locator('.dnd5e-npc-stats');
 		await o.waitFor(async () => (await stats.locator('.dnd5e-npc-ac b').innerText().catch(() => '')) === '15', { what: 'AC 15 on the card' });
-		assert.equal(await card.locator('.nimble-note-stat').count(), 0, 'no stat chips beside the mini sheet');
+		assert.equal(await card.locator('.ev-note-stat').count(), 0, 'no stat chips beside the mini sheet');
 		assert.match(await stats.locator('.dnd5e-npc-src').innerText(), /From[\s\S]*Bandit Captain[\s\S]*HP is their own/i);
 		assert.equal(await stats.locator('.dnd5e-npc-hp-bar-cur').innerText(), '30');
 		assert.match(await stats.locator('.dnd5e-npc-hpd').innerText(), /4d8 \+ 12/);
@@ -97,11 +97,11 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 			return (await plugin.campaigns.createInSection(camp, 'npc', 'Mother Sel')).path;
 		}, C);
 		await o.openFile(story, 'preview');
-		const quiet = o.page.locator(`${R} .nimble-npc-card .dnd5e-npc-stats.is-empty`);
+		const quiet = o.page.locator(`${R} .ev-npc-card .dnd5e-npc-stats.is-empty`);
 		await quiet.waitFor({ timeout: 5000 });
 		assert.match(await quiet.innerText(), /A story NPC: no stats[\s\S]*From a stat block[\s\S]*Type them in/);
 		await quiet.locator('button', { hasText: 'Type them in' }).click();
-		await o.waitFor(async () => /Typed in this note/.test(await o.page.locator(`${R} .nimble-npc-card .dnd5e-npc-src`).innerText().catch(() => '')), { what: 'typed-in stats' });
+		await o.waitFor(async () => /Typed in this note/.test(await o.page.locator(`${R} .ev-npc-card .dnd5e-npc-src`).innerText().catch(() => '')), { what: 'typed-in stats' });
 		assert.deepEqual(await o.eval((app, _p, p) => { const f = app.metadataCache.getCache(p).frontmatter; return [f.ac, f.hp, f.str]; }, story), [10, '4 (1d8)', 10]);
 
 		// A system that draws locations its own way: new locations get a ```nimble-note block for it.
@@ -116,9 +116,9 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 		assert.match(loc.text, /danger: /);
 		assert.match(loc.text, /\n---\n\n```nimble-note\n```\n/);
 		await o.openFile(loc.path, 'preview');
-		const lc = o.page.locator(`${R} .nimble-note-card`);
+		const lc = o.page.locator(`${R} .ev-note-card`);
 		await o.waitFor(async () => (await lc.locator('.e2e-location-card').count()) === 1, { what: 'the system\'s location card' });
-		assert.match(await lc.locator('.nimble-note-stat').innerText(), /Danger\s*high/i);
+		assert.match(await lc.locator('.ev-note-stat').innerText(), /Danger\s*high/i);
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			plugin.systems.resolve('5e').noteKinds.location = window.__e2eLocation;
@@ -155,13 +155,13 @@ test('NPC card in Nimble: level, the armor letter, HP in a heart, its monster bl
 		// A new Nimble NPC gets the book's numbers as properties.
 		assert.match(npc.text, /attitude: neutral\nlevel: ""\narmor: ""\nhp: ""\nstatblock: ""\n---/);
 		await o.openFile(npc.path, 'preview');
-		const card = o.page.locator(`${R} .nimble-npc-card`);
+		const card = o.page.locator(`${R} .ev-npc-card`);
 		await o.waitFor(async () => (await card.locator('.nimble-npc-stats .nimble-npc-stat').count()) === 4, { what: 'Nimble stats on the card' });
 		assert.ok(await card.evaluate(n => !!n.closest('.ev-sys-nimble')), 'the card wears Nimble\'s look');
 		assert.deepEqual((await card.locator('.nimble-npc-stat').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()), ['Level 3', 'M Armor', '33', 'Speed 6']);
 		assert.equal(await card.locator('.nimble-npc-stat.is-armor .nb-armor').getAttribute('aria-label'), 'Medium armor');
 		assert.equal(await card.locator('.nimble-npc-stat.is-hp .nb-heart').count(), 1);
-		assert.equal(await card.locator('.nimble-npc-stats .nimble-inline-ref[data-nimble-ref="Goblin Boss"]').count(), 1, 'a reference to her block');
+		assert.equal(await card.locator('.nimble-npc-stats .ev-inline-ref[data-nimble-ref="Goblin Boss"]').count(), 1, 'a reference to her block');
 		// "Always show armor and speed" off: speed 6 is left out, as the books do (her medium armor stays).
 		await o.eval(async (app, plugin) => { plugin.settings.statblockDefaults = false; await plugin.saveSettings(); plugin.rerenderNotes(); });
 		try {
@@ -172,8 +172,8 @@ test('NPC card in Nimble: level, the armor letter, HP in a heart, its monster bl
 		}
 		await o.waitFor(async () => (await card.locator('.nimble-npc-stats .nimble-npc-stat').count()) === 4, { what: 'speed back on the card' });
 		// Each fact keeps its label beside its value.
-		assert.match(await card.locator('.nimble-npc-link').first().innerText(), /Faction\s*The Assayers/);
-		assert.deepEqual(await card.locator('.nimble-npc-pill').allInnerTexts(), ['Alive', 'Hostile']);
+		assert.match(await card.locator('.ev-npc-link').first().innerText(), /Faction\s*The Assayers/);
+		assert.deepEqual(await card.locator('.ev-npc-pill').allInnerTexts(), ['Alive', 'Hostile']);
 		await card.screenshot({ path: join(ARTIFACTS, 'npc-card-nimble.png') });
 		// Add to fight: under her own name, with her HP and the block's actions.
 		await card.locator('button.nimble-npc-fight').click();
@@ -184,12 +184,12 @@ test('NPC card in Nimble: level, the armor letter, HP in a heart, its monster bl
 		assert.equal(c.armor, 'medium');
 		// The player's card: their notes under "What we know", no numbers, no secret (not even blurred).
 		await o.openFile(`${P}/NPCs/Ysolde.md`, 'preview');
-		const mine = o.page.locator(`${R} .nimble-npc-card`);
+		const mine = o.page.locator(`${R} .ev-npc-card`);
 		await o.waitFor(async () => (await mine.count()) === 1, { what: 'the player\'s card' });
 		assert.ok(await mine.evaluate(n => n.classList.contains('is-player')));
-		assert.match(await mine.locator('.nimble-npc-fields-head').innerText(), /What we know/);
+		assert.match(await mine.locator('.ev-npc-fields-head').innerText(), /What we know/);
 		assert.equal(await mine.locator('.nimble-npc-stats, .nimble-npc-stat, .nimble-npc-fight').count(), 0);
-		assert.equal(await mine.locator('.nimble-npc-field.is-secret').count(), 0);
+		assert.equal(await mine.locator('.ev-npc-field.is-secret').count(), 0);
 		assert.doesNotMatch(await mine.innerText(), /skims/);
 	} finally {
 		await o.eval(async (app, plugin, dirs) => {
@@ -271,7 +271,7 @@ test('campaign cards: quests, places and sessions open on a card in the game\'s 
 		const p = o.page.locator(`${R} .ev-cq.kind-location`);
 		await o.waitFor(async () => (await p.locator('.ev-cq-who').count()) === 1, { what: 'who\'s here' });
 		assert.match(await p.locator('.ev-cq-whos').innerText(), /Ollo/);
-		assert.equal(await p.locator('.ev-cq-mons .nimble-inline-ref[data-nimble-ref="Goblin Boss"]').count(), 1);
+		assert.equal(await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin Boss"]').count(), 1);
 		assert.match(await p.locator('.ev-cq-facts').innerText(), /Region\s*Below the gate/i);
 		assert.match(await p.locator('.ev-cq-secret').innerText(), /golem/);
 		await p.screenshot({ path: join(ARTIFACTS, 'campaign-card-location.png') });
@@ -293,13 +293,13 @@ test('campaign cards: quests, places and sessions open on a card in the game\'s 
 
 		// The Campaign panel wears the campaign's game; open quests sit in their own list with a status dot.
 		await o.eval(async (app, plugin, C) => { await plugin.campaigns.setActive(C); await plugin.openCampaignView(); }, C);
-		const panel = o.page.locator('.nimble-campaign-view');
+		const panel = o.page.locator('.ev-campaign-view');
 		await o.waitFor(async () => (await panel.locator('.campaign-quest').count()) === 1, { what: 'the open quest in the panel' });
 		assert.ok(await panel.evaluate(n => n.classList.contains('ev-sys-nimble')));
 		assert.match(await panel.locator('.campaign-heading-quests').innerText(), /Quests\s*1 open/i);
 		assert.equal(await panel.locator('.campaign-quest .campaign-quest-dot.is-active').count(), 1);
 		await panel.screenshot({ path: join(ARTIFACTS, 'campaign-panel-nimble.png') });
-		await measurePills(o, bad, 'Campaign panel', '.nimble-campaign-view');
+		await measurePills(o, bad, 'Campaign panel', '.ev-campaign-view');
 
 		// 5e: the place opens on its read-aloud, and the panel turns 5e's.
 		await o.openFile(made.light, 'preview');
@@ -310,7 +310,7 @@ test('campaign cards: quests, places and sessions open on a card in the game\'s 
 		await o.eval(async (app, plugin, F) => { await plugin.campaigns.setActive(F); }, F);
 		await o.waitFor(async () => panel.evaluate(n => n.classList.contains('ev-sys-dnd5e')), { what: 'the panel in 5e\'s look' });
 		await o.page.waitForTimeout(300);
-		await measurePills(o, bad, 'Campaign panel (5e)', '.nimble-campaign-view');
+		await measurePills(o, bad, 'Campaign panel (5e)', '.ev-campaign-view');
 		assert.deepEqual(bad, [], 'misaligned pills');
 	} finally {
 		await o.eval(async (app, plugin, dirs) => {

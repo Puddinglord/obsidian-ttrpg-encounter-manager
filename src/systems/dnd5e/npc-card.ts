@@ -36,7 +36,7 @@ const vitalsOf = new Map<string, VitalsMemory>();
 export function drawNpc5e(rt: Dnd5eRuntime, el: HTMLElement, ctx: NoteCardContext): void {
 	if (ctx.player) return;
 	// The block goes under the whole card, full width, after its rows (src/styles/84-dnd5e-npc-stats.css places it last).
-	const card = el.closest<HTMLElement>('.nimble-npc-card') ?? el;
+	const card = el.closest<HTMLElement>('.ev-npc-card') ?? el;
 	const section = card.createEl('section', { cls: 'dnd5e-npc-stats' });
 	applyLook(section, 'dnd5e');
 	new NpcStats5e(rt, section, ctx).render();

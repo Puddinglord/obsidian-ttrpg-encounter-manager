@@ -39,7 +39,7 @@ test('5e imports: a D&D Beyond character becomes a sheet (the link box shows its
 		await o.page.locator(`${M} .dnd5e-import-link`).fill('https://www.dndbeyond.com/characters/123456789/AbCdEf');
 		assert.equal(await o.page.locator(`${M} .dnd5e-import-url a`).getAttribute('href'), 'https://character-service.dndbeyond.com/character/v5/character/123456789');
 		await o.page.locator(`${M} textarea`).fill(JSON.stringify(ddb));
-		await o.waitFor(async () => /Pip Underbough[\s\S]*Level 3 Wizard[\s\S]*2024 rules/.test(await o.page.locator(`${M} .nimble-import-report`).innerText()), { what: 'the character found' });
+		await o.waitFor(async () => /Pip Underbough[\s\S]*Level 3 Wizard[\s\S]*2024 rules/.test(await o.page.locator(`${M} .ev-import-report`).innerText()), { what: 'the character found' });
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-import-ddb.png') });
 		await importAndClose(o, M);
 		const sheet = `${C}/Party/Pip Underbough.md`;
@@ -132,7 +132,7 @@ test('import: a bundle brings a monster, an NPC with its card, a place and a map
 		assert.ok(await exists(o, 'iv-crypt.png'), 'the picture in the vault');
 		// The map draws, with both pins.
 		await o.openFile(map, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .nimble-map-pin`).count()) === 2, { what: 'both pins on the map' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-pin`).count()) === 2, { what: 'both pins on the map' });
 
 		// Again: everything is already imported; nothing to tick.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
@@ -445,7 +445,7 @@ test('import: a Nimble Nexus link is fetched only on a click, and its monster la
 		await o.waitFor(() => exists(o, hag), { what: 'the monster note' });
 		assert.match(await read(o, hag), /imported: Nimble Nexus\nimportId: "nexus:monster:7q1demo0mirehag000000000000"[\s\S]*```nimble\nname: Mire Hag\n/);
 		await o.openFile(hag, 'preview');
-		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${R} .nimble-statblock`).innerText().catch(() => '')), { what: 'the stat block drawn' });
+		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${R} .ev-statblock`).innerText().catch(() => '')), { what: 'the stat block drawn' });
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
@@ -483,8 +483,8 @@ test('import: a Watabou dungeon chosen as a file becomes a map with a pin on eac
 		assert.match(text, /image: \[\[The Sunken Crypt\.svg\]\]\ngrid: 8x16\npins:\n- 50, 18\.8 \| 1 \| \[\[The Sunken Crypt#1\]\] \| area\n- 50, 75 \| 2 \| \[\[The Sunken Crypt#2\]\] \| area/);
 		assert.match(text, /### 1\n\nA cracked altar, still warm\./);
 		await o.openFile(map, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .nimble-map-pin`).count()) === 2, { what: 'both pins on the drawn map' });
-		assert.ok(await o.page.locator(`${R} .nimble-map img`).evaluate(img => img.complete && img.naturalWidth > 0), 'the drawn map loads');
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-pin`).count()) === 2, { what: 'both pins on the drawn map' });
+		assert.ok(await o.page.locator(`${R} .ev-map img`).evaluate(img => img.complete && img.naturalWidth > 0), 'the drawn map loads');
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
@@ -549,7 +549,7 @@ test('import: a Nimble stat block pasted as text, as the book prints it, becomes
 		await o.page.locator(`${M} textarea`).fill(text);
 		await o.waitFor(async () => /Nimble stat block \(text\)[\s\S]*A monster/.test(await o.page.locator(`${M} .ev-import-frame`).innerText().catch(() => '')), { what: 'the text read' });
 		// The preview is the stat block itself, drawn by the bestiary's renderer.
-		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${M} .ev-import-paper .nimble-statblock`).innerText().catch(() => '')), { what: 'the stat block previewed' });
+		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${M} .ev-import-paper .ev-statblock`).innerText().catch(() => '')), { what: 'the stat block previewed' });
 		await importAndClose(o, M);
 		const note = `${C}/Monsters/Mire Hag.md`;
 		await o.waitFor(() => exists(o, note), { what: 'the monster note' });
@@ -622,7 +622,7 @@ test('import: Import… opens from the compendium\'s ⋯ menu and from /import',
 	const M = '.modal.ev-import';
 	try {
 		await openCompendiumTab(o);
-		await o.page.locator(`${CMP} .nimble-cmpx-more`).click();
+		await o.page.locator(`${CMP} .ev-cmpx-more`).click();
 		await o.page.locator('.menu .menu-item', { hasText: 'Import…' }).click();
 		await o.page.locator(`${M} .ev-import-drop`).waitFor();
 		await o.page.keyboard.press('Escape');
@@ -631,7 +631,7 @@ test('import: Import… opens from the compendium\'s ⋯ menu and from /import',
 		await o.openFile('Import Slash.md', 'source');
 		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 0, ch: 0 }); ed.focus(); });
 		await o.page.keyboard.type('/import', { delay: 20 });
-		await o.page.locator('.suggestion-container .nimble-slash-item', { hasText: '/import' }).first().waitFor();
+		await o.page.locator('.suggestion-container .ev-slash-item', { hasText: '/import' }).first().waitFor();
 		await o.page.keyboard.press('Enter');
 		await o.page.locator(`${M} .ev-import-drop`).waitFor();
 		await o.page.keyboard.press('Escape');
@@ -767,7 +767,7 @@ test('import: on a phone, one column: tap a record for its preview, back to the 
 		await o.waitFor(() => exists(o, `${C}/Monsters/Mire Hag.md`), { what: 'the monster note' });
 		assert.ok(await exists(o, `${C}/NPCs/Irinia.md`), 'the NPC note');
 	} finally {
-		await p.evaluate(() => document.querySelectorAll('.nimble-popover, .modal-container, .menu').forEach(n => n.remove()));
+		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval(async (app, plugin) => { await plugin.saveSettings(); }); await p.waitForTimeout(400);
 		await o.eval((app) => app.emulateMobile(false));
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -820,7 +820,7 @@ test('import: a mapping file in the content folder teaches Import… a new forma
 		// The broken one is listed in settings with what's wrong.
 		await o.eval((app) => { app.setting.open(); app.setting.openTabById('nimble-gm'); });
 		await o.waitFor(async () => /Broken|broken\.json/.test(await o.page.locator('.vertical-tab-content').innerText().catch(() => '')), { what: 'the mapping list in settings' });
-		assert.match(await o.page.locator('.vertical-tab-content .nimble-pack-row.is-error').innerText(), /isn't JSON Ember Vault can read/);
+		assert.match(await o.page.locator('.vertical-tab-content .ev-pack-row.is-error').innerText(), /isn't JSON Ember Vault can read/);
 		assert.match(await o.page.locator('.vertical-tab-content').innerText(), /Lantern Forge[\s\S]*Reads Lantern Forge in Import/);
 		await o.eval((app) => app.setting.close());
 	} finally {
@@ -838,7 +838,7 @@ test('5e imports: a D&D Beyond character brings its class into the compendium as
 	const F = 'Ember Vault/Content';
 	const M = '.modal.dnd5e-import';
 	const V = '.workspace-leaf-content[data-type="nimble-dnd5e-compendium"]';
-	const B = '.modal.nimble-entity-builder';
+	const B = '.modal.ev-entity-builder';
 	const panel = `${B} .eb-panel.is-active`;
 	// Mira Hollowell, a made-up level 7 Hollowblade in D&D Beyond's shape (tests/fixtures; every name and sentence invented).
 	const json = readFileSync(join(ROOT, 'tests/fixtures/ddb-hollowblade.json'), 'utf8');
@@ -865,7 +865,7 @@ test('5e imports: a D&D Beyond character brings its class into the compendium as
 		await o.page.locator(M).waitFor();
 		assert.ok(await o.page.locator(`${M}.ev-dialog.ev-sys-dnd5e`).count(), 'the dialog wears 5e\'s look');
 		await o.page.locator(`${M} textarea`).fill(json);
-		const report = o.page.locator(`${M} .nimble-import-report`);
+		const report = o.page.locator(`${M} .ev-import-report`);
 		await o.waitFor(async () => /Mira Hollowell[\s\S]*Level 7 Hollowblade[\s\S]*For your compendium/.test(await report.innerText()), { what: 'the character and its content' });
 		assert.equal(await o.page.locator(`${M} .dnd5e-ddb-summary`).innerText(), 'Hollowblade (class, levels 1–7 seen), Order of the Quiet Lantern (subclass), Elf (species), Grave Tender (background), 2 feats, 2 spells, 3 items: 4 already in the SRD');
 		const rows = await o.page.locator(`${M} .dnd5e-ddb-row input`).evaluateAll(els => els.map(e => `${e.dataset.name}${e.checked ? '' : ' (off)'}`));
@@ -909,8 +909,8 @@ test('5e imports: a D&D Beyond character brings its class into the compendium as
 		// The compendium's Classes tab: tagged Imported (a dark tag), its page says where it came from.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:open-bestiary'); });
 		await o.page.locator(V).waitFor({ timeout: 5000 });
-		const input = o.page.locator(`${V} .nimble-cmpx-input`);
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Classes' }).click();
+		const input = o.page.locator(`${V} .ev-cmpx-input`);
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Classes' }).click();
 		await input.fill('hollow');
 		await o.waitFor(async () => (await cmpNames(o, V)).join() === 'Hollowblade,Order of the Quiet Lantern', { timeout: 3000, what: 'the class and subclass in the Classes tab' });
 		const tag = cmpRow(o, 'Hollowblade', V).locator('.bestiary-tag.is-imported');
@@ -922,12 +922,12 @@ test('5e imports: a D&D Beyond character brings its class into the compendium as
 			return { ratio: (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05), dark: bg < fg };
 		});
 		assert.ok(contrast.dark && contrast.ratio >= 4.5, `tag contrast ${JSON.stringify(contrast)}`);
-		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${V} .nimble-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
+		assert.deepEqual(await o.page.evaluate(pillOffenders, { root: `${V} .ev-cmpx-list`, tolerance: 1, selectors: PILL_SELECTORS }), []);
 		await cmpRow(o, 'Hollowblade', V).click();
-		await o.waitFor(async () => /Hollow Strike[\s\S]*Imported from D&D Beyond/.test(await o.page.locator(`${V} .nimble-cmpx-detail`).innerText()), { what: 'the class page' });
+		await o.waitFor(async () => /Hollow Strike[\s\S]*Imported from D&D Beyond/.test(await o.page.locator(`${V} .ev-cmpx-detail`).innerText()), { what: 'the class page' });
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-import-ddb-compendium.png') });
 		// Its spell and its magic item too.
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Spells' }).click();
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Spells' }).click();
 		await input.fill('lantern lance');
 		await o.waitFor(async () => (await cmpNames(o, V))[0] === 'Lantern Lance', { timeout: 3000, what: 'the imported spell' });
 		assert.equal(await cmpRow(o, 'Lantern Lance', V).locator('.bestiary-tag.is-imported').textContent(), 'Imported');
@@ -961,11 +961,11 @@ test('5e imports: a D&D Beyond character brings its class into the compendium as
 		await o.waitFor(async () => /Ashen Step/.test(await o.page.locator(`${R} .dnd5e-sheet`).innerText()), { what: 'level 2\'s feature' });
 
 		// Import content… takes the character's JSON two levels on: the class fills in levels 8–9, nothing else is written again.
-		const IC = '.modal.nimble-import-content';
+		const IC = '.modal.ev-import-content';
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 		await o.page.locator(IC).waitFor();
 		await o.page.locator(`${IC} textarea`).fill(JSON.stringify(at9));
-		await o.waitFor(async () => /Mira Hollowell[\s\S]*already in the party/.test(await o.page.locator(`${IC} .nimble-import-report`).innerText()), { what: 'the character read, already in the party' });
+		await o.waitFor(async () => /Mira Hollowell[\s\S]*already in the party/.test(await o.page.locator(`${IC} .ev-import-report`).innerText()), { what: 'the character read, already in the party' });
 		// She's in the party already: only her content comes in, unless asked.
 		assert.equal(await o.page.locator(`${IC} input[data-k="character-note"]`).isChecked(), false);
 		const again = await o.page.locator(`${IC} .dnd5e-ddb-row`).evaluateAll(els => els.map(e => `${e.querySelector('input').dataset.name}: ${e.querySelector('.dnd5e-ddb-tag').textContent}`));

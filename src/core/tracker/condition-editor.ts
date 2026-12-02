@@ -127,7 +127,7 @@ export function openConditionPicker(anchor: HTMLElement, o: ConditionEditorOptio
 		const search = box.createEl('input', { type: 'search', cls: 'condition-search', attr: { placeholder: o.placeholder ?? 'Condition, or a new one…', 'aria-label': 'Find or name a condition' } });
 		const dur = el.createDiv({ cls: 'popover-row' });
 		dur.createSpan({ cls: 'popover-label', text: 'Lasts' });
-		const seg = dur.createDiv({ cls: 'nimble-segmented' });
+		const seg = dur.createDiv({ cls: 'ev-segmented' });
 		for (const [text, r] of o.quick ?? QUICK) {
 			const b = seg.createEl('button', { text });
 			if (r === rounds) b.addClass('is-active');
@@ -175,7 +175,7 @@ export function openConditionPicker(anchor: HTMLElement, o: ConditionEditorOptio
 						valueRow.empty();
 						valueRow.show();
 						valueRow.createSpan({ cls: 'popover-label', text: `${def.name} ${o.value.label}` });
-						const s2 = valueRow.createDiv({ cls: 'nimble-segmented' });
+						const s2 = valueRow.createDiv({ cls: 'ev-segmented' });
 						for (const v of [1, 2, 3, 4, 5, 6]) s2.createEl('button', { text: String(v) }).onclick = () => apply(def, v);
 						return;
 					}
@@ -261,7 +261,7 @@ function drawDetails(el: HTMLElement, o: ConditionEditorOptions, d: Draft, close
 	const lastsOf = (): Lasts => (t.rounds !== undefined ? 'rounds' : untilSaved(t) ? 'saved' : 'removed');
 	const lastsRow = el.createDiv({ cls: 'popover-row ev-cond-lasts' });
 	lastsRow.createSpan({ cls: 'popover-label', text: 'Lasts' });
-	const lastsSeg = lastsRow.createDiv({ cls: 'nimble-segmented' });
+	const lastsSeg = lastsRow.createDiv({ cls: 'ev-segmented' });
 	const roundsRow = el.createDiv({ cls: 'popover-row ev-cond-rounds' });
 	const countRow = el.createDiv({ cls: 'popover-row ev-cond-count' });
 	const drawLasts = () => {
@@ -308,7 +308,7 @@ function drawDetails(el: HTMLElement, o: ConditionEditorOptions, d: Draft, close
 	if (d.def?.hasValue) {
 		const vrow = el.createDiv({ cls: 'popover-row' });
 		vrow.createSpan({ cls: 'popover-label', text: o.value?.label ?? 'Level' });
-		const seg = vrow.createDiv({ cls: 'nimble-segmented' });
+		const seg = vrow.createDiv({ cls: 'ev-segmented' });
 		for (const v of [1, 2, 3, 4, 5, 6]) {
 			const b = seg.createEl('button', { text: String(v) });
 			if (value === v) b.addClass('is-active');
@@ -426,7 +426,7 @@ function drawTrigger(list: HTMLElement, o: ConditionEditorOptions, x: EffectTrig
 }
 
 function segmented(parent: HTMLElement, items: [string, string][], active: string, pick: (v: string) => void): HTMLElement {
-	const seg = parent.createDiv({ cls: 'nimble-segmented' });
+	const seg = parent.createDiv({ cls: 'ev-segmented' });
 	for (const [v, text] of items) {
 		const b = seg.createEl('button', { text, attr: { 'aria-pressed': String(v === active) } });
 		if (v === active) b.addClass('is-active');

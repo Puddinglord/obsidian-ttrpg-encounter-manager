@@ -187,7 +187,7 @@ export function refreshInlineRefs(plugin: EmberVaultPlugin, root?: ParentNode): 
 	// By default, every window with a leaf in it: the main one and any popouts.
 	const roots = new Set<ParentNode>(root ? [root] : [activeDocument]);
 	if (!root) plugin.app.workspace.iterateAllLeaves((leaf) => { roots.add(leaf.view.containerEl.doc); });
-	roots.forEach(r => r.querySelectorAll<HTMLElement>('.nimble-inline-ref[data-nimble-ref]').forEach((el) => {
+	roots.forEach(r => r.querySelectorAll<HTMLElement>('.ev-inline-ref[data-nimble-ref]').forEach((el) => {
 		// Live Preview's own widgets refresh themselves. Chips the post-processor drew
 		// inside a box, callout or embed in Live Preview don't, so those are redrawn here.
 		if (el.dataset.nimbleCm) return;

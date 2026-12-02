@@ -9,7 +9,7 @@ import { applyLook } from './look';
 import { pill } from './pill';
 
 export interface DialogOptions {
-	/** The dialog's own class (`nimble-roll-dialog`). */
+	/** The dialog's own class (`ev-roll-dialog`). */
 	cls: string;
 	/** A keypad-sized dialog: a full-width footer, Cancel | main as 1 : 2. */
 	compact?: boolean;

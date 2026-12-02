@@ -2,7 +2,7 @@
 /* The ```nimble-sheet block and the Character panel: the official sheet's
    shapes (stat shields, HP shield, Armor/Initiative boxes, Wounds track, skill
    strip) in ink and paper colours taken from the theme. Shapes are SVG. */
-.nimble-sheet {
+.ev-sheet {
 	--ns-ink: color-mix(in srgb, var(--text-normal) 80%, var(--background-primary));
 	--ns-on-ink: var(--background-primary);
 	--ns-line: var(--ns-ink);
@@ -27,7 +27,7 @@
 	/* character-sheet.ts holds the sheet's height while it redraws, so the page doesn't jump. */
 	min-height: var(--ns-held-height, 0);
 }
-.theme-dark .nimble-sheet {
+.theme-dark .ev-sheet {
 	--ns-ink: color-mix(in srgb, var(--text-normal) 20%, var(--background-primary));
 	--ns-on-ink: var(--text-normal);
 	--ns-line: color-mix(in srgb, var(--text-normal) 46%, var(--background-primary));
@@ -37,25 +37,25 @@
 	--ns-mana: #6aa2ff;
 	--ns-wound: #f0574b;
 }
-.nimble-sheet .ns-row-body, .nimble-sheet input, .nimble-sheet .nimble-cmp-text { -webkit-user-select: text; user-select: text; }
+.ev-sheet .ns-row-body, .ev-sheet input, .ev-sheet .nimble-cmp-text { -webkit-user-select: text; user-select: text; }
 /* Every sheet button starts bare (beating Obsidian's button:not(.clickable-icon)); each part styles its own after this. */
-.nimble-sheet :where(button):not(.mod-cta) { background: none; box-shadow: none; border: none; padding: 0; height: auto; font: inherit; color: inherit; cursor: pointer; }
-.nimble-sheet :where(button):not(.mod-cta):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
-.nimble-sheet button:disabled { cursor: default; opacity: 0.4; }
-.nimble-sheet input[type="number"], .nimble-sheet input[type="text"] { font: inherit; }
+.ev-sheet :where(button):not(.mod-cta) { background: none; box-shadow: none; border: none; padding: 0; height: auto; font: inherit; color: inherit; cursor: pointer; }
+.ev-sheet :where(button):not(.mod-cta):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
+.ev-sheet button:disabled { cursor: default; opacity: 0.4; }
+.ev-sheet input[type="number"], .ev-sheet input[type="text"] { font: inherit; }
 
 /* Cards the tracker's quick look (.ns-embed) draws its vitals in: hit points and mana, this turn. */
-.nimble-sheet { --ns-card: var(--background-secondary); --ns-tile: var(--background-primary); --ns-card-line: var(--background-modifier-border); }
-.theme-dark .nimble-sheet { --ns-card: color-mix(in srgb, var(--background-secondary) 70%, var(--background-primary)); --ns-tile: color-mix(in srgb, var(--background-primary) 55%, #000); }
-.nimble-sheet :is(.ns-meters, .ns-turn) { border: 1px solid var(--ns-card-line); border-radius: 16px; background: var(--ns-card); margin-bottom: 0.75rem; }
+.ev-sheet { --ns-card: var(--background-secondary); --ns-tile: var(--background-primary); --ns-card-line: var(--background-modifier-border); }
+.theme-dark .ev-sheet { --ns-card: color-mix(in srgb, var(--background-secondary) 70%, var(--background-primary)); --ns-tile: color-mix(in srgb, var(--background-primary) 55%, #000); }
+.ev-sheet :is(.ns-meters, .ns-turn) { border: 1px solid var(--ns-card-line); border-radius: 16px; background: var(--ns-card); margin-bottom: 0.75rem; }
 
 
 /* Edit mode: details */
-.nimble-sheet .ns-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.6rem; }
-.nimble-sheet .ns-field { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-.nimble-sheet .ns-field.is-wide { grid-column: 1 / -1; }
-.nimble-sheet .ns-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-.nimble-sheet .ns-field input { width: 100%; min-width: 0; }
+.ev-sheet .ns-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.6rem; }
+.ev-sheet .ns-field { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.ev-sheet .ns-field.is-wide { grid-column: 1 / -1; }
+.ev-sheet .ns-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.ev-sheet .ns-field input { width: 100%; min-width: 0; }
 
 /* ▲ / ▼ drawn so the triangle's centroid sits on the badge's centre (see triangleMark). */
 .ns-tri-mark { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -66,394 +66,394 @@
    marks, Armor and Initiative with a dark foot, the Wounds chain, Hit points as a wide red bar; the skills band;
    the Actions bar; the class panel; reactions as cards. Red is HP, blue is mana, ochre is a class's own things,
    charcoal on parchment for the rest. Scoped to .ns-sheet: the tracker's quick look (.ns-embed) keeps its own. */
-.nimble-sheet.ns-sheet { padding: 16px 18px 22px; border-radius: var(--ev-r-lg); background: var(--ev-bg); font-family: var(--ev-font-ui); color: var(--ev-text); line-height: normal; }
-.nimble-sheet.ns-sheet.in-panel, body.is-phone .nimble-sheet.ns-sheet { padding: 12px 10px 16px; }
-.nimble-sheet.ns-sheet :where(button):not(.mod-cta):focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 2px; }
+.ev-sheet.ns-sheet { padding: 16px 18px 22px; border-radius: var(--ev-r-lg); background: var(--ev-bg); font-family: var(--ev-font-ui); color: var(--ev-text); line-height: normal; }
+.ev-sheet.ns-sheet.in-panel, body.is-phone .ev-sheet.ns-sheet { padding: 12px 10px 16px; }
+.ev-sheet.ns-sheet :where(button):not(.mod-cta):focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 2px; }
 
 /* The hero: portrait, name, Camp | Level up */
-.nimble-sheet.ns-sheet .ns-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
-.nimble-sheet.ns-sheet .ns-portrait { width: 78px; height: 78px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(120% 120% at 30% 20%, var(--ev-surface) 0%, var(--ev-surface-2) 70%); box-shadow: 0 0 0 2px var(--ev-now-line), 0 4px 14px -6px rgb(0 0 0 / 0.3); }
-.nimble-sheet.ns-sheet .ns-initials { font: var(--ev-display-weight) 28px/1 var(--ev-font-display); letter-spacing: 0; color: var(--ev-accent-text); }
-.nimble-sheet.ns-sheet .ns-name { font: italic 900 36px/40px var(--ev-font-name); letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-line { margin-top: 2px; font: 700 15px/20px var(--ev-font-display); text-transform: none; letter-spacing: 0; color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-line .ns-nowrap { white-space: nowrap; }
-.nimble-sheet.ns-sheet .ns-sub { margin-top: 0; font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-head-actions { display: flex; align-items: center; gap: 6px; }
-.nimble-sheet.ns-sheet .ns-head-tools { display: flex; align-items: center; gap: 2px; }
-.nimble-sheet.ns-sheet .ns-icon-btn { width: 30px; height: 30px; border-radius: var(--ev-r-md); color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-icon-btn svg { width: 16px; height: 16px; }
-.nimble-sheet.ns-sheet .ns-icon-btn.mod-cta { background: var(--ev-accent); color: var(--ev-on-accent); height: 30px; }
+.ev-sheet.ns-sheet .ns-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.ev-sheet.ns-sheet .ns-portrait { width: 78px; height: 78px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(120% 120% at 30% 20%, var(--ev-surface) 0%, var(--ev-surface-2) 70%); box-shadow: 0 0 0 2px var(--ev-now-line), 0 4px 14px -6px rgb(0 0 0 / 0.3); }
+.ev-sheet.ns-sheet .ns-initials { font: var(--ev-display-weight) 28px/1 var(--ev-font-display); letter-spacing: 0; color: var(--ev-accent-text); }
+.ev-sheet.ns-sheet .ns-name { font: italic 900 36px/40px var(--ev-font-name); letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-line { margin-top: 2px; font: 700 15px/20px var(--ev-font-display); text-transform: none; letter-spacing: 0; color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-line .ns-nowrap { white-space: nowrap; }
+.ev-sheet.ns-sheet .ns-sub { margin-top: 0; font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-head-actions { display: flex; align-items: center; gap: 6px; }
+.ev-sheet.ns-sheet .ns-head-tools { display: flex; align-items: center; gap: 2px; }
+.ev-sheet.ns-sheet .ns-icon-btn { width: 30px; height: 30px; border-radius: var(--ev-r-md); color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-icon-btn svg { width: 16px; height: 16px; }
+.ev-sheet.ns-sheet .ns-icon-btn.mod-cta { background: var(--ev-accent); color: var(--ev-on-accent); height: 30px; }
 @container nimble-sheet (max-width: 860px) {
-	.nimble-sheet.ns-sheet .ns-hero { grid-template-columns: auto minmax(0, 1fr); }
-	.nimble-sheet.ns-sheet .ns-head-actions { grid-column: 1 / -1; }
-	.nimble-sheet.ns-sheet .ns-head-tools { margin-left: auto; }
+	.ev-sheet.ns-sheet .ns-hero { grid-template-columns: auto minmax(0, 1fr); }
+	.ev-sheet.ns-sheet .ns-head-actions { grid-column: 1 / -1; }
+	.ev-sheet.ns-sheet .ns-head-tools { margin-left: auto; }
 }
 @container nimble-sheet (max-width: 480px) {
-	.nimble-sheet.ns-sheet .ns-portrait { width: 60px; height: 60px; }
-	.nimble-sheet.ns-sheet .ns-initials { font-size: 22px; }
-	.nimble-sheet.ns-sheet .ns-name { font-size: 30px; line-height: 34px; }
+	.ev-sheet.ns-sheet .ns-portrait { width: 60px; height: 60px; }
+	.ev-sheet.ns-sheet .ns-initials { font-size: 22px; }
+	.ev-sheet.ns-sheet .ns-name { font-size: 30px; line-height: 34px; }
 }
 
 /* Compact buttons (pill()): the study's small button. Avenir Next sits its capitals high, so label and icon move down together. */
-.nimble-sheet.ns-sheet .ns-btn { --ev-pill-icon: 16px; --ev-pill-gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); color: var(--ev-text); font: 500 13px/normal var(--ev-font-ui); white-space: nowrap; cursor: pointer; }
-.nimble-sheet.ns-sheet .ns-btn:hover:not(:disabled) { background: var(--ev-surface-2); }
-.nimble-sheet.ns-sheet .ns-btn:disabled { opacity: 0.45; cursor: default; }
-.nimble-sheet.ns-sheet .ns-btn.is-icon-only { width: 30px; padding: 0; }
-.nimble-sheet.ns-sheet .ns-btn > .ev-pill-text { position: relative; top: var(--ns-btn-dy, 1.5px); }
+.ev-sheet.ns-sheet .ns-btn { --ev-pill-icon: 16px; --ev-pill-gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); color: var(--ev-text); font: 500 13px/normal var(--ev-font-ui); white-space: nowrap; cursor: pointer; }
+.ev-sheet.ns-sheet .ns-btn:hover:not(:disabled) { background: var(--ev-surface-2); }
+.ev-sheet.ns-sheet .ns-btn:disabled { opacity: 0.45; cursor: default; }
+.ev-sheet.ns-sheet .ns-btn.is-icon-only { width: 30px; padding: 0; }
+.ev-sheet.ns-sheet .ns-btn > .ev-pill-text { position: relative; top: var(--ns-btn-dy, 1.5px); }
 /* Joined clusters (core/cluster.ts): one control, rounded only at its ends */
-.nimble-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn { border-radius: 0; }
-.nimble-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:first-child { border-top-left-radius: var(--ev-r-md); border-bottom-left-radius: var(--ev-r-md); }
-.nimble-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:last-child { border-top-right-radius: var(--ev-r-md); border-bottom-right-radius: var(--ev-r-md); }
-.nimble-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:focus-visible, .nimble-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:hover { position: relative; z-index: 1; }
+.ev-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn { border-radius: 0; }
+.ev-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:first-child { border-top-left-radius: var(--ev-r-md); border-bottom-left-radius: var(--ev-r-md); }
+.ev-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:last-child { border-top-right-radius: var(--ev-r-md); border-bottom-right-radius: var(--ev-r-md); }
+.ev-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:focus-visible, .ev-sheet.ns-sheet .ev-cluster.is-joined > .ns-btn:hover { position: relative; z-index: 1; }
 
 /* The band: the boxes pack above, Hit points along the bottom. Wide: stats | Armor Initiative | Wounds, then HP
    across. ≤660px: the six boxes, then HP | Wounds (Wounds under Armor and Initiative). ≤440px: the stats, then
    Armor Initiative | Wounds, then HP across. Every box in a row runs 9px → 77px (a stat's face, Armor and
    Initiative, Wounds' shoulders, the HP box). */
-.nimble-sheet.ns-sheet .ns-band { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(184px, 2.6fr); grid-template-areas: "stats ai wounds" "hp hp hp"; align-items: start; gap: 14px 12px; margin-top: 20px; padding: 0 2px; }
-.nimble-sheet.ns-sheet .ns-band > .ns-stats { grid-area: stats; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.nimble-sheet.ns-sheet .ns-band > .ns-ai { grid-area: ai; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.nimble-sheet.ns-sheet .ns-band > .ns-wbox { grid-area: wounds; }
-.nimble-sheet.ns-sheet .ns-band > .ns-hpw { grid-area: hp; }
+.ev-sheet.ns-sheet .ns-band { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(184px, 2.6fr); grid-template-areas: "stats ai wounds" "hp hp hp"; align-items: start; gap: 14px 12px; margin-top: 20px; padding: 0 2px; }
+.ev-sheet.ns-sheet .ns-band > .ns-stats { grid-area: stats; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ev-sheet.ns-sheet .ns-band > .ns-ai { grid-area: ai; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ev-sheet.ns-sheet .ns-band > .ns-wbox { grid-area: wounds; }
+.ev-sheet.ns-sheet .ns-band > .ns-hpw { grid-area: hp; }
 @container nimble-sheet (max-width: 660px) {
-	.nimble-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 4fr) minmax(0, 2fr); grid-template-areas: "stats ai" "hp wounds"; }
+	.ev-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 4fr) minmax(0, 2fr); grid-template-areas: "stats ai" "hp wounds"; }
 }
 @container nimble-sheet (max-width: 440px) {
-	.nimble-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 1fr) minmax(150px, 1.25fr); grid-template-areas: "stats stats" "ai wounds" "hp hp"; gap: 12px 8px; }
+	.ev-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 1fr) minmax(150px, 1.25fr); grid-template-areas: "stats stats" "ai wounds" "hp hp"; gap: 12px 8px; }
 }
 /* A slim Character panel: one box group a row, so Initiative's label and the Wounds chain keep their room. */
 @container nimble-sheet (max-width: 270px) {
-	.nimble-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stats" "ai" "wounds" "hp"; gap: 10px; }
+	.ev-sheet.ns-sheet .ns-band { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stats" "ai" "wounds" "hp"; gap: 10px; }
 }
 
 /* STR, DEX, INT, WIL: a notched box over a dark band, the save marks as triangles above (▲) and below (▼) */
-.nimble-sheet.ns-sheet .ns-stat { display: block; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-stat-box { position: relative; display: block; width: 100%; height: 86px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ev-text); font: inherit; cursor: pointer; }
-.nimble-sheet.ns-sheet div.ns-stat-box { cursor: default; }
-.nimble-sheet.ns-sheet .ns-stat-face { position: absolute; left: 0; right: 0; top: 9px; height: 68px; display: grid; grid-template-rows: 40px 24px; border: 2px solid var(--ev-bar); border-radius: 2px; background: var(--ev-bar); }
-.nimble-sheet.ns-sheet .ns-stat-value, .nimble-sheet.ns-sheet .ns-stat-face > .ns-stat-input { background: radial-gradient(circle at 0 100%, var(--ev-bar) 7.5px, transparent 8px), radial-gradient(circle at 100% 100%, var(--ev-bar) 7.5px, transparent 8px), var(--ev-surface); }
-.nimble-sheet.ns-sheet .ns-stat-value { display: flex; align-items: center; justify-content: center; padding: 2px 0 0 2px; font: 700 27px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; color: var(--ev-text); }
-.nimble-sheet.ns-sheet button.ns-stat-box:hover .ns-stat-value { background: radial-gradient(circle at 0 100%, var(--ev-bar) 7.5px, transparent 8px), radial-gradient(circle at 100% 100%, var(--ev-bar) 7.5px, transparent 8px), var(--ev-surface-2); }
-.nimble-sheet.ns-sheet .ns-stat-label { display: flex; align-items: center; justify-content: center; font: 700 15px/normal var(--ev-font-num); letter-spacing: 0.04em; color: var(--ev-on-bar); }
-.nimble-sheet.ns-sheet .ns-stat-face > .ns-stat-input { width: 100%; min-width: 0; height: 100%; margin: 0; padding: 2px 0 0; border: 0; border-radius: 0; text-align: center; font: 700 22px/normal var(--ev-font-num); color: var(--ev-text); box-shadow: none; }
-.nimble-sheet.ns-sheet .ns-tri { position: absolute; left: 50%; width: 22px; height: 10px; margin-left: -11px; padding: 0; border: 0; background: none; overflow: visible; }
-.nimble-sheet.ns-sheet .ns-tri.is-up { top: 0; }
-.nimble-sheet.ns-sheet .ns-tri.is-down { bottom: 0; }
-.nimble-sheet.ns-sheet .ns-tri svg, .nimble-sheet.ns-sheet svg.ns-tri { display: block; overflow: visible; }
-.nimble-sheet.ns-sheet .ns-tri path { fill: var(--ev-surface); stroke: var(--ev-bar); stroke-width: 1.5; stroke-linejoin: round; }
-.nimble-sheet.ns-sheet .ns-tri.is-on path { fill: var(--ev-bar); }
-.nimble-sheet.ns-sheet button.ns-tri { cursor: pointer; }
-.nimble-sheet.ns-sheet button.ns-tri::after { content: ""; position: absolute; inset: -6px -8px; }
-.nimble-sheet.ns-sheet button.ns-tri:hover path { stroke: var(--ev-ochre); }
+.ev-sheet.ns-sheet .ns-stat { display: block; min-width: 0; }
+.ev-sheet.ns-sheet .ns-stat-box { position: relative; display: block; width: 100%; height: 86px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ev-text); font: inherit; cursor: pointer; }
+.ev-sheet.ns-sheet div.ns-stat-box { cursor: default; }
+.ev-sheet.ns-sheet .ns-stat-face { position: absolute; left: 0; right: 0; top: 9px; height: 68px; display: grid; grid-template-rows: 40px 24px; border: 2px solid var(--ev-bar); border-radius: 2px; background: var(--ev-bar); }
+.ev-sheet.ns-sheet .ns-stat-value, .ev-sheet.ns-sheet .ns-stat-face > .ns-stat-input { background: radial-gradient(circle at 0 100%, var(--ev-bar) 7.5px, transparent 8px), radial-gradient(circle at 100% 100%, var(--ev-bar) 7.5px, transparent 8px), var(--ev-surface); }
+.ev-sheet.ns-sheet .ns-stat-value { display: flex; align-items: center; justify-content: center; padding: 2px 0 0 2px; font: 700 27px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; color: var(--ev-text); }
+.ev-sheet.ns-sheet button.ns-stat-box:hover .ns-stat-value { background: radial-gradient(circle at 0 100%, var(--ev-bar) 7.5px, transparent 8px), radial-gradient(circle at 100% 100%, var(--ev-bar) 7.5px, transparent 8px), var(--ev-surface-2); }
+.ev-sheet.ns-sheet .ns-stat-label { display: flex; align-items: center; justify-content: center; font: 700 15px/normal var(--ev-font-num); letter-spacing: 0.04em; color: var(--ev-on-bar); }
+.ev-sheet.ns-sheet .ns-stat-face > .ns-stat-input { width: 100%; min-width: 0; height: 100%; margin: 0; padding: 2px 0 0; border: 0; border-radius: 0; text-align: center; font: 700 22px/normal var(--ev-font-num); color: var(--ev-text); box-shadow: none; }
+.ev-sheet.ns-sheet .ns-tri { position: absolute; left: 50%; width: 22px; height: 10px; margin-left: -11px; padding: 0; border: 0; background: none; overflow: visible; }
+.ev-sheet.ns-sheet .ns-tri.is-up { top: 0; }
+.ev-sheet.ns-sheet .ns-tri.is-down { bottom: 0; }
+.ev-sheet.ns-sheet .ns-tri svg, .ev-sheet.ns-sheet svg.ns-tri { display: block; overflow: visible; }
+.ev-sheet.ns-sheet .ns-tri path { fill: var(--ev-surface); stroke: var(--ev-bar); stroke-width: 1.5; stroke-linejoin: round; }
+.ev-sheet.ns-sheet .ns-tri.is-on path { fill: var(--ev-bar); }
+.ev-sheet.ns-sheet button.ns-tri { cursor: pointer; }
+.ev-sheet.ns-sheet button.ns-tri::after { content: ""; position: absolute; inset: -6px -8px; }
+.ev-sheet.ns-sheet button.ns-tri:hover path { stroke: var(--ev-ochre); }
 
 /* Armor and Initiative: boxes with the sheet's dark foot; Initiative's shows a d20 */
-.nimble-sheet.ns-sheet .ns-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 18px 34px 16px; height: 68px; margin-top: 9px; min-width: 0; padding: 0; gap: 0; border: 0; border-radius: 2px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); color: var(--ev-text); font: inherit; overflow: hidden; }
-.nimble-sheet.ns-sheet button.ns-box { cursor: pointer; }
-.nimble-sheet.ns-sheet button.ns-box:hover { background: var(--ev-surface-2); }
-.nimble-sheet.ns-sheet .ns-box-label { display: flex; align-items: flex-end; justify-content: center; gap: 0; font: 700 11px/normal var(--ev-font-num); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-2); white-space: nowrap; }
-.nimble-sheet.ns-sheet .ns-box-value { display: flex; align-items: center; justify-content: center; padding: 2px 0 0 1px; font: 700 25px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; }
-.nimble-sheet.ns-sheet .ns-box-foot { display: flex; align-items: center; justify-content: center; background: var(--ev-bar); color: var(--ev-on-bar); }
-.nimble-sheet.ns-sheet .ns-box-foot svg { width: 13px; height: 13px; }
-.nimble-sheet.ns-sheet .ns-box-input { width: auto; min-width: 0; height: 30px; margin: 2px 6px 0; padding: 0; text-align: center; font: 700 18px/normal var(--ev-font-num); }
+.ev-sheet.ns-sheet .ns-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 18px 34px 16px; height: 68px; margin-top: 9px; min-width: 0; padding: 0; gap: 0; border: 0; border-radius: 2px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); color: var(--ev-text); font: inherit; overflow: hidden; }
+.ev-sheet.ns-sheet button.ns-box { cursor: pointer; }
+.ev-sheet.ns-sheet button.ns-box:hover { background: var(--ev-surface-2); }
+.ev-sheet.ns-sheet .ns-box-label { display: flex; align-items: flex-end; justify-content: center; gap: 0; font: 700 11px/normal var(--ev-font-num); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-2); white-space: nowrap; }
+.ev-sheet.ns-sheet .ns-box-value { display: flex; align-items: center; justify-content: center; padding: 2px 0 0 1px; font: 700 25px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; }
+.ev-sheet.ns-sheet .ns-box-foot { display: flex; align-items: center; justify-content: center; background: var(--ev-bar); color: var(--ev-on-bar); }
+.ev-sheet.ns-sheet .ns-box-foot svg { width: 13px; height: 13px; }
+.ev-sheet.ns-sheet .ns-box-input { width: auto; min-width: 0; height: 30px; margin: 2px 6px 0; padding: 0; text-align: center; font: 700 18px/normal var(--ev-font-num); }
 
 /* Wounds: the chain of circles ending in a skull, in a box whose top dips for its label; extra Wounds as dashed
    circles in a tab under the foot, only when a hero has them. The circles are pips (tap: one step). */
-.nimble-sheet.ns-sheet .ns-wbox { position: relative; height: 77px; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-wbox.has-extra { height: 101px; }
-.nimble-sheet.ns-sheet .ns-wbox-bg { position: absolute; left: 0; top: 0; width: 100%; height: 77px; overflow: visible; }
-.nimble-sheet.ns-sheet .ns-wbox-bg .bx { fill: var(--ev-surface); stroke: var(--ev-bar); stroke-width: 2; stroke-linejoin: round; }
-.nimble-sheet.ns-sheet .ns-wbox-bg .bd { fill: var(--ev-bar); }
-.nimble-sheet.ns-sheet .ns-wbox-label { position: absolute; left: 40px; right: 40px; top: 1px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-wbox-drop { display: flex; color: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-wbox-drop svg { width: 12px; height: 12px; }
-.nimble-sheet.ns-sheet .ns-wbox-chain { position: absolute; left: 50%; top: 23px; width: max-content; height: 34px; display: flex; align-items: center; transform: translateX(-50%); }
+.ev-sheet.ns-sheet .ns-wbox { position: relative; height: 77px; min-width: 0; }
+.ev-sheet.ns-sheet .ns-wbox.has-extra { height: 101px; }
+.ev-sheet.ns-sheet .ns-wbox-bg { position: absolute; left: 0; top: 0; width: 100%; height: 77px; overflow: visible; }
+.ev-sheet.ns-sheet .ns-wbox-bg .bx { fill: var(--ev-surface); stroke: var(--ev-bar); stroke-width: 2; stroke-linejoin: round; }
+.ev-sheet.ns-sheet .ns-wbox-bg .bd { fill: var(--ev-bar); }
+.ev-sheet.ns-sheet .ns-wbox-label { position: absolute; left: 40px; right: 40px; top: 1px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-wbox-drop { display: flex; color: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-wbox-drop svg { width: 12px; height: 12px; }
+.ev-sheet.ns-sheet .ns-wbox-chain { position: absolute; left: 50%; top: 23px; width: max-content; height: 34px; display: flex; align-items: center; transform: translateX(-50%); }
 /* The chain's link: one line behind the circles, from the first to the skull, inside the chain's own box (a line hung
    off each circle made every circle wider than itself). */
-.nimble-sheet.ns-sheet .ns-wbox-chain::before { content: ""; position: absolute; left: 6px; right: 16px; top: 50%; height: 2px; margin-top: -1px; background: var(--ev-bar-2); }
-.nimble-sheet.ns-sheet .ns-wbox-foot { position: absolute; left: 0; right: 0; top: 61px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 3px; font: 600 11.5px/normal var(--ev-font-num); color: var(--ev-on-bar); }
-.nimble-sheet.ns-sheet .ns-wbox-foot b { font-weight: 700; }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip { position: relative; flex: none; width: 13px; height: 13px; padding: 0; border: 2px solid var(--ev-bar-2); border-radius: 50%; background: var(--ev-surface); box-shadow: none; }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip:not(.is-skull)::before { inset: -2px; background: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-on:not(.is-skull) { border-color: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip:hover { border-color: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-link { margin-right: 6px; }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull { width: 19px; height: 19px; margin-left: -1px; border: 0; background: none; color: var(--ev-bar-2); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull svg { width: 19px; height: 19px; display: block; }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull.is-on { color: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-wbox-extra { position: absolute; left: 50%; top: 75px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px 5px; border-radius: 0 0 10px 10px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-extra { border: 1.5px dashed var(--ev-bar-2); }
-.nimble-sheet.ns-sheet .ns-wbox button.ns-pip.is-extra.is-on { border-style: solid; }
+.ev-sheet.ns-sheet .ns-wbox-chain::before { content: ""; position: absolute; left: 6px; right: 16px; top: 50%; height: 2px; margin-top: -1px; background: var(--ev-bar-2); }
+.ev-sheet.ns-sheet .ns-wbox-foot { position: absolute; left: 0; right: 0; top: 61px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 3px; font: 600 11.5px/normal var(--ev-font-num); color: var(--ev-on-bar); }
+.ev-sheet.ns-sheet .ns-wbox-foot b { font-weight: 700; }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip { position: relative; flex: none; width: 13px; height: 13px; padding: 0; border: 2px solid var(--ev-bar-2); border-radius: 50%; background: var(--ev-surface); box-shadow: none; }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip:not(.is-skull)::before { inset: -2px; background: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-on:not(.is-skull) { border-color: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip:hover { border-color: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-link { margin-right: 6px; }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull { width: 19px; height: 19px; margin-left: -1px; border: 0; background: none; color: var(--ev-bar-2); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull svg { width: 19px; height: 19px; display: block; }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-skull.is-on { color: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-wbox-extra { position: absolute; left: 50%; top: 75px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px 5px; border-radius: 0 0 10px 10px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-extra { border: 1.5px dashed var(--ev-bar-2); }
+.ev-sheet.ns-sheet .ns-wbox button.ns-pip.is-extra.is-on { border-style: solid; }
 
 /* Hit points, wide: the heart beside its label, − / the bar / + / the keypad, Temp in the dark foot */
-.nimble-sheet.ns-sheet .ns-hpw { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 18px minmax(0, 1fr) 16px; height: 68px; margin-top: 9px; min-width: 0; border-radius: 2px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); overflow: hidden; }
-.nimble-sheet.ns-sheet .ns-hpw-label { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-top: 2px; font: 700 11.5px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-hpw-label .ns-heart { position: relative; top: -1px; width: 13px; height: 13px; flex: none; color: var(--ev-hp); }
-.nimble-sheet.ns-sheet .ns-hpw > .ns-meter { display: block; align-self: center; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-hpw .ns-meter-head { display: none; }
-.nimble-sheet.ns-sheet .ns-hpw .ns-meter-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px 26px; align-items: center; gap: 6px; padding: 0 10px 3px; }
-.nimble-sheet.ns-sheet .ns-hpw-foot { display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; }
-.nimble-sheet.ns-sheet .ns-hpw-temp-icon { display: flex; }
-.nimble-sheet.ns-sheet .ns-hpw-temp-icon svg { width: 12px; height: 12px; }
-.nimble-sheet.ns-sheet .ns-hpw-foot b { font-size: 12.5px; letter-spacing: 0; }
-.nimble-sheet.ns-sheet .ns-hpw-foot b.is-none { opacity: 0.75; font-weight: 600; }
+.ev-sheet.ns-sheet .ns-hpw { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 18px minmax(0, 1fr) 16px; height: 68px; margin-top: 9px; min-width: 0; border-radius: 2px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); overflow: hidden; }
+.ev-sheet.ns-sheet .ns-hpw-label { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-top: 2px; font: 700 11.5px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-hpw-label .ns-heart { position: relative; top: -1px; width: 13px; height: 13px; flex: none; color: var(--ev-hp); }
+.ev-sheet.ns-sheet .ns-hpw > .ns-meter { display: block; align-self: center; min-width: 0; }
+.ev-sheet.ns-sheet .ns-hpw .ns-meter-head { display: none; }
+.ev-sheet.ns-sheet .ns-hpw .ns-meter-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px 26px; align-items: center; gap: 6px; padding: 0 10px 3px; }
+.ev-sheet.ns-sheet .ns-hpw-foot { display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11px/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; }
+.ev-sheet.ns-sheet .ns-hpw-temp-icon { display: flex; }
+.ev-sheet.ns-sheet .ns-hpw-temp-icon svg { width: 12px; height: 12px; }
+.ev-sheet.ns-sheet .ns-hpw-foot b { font-size: 12.5px; letter-spacing: 0; }
+.ev-sheet.ns-sheet .ns-hpw-foot b.is-none { opacity: 0.75; font-weight: 600; }
 
 /* The study's meter, for HP and mana: square − / + / keypad, a rounded bar on a light track, its numbers
    white on the fill and dark on the track (two-tone: core's meter puts a copy in the fill, clipped to it). */
-.nimble-sheet.ns-sheet .ns-meter-step.ns-step, .nimble-sheet.ns-sheet .ns-meter-calc.ns-step { display: grid; place-items: center; width: 100%; height: 26px; padding: 0; border: 1px solid var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-meter-step.ns-step:hover:not(:disabled), .nimble-sheet.ns-sheet .ns-meter-calc.ns-step:hover { background: var(--ev-surface-2); color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-meter-step.ns-step svg, .nimble-sheet.ns-sheet .ns-meter-calc.ns-step svg { width: 14px; height: 14px; }
-.nimble-sheet.ns-sheet button.ns-meter-bar { --ns-c: var(--ev-hp); container-type: inline-size; display: block; height: 22px; padding: 0; border: 0; border-radius: 999px; background: var(--ev-track-empty); }
-.nimble-sheet.ns-sheet button.ns-meter-bar:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ns-c) 45%, transparent); }
-.nimble-sheet.ns-sheet button.ns-meter-bar.ns-mana { --ns-c: var(--ev-mana); background: var(--ev-mana-soft); }
-.nimble-sheet.ns-sheet .ns-meter-fill { z-index: 1; overflow: hidden; background: var(--ns-c); }
-.nimble-sheet.ns-sheet .ns-meter-extra-fill { background: var(--ev-temp); opacity: 0.85; }
-.nimble-sheet.ns-sheet .ns-meter-nums { position: absolute; inset: 0 auto 0 0; z-index: 0; width: 100cqw; display: flex; align-items: center; justify-content: center; gap: 2px; padding-top: 1px; font: 700 15.5px/1 var(--ev-font-num); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text); text-shadow: none; }
-.nimble-sheet.ns-sheet .ns-meter-nums.is-on-fill { color: var(--ev-meter-text, #fff); text-shadow: var(--ev-meter-shadow, 0 1px 2px rgb(0 0 0 / 0.4)); }
-.theme-dark .nimble-sheet.ns-sheet .ns-meter-nums:not(.is-on-fill) { color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-meter-cur { font-size: 15.5px; font-weight: 700; }
-.nimble-sheet.ns-sheet .ns-meter-slash, .nimble-sheet.ns-sheet .ns-meter-max { font-size: 11.5px; font-weight: 600; color: inherit; opacity: 0.92; }
-.nimble-sheet.ns-sheet .ns-meter-slash { margin: 0 1px; }
-.nimble-sheet.ns-sheet .ns-hpw .ns-meter-plus { display: none; }
-.nimble-sheet.ns-sheet .ns-meter-delta { font-family: var(--ev-font-ui); font-size: 11px; }
-.nimble-sheet.ns-sheet .ns-hpw.is-zero .ns-meter-nums { color: var(--ev-danger-text); }
+.ev-sheet.ns-sheet .ns-meter-step.ns-step, .ev-sheet.ns-sheet .ns-meter-calc.ns-step { display: grid; place-items: center; width: 100%; height: 26px; padding: 0; border: 1px solid var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-meter-step.ns-step:hover:not(:disabled), .ev-sheet.ns-sheet .ns-meter-calc.ns-step:hover { background: var(--ev-surface-2); color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-meter-step.ns-step svg, .ev-sheet.ns-sheet .ns-meter-calc.ns-step svg { width: 14px; height: 14px; }
+.ev-sheet.ns-sheet button.ns-meter-bar { --ns-c: var(--ev-hp); container-type: inline-size; display: block; height: 22px; padding: 0; border: 0; border-radius: 999px; background: var(--ev-track-empty); }
+.ev-sheet.ns-sheet button.ns-meter-bar:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ns-c) 45%, transparent); }
+.ev-sheet.ns-sheet button.ns-meter-bar.ns-mana { --ns-c: var(--ev-mana); background: var(--ev-mana-soft); }
+.ev-sheet.ns-sheet .ns-meter-fill { z-index: 1; overflow: hidden; background: var(--ns-c); }
+.ev-sheet.ns-sheet .ns-meter-extra-fill { background: var(--ev-temp); opacity: 0.85; }
+.ev-sheet.ns-sheet .ns-meter-nums { position: absolute; inset: 0 auto 0 0; z-index: 0; width: 100cqw; display: flex; align-items: center; justify-content: center; gap: 2px; padding-top: 1px; font: 700 15.5px/1 var(--ev-font-num); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text); text-shadow: none; }
+.ev-sheet.ns-sheet .ns-meter-nums.is-on-fill { color: var(--ev-meter-text, #fff); text-shadow: var(--ev-meter-shadow, 0 1px 2px rgb(0 0 0 / 0.4)); }
+.theme-dark .ev-sheet.ns-sheet .ns-meter-nums:not(.is-on-fill) { color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-meter-cur { font-size: 15.5px; font-weight: 700; }
+.ev-sheet.ns-sheet .ns-meter-slash, .ev-sheet.ns-sheet .ns-meter-max { font-size: 11.5px; font-weight: 600; color: inherit; opacity: 0.92; }
+.ev-sheet.ns-sheet .ns-meter-slash { margin: 0 1px; }
+.ev-sheet.ns-sheet .ns-hpw .ns-meter-plus { display: none; }
+.ev-sheet.ns-sheet .ns-meter-delta { font-family: var(--ev-font-ui); font-size: 11px; }
+.ev-sheet.ns-sheet .ns-hpw.is-zero .ns-meter-nums { color: var(--ev-danger-text); }
 
 /* Dying: the rules that change at 0 HP, on the danger tint */
-.nimble-sheet.ns-sheet .ns-dying { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; padding: 10px 14px; border-radius: var(--ev-r-md); background: var(--ev-danger-bg); font: 500 13.5px/19px var(--ev-font-ui); color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-dying b { font: italic 900 16px/1 var(--ev-font-name); color: var(--ev-danger-text); }
+.ev-sheet.ns-sheet .ns-dying { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; padding: 10px 14px; border-radius: var(--ev-r-md); background: var(--ev-danger-bg); font: 500 13.5px/19px var(--ev-font-ui); color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-dying b { font: italic 900 16px/1 var(--ev-font-name); color: var(--ev-danger-text); }
 
 /* Skills: one band with notched end caps, round bites where the cells meet; each skill's stat over its number */
-.nimble-sheet.ns-sheet .ns-skills { display: flex; align-items: center; margin-top: 12px; gap: 0; }
-.nimble-sheet.ns-sheet .ns-sk-cap { flex: none; width: 18px; align-self: stretch; margin: 9px 0; }
-.nimble-sheet.ns-sheet .ns-sk-cap.is-l { background: radial-gradient(circle at 0 0, transparent 7px, var(--ev-bar) 7.5px) left top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 7px, var(--ev-bar) 7.5px) left bottom / 100% 51% no-repeat; }
-.nimble-sheet.ns-sheet .ns-sk-cap.is-r { background: radial-gradient(circle at 100% 0, transparent 7px, var(--ev-bar) 7.5px) right top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 7px, var(--ev-bar) 7.5px) right bottom / 100% 51% no-repeat; }
-.nimble-sheet.ns-sheet .ns-sk-row { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 2px; background: var(--ev-bar); }
-.nimble-sheet.ns-sheet .ns-skill { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px 20px; width: 100%; min-width: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; color: var(--ev-text); font: inherit; }
-.nimble-sheet.ns-sheet button.ns-skill { cursor: pointer; }
-.nimble-sheet.ns-sheet .ns-skill-w { display: grid; grid-template-rows: 16px 28px; align-content: center; justify-items: center; background: radial-gradient(circle at 0 100%, var(--ev-bar) 5.5px, transparent 6px), radial-gradient(circle at 100% 100%, var(--ev-bar) 5.5px, transparent 6px), var(--ev-surface); }
-.nimble-sheet.ns-sheet button.ns-skill:hover .ns-skill-w { background: radial-gradient(circle at 0 100%, var(--ev-bar) 5.5px, transparent 6px), radial-gradient(circle at 100% 100%, var(--ev-bar) 5.5px, transparent 6px), var(--ev-surface-2); }
-.nimble-sheet.ns-sheet .ns-skill-stat { display: flex; align-items: flex-end; font: 600 10.5px/normal var(--ev-font-num); letter-spacing: 0.05em; color: var(--ev-bar-2); }
-.nimble-sheet.ns-sheet .ns-skill-total { display: flex; align-items: center; font: 700 21px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; }
-.nimble-sheet.ns-sheet .ns-skill-name { display: flex; align-items: center; justify-content: center; min-width: 0; max-width: none; padding: 0 2px; font: 700 clamp(9px, calc((100cqi - 98px) / 59.7), 11px)/normal var(--ev-font-num); letter-spacing: 0.03em; text-transform: uppercase; color: var(--ev-on-bar); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nimble-sheet.ns-sheet .ns-skill-step { display: flex; align-items: center; gap: 2px; padding: 0; }
-.nimble-sheet.ns-sheet .ns-skill-step .ns-step { width: 18px; height: 18px; }
-.nimble-sheet.ns-sheet .ns-skill-points { min-width: 12px; font: 700 16px/normal var(--ev-font-num); }
+.ev-sheet.ns-sheet .ns-skills { display: flex; align-items: center; margin-top: 12px; gap: 0; }
+.ev-sheet.ns-sheet .ns-sk-cap { flex: none; width: 18px; align-self: stretch; margin: 9px 0; }
+.ev-sheet.ns-sheet .ns-sk-cap.is-l { background: radial-gradient(circle at 0 0, transparent 7px, var(--ev-bar) 7.5px) left top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 7px, var(--ev-bar) 7.5px) left bottom / 100% 51% no-repeat; }
+.ev-sheet.ns-sheet .ns-sk-cap.is-r { background: radial-gradient(circle at 100% 0, transparent 7px, var(--ev-bar) 7.5px) right top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 7px, var(--ev-bar) 7.5px) right bottom / 100% 51% no-repeat; }
+.ev-sheet.ns-sheet .ns-sk-row { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 2px; background: var(--ev-bar); }
+.ev-sheet.ns-sheet .ns-skill { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px 20px; width: 100%; min-width: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; color: var(--ev-text); font: inherit; }
+.ev-sheet.ns-sheet button.ns-skill { cursor: pointer; }
+.ev-sheet.ns-sheet .ns-skill-w { display: grid; grid-template-rows: 16px 28px; align-content: center; justify-items: center; background: radial-gradient(circle at 0 100%, var(--ev-bar) 5.5px, transparent 6px), radial-gradient(circle at 100% 100%, var(--ev-bar) 5.5px, transparent 6px), var(--ev-surface); }
+.ev-sheet.ns-sheet button.ns-skill:hover .ns-skill-w { background: radial-gradient(circle at 0 100%, var(--ev-bar) 5.5px, transparent 6px), radial-gradient(circle at 100% 100%, var(--ev-bar) 5.5px, transparent 6px), var(--ev-surface-2); }
+.ev-sheet.ns-sheet .ns-skill-stat { display: flex; align-items: flex-end; font: 600 10.5px/normal var(--ev-font-num); letter-spacing: 0.05em; color: var(--ev-bar-2); }
+.ev-sheet.ns-sheet .ns-skill-total { display: flex; align-items: center; font: 700 21px/normal var(--ev-font-num); font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; }
+.ev-sheet.ns-sheet .ns-skill-name { display: flex; align-items: center; justify-content: center; min-width: 0; max-width: none; padding: 0 2px; font: 700 clamp(9px, calc((100cqi - 98px) / 59.7), 11px)/normal var(--ev-font-num); letter-spacing: 0.03em; text-transform: uppercase; color: var(--ev-on-bar); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-sheet.ns-sheet .ns-skill-step { display: flex; align-items: center; gap: 2px; padding: 0; }
+.ev-sheet.ns-sheet .ns-skill-step .ns-step { width: 18px; height: 18px; }
+.ev-sheet.ns-sheet .ns-skill-points { min-width: 12px; font: 700 16px/normal var(--ev-font-num); }
 /* The names fit their cells at every width (they scale down with the sheet only where they'd be cut off). */
 @container nimble-sheet (max-width: 700px) {
-	.nimble-sheet.ns-sheet .ns-sk-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-	.nimble-sheet.ns-sheet .ns-skill-name { font-size: 11px; }
+	.ev-sheet.ns-sheet .ns-sk-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+	.ev-sheet.ns-sheet .ns-skill-name { font-size: 11px; }
 }
-@container nimble-sheet (max-width: 480px) { .nimble-sheet.ns-sheet .ns-sk-cap { width: 10px; } }
+@container nimble-sheet (max-width: 480px) { .ev-sheet.ns-sheet .ns-sk-cap { width: 10px; } }
 @container nimble-sheet (max-width: 400px) {
-	.nimble-sheet.ns-sheet .ns-sk-cap { width: 7px; }
-	.nimble-sheet.ns-sheet .ns-sk-row { gap: 1px; padding: 1px; }
-	.nimble-sheet.ns-sheet .ns-skill-name { padding: 0 1px; font-size: clamp(7.5px, calc((100cqi - 30px) / 28.5), 11px); letter-spacing: 0; }
+	.ev-sheet.ns-sheet .ns-sk-cap { width: 7px; }
+	.ev-sheet.ns-sheet .ns-sk-row { gap: 1px; padding: 1px; }
+	.ev-sheet.ns-sheet .ns-skill-name { padding: 0 1px; font-size: clamp(7.5px, calc((100cqi - 30px) / 28.5), 11px); letter-spacing: 0; }
 }
 /* Narrower still (the Character panel at 260px): five across would need "Examination" under 7px. Two across, names at full size. */
 @container nimble-sheet (max-width: 250px) {
-	.nimble-sheet.ns-sheet .ns-sk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.nimble-sheet.ns-sheet .ns-skill-name { padding: 0 2px; font-size: 11px; letter-spacing: 0.03em; }
+	.ev-sheet.ns-sheet .ns-sk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.ev-sheet.ns-sheet .ns-skill-name { padding: 0 2px; font-size: 11px; letter-spacing: 0.03em; }
 }
 
 /* Edit mode: the numbers the sheet works out, set by hand */
-.nimble-sheet.ns-sheet .ns-overrides { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.nimble-sheet.ns-sheet .ns-overrides .ns-chip { gap: 6px; min-height: 30px; padding: 0 4px 0 10px; border: 1px dashed var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); }
-.nimble-sheet.ns-sheet .ns-overrides input { width: 4rem; height: 24px; }
+.ev-sheet.ns-sheet .ns-overrides { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ev-sheet.ns-sheet .ns-overrides .ns-chip { gap: 6px; min-height: 30px; padding: 0 4px 0 10px; border: 1px dashed var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); }
+.ev-sheet.ns-sheet .ns-overrides input { width: 4rem; height: 24px; }
 
 /* The Actions bar: on the books' khaki banner. Three action cards, End turn, then Speed and Hit dice */
-.nimble-sheet.ns-sheet .ns-turn { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 12px 0 0; padding: 9px 16px; border: 0; border-radius: var(--ev-r-lg); background: var(--ev-band); color: var(--ev-band-text); }
-.nimble-sheet.ns-sheet .ns-turn-label { font: italic 900 16px/1 var(--ev-font-name); padding-top: 2px; }
-.nimble-sheet.ns-sheet .ns-turn .ns-action-dots { gap: 6px; }
-.nimble-sheet.ns-sheet .ns-turn button.ns-action-dot { width: 22px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ev-bar) 40%, transparent); }
-.nimble-sheet.ns-sheet .ns-turn button.ns-action-dot::before { inset: 0; border-radius: 4px; background: var(--ev-band-text); }
-.nimble-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on { box-shadow: 0 2px 0 rgb(0 0 0 / 0.12); transform: rotate(-4deg); }
-.nimble-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on:nth-child(2) { transform: none; }
-.nimble-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on:nth-child(3) { transform: rotate(4deg); }
-.nimble-sheet.ns-sheet .ns-turn-left { font: 600 12.5px/1 var(--ev-font-ui); opacity: 0.85; }
-.nimble-sheet.ns-sheet .ns-turn .ns-btn { background: color-mix(in srgb, var(--ev-surface) 70%, transparent); color: var(--ev-band-text); border-color: color-mix(in srgb, var(--ev-bar) 30%, transparent); }
-.nimble-sheet.ns-sheet .ns-turn button.ns-actions-end { margin-left: 0; height: 30px; padding: 0 10px; font: 500 13px/normal var(--ev-font-ui); box-shadow: none; }
-.nimble-sheet.ns-sheet .ns-turn-sep { flex: 1; }
+.ev-sheet.ns-sheet .ns-turn { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 12px 0 0; padding: 9px 16px; border: 0; border-radius: var(--ev-r-lg); background: var(--ev-band); color: var(--ev-band-text); }
+.ev-sheet.ns-sheet .ns-turn-label { font: italic 900 16px/1 var(--ev-font-name); padding-top: 2px; }
+.ev-sheet.ns-sheet .ns-turn .ns-action-dots { gap: 6px; }
+.ev-sheet.ns-sheet .ns-turn button.ns-action-dot { width: 22px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ev-bar) 40%, transparent); }
+.ev-sheet.ns-sheet .ns-turn button.ns-action-dot::before { inset: 0; border-radius: 4px; background: var(--ev-band-text); }
+.ev-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on { box-shadow: 0 2px 0 rgb(0 0 0 / 0.12); transform: rotate(-4deg); }
+.ev-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on:nth-child(2) { transform: none; }
+.ev-sheet.ns-sheet .ns-turn button.ns-action-dot.is-on:nth-child(3) { transform: rotate(4deg); }
+.ev-sheet.ns-sheet .ns-turn-left { font: 600 12.5px/1 var(--ev-font-ui); opacity: 0.85; }
+.ev-sheet.ns-sheet .ns-turn .ns-btn { background: color-mix(in srgb, var(--ev-surface) 70%, transparent); color: var(--ev-band-text); border-color: color-mix(in srgb, var(--ev-bar) 30%, transparent); }
+.ev-sheet.ns-sheet .ns-turn button.ns-actions-end { margin-left: 0; height: 30px; padding: 0 10px; font: 500 13px/normal var(--ev-font-ui); box-shadow: none; }
+.ev-sheet.ns-sheet .ns-turn-sep { flex: 1; }
 /* Speed and Hit dice each stay whole; the second goes under the first when the band is narrow. */
-.nimble-sheet.ns-sheet .ns-turn-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-.nimble-sheet.ns-sheet .ns-turn-pair { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
-.nimble-sheet.ns-sheet button.ns-turn-pair { cursor: pointer; border-radius: var(--ev-r-sm); }
-.nimble-sheet.ns-sheet button.ns-turn-pair:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.nimble-sheet.ns-sheet .ns-turn-pair .ns-turn-label { margin-right: 4px; }
-.nimble-sheet.ns-sheet .ns-turn-pair b { padding-top: 2px; font: 700 17px/normal var(--ev-font-num); font-variant-numeric: lining-nums; }
-.nimble-sheet.ns-sheet .ns-turn-pair i { width: 1.5px; height: 16px; background: color-mix(in srgb, var(--ev-bar) 45%, transparent); transform: skewX(-16deg); }
-.nimble-sheet.ns-sheet .ns-reaction-used { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip); background: color-mix(in srgb, var(--ev-surface) 60%, transparent); color: var(--ev-band-text); font: 600 12px/normal var(--ev-font-ui); }
-@container nimble-sheet (max-width: 480px) { .nimble-sheet.ns-sheet .ns-turn-sep { flex-basis: 100%; height: 0; } }
+.ev-sheet.ns-sheet .ns-turn-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.ev-sheet.ns-sheet .ns-turn-pair { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.ev-sheet.ns-sheet button.ns-turn-pair { cursor: pointer; border-radius: var(--ev-r-sm); }
+.ev-sheet.ns-sheet button.ns-turn-pair:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.ev-sheet.ns-sheet .ns-turn-pair .ns-turn-label { margin-right: 4px; }
+.ev-sheet.ns-sheet .ns-turn-pair b { padding-top: 2px; font: 700 17px/normal var(--ev-font-num); font-variant-numeric: lining-nums; }
+.ev-sheet.ns-sheet .ns-turn-pair i { width: 1.5px; height: 16px; background: color-mix(in srgb, var(--ev-bar) 45%, transparent); transform: skewX(-16deg); }
+.ev-sheet.ns-sheet .ns-reaction-used { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip); background: color-mix(in srgb, var(--ev-surface) 60%, transparent); color: var(--ev-band-text); font: 600 12px/normal var(--ev-font-ui); }
+@container nimble-sheet (max-width: 480px) { .ev-sheet.ns-sheet .ns-turn-sep { flex-basis: 100%; height: 0; } }
 
 /* The class panel: the class's scrollwork, then one frame for every class's own things. The name column fits the
    longest name (up to 45%), every row shares the columns (subgrid), names don't wrap while there's room. */
-.nimble-sheet.ns-sheet .ns-class { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr) auto; gap: 0 14px; margin-top: 12px; padding: 4px 16px 6px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
-.nimble-sheet.ns-sheet .ns-class > * { grid-column: 1 / -1; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-feat { display: grid; grid-template-columns: subgrid; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--ev-line); }
-.nimble-sheet.ns-sheet .ns-class-head + .ns-feat { border-top: 0; }
-.nimble-sheet.ns-sheet .ns-feat-name { justify-content: flex-start; justify-self: start; min-width: 0; min-height: 22px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
-.nimble-sheet.ns-sheet button.ns-feat-name { cursor: pointer; }
+.ev-sheet.ns-sheet .ns-class { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr) auto; gap: 0 14px; margin-top: 12px; padding: 4px 16px 6px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.ev-sheet.ns-sheet .ns-class > * { grid-column: 1 / -1; min-width: 0; }
+.ev-sheet.ns-sheet .ns-feat { display: grid; grid-template-columns: subgrid; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--ev-line); }
+.ev-sheet.ns-sheet .ns-class-head + .ns-feat { border-top: 0; }
+.ev-sheet.ns-sheet .ns-feat-name { justify-content: flex-start; justify-self: start; min-width: 0; min-height: 22px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.ev-sheet.ns-sheet button.ns-feat-name { cursor: pointer; }
 /* The name's capitals sit on the row's centre line: its box is trimmed to them, so the row centres the letters,
    not Vollkorn's ascent and descent (a pixel nudge landed 1px off on a 1x screen and centred on a 2x one). */
-.nimble-sheet.ns-sheet .ns-feat-name b { display: block; font: italic 900 15px/20px var(--ev-font-name); color: var(--ev-text); text-box: trim-both cap alphabetic; }
-@supports not (text-box: trim-both cap alphabetic) { .nimble-sheet.ns-sheet .ns-feat-name b { position: relative; top: 1px; } }
-.nimble-sheet.ns-sheet .ns-feat.is-mana .ns-feat-name b { color: var(--ev-mana); }
-.nimble-sheet.ns-sheet .ns-feat-nw { white-space: nowrap; }
-.nimble-sheet.ns-sheet .ns-feat-chev { display: inline-flex; vertical-align: middle; margin: -2px 0 0 6px; color: var(--ev-text-2); transition: transform 0.15s ease; }
-.nimble-sheet.ns-sheet .ns-feat-chev svg { width: 12px; height: 12px; }
-.nimble-sheet.ns-sheet button.ns-feat-name:hover .ns-feat-chev, .nimble-sheet.ns-sheet button.ns-feat-name:focus-visible .ns-feat-chev { color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-feat.is-open .ns-feat-chev { transform: rotate(180deg); }
-.nimble-sheet.ns-sheet .ns-feat-o { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-feat-acts { justify-self: end; flex: none; }
-.nimble-sheet.ns-sheet .ns-feat-acts.is-none { display: none; }
-.nimble-sheet.ns-sheet .ns-feat.is-pool > .ns-feat-o { grid-column: 2 / -1; }
-.nimble-sheet.ns-sheet .ns-feat.is-pool .ns-feat-o > .ns-meter { display: block; flex: 1; min-width: 0; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-head { display: none; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px 30px; align-items: center; gap: 8px; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-step.ns-step, .nimble-sheet.ns-sheet .ns-feat .ns-meter-calc.ns-step { height: 30px; }
-.nimble-sheet.ns-sheet .ns-feat button.ns-meter-bar { height: 34px; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-nums { font-size: 17px; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-cur { font-size: 17px; }
-.nimble-sheet.ns-sheet .ns-feat .ns-meter-slash, .nimble-sheet.ns-sheet .ns-feat .ns-meter-max { font-size: 13px; }
-.nimble-sheet.ns-sheet .ns-feat-rule { display: none; grid-column: 1 / -1; padding: 9px 12px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-line); -webkit-user-select: text; user-select: text; }
-.nimble-sheet.ns-sheet .ns-feat.is-open .ns-feat-rule { display: block; }
-.nimble-sheet.ns-sheet .ns-feat-rule p { margin: 0; font: 500 13.5px/20px var(--ev-font-ui); color: var(--ev-text); text-wrap: pretty; }
-.nimble-sheet.ns-sheet .ns-feat-rule p + p { margin-top: 6px; }
-.nimble-sheet.ns-sheet .ns-feat-rule b { font: italic 800 14px/20px var(--ev-font-name); }
-.nimble-sheet.ns-sheet .ns-feat-count { font: 600 12.5px/1 var(--ev-font-num); color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-feat-num { display: inline-flex; align-items: baseline; gap: 4px; padding: 0; border: 0; background: none; color: var(--ev-text); font: inherit; }
-.nimble-sheet.ns-sheet button.ns-feat-num { cursor: pointer; }
-.nimble-sheet.ns-sheet .ns-feat-num b { font: 700 24px/normal var(--ev-font-num); font-variant-numeric: lining-nums; }
-.nimble-sheet.ns-sheet .ns-feat-num small { font: 600 13px/1 var(--ev-font-num); color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-feat-step { flex: none; }
-.nimble-sheet.ns-sheet .ns-uses { --pip: var(--ev-ochre); gap: 6px; }
-.nimble-sheet.ns-sheet .ns-uses .ev-pip { width: 14px; height: 14px; }
-.nimble-sheet.ns-sheet .ns-state { --ev-pill-icon: 14px; --ev-pill-gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--ev-r-md); font: 700 13.5px/normal var(--ev-font-num); color: var(--ev-text-2); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
-.nimble-sheet.ns-sheet .ns-state > * { position: relative; top: 1px; }
-.nimble-sheet.ns-sheet .ns-state.is-on { background: var(--ev-ochre-soft); color: var(--ev-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-ochre) 45%, transparent); }
-.nimble-sheet.ns-sheet .ns-state.is-on .ev-pill-icon { color: var(--ev-ochre); }
-.nimble-sheet.ns-sheet .ns-state.is-target { min-width: 0; max-width: 100%; }
-.nimble-sheet.ns-sheet .ns-state.is-target .ev-pill-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ev-sheet.ns-sheet .ns-feat-name b { display: block; font: italic 900 15px/20px var(--ev-font-name); color: var(--ev-text); text-box: trim-both cap alphabetic; }
+@supports not (text-box: trim-both cap alphabetic) { .ev-sheet.ns-sheet .ns-feat-name b { position: relative; top: 1px; } }
+.ev-sheet.ns-sheet .ns-feat.is-mana .ns-feat-name b { color: var(--ev-mana); }
+.ev-sheet.ns-sheet .ns-feat-nw { white-space: nowrap; }
+.ev-sheet.ns-sheet .ns-feat-chev { display: inline-flex; vertical-align: middle; margin: -2px 0 0 6px; color: var(--ev-text-2); transition: transform 0.15s ease; }
+.ev-sheet.ns-sheet .ns-feat-chev svg { width: 12px; height: 12px; }
+.ev-sheet.ns-sheet button.ns-feat-name:hover .ns-feat-chev, .ev-sheet.ns-sheet button.ns-feat-name:focus-visible .ns-feat-chev { color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-feat.is-open .ns-feat-chev { transform: rotate(180deg); }
+.ev-sheet.ns-sheet .ns-feat-o { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ev-sheet.ns-sheet .ns-feat-acts { justify-self: end; flex: none; }
+.ev-sheet.ns-sheet .ns-feat-acts.is-none { display: none; }
+.ev-sheet.ns-sheet .ns-feat.is-pool > .ns-feat-o { grid-column: 2 / -1; }
+.ev-sheet.ns-sheet .ns-feat.is-pool .ns-feat-o > .ns-meter { display: block; flex: 1; min-width: 0; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-head { display: none; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px 30px; align-items: center; gap: 8px; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-step.ns-step, .ev-sheet.ns-sheet .ns-feat .ns-meter-calc.ns-step { height: 30px; }
+.ev-sheet.ns-sheet .ns-feat button.ns-meter-bar { height: 34px; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-nums { font-size: 17px; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-cur { font-size: 17px; }
+.ev-sheet.ns-sheet .ns-feat .ns-meter-slash, .ev-sheet.ns-sheet .ns-feat .ns-meter-max { font-size: 13px; }
+.ev-sheet.ns-sheet .ns-feat-rule { display: none; grid-column: 1 / -1; padding: 9px 12px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-line); -webkit-user-select: text; user-select: text; }
+.ev-sheet.ns-sheet .ns-feat.is-open .ns-feat-rule { display: block; }
+.ev-sheet.ns-sheet .ns-feat-rule p { margin: 0; font: 500 13.5px/20px var(--ev-font-ui); color: var(--ev-text); text-wrap: pretty; }
+.ev-sheet.ns-sheet .ns-feat-rule p + p { margin-top: 6px; }
+.ev-sheet.ns-sheet .ns-feat-rule b { font: italic 800 14px/20px var(--ev-font-name); }
+.ev-sheet.ns-sheet .ns-feat-count { font: 600 12.5px/1 var(--ev-font-num); color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-feat-num { display: inline-flex; align-items: baseline; gap: 4px; padding: 0; border: 0; background: none; color: var(--ev-text); font: inherit; }
+.ev-sheet.ns-sheet button.ns-feat-num { cursor: pointer; }
+.ev-sheet.ns-sheet .ns-feat-num b { font: 700 24px/normal var(--ev-font-num); font-variant-numeric: lining-nums; }
+.ev-sheet.ns-sheet .ns-feat-num small { font: 600 13px/1 var(--ev-font-num); color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-feat-step { flex: none; }
+.ev-sheet.ns-sheet .ns-uses { --pip: var(--ev-ochre); gap: 6px; }
+.ev-sheet.ns-sheet .ns-uses .ev-pip { width: 14px; height: 14px; }
+.ev-sheet.ns-sheet .ns-state { --ev-pill-icon: 14px; --ev-pill-gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--ev-r-md); font: 700 13.5px/normal var(--ev-font-num); color: var(--ev-text-2); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.ev-sheet.ns-sheet .ns-state > * { position: relative; top: 1px; }
+.ev-sheet.ns-sheet .ns-state.is-on { background: var(--ev-ochre-soft); color: var(--ev-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-ochre) 45%, transparent); }
+.ev-sheet.ns-sheet .ns-state.is-on .ev-pill-icon { color: var(--ev-ochre); }
+.ev-sheet.ns-sheet .ns-state.is-target { min-width: 0; max-width: 100%; }
+.ev-sheet.ns-sheet .ns-state.is-target .ev-pill-text { display: block; overflow: hidden; text-overflow: ellipsis; }
 /* Held dice: buttons in the class dice colour (Settings), the face up; tap one to change it, an empty slot to add one */
-.nimble-sheet.ns-sheet .ns-held-die { position: relative; display: grid; place-items: center; flex: none; width: 30px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
-.nimble-sheet.ns-sheet .ns-held-die > * { grid-area: 1 / 1; }
-.nimble-sheet.ns-sheet .ns-held-die .ns-die { width: 30px; height: 28px; color: var(--ns-class-dice, var(--ev-ochre)); }
-.nimble-sheet.ns-sheet .ns-held-die .ns-die-body { fill: color-mix(in srgb, var(--ns-class-dice, var(--ev-ochre)) 24%, var(--ev-surface)); stroke: var(--ev-text); stroke-width: 1.45; }
-.nimble-sheet.ns-sheet .ns-held-die .ns-die-num { font: 700 13.5px/normal var(--ev-font-num); color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-held-die .ns-die.is-d4 .ns-die-num { padding-top: 9px; font-size: 13px; }
-.nimble-sheet.ns-sheet .ns-held-die .ns-die.is-empty .ns-die-body { fill: none; stroke: var(--ev-line-strong); stroke-width: 1.25; stroke-dasharray: 2.5 2.5; }
-.nimble-sheet.ns-sheet .ns-held-die:hover .ns-die-body { stroke: var(--ev-ochre); }
-.nimble-sheet.ns-sheet .ns-held-die.is-picking, .nimble-sheet.ns-sheet .ns-held-die:focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 3px; }
-.nimble-sheet.ns-sheet .ns-held-plus { display: flex; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-held-plus svg { width: 11px; height: 11px; }
-.nimble-sheet.ns-sheet .ns-held-die.is-d4 .ns-held-plus { padding-top: 8px; }
+.ev-sheet.ns-sheet .ns-held-die { position: relative; display: grid; place-items: center; flex: none; width: 30px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.ev-sheet.ns-sheet .ns-held-die > * { grid-area: 1 / 1; }
+.ev-sheet.ns-sheet .ns-held-die .ns-die { width: 30px; height: 28px; color: var(--ns-class-dice, var(--ev-ochre)); }
+.ev-sheet.ns-sheet .ns-held-die .ns-die-body { fill: color-mix(in srgb, var(--ns-class-dice, var(--ev-ochre)) 24%, var(--ev-surface)); stroke: var(--ev-text); stroke-width: 1.45; }
+.ev-sheet.ns-sheet .ns-held-die .ns-die-num { font: 700 13.5px/normal var(--ev-font-num); color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-held-die .ns-die.is-d4 .ns-die-num { padding-top: 9px; font-size: 13px; }
+.ev-sheet.ns-sheet .ns-held-die .ns-die.is-empty .ns-die-body { fill: none; stroke: var(--ev-line-strong); stroke-width: 1.25; stroke-dasharray: 2.5 2.5; }
+.ev-sheet.ns-sheet .ns-held-die:hover .ns-die-body { stroke: var(--ev-ochre); }
+.ev-sheet.ns-sheet .ns-held-die.is-picking, .ev-sheet.ns-sheet .ns-held-die:focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 3px; }
+.ev-sheet.ns-sheet .ns-held-plus { display: flex; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-held-plus svg { width: 11px; height: 11px; }
+.ev-sheet.ns-sheet .ns-held-die.is-d4 .ns-held-plus { padding-top: 8px; }
 /* Narrow: the name on its own line, then what's tracked with its buttons beside it; when both don't fit, the
    buttons move under as one cluster, at the right. */
 @container nimble-sheet (max-width: 480px) {
-	.nimble-sheet.ns-sheet .ns-class { grid-template-columns: minmax(0, 1fr); }
-	.nimble-sheet.ns-sheet .ns-class > .ns-feat { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-	.nimble-sheet.ns-sheet .ns-feat > * { flex: 1 1 100%; }
-	.nimble-sheet.ns-sheet .ns-feat > .ns-feat-name { flex: 1 1 100%; }
-	.nimble-sheet.ns-sheet .ns-feat > .ns-feat-o { flex: 1 1 auto; width: auto; }
-	.nimble-sheet.ns-sheet .ns-feat > .ns-feat-acts { flex: 0 0 auto; margin-left: auto; }
-	.nimble-sheet.ns-sheet .ns-feat.is-pool > .ns-feat-o { flex: 1 1 100%; }
+	.ev-sheet.ns-sheet .ns-class { grid-template-columns: minmax(0, 1fr); }
+	.ev-sheet.ns-sheet .ns-class > .ns-feat { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+	.ev-sheet.ns-sheet .ns-feat > * { flex: 1 1 100%; }
+	.ev-sheet.ns-sheet .ns-feat > .ns-feat-name { flex: 1 1 100%; }
+	.ev-sheet.ns-sheet .ns-feat > .ns-feat-o { flex: 1 1 auto; width: auto; }
+	.ev-sheet.ns-sheet .ns-feat > .ns-feat-acts { flex: 0 0 auto; margin-left: auto; }
+	.ev-sheet.ns-sheet .ns-feat.is-pool > .ns-feat-o { flex: 1 1 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .nimble-sheet.ns-sheet .ns-feat-chev { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ev-sheet.ns-sheet .ns-feat-chev { transition: none; } }
 
 /* The class's scrollwork: notched cap, a reach into the spare width, the volutes cradling the class's motif
    (ochre), a bar and a diamond tip; the right scroll mirrors the left. Compact (cap, short bar, motif) under 430px. */
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll { container: ns-scroll / inline-size; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 4px; color: var(--ev-ochre); }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-title { flex: none; position: relative; top: 2px; font: italic 900 15px/20px var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ev-text); white-space: nowrap; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; align-items: center; color: var(--xsc-ink); }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side.is-r { transform: scaleX(-1); }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full { display: flex; align-items: center; flex: 0 1 258px; min-width: 0; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg { display: block; flex: none; overflow: visible; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full svg.ns-scroll-reach { flex: 1 1 auto; min-width: 12px; width: 150px; height: 28px; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .ink { fill: currentColor; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .curl { fill: none; stroke: currentColor; stroke-linecap: round; }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .m { fill: var(--ev-ochre); color: var(--ev-ochre); }
-:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg.ns-scroll-compact { display: none; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll { container: ns-scroll / inline-size; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 4px; color: var(--ev-ochre); }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-title { flex: none; position: relative; top: 2px; font: italic 900 15px/20px var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ev-text); white-space: nowrap; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; align-items: center; color: var(--xsc-ink); }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side.is-r { transform: scaleX(-1); }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full { display: flex; align-items: center; flex: 0 1 258px; min-width: 0; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg { display: block; flex: none; overflow: visible; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full svg.ns-scroll-reach { flex: 1 1 auto; min-width: 12px; width: 150px; height: 28px; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .ink { fill: currentColor; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .curl { fill: none; stroke: currentColor; stroke-linecap: round; }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side .m { fill: var(--ev-ochre); color: var(--ev-ochre); }
+:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg.ns-scroll-compact { display: none; }
 @container ns-scroll (max-width: 430px) {
-	:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full { display: none; }
-	:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg.ns-scroll-compact { display: block; }
-	:is(.nimble-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll { gap: 10px; }
+	:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-full { display: none; }
+	:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll-side svg.ns-scroll-compact { display: block; }
+	:is(.ev-sheet.ns-sheet, .nimble-cmp-card) .ns-scroll { gap: 10px; }
 }
 
 /* Conditions: the shared chips, one row under the class panel */
-.nimble-sheet.ns-sheet .ns-conds-row, .nimble-sheet.ns-sheet .ns-conds-row.has-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; padding: 8px 16px; border: 0; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
-.nimble-sheet.ns-sheet .ns-conds-label { font: 600 13px/normal var(--ev-font-ui); text-transform: none; letter-spacing: 0; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.nimble-sheet.ns-sheet .ns-cond { gap: 0; height: 24px; padding: 0 0 0 8px; border: 0; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 500 12.5px/normal var(--ev-font-ui); }
-.nimble-sheet.ns-sheet .ns-cond-name { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 24px; }
-.nimble-sheet.ns-sheet .ns-cond-x { width: 22px; height: 24px; border-radius: 0 var(--ev-r-chip) var(--ev-r-chip) 0; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-cond-x svg { width: 11px; height: 11px; }
-.nimble-sheet.ns-sheet button.ns-cond-add { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--ev-r-chip); box-shadow: inset 0 0 0 1px var(--ev-line-strong); color: var(--ev-text-2); font: 500 12.5px/normal var(--ev-font-ui); }
-.nimble-sheet.ns-sheet button.ns-cond-add:hover { color: var(--ev-text); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-conds-row, .ev-sheet.ns-sheet .ns-conds-row.has-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; padding: 8px 16px; border: 0; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.ev-sheet.ns-sheet .ns-conds-label { font: 600 13px/normal var(--ev-font-ui); text-transform: none; letter-spacing: 0; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ev-sheet.ns-sheet .ns-cond { gap: 0; height: 24px; padding: 0 0 0 8px; border: 0; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 500 12.5px/normal var(--ev-font-ui); }
+.ev-sheet.ns-sheet .ns-cond-name { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 24px; }
+.ev-sheet.ns-sheet .ns-cond-x { width: 22px; height: 24px; border-radius: 0 var(--ev-r-chip) var(--ev-r-chip) 0; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-cond-x svg { width: 11px; height: 11px; }
+.ev-sheet.ns-sheet button.ns-cond-add { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--ev-r-chip); box-shadow: inset 0 0 0 1px var(--ev-line-strong); color: var(--ev-text-2); font: 500 12.5px/normal var(--ev-font-ui); }
+.ev-sheet.ns-sheet button.ns-cond-add:hover { color: var(--ev-text); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
 
 /* Tabs: words in the display face, the chosen one underlined */
-.nimble-sheet.ns-sheet .ns-tabs { gap: 2px; margin-top: 18px; background: var(--ev-bg); border-bottom: 1px solid var(--ev-line-strong); }
-.nimble-sheet.ns-sheet .ns-tab { flex: 0 1 auto; flex-direction: row; gap: 6px; padding: 10px 14px; border-bottom: 2px solid transparent; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet button.ns-tab { padding: 10px 14px; }
-.nimble-sheet.ns-sheet button.ns-tab.is-active { color: var(--ev-text); border-bottom-color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-tab-label { font: 600 15px/normal var(--ev-font-display); letter-spacing: 0; }
-.nimble-sheet.ns-sheet .ns-tab-count { font: 600 13px/normal var(--ev-font-display); color: inherit; }
+.ev-sheet.ns-sheet .ns-tabs { gap: 2px; margin-top: 18px; background: var(--ev-bg); border-bottom: 1px solid var(--ev-line-strong); }
+.ev-sheet.ns-sheet .ns-tab { flex: 0 1 auto; flex-direction: row; gap: 6px; padding: 10px 14px; border-bottom: 2px solid transparent; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet button.ns-tab { padding: 10px 14px; }
+.ev-sheet.ns-sheet button.ns-tab.is-active { color: var(--ev-text); border-bottom-color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-tab-label { font: 600 15px/normal var(--ev-font-display); letter-spacing: 0; }
+.ev-sheet.ns-sheet .ns-tab-count { font: 600 13px/normal var(--ev-font-display); color: inherit; }
 @container nimble-sheet (max-width: 480px) {
-	.nimble-sheet.ns-sheet .ns-tabs { gap: 0; }
-	.nimble-sheet.ns-sheet .ns-tab { flex: 1 1 auto; justify-content: center; gap: 4px; padding: 10px 2px; }
-	.nimble-sheet.ns-sheet button.ns-tab { padding: 10px 2px; }
-	.nimble-sheet.ns-sheet .ns-tab-label { font-size: clamp(11.5px, calc(3.6cqi + 1px), 15px); }
-	.nimble-sheet.ns-sheet .ns-tab-count { font-size: clamp(10.5px, calc(3.2cqi + 0.5px), 13px); }
+	.ev-sheet.ns-sheet .ns-tabs { gap: 0; }
+	.ev-sheet.ns-sheet .ns-tab { flex: 1 1 auto; justify-content: center; gap: 4px; padding: 10px 2px; }
+	.ev-sheet.ns-sheet button.ns-tab { padding: 10px 2px; }
+	.ev-sheet.ns-sheet .ns-tab-label { font-size: clamp(11.5px, calc(3.6cqi + 1px), 15px); }
+	.ev-sheet.ns-sheet .ns-tab-count { font-size: clamp(10.5px, calc(3.2cqi + 0.5px), 13px); }
 }
 
 /* Sections and rows under the tabs: Vollkorn headings, rows on hairlines, damage buttons with their type's icon */
-.nimble-sheet.ns-sheet .ns-section { margin-top: 16px; }
-.nimble-sheet.ns-sheet .ns-section-head { padding: 0 2px 6px; border-bottom: 0; }
-.nimble-sheet.ns-sheet .ns-section-title { display: flex; align-items: baseline; gap: 10px; font: italic 900 17px/22px var(--ev-font-name); text-transform: none; letter-spacing: 0; color: var(--ev-text); }
-.nimble-sheet.ns-sheet .ns-section-note { font: 500 12.5px/1 var(--ev-font-ui); font-style: normal; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-row ~ .ns-row, .nimble-sheet.ns-sheet .ns-row { border-bottom: 1px solid var(--ev-line); border-top: 0; }
-.nimble-sheet.ns-sheet .ns-row-name { font: 700 16px/20px var(--ev-font-display); }
-.nimble-sheet.ns-sheet .ns-row-detail { font: 500 12.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-tag { border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); }
-.nimble-sheet.ns-sheet .ns-roll { --ev-pill-icon: 13px; --ev-pill-gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--ev-r-md); font: 500 13px/normal var(--ev-font-ui); color: var(--ev-text); }
-.nimble-sheet.ns-sheet button.ns-roll { padding: 0 10px; border: 1px solid var(--ev-line-strong); background: var(--ev-surface); }
-.nimble-sheet.ns-sheet button.ns-roll:hover { background: var(--ev-surface-2); color: var(--ev-text); }
-.nimble-sheet.ns-sheet button.ns-roll.is-cast { color: var(--ev-mana); background: var(--ev-surface); border-color: color-mix(in srgb, var(--ev-mana) 40%, var(--ev-line-strong)); }
-.nimble-sheet.ns-sheet button.ns-roll.is-cast:hover { background: var(--ev-mana-soft); color: var(--ev-mana); }
-.nimble-sheet.ns-sheet .ns-roll .ev-pill-icon svg { color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-roll > .ev-pill-text { position: relative; top: var(--ns-btn-dy, 1.5px); }
-.nimble-sheet.ns-sheet button.ns-dmg { justify-content: space-between; gap: 8px; min-width: 96px; }
-.nimble-sheet.ns-sheet .ns-dmg-n { font: 700 15px/normal var(--ev-font-num); font-variant-numeric: lining-nums tabular-nums; }
-.nimble-sheet.ns-sheet .ns-dmg-t { width: 15px; height: 15px; justify-content: center; color: var(--ev-text-2); }
-.nimble-sheet.ns-sheet .ns-dmg-t svg { width: 15px; height: 15px; }
-.nimble-sheet.ns-sheet button.ns-add { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 28px; padding: 0 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); border: 1px solid var(--ev-line-strong); color: var(--ev-text); font: 500 13px/normal var(--ev-font-ui); }
-.nimble-sheet.ns-sheet button.ns-add:hover { background: var(--ev-surface-2); }
-.nimble-sheet.ns-sheet button.ns-add.is-big { height: 30px; background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); }
+.ev-sheet.ns-sheet .ns-section { margin-top: 16px; }
+.ev-sheet.ns-sheet .ns-section-head { padding: 0 2px 6px; border-bottom: 0; }
+.ev-sheet.ns-sheet .ns-section-title { display: flex; align-items: baseline; gap: 10px; font: italic 900 17px/22px var(--ev-font-name); text-transform: none; letter-spacing: 0; color: var(--ev-text); }
+.ev-sheet.ns-sheet .ns-section-note { font: 500 12.5px/1 var(--ev-font-ui); font-style: normal; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-row ~ .ns-row, .ev-sheet.ns-sheet .ns-row { border-bottom: 1px solid var(--ev-line); border-top: 0; }
+.ev-sheet.ns-sheet .ns-row-name { font: 700 16px/20px var(--ev-font-display); }
+.ev-sheet.ns-sheet .ns-row-detail { font: 500 12.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-tag { border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); }
+.ev-sheet.ns-sheet .ns-roll { --ev-pill-icon: 13px; --ev-pill-gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--ev-r-md); font: 500 13px/normal var(--ev-font-ui); color: var(--ev-text); }
+.ev-sheet.ns-sheet button.ns-roll { padding: 0 10px; border: 1px solid var(--ev-line-strong); background: var(--ev-surface); }
+.ev-sheet.ns-sheet button.ns-roll:hover { background: var(--ev-surface-2); color: var(--ev-text); }
+.ev-sheet.ns-sheet button.ns-roll.is-cast { color: var(--ev-mana); background: var(--ev-surface); border-color: color-mix(in srgb, var(--ev-mana) 40%, var(--ev-line-strong)); }
+.ev-sheet.ns-sheet button.ns-roll.is-cast:hover { background: var(--ev-mana-soft); color: var(--ev-mana); }
+.ev-sheet.ns-sheet .ns-roll .ev-pill-icon svg { color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-roll > .ev-pill-text { position: relative; top: var(--ns-btn-dy, 1.5px); }
+.ev-sheet.ns-sheet button.ns-dmg { justify-content: space-between; gap: 8px; min-width: 96px; }
+.ev-sheet.ns-sheet .ns-dmg-n { font: 700 15px/normal var(--ev-font-num); font-variant-numeric: lining-nums tabular-nums; }
+.ev-sheet.ns-sheet .ns-dmg-t { width: 15px; height: 15px; justify-content: center; color: var(--ev-text-2); }
+.ev-sheet.ns-sheet .ns-dmg-t svg { width: 15px; height: 15px; }
+.ev-sheet.ns-sheet button.ns-add { --ev-pill-icon: 13px; --ev-pill-gap: 5px; height: 28px; padding: 0 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); border: 1px solid var(--ev-line-strong); color: var(--ev-text); font: 500 13px/normal var(--ev-font-ui); }
+.ev-sheet.ns-sheet button.ns-add:hover { background: var(--ev-surface-2); }
+.ev-sheet.ns-sheet button.ns-add.is-big { height: 30px; background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); }
 
 /* Reactions as playing cards: portrait, the sheet's charcoal frame, an emblem and the name on top, the rule in the
    middle, the cost in a dark foot like the stat boxes' (the foot uses it). Four across while each card gets about
    120px (type, emblem and name scale with the width), two by two under 500px; every card in a row the same height,
    at least 1.32 × its width, and nothing clipped. */
-.nimble-sheet.ns-sheet .ns-rcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: clamp(6px, 1.2cqi, 12px); padding-top: 4px; }
-.nimble-sheet.ns-sheet .ns-rcard { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; min-width: 0; min-height: calc((100cqi - 3 * clamp(6px, 1.2cqi, 12px)) / 4 * 1.32); border-radius: 6px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); }
-.nimble-sheet.ns-sheet .ns-rcard.is-used { opacity: 0.6; }
-.nimble-sheet.ns-sheet .ns-rc-top { display: grid; justify-items: center; gap: clamp(4px, 0.8cqi, 7px); padding: clamp(10px, 1.6cqi, 16px) 8px 0; text-align: center; }
-.nimble-sheet.ns-sheet .ns-rc-em { display: grid; place-items: center; width: clamp(30px, 4.6cqi, 44px); height: clamp(30px, 4.6cqi, 44px); border-radius: 50%; background: var(--ev-ochre-soft); color: var(--ev-ochre); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-ochre) 45%, transparent); }
-.nimble-sheet.ns-sheet .ns-rc-em svg { width: clamp(15px, 2.2cqi, 21px); height: clamp(15px, 2.2cqi, 21px); }
-.nimble-sheet.ns-sheet .ns-rc-name { font: italic 900 clamp(13px, calc(1cqi + 7.5px), 17px)/1.18 var(--ev-font-name); color: var(--ev-text); text-wrap: balance; }
-.nimble-sheet.ns-sheet .ns-rc-orn { display: flex; margin: 6px 0 2px; color: var(--ev-text-2); opacity: 0.7; }
-.nimble-sheet.ns-sheet .ns-rc-orn svg { width: clamp(48px, 7cqi, 70px); height: auto; }
-.nimble-sheet.ns-sheet .ns-rc-text { align-self: start; margin: 0; padding: 4px clamp(7px, 1.3cqi, 14px) clamp(8px, 1.4cqi, 14px); font: 500 clamp(11px, calc(0.85cqi + 6.2px), 13.5px)/1.38 var(--ev-font-ui); color: var(--ev-text-2); text-align: center; text-wrap: pretty; -webkit-user-select: text; user-select: text; }
-.nimble-sheet.ns-sheet .ns-rc-text .ev-term { color: var(--ev-text); }
-.nimble-sheet.ns-sheet button.ns-rc-foot { justify-self: stretch; display: flex; align-items: center; justify-content: center; height: clamp(22px, 2.6cqi, 26px); padding: 0; border: 0; border-radius: 0 0 6px 6px; background: var(--ev-bar); color: var(--ev-on-bar); cursor: pointer; }
-.nimble-sheet.ns-sheet button.ns-rc-foot:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-bar) 85%, var(--ev-text)); }
-.nimble-sheet.ns-sheet button.ns-rc-foot:disabled { opacity: 1; cursor: default; }
-.nimble-sheet.ns-sheet .ns-rc-cost { display: inline-flex; align-items: center; gap: 5px; color: var(--ev-on-bar); font: 700 clamp(10px, calc(0.5cqi + 7px), 11.5px)/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
-.nimble-sheet.ns-sheet .ns-rc-cost i { display: block; width: 8px; height: 10px; border-radius: 2px; background: var(--ev-on-bar); }
+.ev-sheet.ns-sheet .ns-rcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: clamp(6px, 1.2cqi, 12px); padding-top: 4px; }
+.ev-sheet.ns-sheet .ns-rcard { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; min-width: 0; min-height: calc((100cqi - 3 * clamp(6px, 1.2cqi, 12px)) / 4 * 1.32); border-radius: 6px; background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sheet.ns-sheet .ns-rcard.is-used { opacity: 0.6; }
+.ev-sheet.ns-sheet .ns-rc-top { display: grid; justify-items: center; gap: clamp(4px, 0.8cqi, 7px); padding: clamp(10px, 1.6cqi, 16px) 8px 0; text-align: center; }
+.ev-sheet.ns-sheet .ns-rc-em { display: grid; place-items: center; width: clamp(30px, 4.6cqi, 44px); height: clamp(30px, 4.6cqi, 44px); border-radius: 50%; background: var(--ev-ochre-soft); color: var(--ev-ochre); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-ochre) 45%, transparent); }
+.ev-sheet.ns-sheet .ns-rc-em svg { width: clamp(15px, 2.2cqi, 21px); height: clamp(15px, 2.2cqi, 21px); }
+.ev-sheet.ns-sheet .ns-rc-name { font: italic 900 clamp(13px, calc(1cqi + 7.5px), 17px)/1.18 var(--ev-font-name); color: var(--ev-text); text-wrap: balance; }
+.ev-sheet.ns-sheet .ns-rc-orn { display: flex; margin: 6px 0 2px; color: var(--ev-text-2); opacity: 0.7; }
+.ev-sheet.ns-sheet .ns-rc-orn svg { width: clamp(48px, 7cqi, 70px); height: auto; }
+.ev-sheet.ns-sheet .ns-rc-text { align-self: start; margin: 0; padding: 4px clamp(7px, 1.3cqi, 14px) clamp(8px, 1.4cqi, 14px); font: 500 clamp(11px, calc(0.85cqi + 6.2px), 13.5px)/1.38 var(--ev-font-ui); color: var(--ev-text-2); text-align: center; text-wrap: pretty; -webkit-user-select: text; user-select: text; }
+.ev-sheet.ns-sheet .ns-rc-text .ev-term { color: var(--ev-text); }
+.ev-sheet.ns-sheet button.ns-rc-foot { justify-self: stretch; display: flex; align-items: center; justify-content: center; height: clamp(22px, 2.6cqi, 26px); padding: 0; border: 0; border-radius: 0 0 6px 6px; background: var(--ev-bar); color: var(--ev-on-bar); cursor: pointer; }
+.ev-sheet.ns-sheet button.ns-rc-foot:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-bar) 85%, var(--ev-text)); }
+.ev-sheet.ns-sheet button.ns-rc-foot:disabled { opacity: 1; cursor: default; }
+.ev-sheet.ns-sheet .ns-rc-cost { display: inline-flex; align-items: center; gap: 5px; color: var(--ev-on-bar); font: 700 clamp(10px, calc(0.5cqi + 7px), 11.5px)/normal var(--ev-font-num); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.ev-sheet.ns-sheet .ns-rc-cost i { display: block; width: 8px; height: 10px; border-radius: 2px; background: var(--ev-on-bar); }
 @container nimble-sheet (max-width: 500px) {
-	.nimble-sheet.ns-sheet .ns-rcards { grid-template-columns: repeat(2, minmax(0, 200px)); justify-content: center; gap: 8px; }
-	.nimble-sheet.ns-sheet .ns-rcard { min-height: calc((min(100cqi, 408px) - 8px) / 2 * 1.32); }
-	.nimble-sheet.ns-sheet .ns-rc-name { font-size: 15px; }
-	.nimble-sheet.ns-sheet .ns-rc-text { padding: 4px 10px 10px; font-size: 12.5px; }
-	.nimble-sheet.ns-sheet .ns-rc-em { width: 36px; height: 36px; }
-	.nimble-sheet.ns-sheet .ns-rc-em svg { width: 18px; height: 18px; }
+	.ev-sheet.ns-sheet .ns-rcards { grid-template-columns: repeat(2, minmax(0, 200px)); justify-content: center; gap: 8px; }
+	.ev-sheet.ns-sheet .ns-rcard { min-height: calc((min(100cqi, 408px) - 8px) / 2 * 1.32); }
+	.ev-sheet.ns-sheet .ns-rc-name { font-size: 15px; }
+	.ev-sheet.ns-sheet .ns-rc-text { padding: 4px 10px 10px; font-size: 12.5px; }
+	.ev-sheet.ns-sheet .ns-rc-em { width: 36px; height: 36px; }
+	.ev-sheet.ns-sheet .ns-rc-em svg { width: 18px; height: 18px; }
 }
 
 /* Entering a die rolled at the table (core/face-picker.ts, any game): the die's faces as buttons in even rows, the

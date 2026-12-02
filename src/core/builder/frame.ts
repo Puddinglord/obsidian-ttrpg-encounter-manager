@@ -192,7 +192,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-entity-builder');
+		this.modalEl.addClass('ev-entity-builder');
 		applyLook(this.modalEl, this.system);
 		if (this.phone) this.modalEl.addClass('is-phone-layout');
 		this.titleEl.empty();

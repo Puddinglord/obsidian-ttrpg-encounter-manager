@@ -2,32 +2,32 @@
    CAMPAIGNS: the Campaign panel and the ```nimble-campaign dashboard
    ============================================ */
 
-.nimble-campaign-view { padding: 0.6rem 0.6rem 2rem; font-size: 0.9rem; }
-.nimble-campaign-view .campaign-switcher { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.5rem; }
-.nimble-campaign-view .campaign-switch-btn {
+.ev-campaign-view { padding: 0.6rem 0.6rem 2rem; font-size: 0.9rem; }
+.ev-campaign-view .campaign-switcher { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.5rem; }
+.ev-campaign-view .campaign-switch-btn {
 	flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; justify-content: flex-start;
 	height: auto; padding: 0.45rem 0.55rem; border-radius: 8px; box-shadow: none;
 	background: var(--background-secondary); border: 1px solid var(--background-modifier-border);
 	font-weight: 700; font-size: 0.95rem; text-align: left;
 }
-.nimble-campaign-view .campaign-switch-btn:hover { border-color: var(--interactive-accent); }
-.nimble-campaign-view .campaign-switch-icon { display: inline-flex; color: var(--text-accent); }
-.nimble-campaign-view .campaign-switch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nimble-campaign-view .campaign-switch-chevron { display: inline-flex; color: var(--text-faint); }
-.nimble-campaign-view .campaign-switch-btn svg, .nimble-campaign-view .campaign-switcher .clickable-icon svg { width: 16px; height: 16px; }
+.ev-campaign-view .campaign-switch-btn:hover { border-color: var(--interactive-accent); }
+.ev-campaign-view .campaign-switch-icon { display: inline-flex; color: var(--text-accent); }
+.ev-campaign-view .campaign-switch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-campaign-view .campaign-switch-chevron { display: inline-flex; color: var(--text-faint); }
+.ev-campaign-view .campaign-switch-btn svg, .ev-campaign-view .campaign-switcher .clickable-icon svg { width: 16px; height: 16px; }
 /* Search bar under the switcher: a button that looks like a field and opens Omnisearch */
-.nimble-campaign-view .campaign-search {
+.ev-campaign-view .campaign-search {
 	display: flex; align-items: center; gap: 0.45rem; justify-content: flex-start; width: 100%; min-width: 0;
 	height: auto; margin-bottom: 0.5rem; padding: 0.45rem 0.55rem; border-radius: 8px; box-shadow: none;
 	background: var(--background-primary); border: 1px solid var(--background-modifier-border);
 	color: var(--text-muted); font-weight: 400; font-size: 0.95rem; text-align: left;
 }
-.nimble-campaign-view .campaign-search:hover { border-color: var(--interactive-accent); }
-.nimble-campaign-view .campaign-search:focus-visible { border-color: var(--interactive-accent); outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
-.nimble-campaign-view .campaign-search-icon { display: inline-flex; flex: none; color: var(--text-faint); }
-.nimble-campaign-view .campaign-search-icon svg { width: 16px; height: 16px; }
-.nimble-campaign-view .campaign-search-placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nimble-campaign-view .campaign-search-kbd {
+.ev-campaign-view .campaign-search:hover { border-color: var(--interactive-accent); }
+.ev-campaign-view .campaign-search:focus-visible { border-color: var(--interactive-accent); outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.ev-campaign-view .campaign-search-icon { display: inline-flex; flex: none; color: var(--text-faint); }
+.ev-campaign-view .campaign-search-icon svg { width: 16px; height: 16px; }
+.ev-campaign-view .campaign-search-placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-campaign-view .campaign-search-kbd {
 	flex: none; padding: 0 0.35rem; border-radius: 4px; line-height: 1.5;
 	border: 1px solid var(--background-modifier-border); background: var(--background-secondary);
 	color: var(--text-faint); font-family: var(--font-interface); font-size: var(--font-ui-smaller); white-space: nowrap;
@@ -124,17 +124,17 @@
 
 /* The panel (and the home note's dashboard) in the active campaign's game look (design study: #nimble/campaign,
    #5e/campaign): the game's paper, the campaign's name in its type, Continue in its accent, rows on its tokens. */
-.nimble-campaign-view[class*="ev-sys-"] { background: var(--ev-bg); font-family: var(--ev-font-ui); }
-.nimble-campaign-block[class*="ev-sys-"] { background: var(--ev-bg); border-color: var(--ev-line); font-family: var(--ev-font-ui); }
-[class*="ev-sys-"]:is(.nimble-campaign-view, .nimble-campaign-block) { color: var(--ev-text); }
-.nimble-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search) { border: none; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
-.nimble-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search):hover { box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
-.nimble-campaign-view[class*="ev-sys-"] .campaign-switch-btn { padding: 9px 10px; }
-.nimble-campaign-view[class*="ev-sys-"] .campaign-switch-icon { color: var(--ev-accent-text); }
-.nimble-campaign-view[class*="ev-sys-"] .campaign-switch-name { font: var(--ev-display-weight) 15px/normal var(--ev-font-display); font-variant: var(--ev-display-variant); color: var(--ev-text); }
-.nimble-campaign-view.ev-sys-nimble .campaign-switch-name { font: italic 900 16px/normal var(--ev-font-name); font-variant: normal; position: relative; top: 1px; } /* Vollkorn's capitals sit 1.4px high in its box (measured) */
-.nimble-campaign-view.ev-sys-dnd5e .campaign-switch-name { font: 700 17px/normal var(--ev-font-display); font-variant: small-caps; color: var(--x5-sb14-name); }
-.nimble-campaign-view[class*="ev-sys-"] .campaign-search { padding: 7px 10px; color: var(--ev-text-2); }
+.ev-campaign-view[class*="ev-sys-"] { background: var(--ev-bg); font-family: var(--ev-font-ui); }
+.ev-campaign-block[class*="ev-sys-"] { background: var(--ev-bg); border-color: var(--ev-line); font-family: var(--ev-font-ui); }
+[class*="ev-sys-"]:is(.ev-campaign-view, .ev-campaign-block) { color: var(--ev-text); }
+.ev-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search) { border: none; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.ev-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search):hover { box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-btn { padding: 9px 10px; }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-icon { color: var(--ev-accent-text); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-name { font: var(--ev-display-weight) 15px/normal var(--ev-font-display); font-variant: var(--ev-display-variant); color: var(--ev-text); }
+.ev-campaign-view.ev-sys-nimble .campaign-switch-name { font: italic 900 16px/normal var(--ev-font-name); font-variant: normal; position: relative; top: 1px; } /* Vollkorn's capitals sit 1.4px high in its box (measured) */
+.ev-campaign-view.ev-sys-dnd5e .campaign-switch-name { font: 700 17px/normal var(--ev-font-display); font-variant: small-caps; color: var(--x5-sb14-name); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-search { padding: 7px 10px; color: var(--ev-text-2); }
 /* The GM / Player tag: dark, white text. */
 [class*="ev-sys-"] .campaign-role-pill, [class*="ev-sys-"] .campaign-role-pill.role-player { padding: 3px 6px; border-radius: 4px; background: var(--ev-accent); color: var(--ev-on-accent); font: 700 10.5px/1 var(--ev-font-ui); letter-spacing: 0.04em; }
 [class*="ev-sys-"] .campaign-continue { margin: 10px 0 2px; padding: 9px 12px; gap: 6px; border-radius: var(--ev-r-md); font: 600 13.5px/18px var(--ev-font-ui); }
@@ -170,7 +170,7 @@
 .markdown-preview-view.ev-cq-host > .markdown-preview-sizer > .ev-on-card { display: none; }
 /* The card carries the title: the reading view's inline title steps aside (editing keeps it, to rename the note). */
 .markdown-preview-view.ev-cq-host .inline-title { display: none; }
-.nimble-note-card:is(.kind-quest, .kind-location, .kind-session) { margin: 0.25rem 0 1.2rem; }
+.ev-note-card:is(.kind-quest, .kind-location, .kind-session) { margin: 0.25rem 0 1.2rem; }
 .ev-cq {
 	position: relative; display: grid; gap: 10px; padding: 18px 20px;
 	border-radius: var(--ev-r-lg, 12px); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line);
@@ -241,7 +241,7 @@ body.is-tablet button.ev-cq-box { padding: 0; }
 .ev-cq-read-icon { display: inline-flex; }
 .ev-cq-read-icon svg { width: 13px; height: 13px; }
 .ev-cq-read-text { margin: 0; font: italic 400 17px/1.5 var(--ev-font-display); }
-.ev-cq .nimble-note-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ev-cq .ev-note-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ev-cq ul.ev-cq-recap > li { margin: 0; }
 .ev-cq-mons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .ev-cq-mons-label { margin-right: 4px; font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
@@ -307,46 +307,46 @@ body.is-tablet button.ev-cq-box { padding: 0; }
 }
 
 /* New note: pick a starter, then name it */
-.nimble-new-note .nimble-starter-grid {
+.ev-new-note .ev-starter-grid {
 	display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 0.4rem; margin-bottom: 0.75rem;
 }
-.nimble-new-note .nimble-starter {
+.ev-new-note .ev-starter {
 	display: flex; flex-direction: column; align-items: center; gap: 0.3rem; height: auto; padding: 0.6rem 0.3rem;
 	font-size: 0.82rem; box-shadow: none; border: 1px solid var(--background-modifier-border); background: var(--background-primary);
 }
-.nimble-new-note .nimble-starter:hover { border-color: var(--interactive-accent); }
-.nimble-new-note .nimble-starter.is-active {
+.ev-new-note .ev-starter:hover { border-color: var(--interactive-accent); }
+.ev-new-note .ev-starter.is-active {
 	border-color: var(--interactive-accent); color: var(--text-accent);
 	background: color-mix(in srgb, var(--interactive-accent) 14%, transparent); font-weight: 600;
 }
-.nimble-new-note .nimble-starter-icon { display: inline-flex; }
-.nimble-new-note .nimble-starter-icon svg { width: 20px; height: 20px; }
-.nimble-new-note .nimble-name-input { width: 100%; margin-bottom: 0.5rem; }
-.nimble-new-note .nimble-starter-map .setting-item { border: none; padding: 0.3rem 0; }
-.nimble-new-note .nimble-starter-map > .setting-item-description { margin-bottom: 0.5rem; }
-.nimble-new-note .nimble-starter-files { font-size: 0.82rem; }
-.nimble-new-note .nimble-starter-dest { display: flex; align-items: center; gap: 0.4rem; margin: -0.1rem 0 0.6rem; }
-.nimble-new-note .nimble-starter-dest-icon { display: inline-flex; flex-shrink: 0; }
-.nimble-new-note .nimble-starter-dest-icon svg { width: 14px; height: 14px; }
-.nimble-move-detail { display: block; color: var(--text-muted); }
+.ev-new-note .ev-starter-icon { display: inline-flex; }
+.ev-new-note .ev-starter-icon svg { width: 20px; height: 20px; }
+.ev-new-note .ev-name-input { width: 100%; margin-bottom: 0.5rem; }
+.ev-new-note .ev-starter-map .setting-item { border: none; padding: 0.3rem 0; }
+.ev-new-note .ev-starter-map > .setting-item-description { margin-bottom: 0.5rem; }
+.ev-new-note .ev-starter-files { font-size: 0.82rem; }
+.ev-new-note .ev-starter-dest { display: flex; align-items: center; gap: 0.4rem; margin: -0.1rem 0 0.6rem; }
+.ev-new-note .ev-starter-dest-icon { display: inline-flex; flex-shrink: 0; }
+.ev-new-note .ev-starter-dest-icon svg { width: 14px; height: 14px; }
+.ev-move-detail { display: block; color: var(--text-muted); }
 
 .campaign-welcome { text-align: center; padding: 1.5rem 0.75rem; color: var(--text-muted); }
 .campaign-welcome h4 { color: var(--text-normal); margin: 0 0 0.4rem; }
 .campaign-welcome p { font-size: 0.85rem; margin: 0 0 0.9rem; }
 
 /* The dashboard block on a campaign's home note */
-.nimble-campaign-block {
+.ev-campaign-block {
 	border: 1px solid var(--background-modifier-border); border-radius: var(--nimble-radius, 8px);
 	padding: 0.7rem 0.85rem 0.6rem; background: var(--background-secondary); font-size: 0.92rem;
 }
-.nimble-campaign-block .campaign-block-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.nimble-campaign-block .campaign-block-panel { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; height: auto; padding: 0.25rem 0.6rem; font-size: 0.8rem; box-shadow: none; }
-.nimble-campaign-block .campaign-block-panel svg { width: 14px; height: 14px; }
-.nimble-campaign-block .campaign-heading:first-child { margin-top: 0.6rem; }
+.ev-campaign-block .campaign-block-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ev-campaign-block .campaign-block-panel { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; height: auto; padding: 0.25rem 0.6rem; font-size: 0.8rem; box-shadow: none; }
+.ev-campaign-block .campaign-block-panel svg { width: 14px; height: 14px; }
+.ev-campaign-block .campaign-heading:first-child { margin-top: 0.6rem; }
 
 /* Dialogs */
-.nimble-name-prompt .nimble-name-input { width: 100%; margin-bottom: 0.5rem; }
-.nimble-new-campaign .setting-item-control input[type="number"] { width: 5rem; }
+.ev-name-prompt .ev-name-input { width: 100%; margin-bottom: 0.5rem; }
+.ev-new-campaign .setting-item-control input[type="number"] { width: 5rem; }
 
 /* Touch: roomier rows */
 @media (pointer: coarse) {
@@ -356,7 +356,7 @@ body.is-tablet button.ev-cq-box { padding: 0; }
 	.campaign-heading .clickable-icon { padding: 6px; }
 	.campaign-party { padding: 0.45rem 0.75rem; font-size: 0.85rem; }
 	.campaign-continue { padding: 0.75rem 0.85rem; }
-	.nimble-campaign-view .campaign-search { min-height: 2.6rem; }
+	.ev-campaign-view .campaign-search { min-height: 2.6rem; }
 }
 body.is-tablet :is(.campaign-party, .campaign-continue, .campaign-switch-btn, .campaign-search, .campaign-block-panel) { padding-left: 0.6rem; padding-right: 0.6rem; }
 

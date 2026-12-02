@@ -231,15 +231,15 @@ export function nimbleSource(plugin: EmberVaultPlugin): CompendiumSource<Entry, 
 		snippet: (e, lore) => entrySnippet(e, lore),
 		tags(e, tags) {
 			// Yours (a block in the content folder, a ```nimble-spell) says Homebrew; a content pack's entry names its pack, as 5e's do.
-			if (e.hit?.note || e.rule?.note) { tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW }); return; }
+			if (e.hit?.note || e.rule?.note) { tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW }); return; }
 			const pack = e.monster?.pack ?? e.hit?.pack ?? e.rule?.pack;
-			if (!e.monster) { if (pack) tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-pack', text: pack }); return; }
+			if (!e.monster) { if (pack) tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-pack', text: pack }); return; }
 			const books = [...new Set((e.printings ?? [e.monster]).map(x => bookOf(x).short))];
 			for (const b of books) {
 				const from = (e.printings ?? [e.monster]).find(x => bookOf(x).short === b);
-				tags.createSpan({ cls: `nimble-cmpx-pill-tag bestiary-tag is-source is-${from?.pack ? 'pack' : b === 'Note' ? 'note' : b === 'GMG' ? 'gmg' : 'mm'}`, text: b });
+				tags.createSpan({ cls: `ev-cmpx-pill-tag bestiary-tag is-source is-${from?.pack ? 'pack' : b === 'Note' ? 'note' : b === 'GMG' ? 'gmg' : 'mm'}`, text: b });
 			}
-			if (e.noted) tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-noted', text: 'Notes' });
+			if (e.noted) tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-noted', text: 'Notes' });
 		},
 		renderDetail(el, e, ctx) {
 			renderEntryDetail(el, e, { plugin, component: ctx.component, lore: ctx.lore, monsterActions: ctx.options.monsterActions, actions: ctx.options.actions, open: ctx.open });

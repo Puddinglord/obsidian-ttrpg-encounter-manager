@@ -8,11 +8,11 @@ import { ARTIFACTS, resetEncounter } from '../lib/helpers.mjs';
 test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; insert where the cursor is, Edit writes back', async (o) => {
 	const C = 'Campaigns/Builder Coast';
 	const NOTE = `${C}/Scene.md`;
-	const B = '.modal.nimble-entity-builder[data-kind="encounter"]';
+	const B = '.modal.ev-entity-builder[data-kind="encounter"]';
 	const p = o.page;
 	const step = async (label) => { await p.locator(`${B} .eb-dot`, { hasText: label }).click(); await p.waitForTimeout(500); };
-	const row = (name) => p.locator(`${B} .nimble-cmpx-row.is-card`).filter({ has: p.locator('.nimble-cmpx-row-name', { hasText: new RegExp(`^${name}$`) }) }).first();
-	const search = async (q) => { await p.locator(`${B} .nimble-cmpx-input`).fill(q); await p.waitForTimeout(250); };
+	const row = (name) => p.locator(`${B} .ev-cmpx-row.is-card`).filter({ has: p.locator('.ev-cmpx-row-name', { hasText: new RegExp(`^${name}$`) }) }).first();
+	const search = async (q) => { await p.locator(`${B} .ev-cmpx-input`).fill(q); await p.waitForTimeout(250); };
 	await resetEncounter(o);
 	try {
 		await o.eval(async (app, plugin, [C, NOTE]) => {
@@ -36,7 +36,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 		await p.locator(`${B} .eb-next`).click();
 
 		// Monsters: the compendium with its typed filters; a click adds, "3 goblin" adds three; the fight beside it.
-		await o.waitFor(async () => p.evaluate((B) => activeDocument.activeElement?.matches(`${B} .nimble-cmpx-input`), B), { what: 'the search focused' });
+		await o.waitFor(async () => p.evaluate((B) => activeDocument.activeElement?.matches(`${B} .ev-cmpx-input`), B), { what: 'the search focused' });
 		await search('goblin');
 		await row('Goblin').click();
 		await row('Goblin').click();
@@ -52,19 +52,19 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 		const peek = p.locator(`${B} .eb-preview .xb-peek`);
 		const back = p.locator(`${B} .xb-peek-back`);
 		await search('goblin');
-		await row('Goblin').locator('.nimble-cmpx-row-btn').click();
-		await peek.locator('.nimble-statblock').waitFor();
+		await row('Goblin').locator('.ev-cmpx-row-btn').click();
+		await peek.locator('.ev-statblock').waitFor();
 		assert.match(await peek.innerText(), /Goblin/i);
 		assert.equal(await peek.locator('.statblock-actions').count(), 0, 'nothing that adds to the tracker');
-		assert.equal(await p.locator(`${B} .nimble-cmpx-row.is-peeked`).count(), 1);
+		assert.equal(await p.locator(`${B} .ev-cmpx-row.is-peeked`).count(), 1);
 		await p.locator(`${B} .xb-peek-head .xb-key[aria-label="One more Goblin"]`).click();
 		assert.equal(await p.locator(`${B} .xb-peek-head .xb-n`).innerText(), '2');
 		await p.locator(`${B} .xb-peek-head .xb-key[aria-label="One fewer Goblin"]`).click();
-		await p.locator(`${B} .nimble-cmpx-input`).focus();
+		await p.locator(`${B} .ev-cmpx-input`).focus();
 		await p.keyboard.press('ArrowDown');
 		await p.keyboard.press('ArrowDown');
-		const walked = await p.locator(`${B} .nimble-cmpx-row.is-peeked .nimble-cmpx-row-name`).innerText();
-		assert.equal(walked, await p.locator(`${B} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name`).innerText());
+		const walked = await p.locator(`${B} .ev-cmpx-row.is-peeked .ev-cmpx-row-name`).innerText();
+		assert.equal(walked, await p.locator(`${B} .ev-cmpx-row.is-selected .ev-cmpx-row-name`).innerText());
 		await p.keyboard.press('Escape');
 		await peek.waitFor({ state: 'detached' });
 		assert.equal(await p.locator(B).count(), 1, 'Escape went back to the fight');
@@ -77,7 +77,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 		await back.click();
 		// Typed filters narrow it, as in the compendium.
 		await search('level:1 ');
-		assert.ok(await p.locator(`${B} .nimble-cmpx-row.is-card`).count() > 0);
+		assert.ok(await p.locator(`${B} .ev-cmpx-row.is-card`).count() > 0);
 		// An NPC with stats, from the campaign.
 		await p.locator(`${B} .xb-sources button`, { hasText: 'NPCs' }).click();
 		await p.locator(`${B} .xb-person`, { hasText: 'Marta Vane' }).locator('.xb-eye').click();
@@ -89,7 +89,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 
 		// Tune: tougher counts for more, the stat block follows the card, an idea lands on the aim.
 		await step('Tune');
-		await p.locator(`${B} .eb-preview .nimble-statblock`).waitFor();
+		await p.locator(`${B} .eb-preview .ev-statblock`).waitFor();
 		// The vault's Goblin has no level: it says so, and tougher only moves its HP. Marta is level 2, so tougher counts for more.
 		const goblin = p.locator(`${B} .xb-tune-card[data-foe="Goblin"]`);
 		assert.match(await goblin.locator('.xb-foe-facts').innerText(), /No level$/);
@@ -122,7 +122,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 
 		// Edit on the block: opens on it, saves back over it.
 		await o.openFile(NOTE, 'preview');
-		const block = p.locator('.workspace-leaf.mod-active .markdown-reading-view .nimble-encounter-block');
+		const block = p.locator('.workspace-leaf.mod-active .markdown-reading-view .ev-encounter-block');
 		await block.waitFor();
 		await block.locator('.encounter-block-btn', { hasText: 'Edit' }).click();
 		await p.waitForSelector(B);
@@ -153,7 +153,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now, Edit on the block', async (o) => {
 	const C = 'Campaigns/Builder Reach';
 	const NOTE = `${C}/Scene.md`;
-	const B = '.modal.nimble-entity-builder[data-kind="encounter"]';
+	const B = '.modal.ev-entity-builder[data-kind="encounter"]';
 	const p = o.page;
 	const step = async (label) => { await p.locator(`${B} .eb-dot`, { hasText: label }).click(); await p.waitForTimeout(500); };
 	try {
@@ -174,15 +174,15 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 		assert.deepEqual(await p.locator(`${B} .xb-plan .xb-aim-label`).allInnerTexts().then(t => t.map(x => x.toLowerCase())), ['low', 'moderate', 'high']);
 		assert.deepEqual(await p.locator(`${B} .xb-plan .xb-aim-budget`).allInnerTexts(), ['600 XP', '900 XP', '1,600 XP']);
 		await step('Monsters');
-		await p.locator(`${B} .nimble-cmpx-input`).fill('goblin boss');
+		await p.locator(`${B} .ev-cmpx-input`).fill('goblin boss');
 		await p.waitForTimeout(300);
 		// What adding it makes of the encounter being built (100 XP there, 300 with it: half of Low's 600), and it follows.
-		const makes = p.locator(`${B} .nimble-cmpx-row.is-card`).first().locator('.xb-makes');
+		const makes = p.locator(`${B} .ev-cmpx-row.is-card`).first().locator('.xb-makes');
 		assert.equal(await makes.innerText(), 'Makes it Low');
 		assert.match(await makes.getAttribute('aria-label') ?? await makes.getAttribute('title'), /^The encounter with 1 × Goblin Boss added: 300 XP/);
-		await p.locator(`${B} .nimble-cmpx-row.is-card`).first().click();
+		await p.locator(`${B} .ev-cmpx-row.is-card`).first().click();
 		await o.waitFor(async () => (await makes.innerText()) === 'Stays Low', { what: 'the row to follow the encounter' });
-		await p.locator(`${B} .nimble-cmpx-row.is-card`).first().locator('.nimble-cmpx-row-btn').click();
+		await p.locator(`${B} .ev-cmpx-row.is-card`).first().locator('.ev-cmpx-row-btn').click();
 		await p.locator(`${B} .xb-peek .dnd5e-statblock`).waitFor();
 		await p.locator(`${B} .xb-peek-back`).click();
 		assert.match(await p.locator(`${B} .xb-total`).innerText(), /^300 XP · 75 each · 4 heroes, level 3$/);
@@ -205,9 +205,9 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 			await p.waitForSelector(B);
 			await p.locator(`${B} .xb-name`).fill('Toll fight');
 			await step('Monsters');
-			await p.locator(`${B} .nimble-cmpx-input`).fill('ogre');
+			await p.locator(`${B} .ev-cmpx-input`).fill('ogre');
 			await p.waitForTimeout(300);
-			await p.locator(`${B} .nimble-cmpx-row.is-card`).first().click();
+			await p.locator(`${B} .ev-cmpx-row.is-card`).first().click();
 			await step('Review');
 			await p.locator(`${B} .xb-place[data-place="run"]`).click();
 			await p.locator(`${B} .eb-next`).click();

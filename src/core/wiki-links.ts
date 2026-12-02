@@ -63,7 +63,7 @@ export function oneLineLinks(container: HTMLElement): void {
 }
 
 export function wireWikiLinks(container: HTMLElement, app: App, sourcePath: string): void {
-	container.querySelectorAll<HTMLAnchorElement>('a.nimble-wikilink').forEach((anchor) => {
+	container.querySelectorAll<HTMLAnchorElement>('a.ev-wikilink').forEach((anchor) => {
 		const target = anchor.dataset.link || anchor.textContent || '';
 		const linkpath = target.split('#')[0];
 		const resolved = app.metadataCache.getFirstLinkpathDest(linkpath, sourcePath);

@@ -196,7 +196,7 @@ class FightCard extends MarkdownRenderChild {
 		const el = this.containerEl;
 		const enc = parseSnapshot(this.source.trim());
 		const card = el.createDiv({ cls: 'nimble-fight-card' });
-		if (!enc) { card.createDiv({ cls: 'nimble-error', text: 'This saved fight could not be read.' }); return; }
+		if (!enc) { card.createDiv({ cls: 'ev-error', text: 'This saved fight could not be read.' }); return; }
 		const head = card.createDiv({ cls: 'nimble-fight-head' });
 		setIcon(head.createSpan({ cls: 'nimble-fight-icon' }), 'swords');
 		const t = head.createDiv({ cls: 'nimble-fight-titles' });

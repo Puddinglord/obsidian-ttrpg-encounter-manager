@@ -18,19 +18,19 @@ export function renderPartyEditor(container: HTMLElement, plugin: EmberVaultPlug
 		plugin.events.trigger('party-changed');
 		plugin.rerenderNotes();
 	};
-	const table = container.createDiv({ cls: 'nimble-party-table', attr: { role: 'table', 'aria-label': 'Party' } });
-	const head = table.createDiv({ cls: 'nimble-party-head', attr: { role: 'row' } });
+	const table = container.createDiv({ cls: 'ev-party-table', attr: { role: 'table', 'aria-label': 'Party' } });
+	const head = table.createDiv({ cls: 'ev-party-head', attr: { role: 'row' } });
 	for (const [text, title] of [['Name', ''], ['Class', ''], ['Lvl', 'Level'], ['HP', 'Max HP'], ['DEF', 'Defense'], ['Wounds', 'Max Wounds (default 6)'], ['', '']]) {
 		head.createDiv({ text, attr: { role: 'columnheader', title } });
 	}
 	party.forEach((hero, i) => {
 		// A hero with a character sheet (a campaign you run): the sheet is where they change, so the row just shows them.
 		if (isSheetMember(hero)) {
-			const row = table.createDiv({ cls: 'nimble-party-row is-sheet', attr: { role: 'row' } });
+			const row = table.createDiv({ cls: 'ev-party-row is-sheet', attr: { role: 'row' } });
 			const cell = (short: string, key: string, value: string) => {
-				const f = row.createDiv({ cls: `nimble-party-field field-${key}` });
-				f.createSpan({ cls: 'nimble-party-field-label', text: short });
-				f.createSpan({ cls: 'nimble-party-value', text: value });
+				const f = row.createDiv({ cls: `ev-party-field field-${key}` });
+				f.createSpan({ cls: 'ev-party-field-label', text: short });
+				f.createSpan({ cls: 'ev-party-value', text: value });
 			};
 			cell('Name', 'name', hero.name);
 			cell('Class', 'class', hero.className ?? '');
@@ -39,16 +39,16 @@ export function renderPartyEditor(container: HTMLElement, plugin: EmberVaultPlug
 			cell('DEF', 'defense', hero.defense !== undefined ? String(hero.defense) : '–');
 			cell('Wounds', 'max-wounds', String(hero.maxWounds ?? 6));
 			const path = hero.id.slice('sheet:'.length);
-			const open = row.createEl('button', { cls: 'clickable-icon nimble-party-del', attr: { 'aria-label': `Open ${hero.name}'s sheet (it keeps this row up to date)` } });
+			const open = row.createEl('button', { cls: 'clickable-icon ev-party-del', attr: { 'aria-label': `Open ${hero.name}'s sheet (it keeps this row up to date)` } });
 			setIcon(open, icon('file-symlink'));
 			open.addEventListener('click', () => void plugin.app.workspace.openLinkText(path, '', false));
 			return;
 		}
-		const row = table.createDiv({ cls: 'nimble-party-row', attr: { role: 'row' } });
+		const row = table.createDiv({ cls: 'ev-party-row', attr: { role: 'row' } });
 		// Each input sits in a label so narrow screens can show it as a card with field names.
 		const field = (short: string, key: string) => {
-			const f = row.createEl('label', { cls: `nimble-party-field field-${key}` });
-			f.createSpan({ cls: 'nimble-party-field-label', text: short });
+			const f = row.createEl('label', { cls: `ev-party-field field-${key}` });
+			f.createSpan({ cls: 'ev-party-field-label', text: short });
 			return f;
 		};
 		const text = (value: string, placeholder: string, label: string, set: (v: string) => void) => {
@@ -57,7 +57,7 @@ export function renderPartyEditor(container: HTMLElement, plugin: EmberVaultPlug
 		};
 		const num = (value: number | undefined, placeholder: string, label: string, set: (n: number | undefined) => void) => {
 			const short = ({ level: 'Lvl', 'max HP': 'HP', Defense: 'DEF', 'max Wounds': 'Wounds' } as Record<string, string>)[label] ?? label;
-			const input = field(short, label.replace(/\s+/g, '-').toLowerCase()).createEl('input', { type: 'number', cls: 'nimble-party-num', value: value !== undefined ? String(value) : '', attr: { placeholder, 'aria-label': `${hero.name} ${label}`, min: '0', inputmode: 'numeric' } });
+			const input = field(short, label.replace(/\s+/g, '-').toLowerCase()).createEl('input', { type: 'number', cls: 'ev-party-num', value: value !== undefined ? String(value) : '', attr: { placeholder, 'aria-label': `${hero.name} ${label}`, min: '0', inputmode: 'numeric' } });
 			input.addEventListener('change', () => { const n = parseInt(input.value, 10); set(Number.isFinite(n) ? n : undefined); void save(); });
 		};
 		text(hero.name, 'Name', 'name', v => { hero.name = v || 'Hero'; });
@@ -66,15 +66,15 @@ export function renderPartyEditor(container: HTMLElement, plugin: EmberVaultPlug
 		num(hero.maxHp, '0', 'max HP', n => { hero.maxHp = Math.max(0, n ?? 0); });
 		num(hero.defense, '–', 'Defense', n => { hero.defense = n; });
 		num(hero.maxWounds, '6', 'max Wounds', n => { hero.maxWounds = n; });
-		const del = row.createEl('button', { cls: 'clickable-icon nimble-party-del', attr: { 'aria-label': `Remove ${hero.name}` } });
+		const del = row.createEl('button', { cls: 'clickable-icon ev-party-del', attr: { 'aria-label': `Remove ${hero.name}` } });
 		setIcon(del, icon('trash-2'));
 		del.addEventListener('click', () => { party.splice(i, 1); void save().then(rerender); });
 	});
-	if (!party.length) table.createDiv({ cls: 'nimble-party-empty', text: 'No heroes yet.' });
+	if (!party.length) table.createDiv({ cls: 'ev-party-empty', text: 'No heroes yet.' });
 
-	const actions = container.createDiv({ cls: 'nimble-party-actions' });
+	const actions = container.createDiv({ cls: 'ev-party-actions' });
 	const btn = (label: string, iconName: string, cta: boolean, onClick: () => Promise<void>, title?: string) => {
-		const b = pill(actions, { tag: 'button', icon: icon(iconName), text: label, cls: `nimble-party-btn${cta ? ' mod-cta' : ''}`, attr: { 'aria-label': title || label } });
+		const b = pill(actions, { tag: 'button', icon: icon(iconName), text: label, cls: `ev-party-btn${cta ? ' mod-cta' : ''}`, attr: { 'aria-label': title || label } });
 		b.addEventListener('click', () => void onClick());
 		return b;
 	};
@@ -103,7 +103,7 @@ export class PartyModal extends Modal {
 	onOpen(): void {
 		const c = this.plugin.campaigns?.active;
 		// A game dialog in the look of the game being played (the default game's outside a campaign).
-		gameDialog(this, this.plugin.system(c?.home.path).id, { cls: 'nimble-party-modal' });
+		gameDialog(this, this.plugin.system(c?.home.path).id, { cls: 'ev-party-modal' });
 		this.titleEl.setText(c ? `Party · ${c.name}` : 'Party');
 		this.draw();
 	}

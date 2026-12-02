@@ -24,7 +24,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		const m = entry.monster;
 		if (plugin.hideStats(entry.filePath)) return { kind, icon: 'ev-paw-print', title: entry.name, meta: [m.size, m.type].filter(Boolean).join(' '), tag: 'Creature' };
 		return {
-			kind, iconClass: ['nimble-spot-level'], badge: badge ?? m.cr, title: entry.name, tag: 'Adversary',
+			kind, iconClass: ['ev-spot-level'], badge: badge ?? m.cr, title: entry.name, tag: 'Adversary',
 			alone: player() ? undefined : foeAlone5e(rt, m, edition()) ?? undefined,
 			meta: [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' '), entry.bundled ? m.source : 'your note'].filter(Boolean).join(' · '),
 		};

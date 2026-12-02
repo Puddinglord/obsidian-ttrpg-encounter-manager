@@ -276,13 +276,13 @@ export class FilterField {
 		const first = this.drawn === null;
 		this.drawn = sig;
 		const host = this.o.chipsEl;
-		host.querySelectorAll(':scope > .nimble-cmpx-chip').forEach(c => c.remove());
+		host.querySelectorAll(':scope > .ev-cmpx-chip').forEach(c => c.remove());
 		const isNew = (id: string) => !first && !before.has(id);
 		const chip = (id: string, cls: string, key: string | null, value: string, remove: () => void) => {
-			const el = host.createDiv({ cls: `nimble-cmpx-chip${cls}${isNew(id) ? ' is-new' : ''}` });
-			if (key) el.createSpan({ cls: 'nimble-cmpx-chip-key', text: key });
-			if (value) el.createSpan({ cls: 'nimble-cmpx-chip-value', text: value });
-			const x = el.createEl('button', { cls: 'nimble-cmpx-chip-x', attr: { 'aria-label': 'Remove filter', tabindex: '-1' } });
+			const el = host.createDiv({ cls: `ev-cmpx-chip${cls}${isNew(id) ? ' is-new' : ''}` });
+			if (key) el.createSpan({ cls: 'ev-cmpx-chip-key', text: key });
+			if (value) el.createSpan({ cls: 'ev-cmpx-chip-value', text: value });
+			const x = el.createEl('button', { cls: 'ev-cmpx-chip-x', attr: { 'aria-label': 'Remove filter', tabindex: '-1' } });
 			setIcon(x, 'x');
 			x.addEventListener('mousedown', (e) => e.preventDefault());
 			x.addEventListener('click', () => { remove(); this.draw(); this.o.input.focus(); this.o.onChange(); });

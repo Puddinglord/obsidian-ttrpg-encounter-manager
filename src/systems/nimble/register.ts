@@ -70,7 +70,7 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownCodeBlockProcessor('nimble', (source, el, ctx) => {
 		const { monster, issues } = readStatblock(source);
 		if (!monster) {
-			const err = el.createDiv({ cls: 'nimble-error' });
+			const err = el.createDiv({ cls: 'ev-error' });
 			err.createEl('strong', { text: 'Nimble stat block needs a name. ' });
 			err.appendText('Add a line like "name: Goblin" to this block.');
 			renderStatblockIssues(plugin, el, issues, source, ctx);

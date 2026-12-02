@@ -60,10 +60,10 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 	}
 
 	renderSuggestion(e: Entry, el: HTMLElement): void {
-		el.addClass('nimble-suggestion');
-		el.createDiv({ text: e.name, cls: 'nimble-suggestion-name' });
+		el.addClass('ev-suggestion');
+		el.createDiv({ text: e.name, cls: 'ev-suggestion-name' });
 		const where = e.monster ? (e.monster.pack ?? (e.monster.bundled ? e.monster.monster.source || 'Bestiary' : e.monster.filePath)) : e.hit?.pack ?? ENTRY_KIND_LABEL[e.kind];
-		el.createDiv({ text: [e.detail, where].filter(Boolean).join(' · '), cls: 'nimble-suggestion-note' });
+		el.createDiv({ text: [e.detail, where].filter(Boolean).join(' · '), cls: 'ev-suggestion-note' });
 	}
 
 	selectSuggestion(e: Entry): void {

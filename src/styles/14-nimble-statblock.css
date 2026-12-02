@@ -8,7 +8,7 @@
    the box, and for legendaries the after-each-hero actions beside Bloodied and Last Stand, numbers in red.
    The same block in notes, the compendium, hover cards and the tracker's quick look. The cut-corner frame
    is an SVG border image (no clip-path), its colours the look's --ev-surface and a warm rule. */
-.nimble-statblock {
+.ev-statblock {
 	position: relative;
 	container-type: inline-size;
 	margin: 1rem 0;
@@ -18,27 +18,27 @@
 	color: var(--ev-text);
 	font: 500 14.5px/21px var(--ev-font-ui);
 }
-.theme-dark .nimble-statblock {
+.theme-dark .ev-statblock {
 	border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M7 1h16l6 6v16l-6 6H7l-6-6V7Z' fill='%23211F1B' stroke='%23554F46' stroke-width='1.5'/%3E%3C/svg%3E");
 }
-.nimble-statblock.inline { margin: 0; }
-.nimble-statblock p { margin: 5px 0; }
+.ev-statblock.inline { margin: 0; }
+.ev-statblock p { margin: 5px 0; }
 
 /* Head: the name (and level), the icons on the right; the icons wrap under the name when there's no room. */
-.nimble-statblock .monster-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-bottom: 6px; }
-.nimble-statblock .monster-title { flex: 1 1 auto; min-width: 0; }
-.nimble-statblock .monster-name { margin: 0; font: italic 900 25px/30px var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-text); overflow-wrap: anywhere; }
-.nimble-statblock .monster-title > .monster-kicker { margin-left: 6px; font: 600 13px/1 var(--ev-font-display); font-variant: small-caps; text-transform: lowercase; letter-spacing: 0.04em; color: var(--ev-text-2); white-space: nowrap; }
-.nimble-statblock.role-legendary .monster-title > .monster-kicker { display: block; margin: 0; font: 600 13px/18px var(--ev-font-display); font-variant: normal; text-transform: none; letter-spacing: 0; white-space: normal; }
-.nimble-statblock .monster-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 4px; font: 700 15px/1 var(--ev-font-num); color: var(--ev-text); }
-.nimble-statblock .stat-badge { display: inline-flex; align-items: center; gap: 4px; }
-.nimble-statblock .hp-badge { color: var(--ev-hp); }
-.nimble-statblock .hp-badge .badge-value { color: var(--ev-text); font-style: italic; }
-.nimble-statblock .move-badge .badge-icon { display: inline-flex; color: var(--ev-text-2); }
-.nimble-statblock .move-badge .badge-icon svg { width: 15px; height: 15px; }
-.nimble-statblock .saves-badge { display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px/1 var(--ev-font-display); color: var(--ev-text-2); }
-.nimble-statblock .save-mark { display: inline-flex; align-items: center; gap: 3px; }
-.nimble-statblock .nb-tri { width: 13px; height: 6px; }
+.ev-statblock .monster-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-bottom: 6px; }
+.ev-statblock .monster-title { flex: 1 1 auto; min-width: 0; }
+.ev-statblock .monster-name { margin: 0; font: italic 900 25px/30px var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-text); overflow-wrap: anywhere; }
+.ev-statblock .monster-title > .monster-kicker { margin-left: 6px; font: 600 13px/1 var(--ev-font-display); font-variant: small-caps; text-transform: lowercase; letter-spacing: 0.04em; color: var(--ev-text-2); white-space: nowrap; }
+.ev-statblock.role-legendary .monster-title > .monster-kicker { display: block; margin: 0; font: 600 13px/18px var(--ev-font-display); font-variant: normal; text-transform: none; letter-spacing: 0; white-space: normal; }
+.ev-statblock .monster-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 4px; font: 700 15px/1 var(--ev-font-num); color: var(--ev-text); }
+.ev-statblock .stat-badge { display: inline-flex; align-items: center; gap: 4px; }
+.ev-statblock .hp-badge { color: var(--ev-hp); }
+.ev-statblock .hp-badge .badge-value { color: var(--ev-text); font-style: italic; }
+.ev-statblock .move-badge .badge-icon { display: inline-flex; color: var(--ev-text-2); }
+.ev-statblock .move-badge .badge-icon svg { width: 15px; height: 15px; }
+.ev-statblock .saves-badge { display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px/1 var(--ev-font-display); color: var(--ev-text-2); }
+.ev-statblock .save-mark { display: inline-flex; align-items: center; gap: 3px; }
+.ev-statblock .nb-tri { width: 13px; height: 6px; }
 
 /* The book's glyphs (book-glyphs.ts): the filled heart, and the armor shield with its letter on its face. */
 .nb-heart { display: block; flex: none; }
@@ -53,12 +53,12 @@
 .theme-dark .nb-armor.is-heavy { --nb-armor-fill: #E9E3D7; color: #1B1916; }
 
 /* Resistances, senses, languages: a quiet line each, damage types with their icon. */
-.nimble-statblock .monster-defenses { margin: 0 0 4px; font-size: 13.5px; line-height: 19px; }
-.nimble-statblock .monster-defenses p { margin: 2px 0; }
-.nimble-statblock .monster-defenses strong { margin-right: 2px; font: 700 12.5px/19px var(--ev-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
-.nimble-statblock .monster-damage-type { white-space: nowrap; }
-.nimble-statblock .monster-damage-icon { display: inline-flex; margin-right: 3px; color: var(--ev-text-2); vertical-align: -0.15em; }
-.nimble-statblock .monster-damage-icon svg { width: 14px; height: 14px; }
+.ev-statblock .monster-defenses { margin: 0 0 4px; font-size: 13.5px; line-height: 19px; }
+.ev-statblock .monster-defenses p { margin: 2px 0; }
+.ev-statblock .monster-defenses strong { margin-right: 2px; font: 700 12.5px/19px var(--ev-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-statblock .monster-damage-type { white-space: nowrap; }
+.ev-statblock .monster-damage-icon { display: inline-flex; margin-right: 3px; color: var(--ev-text-2); vertical-align: -0.15em; }
+.ev-statblock .monster-damage-icon svg { width: 14px; height: 14px; }
 
 /* Passives: the khaki ribbon, pointed at both ends and poking out past the box. The ribbon is a border image
    whose pointed ends sit 14px outside its box (border-image-outset), so they poke out without making anything
@@ -66,64 +66,64 @@
    --nb-ribbon-h, and a taller ribbon's points get wider (14px per 33px of height), so every ribbon comes to a
    true point; on a taller one the slope starts further in. The text padding clears the slope at the first line,
    where it reaches furthest in. */
-.nimble-statblock .monster-abilities { display: grid; gap: 6px; margin: 8px -6px; }
-.nimble-statblock .ability-item {
+.ev-statblock .monster-abilities { display: grid; gap: 6px; margin: 8px -6px; }
+.ev-statblock .ability-item {
 	--nb-point: max(14px, calc(var(--nb-ribbon-h, 0px) * 14 / 33));
 	position: relative; z-index: 1; padding: 6px max(12px, calc(var(--nb-point) - 15px)); color: var(--ev-band-text); font-style: italic;
 	border: 0 solid transparent;
 	border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='100' viewBox='0 0 128 100' preserveAspectRatio='none'%3E%3Cpath d='M14 0H114L128 50 114 100H14L0 50Z' fill='%23DDD6C4'/%3E%3C/svg%3E") 0 14 fill / 0 var(--nb-point) / 0 14px stretch;
 }
-.theme-dark .nimble-statblock .ability-item {
+.theme-dark .ev-statblock .ability-item {
 	border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='100' viewBox='0 0 128 100' preserveAspectRatio='none'%3E%3Cpath d='M14 0H114L128 50 114 100H14L0 50Z' fill='%233A352D'/%3E%3C/svg%3E");
 }
-.nimble-statblock .ability-name { font-style: italic; font-weight: 700; }
+.ev-statblock .ability-name { font-style: italic; font-weight: 700; }
 
 /* Actions: a small heading ("Choose 1", or "Actions" and "after each hero's turn, choose one"), then the list. */
-.nimble-statblock .actions-intro { margin: 10px 0 2px; }
-.nimble-statblock .actions-head { font: 700 13.5px/20px var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
-.nimble-statblock .actions-sub { margin-left: 8px; font: italic 500 12.5px/20px var(--ev-font-ui); color: var(--ev-text-2); }
-.nimble-statblock .multiattack { margin: 6px 0 2px; }
-.nimble-statblock .actions-list { margin: 4px 0; padding: 0; list-style: none; }
-.nimble-statblock .actions-list > li { margin: 5px 0; }
-.nimble-statblock .actions-list > li::before { content: "•"; margin-right: 0.35em; font-weight: 700; }
-.nimble-statblock .actions-list.is-choice { padding-left: 10px; }
+.ev-statblock .actions-intro { margin: 10px 0 2px; }
+.ev-statblock .actions-head { font: 700 13.5px/20px var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.ev-statblock .actions-sub { margin-left: 8px; font: italic 500 12.5px/20px var(--ev-font-ui); color: var(--ev-text-2); }
+.ev-statblock .multiattack { margin: 6px 0 2px; }
+.ev-statblock .actions-list { margin: 4px 0; padding: 0; list-style: none; }
+.ev-statblock .actions-list > li { margin: 5px 0; }
+.ev-statblock .actions-list > li::before { content: "•"; margin-right: 0.35em; font-weight: 700; }
+.ev-statblock .actions-list.is-choice { padding-left: 10px; }
 /* Alternatives, as the book prints them: an "or" between. */
-.nimble-statblock .actions-list.is-choice > li:not(:last-child)::after {
+.ev-statblock .actions-list.is-choice > li:not(:last-child)::after {
 	content: "or"; display: block; width: max-content; margin: 6px 0 -1px -10px; padding: 0 6px; border-radius: 99px;
 	background: var(--ev-surface-2); color: var(--ev-text-2); font: 700 11.5px/16px var(--ev-font-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 
 /* Bloodied and Last Stand: book headings, the HP they trigger at in red. Beside the actions for a legendary. */
-.nimble-statblock .monster-body.is-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-.nimble-statblock .monster-body.is-split > .monster-phases { padding-top: 10px; }
-.nimble-statblock .monster-phases { margin-top: 4px; }
-.nimble-statblock .phase-section { padding: 6px 0; }
-.nimble-statblock .phase-section + .phase-section { border-top: 1px solid var(--ev-line); }
-.nimble-statblock .phase-label { display: block; font: 700 13.5px/20px var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text); }
-.nimble-statblock .phase-hp { font-style: normal; font-weight: 700; color: var(--ev-hp); }
+.ev-statblock .monster-body.is-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.ev-statblock .monster-body.is-split > .monster-phases { padding-top: 10px; }
+.ev-statblock .monster-phases { margin-top: 4px; }
+.ev-statblock .phase-section { padding: 6px 0; }
+.ev-statblock .phase-section + .phase-section { border-top: 1px solid var(--ev-line); }
+.ev-statblock .phase-label { display: block; font: 700 13.5px/20px var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text); }
+.ev-statblock .phase-hp { font-style: normal; font-weight: 700; color: var(--ev-hp); }
 @container (max-width: 520px) {
-	.nimble-statblock .monster-body.is-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
-	.nimble-statblock .monster-body.is-split > .monster-phases { padding-top: 0; }
+	.ev-statblock .monster-body.is-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+	.ev-statblock .monster-body.is-split > .monster-phases { padding-top: 0; }
 }
 
 /* Rolls: every number a roll, in a box (the study's dice); rules words underlined. */
-.nimble-statblock .nimble-dice { padding: 0 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ev-line-strong); background: var(--ev-surface); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nimble-statblock .nimble-dice.is-clickable { color: inherit; border-bottom: 0; }
-.nimble-statblock .nimble-dice.is-clickable:hover, .nimble-statblock .nimble-dice.is-clickable:focus-visible { background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
-.nimble-statblock .ability-item .nimble-dice { font-style: normal; }
-.nimble-statblock :is(.ev-term, .nimble-condition-ref) { border-bottom: 1.5px dotted var(--ev-text-2); border-radius: 0; }
-.nimble-statblock :is(.ev-term, .nimble-condition-ref):hover { border-bottom-color: currentColor; background: none; }
+.ev-statblock .ev-dice { padding: 0 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ev-line-strong); background: var(--ev-surface); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev-statblock .ev-dice.is-clickable { color: inherit; border-bottom: 0; }
+.ev-statblock .ev-dice.is-clickable:hover, .ev-statblock .ev-dice.is-clickable:focus-visible { background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.ev-statblock .ability-item .ev-dice { font-style: normal; }
+.ev-statblock :is(.ev-term, .nimble-condition-ref) { border-bottom: 1.5px dotted var(--ev-text-2); border-radius: 0; }
+.ev-statblock :is(.ev-term, .nimble-condition-ref):hover { border-bottom-color: currentColor; background: none; }
 
-.nimble-statblock .monster-description { margin-top: 10px; font-style: italic; color: var(--ev-text-2); }
-.nimble-statblock .monster-tactics { display: grid; gap: 2px; margin-top: 8px; font-size: 13px; line-height: 18px; }
-.nimble-statblock .tactic-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; color: var(--ev-text-2); }
-.nimble-statblock .tactic-label { display: inline-flex; align-items: center; gap: 2px; font: 700 12px/18px var(--ev-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
-.nimble-statblock .tactic-label svg { width: 14px; height: 14px; }
-.nimble-statblock .monster-source { margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--ev-text-2); }
-.nimble-statblock .monster-source a { color: var(--ev-text-2); text-decoration: underline; }
+.ev-statblock .monster-description { margin-top: 10px; font-style: italic; color: var(--ev-text-2); }
+.ev-statblock .monster-tactics { display: grid; gap: 2px; margin-top: 8px; font-size: 13px; line-height: 18px; }
+.ev-statblock .tactic-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; color: var(--ev-text-2); }
+.ev-statblock .tactic-label { display: inline-flex; align-items: center; gap: 2px; font: 700 12px/18px var(--ev-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-statblock .tactic-label svg { width: 14px; height: 14px; }
+.ev-statblock .monster-source { margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--ev-text-2); }
+.ev-statblock .monster-source a { color: var(--ev-text-2); text-decoration: underline; }
 
-.nimble-statblock .add-btn { width: 100%; margin-top: 10px; }
-:is(.nimble-statblock, .dnd5e-statblock) .statblock-actions {
+.ev-statblock .add-btn { width: 100%; margin-top: 10px; }
+:is(.ev-statblock, .dnd5e-statblock) .statblock-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.35rem;
@@ -134,20 +134,20 @@
 .statblock-action { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; padding: 0.2rem 0.6rem; height: auto; }
 
 /* Hover cards and the quick look: the same block, a size down, one column. */
-.nimble-statblock.is-compact { font-size: 13.5px; line-height: 19px; }
-.nimble-statblock.is-compact .monster-name { font-size: 22px; line-height: 26px; }
-.nimble-statblock.is-compact .monster-body.is-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.nimble-statblock.is-compact .monster-body.is-split > .monster-phases { padding-top: 0; }
+.ev-statblock.is-compact { font-size: 13.5px; line-height: 19px; }
+.ev-statblock.is-compact .monster-name { font-size: 22px; line-height: 26px; }
+.ev-statblock.is-compact .monster-body.is-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.ev-statblock.is-compact .monster-body.is-split > .monster-phases { padding-top: 0; }
 
 /* Clickable things inside rules text */
-.nimble-dice.is-clickable {
+.ev-dice.is-clickable {
 	color: var(--text-accent);
 	border-bottom: 1px dashed var(--text-accent);
 	cursor: pointer;
 	font-weight: 600;
 	white-space: nowrap;
 }
-.nimble-dice.is-clickable:hover, .nimble-dice.is-clickable:focus-visible { background: var(--background-modifier-hover); border-radius: 3px; outline: none; }
+.ev-dice.is-clickable:hover, .ev-dice.is-clickable:focus-visible { background: var(--background-modifier-hover); border-radius: 3px; outline: none; }
 .nimble-condition-ref {
 	border-bottom: 1px dotted currentColor;
 	cursor: help;

@@ -91,7 +91,7 @@ body.is-phone .nimble-wizard .lu-sub { justify-content: center; }
 /* Stats: the array, then the sheet's boxes; tap two to swap them */
 .nimble-wizard .lu-field + .lu-field { margin-top: 16px; }
 .nimble-wizard .lu-place-label .ev-dialog-label-value { font-weight: 500; color: var(--ev-text-2); }
-.nimble-wizard .nimble-sheet.ns-sheet.lu-sheet { padding: 0; border-radius: 0; background: none; }
+.nimble-wizard .ev-sheet.ns-sheet.lu-sheet { padding: 0; border-radius: 0; background: none; }
 .nimble-wizard .lu-sheet .ns-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 460px; }
 .nimble-wizard .lu-place { display: flex; flex-direction: column; gap: 4px; }
 .nimble-wizard .lu-place .ns-stat-box { transition: transform 0.15s var(--ev-ease); }
@@ -298,46 +298,46 @@ body.is-tablet .nimble-wizard :is(.lu-stat, .lu-review-row) { padding: 8px 10px;
 body.is-tablet .nimble-wizard :is(.lu-step-btn, .lu-level-keys > button, .lu-heroic .ev-keys > button) { padding: 0; }
 
 /* Obsidian's tablet theme pads every button; the sheet's compact ones keep their own padding */
-body.is-tablet .nimble-sheet :is(.ns-meter-bar, .ns-pip, .ns-tri, .ns-step, .ns-tab, .ns-row-toggle, .ns-equip, .ns-cond-x, .ns-cond-name, .ns-chip-label, .ns-icon-btn) { padding: 0; }
-body.is-tablet .nimble-sheet :is(.ns-chip, .ns-roll, .ns-add, .ns-coin, .ns-cond-add, .ns-rest-btn, .ns-remove, .ns-jump) { padding-left: 0.6rem; padding-right: 0.6rem; }
-body.is-tablet .nimble-omnisearch .nimble-omnisearch-chip { padding: 0 0.7rem; }
+body.is-tablet .ev-sheet :is(.ns-meter-bar, .ns-pip, .ns-tri, .ns-step, .ns-tab, .ns-row-toggle, .ns-equip, .ns-cond-x, .ns-cond-name, .ns-chip-label, .ns-icon-btn) { padding: 0; }
+body.is-tablet .ev-sheet :is(.ns-chip, .ns-roll, .ns-add, .ns-coin, .ns-cond-add, .ns-rest-btn, .ns-remove, .ns-jump) { padding-left: 0.6rem; padding-right: 0.6rem; }
+body.is-tablet .ev-omnisearch .nimble-omnisearch-chip { padding: 0 0.7rem; }
 body.is-tablet button.nimble-cmp-back { padding: 0 0.75rem 0 0.55rem; }
 body.is-tablet .nimble-count-modal button.nimble-count-step { padding: 0; }
 body.is-tablet .nimble-count-modal button.nimble-count-seg { padding: 0 0.5rem; }
 
 /* Actions: three dots a turn, End turn (character-sheet.ts renderActionsCard) */
-.nimble-sheet .ns-turn { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.75rem 0.9rem; }
-.nimble-sheet .ns-actions-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
-.nimble-sheet .ns-turn .ns-strip { margin: 0; padding-top: 0.7rem; border-top: 1px solid var(--ns-card-line); }
-.nimble-sheet .ns-turn .ns-strip:empty { display: none; }
-.nimble-sheet .ns-action-dots { display: inline-flex; align-items: center; gap: 0.55rem; }
-.nimble-sheet button.ns-action-dot {
+.ev-sheet .ns-turn { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.75rem 0.9rem; }
+.ev-sheet .ns-actions-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.ev-sheet .ns-turn .ns-strip { margin: 0; padding-top: 0.7rem; border-top: 1px solid var(--ns-card-line); }
+.ev-sheet .ns-turn .ns-strip:empty { display: none; }
+.ev-sheet .ns-action-dots { display: inline-flex; align-items: center; gap: 0.55rem; }
+.ev-sheet button.ns-action-dot {
 	position: relative; width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; box-shadow: none; cursor: pointer;
 	border: 2.5px solid var(--ns-accent); background: transparent; transition: box-shadow 0.2s, transform 0.12s;
 }
 /* The fill is its own layer, so it can grow in and shrink out. */
-.nimble-sheet button.ns-action-dot::before, .nimble-sheet button.ns-pip:not(.is-skull)::before {
+.ev-sheet button.ns-action-dot::before, .ev-sheet button.ns-pip:not(.is-skull)::before {
 	content: ""; position: absolute; inset: -2.5px; border-radius: 50%; background: var(--ns-accent); transform: scale(0);
 }
-.nimble-sheet button.ns-action-dot.is-on::before, .nimble-sheet button.ns-pip.is-on:not(.is-skull)::before { transform: scale(1); }
-.nimble-sheet button.ns-action-dot.is-on { box-shadow: 0 2px 8px color-mix(in srgb, var(--ns-accent) 35%, transparent); }
-.nimble-sheet button.ns-action-dot:active { transform: scale(0.92); }
-.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-on::before { animation: ns-dot-fill 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-off::before { animation: ns-dot-empty 0.32s ease-in forwards; }
-.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-on { animation: ns-dot-bump 0.38s ease-out; }
-.nimble-sheet button.ns-pip.is-skull.just-on { animation: ns-skull-shake 0.5s ease-in-out; }
+.ev-sheet button.ns-action-dot.is-on::before, .ev-sheet button.ns-pip.is-on:not(.is-skull)::before { transform: scale(1); }
+.ev-sheet button.ns-action-dot.is-on { box-shadow: 0 2px 8px color-mix(in srgb, var(--ns-accent) 35%, transparent); }
+.ev-sheet button.ns-action-dot:active { transform: scale(0.92); }
+.ev-sheet :is(button.ns-action-dot, button.ns-pip).just-on::before { animation: ns-dot-fill 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ev-sheet :is(button.ns-action-dot, button.ns-pip).just-off::before { animation: ns-dot-empty 0.32s ease-in forwards; }
+.ev-sheet :is(button.ns-action-dot, button.ns-pip).just-on { animation: ns-dot-bump 0.38s ease-out; }
+.ev-sheet button.ns-pip.is-skull.just-on { animation: ns-skull-shake 0.5s ease-in-out; }
 @keyframes ns-dot-fill { from { transform: scale(0); } 65% { transform: scale(1.18); } to { transform: scale(1); } }
 @keyframes ns-dot-empty { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0.3; } }
 @keyframes ns-dot-bump { 40% { transform: scale(1.12); } }
 @keyframes ns-skull-shake { 20% { transform: rotate(-14deg) scale(1.2); } 45% { transform: rotate(12deg) scale(1.2); } 70% { transform: rotate(-6deg); } }
-.nimble-sheet .ns-reactions-used { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
-.nimble-sheet .ns-reaction-used { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--background-modifier-hover); color: var(--text-muted); }
-.nimble-sheet button.ns-actions-end {
+.ev-sheet .ns-reactions-used { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.ev-sheet .ns-reaction-used { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--background-modifier-hover); color: var(--text-muted); }
+.ev-sheet button.ns-actions-end {
 	margin-left: auto; gap: 0.35rem; height: 2.1rem; padding: 0 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; box-shadow: none;
 	border: 1px solid var(--background-modifier-border); background: var(--background-primary);
 }
-.nimble-sheet button.ns-actions-end:hover { border-color: var(--ns-accent); color: var(--text-accent); }
-.nimble-sheet .ns-actions-end svg { width: 15px; height: 15px; }
-@media (pointer: coarse) { .nimble-sheet button.ns-action-dot { width: 2.4rem; height: 2.4rem; } }
+.ev-sheet button.ns-actions-end:hover { border-color: var(--ns-accent); color: var(--text-accent); }
+.ev-sheet .ns-actions-end svg { width: 15px; height: 15px; }
+@media (pointer: coarse) { .ev-sheet button.ns-action-dot { width: 2.4rem; height: 2.4rem; } }
 
 

@@ -21,7 +21,7 @@ export interface OmnisearchLook {
 	icon?: string;
 	/** Text in the icon's place instead (a level, a CR). */
 	badge?: string;
-	/** More classes for the icon slot ("nimble-spot-level", "role-solo", "cmp-spell"). */
+	/** More classes for the icon slot ("ev-spot-level", "role-solo", "cmp-spell"). */
 	iconClass?: string[];
 	title: string;
 	/** A "Draft" mark after the title (homebrew still being written). */

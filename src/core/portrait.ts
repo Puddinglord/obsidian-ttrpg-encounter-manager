@@ -29,7 +29,7 @@ export function portraitOf(app: App, path: string): Portrait | null {
 
 /** A small round avatar, for lists and hover cards. */
 export function renderAvatar(parent: HTMLElement, p: Portrait, cls = ''): HTMLElement {
-	const el = parent.createSpan({ cls: `nimble-npc-avatar ${cls}`.trim() });
+	const el = parent.createSpan({ cls: `ev-npc-avatar ${cls}`.trim() });
 	el.createEl('img', { attr: { src: p.src, alt: '', draggable: 'false', loading: 'lazy' } });
 	return el;
 }

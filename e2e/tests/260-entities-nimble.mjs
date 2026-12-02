@@ -77,7 +77,7 @@ function register(test, h) {
 			await o.page.waitForTimeout(150);
 		}
 		await o.eval(async (app, plugin, [folders, extra]) => {
-			document.querySelectorAll('.menu, .nimble-popover').forEach(n => n.remove());
+			document.querySelectorAll('.menu, .ev-popover').forEach(n => n.remove());
 			document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click());
 			app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach());
 			for (const p of [...extra, ...folders]) { const f = p && app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
@@ -106,17 +106,17 @@ function register(test, h) {
 
 	/** Type into the editor where the cursor is, slowly enough for the slash menu. */
 	const type = async (o, t) => { await o.page.keyboard.type(t, { delay: 15 }); await o.page.waitForTimeout(250); };
-	const slashTitles = (o) => o.page.locator('.suggestion-container .nimble-slash-item .nimble-slash-title').allInnerTexts();
+	const slashTitles = (o) => o.page.locator('.suggestion-container .ev-slash-item .ev-slash-title').allInnerTexts();
 	/** Put the cursor at the end of a note open in the editor, on a new line. */
 	const cursorAtEnd = (o) => o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lineCount(), ch: 0 }); ed.replaceSelection('\n'); ed.focus(); });
 
-	const SPOT = '.modal-container .prompt.nimble-omnisearch';
+	const SPOT = '.modal-container .prompt.ev-omnisearch';
 	/** Omnisearch, searched: the names of its rows (filters left out). */
 	async function omnisearch(o, query, first) {
 		if (!(await o.page.locator(SPOT).count())) await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
 		await o.page.locator(`${SPOT} .prompt-input`).waitFor();
 		await o.page.locator(`${SPOT} .prompt-input`).fill(query);
-		const names = () => o.page.locator(`${SPOT} .suggestion-item:not(.is-filter) .nimble-spot-name`).allInnerTexts();
+		const names = () => o.page.locator(`${SPOT} .suggestion-item:not(.is-filter) .ev-spot-name`).allInnerTexts();
 		await o.waitFor(async () => (await names())[0] === first, { what: `"${first}" first in Omnisearch for "${query}"` });
 		return o.page.locator(`${SPOT} .suggestion-item:not(.is-filter)`).first();
 	}
@@ -138,14 +138,14 @@ function register(test, h) {
 		await app.vault.createBinary(path, await blob.arrayBuffer());
 	}, path);
 
-	const Q = '.modal.nimble-record-modal';
+	const Q = '.modal.ev-record-modal';
 
 	/** Rename a note from the panel's right-click menu; Obsidian asks about the links, and the user says Just once. */
 	async function renameFromPanel(o, path, to) {
 		const next = `${path.replace(/[^/]+$/, '')}${to}.md`;
 		await crow(o, path).click({ button: 'right' });
 		await clickMenu(o, 'Rename…');
-		const input = o.page.locator('.nimble-name-prompt .nimble-name-input');
+		const input = o.page.locator('.ev-name-prompt .ev-name-input');
 		await input.fill(to);
 		await input.press('Enter');
 		const update = o.page.locator('.modal-container .modal button', { hasText: 'Just once' });
@@ -182,14 +182,14 @@ function register(test, h) {
 
 			// See: the sheet in reading view and in Live Preview.
 			await o.openFile(P, 'preview');
-			const sheet = o.page.locator(`${R} .nimble-sheet`);
+			const sheet = o.page.locator(`${R} .ev-sheet`);
 			await sheet.waitFor();
 			assert.equal(await sheet.locator('.ns-name').innerText(), 'Brakka Stonehew');
 			assert.match(await sheet.innerText(), /Commander/);
 			// Live Preview, as the note opens for editing: the sheet, not its block's source, and the properties hidden.
 			await o.openFile(P, 'source');
-			await o.page.locator(`${S} .nimble-sheet .ns-name`).waitFor();
-			assert.equal(await o.page.locator(`${S} .nimble-sheet .ns-name`).innerText(), 'Brakka Stonehew');
+			await o.page.locator(`${S} .ev-sheet .ns-name`).waitFor();
+			assert.equal(await o.page.locator(`${S} .ev-sheet .ns-name`).innerText(), 'Brakka Stonehew');
 			assert.ok(await o.page.evaluate((S) => [...document.querySelectorAll(`${S} .metadata-container`)].every(m => getComputedStyle(m).display === 'none'), S), 'properties hidden around the sheet');
 
 			// Edit: a hit on the sheet's HP bar is written to the note, and the panel's card follows.
@@ -223,10 +223,10 @@ function register(test, h) {
 			const SC = `${F}/Chapter 1/Opening Scene.md`;
 			await write(o, SC, '---\nnimble: scene\norder: 1\n---\nThe watch: [[Brakka Stonehew]].\n\n```nimble-encounter\nname: Gate watch\nparty: true\nmonsters:\n- 2 Goblin\n```\n');
 			await o.openFile(SC, 'preview');
-			const block = o.page.locator(`${R} .nimble-encounter-block`);
+			const block = o.page.locator(`${R} .ev-encounter-block`);
 			await block.waitFor();
 			await o.waitFor(async () => /\b1 hero, level 2\b/.test(await block.locator('.encounter-block-meta').innerText()), { what: 'the block rated against one level 2 hero' });
-			await o.waitFor(async () => (await o.page.locator(`${R} a.nimble-note-link.kind-character`).count()) === 1, { what: 'the hero link as a party pill' });
+			await o.waitFor(async () => (await o.page.locator(`${R} a.ev-note-link.kind-character`).count()) === 1, { what: 'the hero link as a party pill' });
 			await block.locator('.encounter-block-actions button', { hasText: 'Run' }).click();
 			await o.waitFor(async () => (await creatures(o)).some(c => c.label === 'Brakka Stonehew' && c.side === 'hero' && c.max === two.hp_max), { what: 'the hero in the fight with their sheet\'s HP' });
 
@@ -303,7 +303,7 @@ function register(test, h) {
 			await createFromPicker(o, 'Tobren Kask');
 			await o.waitFor(() => exists(o, N), { what: 'the NPC note' });
 			await crow(o, N).waitFor();
-			await o.waitFor(async () => (await o.page.locator(`${S} .nimble-npc-card .nimble-npc-name`).innerText().catch(() => '')) === 'Tobren Kask', { what: 'the card in Live Preview' });
+			await o.waitFor(async () => (await o.page.locator(`${S} .ev-npc-card .ev-npc-name`).innerText().catch(() => '')) === 'Tobren Kask', { what: 'the card in Live Preview' });
 			// A new Nimble NPC has the book's numbers as empty properties, and an empty secret row.
 			const text = await read(o, N);
 			assert.match(text, /level: ""\narmor: ""\nhp: ""\nstatblock: ""/);
@@ -314,25 +314,25 @@ function register(test, h) {
 			await edit(o, N, 'secret: \n', 'secret: He wrote to Vess once.\n');
 			await setFm(o, N, { role: 'Master assayer', ancestry: 'Dwarf', faction: 'The Guild', level: 3, armor: 'M', hp: 30, statblock: 'Goblin Boss' });
 			await o.openFile(N, 'preview');
-			const npc = o.page.locator(`${R} .nimble-npc-card`);
+			const npc = o.page.locator(`${R} .ev-npc-card`);
 			await o.waitFor(async () => (await npc.locator('.nimble-npc-stats .nimble-npc-stat').count()) === 4, { what: 'the Nimble numbers on the card' });
 			assert.equal(await npc.count(), 1, 'one card');
-			assert.match(await npc.locator('.nimble-npc-role').innerText(), /Master assayer/i);
+			assert.match(await npc.locator('.ev-npc-role').innerText(), /Master assayer/i);
 			assert.deepEqual((await npc.locator('.nimble-npc-stat').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()), ['Level 3', 'M Armor', '30', 'Speed 6']);
 			assert.match(await npc.innerText(), /jeweller's loupe/);
-			assert.equal(await npc.locator('.nimble-npc-field.is-secret').count(), 1, 'the secret row is there, blurred');
-			assert.deepEqual(await npc.locator('.nimble-npc-pill').allInnerTexts(), ['Alive', 'Neutral']);
+			assert.equal(await npc.locator('.ev-npc-field.is-secret').count(), 1, 'the secret row is there, blurred');
+			assert.deepEqual(await npc.locator('.ev-npc-pill').allInnerTexts(), ['Alive', 'Neutral']);
 			// Its stat block, as a reference: hover for the Goblin Boss's block.
-			const ref = npc.locator('.nimble-npc-stats .nimble-inline-ref[data-nimble-ref="Goblin Boss"]');
-			await ref.locator('.nimble-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .nimble-statblock .monster-name`, { hasText: 'Goblin Boss' }).waitFor({ timeout: 5000 });
+			const ref = npc.locator('.nimble-npc-stats .ev-inline-ref[data-nimble-ref="Goblin Boss"]');
+			await ref.locator('.ev-inline-name').hover();
+			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Goblin Boss' }).waitFor({ timeout: 5000 });
 			await parkMouse(o);
 
 			// Edit: the status pill's menu writes the property.
-			await npc.locator('.nimble-npc-pill.npc-status').click();
+			await npc.locator('.ev-npc-pill.npc-status').click();
 			await clickMenu(o, 'Missing');
 			await waitFmAt(o, N, f => f.status === 'missing', 'status: missing');
-			await o.waitFor(async () => (await npc.locator('.nimble-npc-pill.npc-status').innerText().catch(() => '')) === 'Missing', { what: 'the pill redrawn' });
+			await o.waitFor(async () => (await npc.locator('.ev-npc-pill.npc-status').innerText().catch(() => '')) === 'Missing', { what: 'the pill redrawn' });
 
 			// Link: /npc in a scene writes the link; a plain mention of the name is linked as you read.
 			await o.openFile(SC, 'source');
@@ -359,10 +359,10 @@ function register(test, h) {
 
 			await o.openFile(SC, 'preview');
 			await o.eval((app, plugin) => plugin.rerenderNotes());
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).count()) === 2, { what: 'the two NPC chips' });
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-mention`).allInnerTexts()).includes('Tobren Kask'), { what: 'the plain mention linked' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).count()) === 2, { what: 'the two NPC chips' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-mention`).allInnerTexts()).includes('Tobren Kask'), { what: 'the plain mention linked' });
 			// A chip opens the NPC in a quick look; the page stays.
-			await o.page.locator(`${R} .nimble-npc-link`, { hasText: 'Tobren Kask' }).click();
+			await o.page.locator(`${R} .ev-npc-link`, { hasText: 'Tobren Kask' }).click();
 			await o.page.locator(Q).waitFor();
 			assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Tobren Kask');
 			assert.match(await o.page.locator(`${Q} .record-sub`).textContent(), /Master assayer/i);
@@ -408,21 +408,21 @@ function register(test, h) {
 			await openPicker(o, `${F}/Monsters`);
 			await createFromPicker(o, 'Quarry Boss');
 			await o.waitFor(() => o.eval((app, plugin, M) => plugin.runtime('nimble').index.get('Quarry Boss', M)?.filePath === M, M), { what: 'the monster in the index' });
-			await o.page.locator(`${S} .nimble-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${S} .ev-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
 			// Edit it by hand: the block re-renders and the index follows.
 			const starter = await read(o, M);
 			const body = '```nimble\nname: Quarry Boss\nlevel: 3\nsize: Medium\nhp: 40\narmor: medium\nattacks:\n- **Pick.** 2d6+3 piercing.\n```';
 			await write(o, M, starter.replace(/```nimble\n[\s\S]*?\n```/, body));
 			await o.waitFor(() => o.eval((app, plugin) => plugin.runtime('nimble').index.get('Quarry Boss', 'Campaigns/EN Monsters/x.md')?.monster.hp === 40), { what: 'the edit indexed' });
 			await o.openFile(M, 'preview');
-			const block = o.page.locator(`${R} .nimble-statblock`);
+			const block = o.page.locator(`${R} .ev-statblock`);
 			await block.waitFor();
 			assert.deepEqual(await block.locator('.monster-badges .badge-value').allInnerTexts(), ['40', 'M', '6']);
 			assert.equal(await o.page.locator(`${R} .nimble-issues`).count(), 0, 'no hints under a clean block');
 			// Edit with the builder's pencil: HP written back into the block.
 			await o.page.locator(`${R} .block-language-nimble`).first().hover();
-			await o.page.locator(`${R} .block-language-nimble .nimble-block-edit`).first().click();
-			const B = '.modal.nimble-entity-builder';
+			await o.page.locator(`${R} .block-language-nimble .ev-block-edit`).first().click();
+			const B = '.modal.ev-entity-builder';
 			await o.page.locator(B).waitFor();
 			await o.page.locator(`${B} .eb-dot`, { hasText: 'Toughness' }).click();
 			await o.page.locator(`${B} .eb-panel.is-active input[data-field="HP"]`).fill('44');
@@ -453,17 +453,17 @@ function register(test, h) {
 			// Link: `nimble:` references resolve, hover shows the block, + adds it to the fight.
 			await write(o, SC, '---\nnimble: scene\norder: 1\n---\nThe foreman, `nimble:Quarry Boss`, and his `nimble:Ash Hound`. A `nimble:Goblin Boss` from the book.\n');
 			await o.openFile(SC, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-inline-ref.nimble-inline-found`).count()) === 3, { what: 'three references resolved' });
-			const qb = o.page.locator(`${R} .nimble-inline-ref[data-nimble-ref="Quarry Boss"]`);
-			await qb.locator('.nimble-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .nimble-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
-			assert.match(await o.page.locator(`${PREVIEW} .nimble-statblock .hp-badge`).innerText(), /44/);
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-inline-ref.ev-inline-found`).count()) === 3, { what: 'three references resolved' });
+			const qb = o.page.locator(`${R} .ev-inline-ref[data-nimble-ref="Quarry Boss"]`);
+			await qb.locator('.ev-inline-name').hover();
+			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
+			assert.match(await o.page.locator(`${PREVIEW} .ev-statblock .hp-badge`).innerText(), /44/);
 			await parkMouse(o);
 			await qb.locator('.nimble-inline-add-btn').click();
 			await o.waitFor(async () => (await creatures(o)).some(c => /^Quarry Boss/.test(c.label) && c.max === 44), { what: 'Quarry Boss in the fight' });
 			// Clicking the name is a quick look at its block.
-			await o.page.locator(`${R} .nimble-inline-ref[data-nimble-ref="Ash Hound"] .nimble-inline-name`).click();
-			await o.page.locator(`${Q} .nimble-statblock .monster-name`, { hasText: 'Ash Hound' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${R} .ev-inline-ref[data-nimble-ref="Ash Hound"] .ev-inline-name`).click();
+			await o.page.locator(`${Q} .ev-statblock .monster-name`, { hasText: 'Ash Hound' }).waitFor({ timeout: 5000 });
 			await o.page.keyboard.press('Escape');
 			await o.page.locator(Q).waitFor({ state: 'detached' });
 
@@ -471,14 +471,14 @@ function register(test, h) {
 			await o.openFile(SC, 'source');
 			await cursorAtEnd(o);
 			await o.page.keyboard.type('Then `nimble:quarr', { delay: 30 });
-			await o.waitFor(async () => (await o.page.locator('.suggestion-container .nimble-suggestion-name').first().textContent().catch(() => '')) === 'Quarry Boss', { timeout: 5000, what: 'Quarry Boss suggested' });
+			await o.waitFor(async () => (await o.page.locator('.suggestion-container .ev-suggestion-name').first().textContent().catch(() => '')) === 'Quarry Boss', { timeout: 5000, what: 'Quarry Boss suggested' });
 			await o.page.keyboard.press('Enter');
 			await o.waitFor(async () => /Then `nimble:Quarry Boss`/.test(await o.eval((app) => app.workspace.activeEditor.editor.getValue())), { what: 'the reference inserted' });
 
 			// Find: the compendium lists the campaign's and the content folder's monsters with the books'.
 			await openCompendiumTab(o);
-			const input = o.page.locator(`${CMP} .nimble-cmpx-input`);
-			const detail = o.page.locator(`${CMP} .nimble-cmpx-detail`);
+			const input = o.page.locator(`${CMP} .ev-cmpx-input`);
+			const detail = o.page.locator(`${CMP} .ev-cmpx-detail`);
 			for (const name of ['Quarry Boss', 'Ash Hound', 'Lantern Thief']) {
 				await input.fill(name.toLowerCase());
 				await o.waitFor(async () => (await cmpNames(o))[0] === name, { timeout: 5000, what: `${name} in the compendium` });
@@ -525,24 +525,24 @@ function register(test, h) {
 			// References: the books' spell and the homebrew one; a click opens the card.
 			await write(o, SC, '---\nnimble: scene\norder: 1\n---\nShe casts `nimble:spell:Flame Dart`, then `nimble:spell:Cinder Whip`, and drops the `nimble:item:Lamp of Embers`.\n');
 			await o.openFile(SC, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-inline-ref.is-compendium`).count()) === 3, { what: 'three compendium references' });
-			assert.equal(await o.page.locator(`${R} .nimble-inline-unresolved`).count(), 0);
-			await o.page.locator(`${R} .nimble-inline-ref.is-compendium`, { hasText: 'Cinder Whip' }).click();
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-inline-ref.is-compendium`).count()) === 3, { what: 'three compendium references' });
+			assert.equal(await o.page.locator(`${R} .ev-inline-unresolved`).count(), 0);
+			await o.page.locator(`${R} .ev-inline-ref.is-compendium`, { hasText: 'Cinder Whip' }).click();
 			await o.page.locator('.modal .nimble-cmp-card', { hasText: 'Cinder Whip' }).waitFor({ timeout: 5000 });
 			await o.page.keyboard.press('Escape');
 			await o.waitFor(async () => (await o.page.locator('.modal-container').count()) === 0, { what: 'the card closed' });
 
 			// The compendium: the books' spell, and the homebrew tagged as homebrew.
 			await openCompendiumTab(o);
-			const input = o.page.locator(`${CMP} .nimble-cmpx-input`);
-			const detail = o.page.locator(`${CMP} .nimble-cmpx-detail`);
-			await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="spells"]`).click();
+			const input = o.page.locator(`${CMP} .ev-cmpx-input`);
+			const detail = o.page.locator(`${CMP} .ev-cmpx-detail`);
+			await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="spells"]`).click();
 			await input.fill('flame dart');
 			await o.waitFor(async () => (await cmpNames(o))[0] === 'Flame Dart', { timeout: 5000, what: 'Flame Dart' });
 			await input.fill('cinder whip');
 			await o.waitFor(async () => (await cmpNames(o))[0] === 'Cinder Whip', { timeout: 5000, what: 'the homebrew spell' });
 			await o.waitFor(async () => /A lash of embers/.test(await detail.innerText()), { timeout: 3000, what: 'its page' });
-			await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="items"]`).click();
+			await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="items"]`).click();
 			await input.fill('lamp of embers');
 			await o.waitFor(async () => (await cmpNames(o))[0] === 'Lamp of Embers', { timeout: 5000, what: 'the homebrew item' });
 			await closeCompendiumTab(o);
@@ -554,15 +554,15 @@ function register(test, h) {
 			// On a sheet: a Fire mage adds the homebrew spell and the item through the sheet's pickers.
 			await write(o, HERO, '---\nnimble: character\nclass: Mage\nlevel: 2\nstr: -1\ndex: 1\nint: 3\nwil: 1\nhp: 14\nhp_max: 14\nmana: 4\nmana_max: 4\nschools: [Fire]\n---\n\n```nimble-sheet\n```\n');
 			await o.openFile(HERO, 'preview');
-			const sheet = o.page.locator(`${R} .nimble-sheet`);
+			const sheet = o.page.locator(`${R} .ev-sheet`);
 			await sheet.waitFor();
 			const pick = async (tab, button, query, name) => {
 				await sheet.locator(`.ns-tab[data-tab="${tab}"]`).click();
 				await sheet.locator(`.ns-tabpanel-${tab} .ns-add.is-big`, { hasText: button }).click();
-				const P = '.modal.nimble-cmpx-modal';
-				await o.page.locator(`${P} .nimble-cmpx-input`).waitFor();
-				await o.page.locator(`${P} .nimble-cmpx-input`).fill(query);
-				await o.waitFor(async () => (await o.page.locator(`${P} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === name, { timeout: 5000, what: `${name} in the sheet's picker` });
+				const P = '.modal.ev-cmpx-modal';
+				await o.page.locator(`${P} .ev-cmpx-input`).waitFor();
+				await o.page.locator(`${P} .ev-cmpx-input`).fill(query);
+				await o.waitFor(async () => (await o.page.locator(`${P} .ev-cmpx-row.is-selected .ev-cmpx-row-name > span:first-child`).textContent().catch(() => '')) === name, { timeout: 5000, what: `${name} in the sheet's picker` });
 				await o.page.keyboard.press('Enter');
 				await o.page.locator(P).waitFor({ state: 'detached' });
 			};
@@ -635,7 +635,7 @@ function register(test, h) {
 			await o.page.keyboard.press('Enter');
 			await o.waitFor(async () => /Hook: \[\[The Missing Lantern\]\]/.test(await read(o, SC)), { what: 'the quest linked' });
 			await o.openFile(SC, 'preview');
-			const pill = o.page.locator(`${R} a.nimble-note-link.kind-quest`);
+			const pill = o.page.locator(`${R} a.ev-note-link.kind-quest`);
 			await o.waitFor(async () => (await pill.count()) === 1, { what: 'the quest pill' });
 			// Omnisearch finds the quest note; Enter opens it.
 			const row = await omnisearch(o, 'missing lantern', 'The Missing Lantern');
@@ -651,7 +651,7 @@ function register(test, h) {
 			await o.waitFor(async () => (await folder()).join() === 'Clear the Cellar,The Missing Lantern', { what: 'the finished quest sinks' });
 			assert.ok(await crow(o, QN).evaluate(el => el.classList.contains('is-quest-done')));
 			await o.openFile(SC, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} a.nimble-note-link.kind-quest.is-quest-done`).count()) === 1, { what: 'the pill ticked' });
+			await o.waitFor(async () => (await o.page.locator(`${R} a.ev-note-link.kind-quest.is-quest-done`).count()) === 1, { what: 'the pill ticked' });
 			await setFm(o, QN, { status: 'failed' });
 			await o.waitFor(async () => (await crow(o, QN).getAttribute('class').catch(() => '')).includes('is-quest-failed'), { what: 'the failed quest crossed out' });
 			await o.openFile(QN, 'preview');
@@ -671,7 +671,7 @@ function register(test, h) {
 		try {
 			await campaign(o, 'EN Places');
 			await openPicker(o, `${F}/Locations`);
-			assert.equal(await o.page.locator('.nimble-new-note .nimble-starter.is-active').getAttribute('data-kind'), 'location');
+			assert.equal(await o.page.locator('.ev-new-note .ev-starter.is-active').getAttribute('data-kind'), 'location');
 			await createFromPicker(o, 'The Lantern Inn');
 			await o.waitFor(() => exists(o, L), { what: 'the location note' });
 			await o.waitFor(async () => (await o.page.locator(`${S} .ev-cq.kind-location`).count()) >= 1, { what: 'the card in Live Preview' });
@@ -691,12 +691,12 @@ function register(test, h) {
 			assert.doesNotMatch(await p.locator('.ev-cq-whos').innerText(), /Mira/);
 			assert.match(await p.locator('.ev-cq-leads').innerText(), /Opening Scene/);
 			assert.match(await p.locator('.ev-cq-secret').innerText(), /cellar door is false/);
-			assert.equal(await p.locator('.ev-cq-mons .nimble-inline-ref.nimble-inline-found').count(), 2, 'the monsters as references');
+			assert.equal(await p.locator('.ev-cq-mons .ev-inline-ref.ev-inline-found').count(), 2, 'the monsters as references');
 			// Use: + on a monster adds it to the fight; hover shows its block.
-			await p.locator('.ev-cq-mons .nimble-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .nimble-statblock .monster-name`, { hasText: 'Goblin' }).waitFor({ timeout: 5000 });
+			await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin"] .ev-inline-name').hover();
+			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Goblin' }).waitFor({ timeout: 5000 });
 			await parkMouse(o);
-			await p.locator('.ev-cq-mons .nimble-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-add-btn').click();
+			await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-add-btn').click();
 			await o.waitFor(async () => (await creatures(o)).some(c => /^Goblin(-\d+)?$/.test(c.label)), { what: 'a goblin in the fight' });
 			// `leads:` wins over the section; someone moving in shows up.
 			await setFm(o, L, { leads: ['[[The Docks]]'] });
@@ -726,8 +726,8 @@ function register(test, h) {
 			await write(o, `${F}/Quests/Rats in the Cellar.md`, '---\nnimble: quest\nstatus: completed\n---\n');
 			await o.waitFor(async () => (await party(o)).map(p => p.name).sort().join() === 'Brakka,Wren', { what: 'the party from the sheets' });
 			await openPicker(o, `${F}/Sessions`);
-			assert.equal(await o.page.locator('.nimble-new-note .nimble-name-input').inputValue(), 'Session 1');
-			await o.page.locator('.nimble-new-note .nimble-name-input').press('Enter');
+			assert.equal(await o.page.locator('.ev-new-note .ev-name-input').inputValue(), 'Session 1');
+			await o.page.locator('.ev-new-note .ev-name-input').press('Enter');
 			await o.waitFor(() => exists(o, SN), { what: 'the session note' });
 			const fm = await waitFmAt(o, SN, f => Array.isArray(f.party), 'its properties');
 			assert.deepEqual([...fm.party].sort(), ['[[Brakka]]', '[[Wren]]'], 'the party filled in, as links to their sheets');
@@ -749,14 +749,14 @@ function register(test, h) {
 			assert.match(await s.locator('.ev-cq-next').innerText(), /cellar stair/);
 			// The second session is offered the next name.
 			await openPicker(o, `${F}/Sessions`);
-			assert.equal(await o.page.locator('.nimble-new-note .nimble-name-input').inputValue(), 'Session 2');
+			assert.equal(await o.page.locator('.ev-new-note .ev-name-input').inputValue(), 'Session 2');
 			await o.page.keyboard.press('Escape');
 			// The Sessions folder lists it; the links resolve to the quests and heroes.
 			await crow(o, SN).waitFor();
 			const links = await linksFrom(o, SN);
 			for (const p of [`${F}/Party/Brakka.md`, `${F}/Party/Wren.md`]) assert.ok(links.includes(p), `links to ${p}: ${links}`);
 			// The card links each quest it moved.
-			assert.equal(await s.locator(`.ev-cq-thread a.nimble-wikilink[href="${F}/Quests/The Missing Lantern.md"]`).count(), 1);
+			assert.equal(await s.locator(`.ev-cq-thread a.ev-wikilink[href="${F}/Quests/The Missing Lantern.md"]`).count(), 1);
 		} finally {
 			await done(o, [F]);
 		}
@@ -782,18 +782,18 @@ function register(test, h) {
 			await type(o, '/builder');
 			await o.waitFor(async () => (await slashTitles(o))[0] === '/builder', { what: '/builder in the menu' });
 			await o.page.keyboard.press('Enter');
-			const B = '.modal.nimble-entity-builder[data-kind="encounter"]';
+			const B = '.modal.ev-entity-builder[data-kind="encounter"]';
 			const step = (id) => o.page.locator(`${B} .eb-dot`, { hasText: id }).click();
 			await o.page.locator(B).waitFor();
 			await o.page.locator(`${B} .xb-name`).fill('Lantern Inn brawl');
 			const partySwitch = o.page.locator(`${B} .xb-join`);
 			if (await partySwitch.getAttribute('aria-checked') !== 'true') await partySwitch.click();
 			await step('Monsters');
-			const result = (name) => o.page.locator(`${B} .nimble-cmpx-row.is-card`).filter({ has: o.page.locator('.nimble-cmpx-row-name', { hasText: exact(name) }) }).first();
-			await o.page.locator(`${B} .nimble-cmpx-input`).fill('goblin');
+			const result = (name) => o.page.locator(`${B} .ev-cmpx-row.is-card`).filter({ has: o.page.locator('.ev-cmpx-row-name', { hasText: exact(name) }) }).first();
+			await o.page.locator(`${B} .ev-cmpx-input`).fill('goblin');
 			await result('Goblin').click();
 			await result('Goblin').click();
-			await o.page.locator(`${B} .nimble-cmpx-input`).fill('krogg');
+			await o.page.locator(`${B} .ev-cmpx-input`).fill('krogg');
 			await result('Krogg, Goblin King').click();
 			assert.match(await o.page.locator(`${B} .xb-total`).innerText(), /2 heroes, level 2$/);
 			await o.page.locator(`${B} .eb-create`).click();
@@ -802,10 +802,10 @@ function register(test, h) {
 
 			// See: the block in reading view, rated against the two sheets.
 			await o.openFile(SC, 'preview');
-			const block = o.page.locator(`${R} .nimble-encounter-block`);
+			const block = o.page.locator(`${R} .ev-encounter-block`);
 			await block.waitFor();
 			assert.match(await block.locator('.encounter-block-meta').innerText(), /2 heroes, level 2/);
-			assert.equal(await block.locator('.nimble-difficulty').count(), 1);
+			assert.equal(await block.locator('.ev-difficulty').count(), 1);
 			// Use: Run puts the party and the monsters in the campaign's tracker.
 			await block.locator('.encounter-block-actions button', { hasText: 'Run' }).click();
 			await o.waitFor(async () => (await creatures(o)).length === 5, { what: 'the fight loaded' });
@@ -833,7 +833,7 @@ function register(test, h) {
 
 			// A goblin hits Brakka, who Defends: his Defense comes off the hit.
 			await card(o, 'Brakka').locator('.hp-display').click();
-			const pad = o.page.locator('.nimble-hp-pad');
+			const pad = o.page.locator('.ev-hp-pad');
 			await pad.waitFor();
 			await o.page.keyboard.type('6');
 			await pad.locator('.qa-defend').click();
@@ -844,7 +844,7 @@ function register(test, h) {
 			// A goblin Dazed for a round: it wears off when its turn is done.
 			const g1 = await onCard(o, 'Goblin-1');
 			await g1.locator('.add-condition-btn').click();
-			await o.page.locator('.condition-picker .nimble-segmented button', { hasText: '1 rd' }).click();
+			await o.page.locator('.condition-picker .ev-segmented button', { hasText: '1 rd' }).click();
 			await pickOption(o, 'Dazed').click();
 			assert.deepEqual((await creatures(o)).find(c => c.label === 'Goblin-1').conditions, [{ name: 'Dazed', rounds: 1 }]);
 			await mainButton(o).click();
@@ -896,13 +896,13 @@ function register(test, h) {
 			await write(o, SC, '---\nnimble: scene\norder: 1\n---\n```nimble-encounter\nname: The guard turns\nmonsters:\n- 2 Goblin\n- [[Ysolde Krenn]]\n- Hask Morrow\n```\n\n```nimble-encounter\nname: Goblins only\nmonsters:\n- 2 Goblin\n```\n');
 			await o.waitFor(() => o.eval((app, plugin, F) => plugin.campaigns.npcs.some(n => n.path === `${F}/NPCs/Ysolde Krenn.md`), F), { what: 'Ysolde indexed as an NPC' });
 			await o.openFile(SC, 'preview');
-			const block = o.page.locator(`${R} .nimble-encounter-block`).filter({ hasText: 'The guard turns' });
+			const block = o.page.locator(`${R} .ev-encounter-block`).filter({ hasText: 'The guard turns' });
 			await block.waitFor();
 			// Her chip: her name, her level, as an NPC (not a monster called "Ysolde Krenn").
-			const her = block.locator('.encounter-chip .nimble-inline-ref.is-npc');
+			const her = block.locator('.encounter-chip .ev-inline-ref.is-npc');
 			await o.waitFor(async () => (await her.count()) === 1, { what: 'Ysolde\'s chip' });
-			assert.equal(await her.locator('.nimble-inline-name').innerText(), 'Ysolde Krenn');
-			assert.equal(await her.locator('.nimble-inline-level').innerText(), '3');
+			assert.equal(await her.locator('.ev-inline-name').innerText(), 'Ysolde Krenn');
+			assert.equal(await her.locator('.ev-inline-level').innerText(), '3');
 			const warnings = (await block.locator('.encounter-block-warning').allInnerTexts()).join('\n');
 			assert.match(warnings, /Not found: Hask Morrow/, 'an NPC from another campaign is not this block\'s');
 			assert.doesNotMatch(warnings, /Not found:.*Ysolde/);
@@ -910,10 +910,10 @@ function register(test, h) {
 			assert.match(warnings, /Ysolde Krenn has Medium armor/);
 			// The rating counts her: her level 3 on top of the two goblins of the block beside it.
 			const valueOf = async (b) => Number(/^([\d.]+) of/.exec(await b.locator('.encounter-block-meta').innerText())?.[1]);
-			const goblins = o.page.locator(`${R} .nimble-encounter-block`).filter({ hasText: 'Goblins only' });
+			const goblins = o.page.locator(`${R} .ev-encounter-block`).filter({ hasText: 'Goblins only' });
 			assert.equal(Math.round((await valueOf(block) - await valueOf(goblins)) * 10) / 10, 3, 'Ysolde counts as level 3');
 			// A click on her name is a quick look at her note, not a jump.
-			await her.locator('.nimble-inline-name').click();
+			await her.locator('.ev-inline-name').click();
 			await o.page.locator(Q).waitFor();
 			assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Ysolde Krenn');
 			assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), SC, 'still on the scene');
@@ -965,7 +965,7 @@ function register(test, h) {
 			await write(o, MAP, '---\nnimble: map\n---\n```nimble-map\nimage: [[inn.png]]\npins:\n- 30, 40 | The inn | [[The Lantern Inn]] | place\n- 60, 50 | Tobren | [[Tobren Kask]] | npc\n```\n');
 			// The session: the party filled in from the sheets; it moves the quest.
 			await openPicker(o, `${F}/Sessions`);
-			await o.page.locator('.nimble-new-note .nimble-name-input').press('Enter');
+			await o.page.locator('.ev-new-note .ev-name-input').press('Enter');
 			await o.waitFor(() => exists(o, SN), { what: 'the session' });
 			await waitFmAt(o, SN, f => Array.isArray(f.party) && f.party.length === 2, 'the session\'s party');
 			await setFm(o, SN, { quests: ['[[The Missing Lantern]] advanced'] });
@@ -989,47 +989,47 @@ function register(test, h) {
 			const q = o.page.locator(`${R} .ev-cq.kind-quest`);
 			await o.waitFor(async () => (await q.locator('.ev-cq-objs li').count()) === 2, { what: 'the quest card' });
 			assert.match(await q.locator('.ev-cq-facts').innerText(), /Given by[\s\S]*Tobren Kask[\s\S]*Where[\s\S]*The Lantern Inn/i);
-			assert.ok(await q.locator(`a.nimble-wikilink[href="${N}"]`).count() >= 1, 'the giver links to his note');
-			assert.equal(await q.locator(`.ev-cq-facts a.nimble-wikilink[href="${L}"]`).count(), 1, 'where links to the place');
-			assert.equal(await q.locator('a.nimble-wikilink.is-unresolved').count(), 0);
+			assert.ok(await q.locator(`a.ev-wikilink[href="${N}"]`).count() >= 1, 'the giver links to his note');
+			assert.equal(await q.locator(`.ev-cq-facts a.ev-wikilink[href="${L}"]`).count(), 1, 'where links to the place');
+			assert.equal(await q.locator('a.ev-wikilink.is-unresolved').count(), 0);
 			// The place's card: who's here (Tobren, from his location:), the goblin to use, where it leads.
 			await o.openFile(L, 'preview');
 			const p = o.page.locator(`${R} .ev-cq.kind-location`);
 			await o.waitFor(async () => (await p.locator('.ev-cq-who').count()) === 1, { what: 'who\'s here' });
 			assert.match(await p.locator('.ev-cq-whos').innerText(), /Tobren Kask/);
-			assert.equal(await p.locator(`.ev-cq-whos a.nimble-wikilink[href="${N}"]`).count(), 1);
+			assert.equal(await p.locator(`.ev-cq-whos a.ev-wikilink[href="${N}"]`).count(), 1);
 			// A click on Tobren there is a quick look, as his chips are everywhere; Cmd/Ctrl-click opens his page.
-			await p.locator(`.ev-cq-whos a.nimble-wikilink[href="${N}"]`).click();
+			await p.locator(`.ev-cq-whos a.ev-wikilink[href="${N}"]`).click();
 			await o.page.locator(Q).waitFor();
 			assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Tobren Kask');
 			assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), L, 'still on the place');
 			await o.page.keyboard.press('Escape');
 			await o.page.locator(Q).waitFor({ state: 'detached' });
-			await p.locator(`.ev-cq-whos a.nimble-wikilink[href="${N}"]`).click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] });
+			await p.locator(`.ev-cq-whos a.ev-wikilink[href="${N}"]`).click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] });
 			await o.waitFor(async () => (await o.eval((app) => app.workspace.getActiveFile()?.path)) === N, { what: 'Cmd/Ctrl-click opens his page' });
 			assert.equal(await o.page.locator(Q).count(), 0, 'no quick look for Cmd/Ctrl-click');
 			await o.openFile(L, 'preview');
 			await o.waitFor(async () => (await p.locator('.ev-cq-who').count()) === 1, { what: 'back on the place' });
-			assert.equal(await p.locator('.ev-cq-mons .nimble-inline-ref.nimble-inline-found[data-nimble-ref="Goblin"]').count(), 1);
-			assert.equal(await p.locator(`.ev-cq-leads a.nimble-wikilink[href="${SC}"]`).count(), 1);
+			assert.equal(await p.locator('.ev-cq-mons .ev-inline-ref.ev-inline-found[data-nimble-ref="Goblin"]').count(), 1);
+			assert.equal(await p.locator(`.ev-cq-leads a.ev-wikilink[href="${SC}"]`).count(), 1);
 			// Tobren's card says where he's found.
 			await o.openFile(N, 'preview');
-			const npc = o.page.locator(`${R} .nimble-npc-card`);
+			const npc = o.page.locator(`${R} .ev-npc-card`);
 			await o.waitFor(async () => /Found at[\s\S]*The Lantern Inn/i.test(await npc.innerText().catch(() => '')), { what: 'Found at the inn' });
 			// The session's card: the heroes at the table (linked to their sheets) and the quest it moved.
 			await o.openFile(SN, 'preview');
 			const s = o.page.locator(`${R} .ev-cq.kind-session`);
 			await o.waitFor(async () => (await s.locator('.ev-cq-thread').count()) === 1, { what: 'the session card' });
-			assert.equal(await s.locator(`.ev-cq-who a.nimble-wikilink[href="${BR}"]`).count(), 1);
-			assert.equal(await s.locator(`.ev-cq-who a.nimble-wikilink[href="${WR}"]`).count(), 1);
+			assert.equal(await s.locator(`.ev-cq-who a.ev-wikilink[href="${BR}"]`).count(), 1);
+			assert.equal(await s.locator(`.ev-cq-who a.ev-wikilink[href="${WR}"]`).count(), 1);
 			assert.match(await s.locator('.ev-cq-thread').innerText(), /The Missing Lantern\s*Advanced/i);
-			assert.equal(await s.locator(`.ev-cq-thread a.nimble-wikilink[href="${QN}"]`).count(), 1);
+			assert.equal(await s.locator(`.ev-cq-thread a.ev-wikilink[href="${QN}"]`).count(), 1);
 			// The scene: each link is its kind's pill, and a click on Tobren's chip is a quick look.
 			await o.openFile(SC, 'preview');
 			await o.eval((app, plugin) => plugin.rerenderNotes());
-			await o.waitFor(async () => (await o.page.locator(`${R} a.nimble-note-link.kind-location`).count()) === 1 && (await o.page.locator(`${R} a.nimble-note-link.kind-quest`).count()) === 1, { what: 'the place and quest pills' });
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).count()) === 1, { what: 'Tobren\'s chip' });
-			await o.page.locator(`${R} .nimble-npc-link`).click();
+			await o.waitFor(async () => (await o.page.locator(`${R} a.ev-note-link.kind-location`).count()) === 1 && (await o.page.locator(`${R} a.ev-note-link.kind-quest`).count()) === 1, { what: 'the place and quest pills' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).count()) === 1, { what: 'Tobren\'s chip' });
+			await o.page.locator(`${R} .ev-npc-link`).click();
 			await o.page.locator(Q).waitFor();
 			assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Tobren Kask');
 			await o.page.keyboard.press('Escape');
@@ -1043,7 +1043,7 @@ function register(test, h) {
 
 			// The fight at the inn: Run brings the party and the goblins; Tobren joins from his card.
 			await o.openFile(SC, 'preview');
-			const block = o.page.locator(`${R} .nimble-encounter-block`);
+			const block = o.page.locator(`${R} .ev-encounter-block`);
 			await block.waitFor();
 			assert.match(await block.locator('.encounter-block-meta').innerText(), /2 heroes, level 1/);
 			await block.locator('.encounter-block-actions button', { hasText: 'Run' }).click();
@@ -1053,22 +1053,22 @@ function register(test, h) {
 			await o.waitFor(async () => (await creatures(o)).some(c => /^Tobren Kask/.test(c.label) && c.max === 30), { what: 'Tobren in the fight' });
 			// The goblin the place lists joins from the place's card.
 			await o.openFile(L, 'preview');
-			await p.locator('.ev-cq-mons .nimble-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-add-btn').click();
+			await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-add-btn').click();
 			await o.waitFor(async () => (await creatures(o)).filter(c => /^Goblin/.test(c.label)).length === 3, { what: 'a third goblin' });
 
 			// The map: a pin is a quick look at Tobren; the tokens are the fight.
 			await o.openFile(MAP, 'preview');
-			const M = `${R} .nimble-map`;
+			const M = `${R} .ev-map`;
 			await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
-			const pin = o.page.locator(`${M} .nimble-map-pin`).filter({ hasText: 'Tobren' }).locator('.nimble-map-pin-inner');
+			const pin = o.page.locator(`${M} .ev-map-pin`).filter({ hasText: 'Tobren' }).locator('.ev-map-pin-inner');
 			await pin.waitFor({ state: 'visible', timeout: 10000 });
 			await pin.click();
 			await o.waitFor(async () => /Tobren Kask/.test(await o.page.locator('.modal-container .modal').innerText().catch(() => '')), { what: 'the pin\'s quick look' });
 			assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), MAP, 'still on the map');
 			await o.page.keyboard.press('Escape');
 			await o.waitFor(async () => (await o.page.locator('.modal-container').count()) === 0, { what: 'quick look closed' });
-			await o.page.locator(`${M} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`).click();
-			const tray = () => o.page.locator(`${M} .nimble-map-token.in-tray .nimble-map-token-name`).allInnerTexts();
+			await o.page.locator(`${M} .ev-map-btn[aria-label="Show the current encounter as tokens"]`).click();
+			const tray = () => o.page.locator(`${M} .ev-map-token.in-tray .ev-map-token-name`).allInnerTexts();
 			await o.waitFor(async () => { const t = await tray(); return t.length === 6 && t.some(n => /^Tobren Kask/.test(n)) && t.includes('Brakka'); }, { what: 'the fight as tokens' });
 			await shot(o, 'linked-map');
 
@@ -1076,7 +1076,7 @@ function register(test, h) {
 			await setFm(o, QN, { status: 'completed' });
 			await o.waitFor(async () => (await panelQuest.count()) === 0, { what: 'no open quests' });
 			await o.openFile(SC, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} a.nimble-note-link.kind-quest.is-quest-done`).count()) === 1, { what: 'the scene\'s quest pill ticked' });
+			await o.waitFor(async () => (await o.page.locator(`${R} a.ev-note-link.kind-quest.is-quest-done`).count()) === 1, { what: 'the scene\'s quest pill ticked' });
 		} finally {
 			await done(o, [F]);
 		}
@@ -1102,7 +1102,7 @@ function register(test, h) {
 			await o.waitFor(async () => (await read(o, SN)) === session('The Stolen Lantern'), { what: 'the session\'s lines follow the rename', timeout: 8000 });
 			await o.openFile(SN, 'preview');
 			const s = o.page.locator(`${R} .ev-cq.kind-session`);
-			await o.waitFor(async () => (await s.locator(`.ev-cq-thread a.nimble-wikilink[href="${QN2}"]`).count()) === 1, { what: 'the session card links the renamed quest' });
+			await o.waitFor(async () => (await s.locator(`.ev-cq-thread a.ev-wikilink[href="${QN2}"]`).count()) === 1, { what: 'the session card links the renamed quest' });
 			assert.match(await s.locator('.ev-cq-thread').filter({ hasText: 'The Stolen Lantern' }).innerText(), /The Stolen Lantern\s*Advanced/i);
 		} finally {
 			await done(o, [F]);
@@ -1143,9 +1143,9 @@ function register(test, h) {
 			await o.waitFor(async () => (await read(o, N)) === warden('The Lower Gate'), { what: 'the NPC card\'s row follows' });
 			// The pin is a quick look at the place, under its new name.
 			await o.openFile(MAP, 'preview');
-			const M = `${R} .nimble-map`;
+			const M = `${R} .ev-map`;
 			await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
-			const pin = (label) => o.page.locator(`${M} .nimble-map-pin`).filter({ hasText: label }).locator('.nimble-map-pin-inner');
+			const pin = (label) => o.page.locator(`${M} .ev-map-pin`).filter({ hasText: label }).locator('.ev-map-pin-inner');
 			await pin('The gate').waitFor({ state: 'visible', timeout: 10000 });
 			await pin('The gate').click();
 			await o.page.locator(Q).waitFor();
@@ -1165,8 +1165,8 @@ function register(test, h) {
 			await o.eval((app) => app.vault.setConfig('alwaysUpdateLinks', false));
 			await crow(o, MILL).click({ button: 'right' });
 			await clickMenu(o, 'Rename…');
-			await o.page.locator('.nimble-name-prompt .nimble-name-input').fill('The Old Mill');
-			await o.page.locator('.nimble-name-prompt .nimble-name-input').press('Enter');
+			await o.page.locator('.ev-name-prompt .ev-name-input').fill('The Old Mill');
+			await o.page.locator('.ev-name-prompt .ev-name-input').press('Enter');
 			const no = o.page.locator('.modal-container .modal button', { hasText: 'Do not update' });
 			await no.waitFor();
 			await no.click();
@@ -1183,7 +1183,7 @@ function register(test, h) {
 			await o.waitFor(async () => (await notices(o)).some(n => /No note called "Lower Gatehouse"/.test(n)), { what: 'the gatehouse notice' });
 			// A box's link to nothing says so too.
 			await o.openFile(SC, 'preview');
-			await o.page.locator(`${R} .nimble-box-body a.internal-link`, { hasText: 'Lower Gatehouse' }).click();
+			await o.page.locator(`${R} .ev-box-body a.internal-link`, { hasText: 'Lower Gatehouse' }).click();
 			await o.waitFor(async () => (await notices(o)).filter(n => /No note called "Lower Gatehouse"/.test(n)).length >= 1, { what: 'the box\'s notice' });
 			await o.page.waitForTimeout(400);
 			assert.equal(await o.eval((app) => app.vault.getMarkdownFiles().filter(f => ['The Mill', 'Lower Gatehouse'].includes(f.basename)).length), 0, 'no stray notes');
@@ -1230,16 +1230,16 @@ function register(test, h) {
 			assert.match(await read(o, QN), /Talk to \[\[Ollo Brask\]\]/);
 			await o.openFile(QN, 'preview');
 			const q = o.page.locator(`${R} .ev-cq.kind-quest`);
-			await o.waitFor(async () => (await q.locator(`a.nimble-wikilink[href="${N2}"]`).count()) >= 1, { what: 'the giver links to the renamed note' });
-			assert.equal(await q.locator(`.ev-cq-facts a.nimble-wikilink[href="${L2}"]`).count(), 1);
-			assert.equal(await q.locator('.ev-cq-facts a.nimble-wikilink.is-unresolved').count(), 0);
+			await o.waitFor(async () => (await q.locator(`a.ev-wikilink[href="${N2}"]`).count()) >= 1, { what: 'the giver links to the renamed note' });
+			assert.equal(await q.locator(`.ev-cq-facts a.ev-wikilink[href="${L2}"]`).count(), 1);
+			assert.equal(await q.locator('.ev-cq-facts a.ev-wikilink.is-unresolved').count(), 0);
 			await o.openFile(L2, 'preview');
 			await o.waitFor(async () => /Ollo Brask/.test(await p.locator('.ev-cq-whos').innerText().catch(() => '')), { what: 'who\'s here: the new name' });
 			await o.openFile(N2, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-card .nimble-npc-name`).innerText().catch(() => '')) === 'Ollo Brask', { what: 'the card\'s name' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-card .ev-npc-name`).innerText().catch(() => '')) === 'Ollo Brask', { what: 'the card\'s name' });
 			await o.openFile(SC, 'preview');
 			await o.eval((app, plugin) => plugin.rerenderNotes());
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).innerText().catch(() => '')) === 'Ollo Brask', { what: 'the scene\'s chip renamed' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).innerText().catch(() => '')) === 'Ollo Brask', { what: 'the scene\'s chip renamed' });
 
 			// Delete the NPC from the panel: the place has nobody here, the quest still names who gave it.
 			await crow(o, N2).click({ button: 'right' });
@@ -1254,16 +1254,16 @@ function register(test, h) {
 			assert.match(await q.locator('.ev-cq-facts').innerText(), /Given by[\s\S]*Ollo Brask/i);
 			await o.openFile(SC, 'preview');
 			await o.eval((app, plugin) => plugin.rerenderNotes());
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).count()) === 0, { what: 'no NPC chip for a deleted NPC' });
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).count()) === 0, { what: 'no NPC chip for a deleted NPC' });
 			// Delete the place and the quest: the cards that named them still draw.
 			await remove(o, [L2]);
 			await o.openFile(QN, 'preview');
-			await o.waitFor(async () => (await q.locator('.ev-cq-facts a.nimble-wikilink.is-unresolved').count()) >= 1, { what: 'the quest\'s links unresolved, not gone' });
+			await o.waitFor(async () => (await q.locator('.ev-cq-facts a.ev-wikilink.is-unresolved').count()) >= 1, { what: 'the quest\'s links unresolved, not gone' });
 			assert.match(await q.locator('.ev-cq-facts').innerText(), /Where[\s\S]*The Lower Gate/i);
 			await remove(o, [QN]);
 			await o.waitFor(async () => (await o.page.locator(`${CP} .campaign-quest`).count()) === 0, { what: 'no open quests' });
 			await o.openFile(SC, 'preview');
-			await o.waitFor(async () => (await o.page.locator(`${R} a.nimble-note-link`).count()) === 0, { what: 'no pills for deleted notes' });
+			await o.waitFor(async () => (await o.page.locator(`${R} a.ev-note-link`).count()) === 0, { what: 'no pills for deleted notes' });
 			assert.match(await o.page.locator(`${R} .markdown-preview-sizer`).innerText(), /Ollo Brask keeps the The Lower Gate\. The job: Open the Gate\./);
 
 			// A hero renamed: the party follows the sheet, and the session that lists them links the new name.
@@ -1278,7 +1278,7 @@ function register(test, h) {
 			await o.waitFor(async () => JSON.stringify((await fmOf(o, SN))?.party) === JSON.stringify(['[[Brakka Stonehew]]']), { what: 'the session\'s party: updated' });
 			await o.openFile(SN, 'preview');
 			const s = o.page.locator(`${R} .ev-cq.kind-session`);
-			await o.waitFor(async () => (await s.locator(`.ev-cq-who a.nimble-wikilink[href="${H2}"]`).count()) === 1, { what: 'the session card links the renamed hero' });
+			await o.waitFor(async () => (await s.locator(`.ev-cq-who a.ev-wikilink[href="${H2}"]`).count()) === 1, { what: 'the session card links the renamed hero' });
 			// Deleted: out of the party; the session still says who was there.
 			await remove(o, [H2]);
 			await o.waitFor(async () => (await party(o)).length === 0, { what: 'the party empty' });
@@ -1301,10 +1301,10 @@ function register(test, h) {
 		try {
 			await remove(o, [CF]);
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
-			const M = '.modal.nimble-import-content';
+			const M = '.modal.ev-import-content';
 			await o.page.locator(M).waitFor();
 			await o.page.locator(`${M} textarea`).fill(JSON.stringify(example, null, 2));
-			await o.waitFor(async () => /9 entries/.test(await o.page.locator(`${M} .nimble-import-report`).innerText()), { what: 'the import report' });
+			await o.waitFor(async () => /9 entries/.test(await o.page.locator(`${M} .ev-import-report`).innerText()), { what: 'the import report' });
 			await importAndClose(o, M);
 			await write(o, `${CF}/Nimble/Classes/Cinderwright.md`, typed);
 			await o.waitFor(async () => (await o.eval((app, plugin) => plugin.content.enabled('nimble').map(p => p.name).sort().join())) === 'Homebrew,The Lantern Road', { what: 'the pack and the typed class' });
@@ -1328,10 +1328,10 @@ function register(test, h) {
 			assert.ok(here.includes('Lamplighter') && here.includes('Cinderwright'), `the pack's and the typed class offered: ${here}`);
 			// A background from the compendium's New on Origins: its builder writes a note in the content folder.
 			await openCompendiumTab(o);
-			await o.page.locator(`${CMP} .nimble-cmpx-seg[data-segment="origins"]`).click();
-			await o.page.locator(`${CMP} .nimble-cmpx-new`).click();
+			await o.page.locator(`${CMP} .ev-cmpx-seg[data-segment="origins"]`).click();
+			await o.page.locator(`${CMP} .ev-cmpx-new`).click();
 			await o.page.locator('.menu .menu-item', { hasText: 'New background' }).click();
-			const EB = '.modal.nimble-entity-builder';
+			const EB = '.modal.ev-entity-builder';
 			await o.page.locator(EB).waitFor();
 			await o.page.locator(`${EB} .eb-panel.is-active input[data-field="Name"]`).fill('Lamp Tender');
 			await o.page.locator(`${EB} .eb-panel.is-active textarea[data-field="What it gives"]`).fill('You know every street by its lamps.');
@@ -1356,7 +1356,7 @@ function register(test, h) {
 			assert.equal(cinders.background, 'Lamp Tender');
 			await o.waitFor(async () => (await party(o)).some(p => p.name === 'Wren Lanternfield' && p.className === 'Lamplighter'), { what: 'the hero in the encounter party' });
 			await o.openFile(HERO, 'preview');
-			await o.waitFor(async () => /Ember Dice/.test(await o.page.locator(`${R} .nimble-sheet`).innerText().catch(() => '')), { what: 'the pack class\'s panel on the sheet' });
+			await o.waitFor(async () => /Ember Dice/.test(await o.page.locator(`${R} .ev-sheet`).innerText().catch(() => '')), { what: 'the pack class\'s panel on the sheet' });
 			// The pack's monster is this campaign's to use.
 			assert.equal(await o.eval((app, plugin, F) => plugin.runtime('nimble').index.get('Wick Wraith', `${F}/x.md`)?.monster.hp, F), 30);
 
@@ -1410,11 +1410,11 @@ function register(test, h) {
 			await edit(o, N, '```nimble-npc\n', '```nimble-npc\nsaid: The lantern was never lost.\nsecret: He hid it himself.\n');
 			await setFm(o, N, { level: 3, hp: 30, statblock: 'Goblin Boss' });
 			await o.openFile(N, 'preview');
-			const npc = o.page.locator(`${R} .nimble-npc-card`);
+			const npc = o.page.locator(`${R} .ev-npc-card`);
 			await o.waitFor(async () => /lantern was never lost/.test(await npc.innerText().catch(() => '')), { what: 'the player\'s card' });
 			assert.ok(await npc.evaluate(n => n.classList.contains('is-player')));
 			assert.equal(await npc.locator('.nimble-npc-stats, .nimble-npc-stat, .nimble-npc-fight').count(), 0, 'no numbers, no Add to fight');
-			assert.equal(await npc.locator('.nimble-npc-field.is-secret').count(), 0);
+			assert.equal(await npc.locator('.ev-npc-field.is-secret').count(), 0);
 			assert.doesNotMatch(await npc.innerText(), /hid it himself/);
 
 			// A quest from the Quests +: active from the start; no Level, no secret on its card.
@@ -1445,19 +1445,19 @@ function register(test, h) {
 			const notes = o.page.locator(`${R} .nimble-battle-notes`);
 			await notes.waitFor();
 			assert.equal(await notes.locator('button', { hasText: 'Run' }).count(), 0);
-			assert.equal(await notes.locator('.nimble-difficulty').count(), 0);
+			assert.equal(await notes.locator('.ev-difficulty').count(), 0);
 			// The book's monster resolves as lore; a monster note outside any campaign is the GM's, so it doesn't.
-			const ref = o.page.locator(`${R} p .nimble-inline-ref[data-nimble-ref="Goblin Taskmaster"]`);
-			await o.waitFor(async () => (await o.page.locator(`${R} p .nimble-inline-ref.nimble-inline-found`).count()) === 1, { what: 'the book\'s monster resolved' });
-			assert.equal(await o.page.locator(`${R} p .nimble-inline-unresolved[data-nimble-ref="Goblin Boss"]`).count(), 1, 'GM material stays out of a player campaign');
-			assert.equal(await ref.locator('.nimble-inline-add-btn, .nimble-inline-level').count(), 0, 'a name, not a stat line');
-			await ref.locator('.nimble-inline-name').click();
+			const ref = o.page.locator(`${R} p .ev-inline-ref[data-nimble-ref="Goblin Taskmaster"]`);
+			await o.waitFor(async () => (await o.page.locator(`${R} p .ev-inline-ref.ev-inline-found`).count()) === 1, { what: 'the book\'s monster resolved' });
+			assert.equal(await o.page.locator(`${R} p .ev-inline-unresolved[data-nimble-ref="Goblin Boss"]`).count(), 1, 'GM material stays out of a player campaign');
+			assert.equal(await ref.locator('.nimble-inline-add-btn, .ev-inline-level').count(), 0, 'a name, not a stat line');
+			await ref.locator('.ev-inline-name').click();
 			await o.page.locator('.modal .nimble-lore-card').waitFor();
 			assert.equal(await o.page.locator('.modal .nimble-lore-card .stat-badge').count(), 0, 'no stats on a lore card');
 			await o.page.keyboard.press('Escape');
 			// The player's own NPC is a chip; the GM campaign's NPC is not linked here.
-			await o.waitFor(async () => (await o.page.locator(`${R} .nimble-npc-link`).count()) === 1, { what: 'Tobren\'s chip' });
-			assert.ok(!(await o.page.locator(`${R} .nimble-npc-mention`).allInnerTexts()).includes('Vess Marrow'), 'another campaign\'s NPC stays out');
+			await o.waitFor(async () => (await o.page.locator(`${R} .ev-npc-link`).count()) === 1, { what: 'Tobren\'s chip' });
+			assert.ok(!(await o.page.locator(`${R} .ev-npc-mention`).allInnerTexts()).includes('Vess Marrow'), 'another campaign\'s NPC stays out');
 			await shot(o, 'player-session');
 		} finally {
 			await done(o, [F, GM]);

@@ -34,22 +34,22 @@ export interface RefPillOptions {
  * trailing segment (Nimble's + button) to the pill.
  */
 export function refPill(o: RefPillOptions): { el: HTMLElement; name: HTMLElement } {
-	const el = createSpan({ cls: ['nimble-inline-ref', ...(o.cls ?? '').split(' ').filter(Boolean)] });
+	const el = createSpan({ cls: ['ev-inline-ref', ...(o.cls ?? '').split(' ').filter(Boolean)] });
 	applyLook(el, o.system);
 	if (o.unknown) {
-		el.addClass('nimble-inline-unresolved');
-		const name = el.createSpan({ text: o.name, cls: 'nimble-inline-name unresolved' });
-		const q = el.createSpan({ text: '?', cls: 'nimble-inline-unknown', attr: { title: o.unknown.title } });
+		el.addClass('ev-inline-unresolved');
+		const name = el.createSpan({ text: o.name, cls: 'ev-inline-name unresolved' });
+		const q = el.createSpan({ text: '?', cls: 'ev-inline-unknown', attr: { title: o.unknown.title } });
 		if (o.unknown.label) q.setAttr('aria-label', o.unknown.label);
 		return { el, name };
 	}
-	el.addClass('nimble-inline-found');
+	el.addClass('ev-inline-found');
 	if (o.icon) {
-		const icon = el.createSpan({ cls: 'nimble-inline-kind', attr: { 'aria-hidden': 'true', ...(o.icon.label ? { title: o.icon.label } : {}) } });
+		const icon = el.createSpan({ cls: 'ev-inline-kind', attr: { 'aria-hidden': 'true', ...(o.icon.label ? { title: o.icon.label } : {}) } });
 		setIcon(icon, gameIcon(o.icon.name));
 	}
-	if (o.badge) el.createSpan({ cls: 'nimble-inline-level', text: o.badge.text, attr: o.badge.title ? { title: o.badge.title } : {} });
-	const name = el.createEl('a', { text: o.name, cls: 'nimble-inline-name', attr: { href: '#', role: 'link', ...o.nameAttr } });
+	if (o.badge) el.createSpan({ cls: 'ev-inline-level', text: o.badge.text, attr: o.badge.title ? { title: o.badge.title } : {} });
+	const name = el.createEl('a', { text: o.name, cls: 'ev-inline-name', attr: { href: '#', role: 'link', ...o.nameAttr } });
 	return { el, name };
 }
 

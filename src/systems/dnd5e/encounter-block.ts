@@ -65,7 +65,7 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 		const path = this.ctx.sourcePath;
 		const def = this.def;
 		const save = (next: EncounterDef) => void writeEncounterBlock(app, this.containerEl, this.ctx, this.source, next);
-		const card = this.containerEl.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter dnd5e-battle-notes ev-battle-notes' });
+		const card = this.containerEl.createDiv({ cls: 'ev-encounter-block dnd5e-encounter dnd5e-battle-notes ev-battle-notes' });
 		applyLook(card, 'dnd5e');
 		const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
 		setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
@@ -95,7 +95,7 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 
 /** The block's card: the name and difficulty, the roster, the budget, the notes. The builder shows it as it will look. */
 export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: EncounterDef, path: string): HTMLElement {
-	const card = el.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter' });
+	const card = el.createDiv({ cls: 'ev-encounter-block dnd5e-encounter' });
 	applyLook(card, 'dnd5e');
 	const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
 	setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
@@ -109,7 +109,7 @@ export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: Encounte
 	const party = partyText5e(levels);
 	const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
 
-	const chip = head.createSpan({ cls: `nimble-difficulty ${ratingCls(r)}`, text: r.label });
+	const chip = head.createSpan({ cls: `ev-difficulty ${ratingCls(r)}`, text: r.label });
 	chip.setAttr('title', [
 		`${xp(r.xp)}${r.multiplier !== 1 ? ` × ${r.multiplier} = ${r.adjusted.toLocaleString('en-US')}` : ''}`,
 		`Party: ${party}`,

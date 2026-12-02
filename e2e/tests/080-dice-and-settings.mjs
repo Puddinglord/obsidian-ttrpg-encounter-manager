@@ -8,7 +8,7 @@ import { ARTIFACTS, R, T, PARTY, resetEncounter, creatures, notices, card, typeH
 test('clicking dice rolls them into a notice and the roll log', async (o) => {
 	await resetEncounter(o);
 	await o.openFile('Bestiary/Goblin Boss.md');
-	const dice = o.page.locator(`${R} .nimble-dice.is-clickable`, { hasText: '1d6+2' });
+	const dice = o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: '1d6+2' });
 	assert.equal(await dice.count(), 1);
 	await dice.click();
 	await o.page.waitForTimeout(200);
@@ -32,7 +32,7 @@ test('nimble attack rolls: 1 misses, max crits and explodes, saves stay plain', 
 			window.__realRandom = window.__realRandom || Math.random;
 			Math.random = () => queue.length ? (queue.shift() - 1) / 6 + 1e-9 : window.__realRandom();
 		}, faces);
-		await o.page.locator(`${R} .nimble-dice.is-clickable`, { hasText: text }).first().click();
+		await o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: text }).first().click();
 		await o.page.evaluate(() => { Math.random = window.__realRandom; });
 		return (await o.eval((app, plugin) => plugin.settings.rollLog[0]));
 	};
@@ -52,7 +52,7 @@ test('nimble attack rolls: 1 misses, max crits and explodes, saves stay plain', 
 		window.__realRandom = window.__realRandom || Math.random;
 		Math.random = () => 0; // every die rolls 1
 	});
-	await o.page.locator(`${R} .nimble-dice.is-clickable`, { hasText: '10d6' }).click();
+	await o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: '10d6' }).click();
 	await o.page.evaluate(() => { Math.random = window.__realRandom; });
 	r = await o.eval((app, plugin) => plugin.settings.rollLog[0]);
 	assert.equal(r.outcome, undefined);
@@ -72,7 +72,7 @@ test('nimble attack rolls: 1 misses, max crits and explodes, saves stay plain', 
 
 test('stat blocks indented under a list item are indexed', async (o) => {
 	await o.openFile('Camp.md');
-	await o.waitFor(() => o.page.evaluate((R) => !!document.querySelector(`${R} .nimble-inline-found`), R), { timeout: 5000, what: 'Camp Guard ref to resolve' });
+	await o.waitFor(() => o.page.evaluate((R) => !!document.querySelector(`${R} .ev-inline-found`), R), { timeout: 5000, what: 'Camp Guard ref to resolve' });
 	assert.equal(await o.eval((app, plugin) => plugin.runtime('nimble').index.get('Camp Guard')?.monster.hp), 14);
 });
 
@@ -80,7 +80,7 @@ test('cancelling HP entry does not swallow the next click', async (o) => {
 	await resetEncounter(o);
 	await o.eval((app, plugin) => plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Goblin').monster, undefined, 2));
 	await card(o, 'Goblin-1').locator('.hp-display').click();
-	assert.equal(await o.page.locator('.nimble-hp-pad').count(), 1);
+	assert.equal(await o.page.locator('.ev-hp-pad').count(), 1);
 	// Click straight from one HP box to the next one.
 	await typeHp(o, 'Goblin-2', '5');
 	const list = await creatures(o);
@@ -147,12 +147,12 @@ test('compact style and dice toggle apply to open notes', async (o) => {
 	await o.openFile('Bestiary/Goblin.md');
 	await o.eval(async (app, plugin) => { plugin.settings.statblockStyle = 'compact'; plugin.settings.clickableDice = false; plugin.rerenderNotes(); });
 	await o.page.waitForTimeout(400);
-	assert.equal(await o.page.locator(`${R} .nimble-statblock.is-compact`).count(), 1);
-	assert.equal(await o.page.locator(`${R} .nimble-dice.is-clickable`).count(), 0);
+	assert.equal(await o.page.locator(`${R} .ev-statblock.is-compact`).count(), 1);
+	assert.equal(await o.page.locator(`${R} .ev-dice.is-clickable`).count(), 0);
 	await o.eval(async (app, plugin) => { plugin.settings.statblockStyle = 'book'; plugin.settings.clickableDice = true; plugin.rerenderNotes(); });
 	await o.page.waitForTimeout(400);
-	assert.equal(await o.page.locator(`${R} .nimble-statblock.is-compact`).count(), 0);
-	assert.ok(await o.page.locator(`${R} .nimble-dice.is-clickable`).count() > 0);
+	assert.equal(await o.page.locator(`${R} .ev-statblock.is-compact`).count(), 0);
+	assert.ok(await o.page.locator(`${R} .ev-dice.is-clickable`).count() > 0);
 });
 
 test('settings tab: party editor, toggles and attribution', async (o) => {
@@ -162,7 +162,7 @@ test('settings tab: party editor, toggles and attribution', async (o) => {
 	// Obsidian 1.13+ opens settings in a window of their own.
 	const sp = await o.waitFor(async () => {
 		for (const pg of o.browser.contexts().flatMap(c => c.pages())) {
-			if (await pg.locator(`${C} .nimble-notice`).count().catch(() => 0)) return pg;
+			if (await pg.locator(`${C} .ev-notice`).count().catch(() => 0)) return pg;
 		}
 	}, { timeout: 5000, what: 'the settings tab' });
 	try {
@@ -175,16 +175,16 @@ test('settings tab: party editor, toggles and attribution', async (o) => {
 		assert.ok(at('Minion overkill') < at('Custom conditions'), `order: ${names.join(' | ')}`);
 
 		// Attribution and the link to buy the books.
-		const notice = sp.locator(`${C} .nimble-notice`).first();
+		const notice = sp.locator(`${C} .ev-notice`).first();
 		assert.match(await notice.textContent(), /Nimble 3rd Party Creator License/);
 		const link = notice.locator('a', { hasText: 'nimbleRPG.com' });
 		assert.equal(await link.getAttribute('href'), 'https://nimbleRPG.com');
 		assert.match(await notice.textContent(), /books at nimbleRPG\.com\./, 'the store name in the notice is the link, not repeated');
 		// Every game's attribution.
-		assert.match(await sp.locator(`${C} .nimble-notice`).allTextContents().then(t => t.join(' ')), /SRD/);
+		assert.match(await sp.locator(`${C} .ev-notice`).allTextContents().then(t => t.join(' ')), /SRD/);
 
 		// Party editor: one row per hero, with their values.
-		const rows = sp.locator(`${C} .nimble-party-row`);
+		const rows = sp.locator(`${C} .ev-party-row`);
 		assert.equal(await rows.count(), 2);
 		assert.equal(await rows.first().locator('input[aria-label="Aria name"]').inputValue(), 'Aria');
 		assert.equal(await rows.first().locator('input[aria-label="Aria max HP"]').inputValue(), '10');

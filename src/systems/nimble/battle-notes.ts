@@ -19,7 +19,7 @@ export const nimbleBattleEdit = (): BattleEditOptions => ({ system: 'nimble', su
 
 export function renderBattleNotes(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, ctx: MarkdownPostProcessorContext, save: (next: EncounterDef) => void): void {
 	const app = plugin.app;
-	const card = el.createDiv({ cls: 'nimble-encounter-block nimble-battle-notes ev-battle-notes' });
+	const card = el.createDiv({ cls: 'ev-encounter-block nimble-battle-notes ev-battle-notes' });
 	applyLook(card, 'nimble');
 	const head = card.createDiv({ cls: 'encounter-block-head' });
 	setIcon(head.createSpan({ cls: 'encounter-block-icon' }), evIcon('swords'));

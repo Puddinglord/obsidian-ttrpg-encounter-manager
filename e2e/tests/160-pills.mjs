@@ -13,9 +13,9 @@ test('pills: every icon and label sits on its pill centre line (within 1px)', as
 	await withSheetNote(o, async () => {
 		await o.openFile(SHEET_NOTE, 'preview');
 		await o.page.waitForTimeout(600);
-		bad.push(...await measure('.markdown-reading-view .nimble-sheet'));
+		bad.push(...await measure('.markdown-reading-view .ev-sheet'));
 		// The level-up wizard, every step.
-		await camp(o, o.page.locator('.markdown-reading-view .nimble-sheet'), 'Level up');
+		await camp(o, o.page.locator('.markdown-reading-view .ev-sheet'), 'Level up');
 		const lv = o.page.locator('.modal.nimble-levelup');
 		await lv.waitFor();
 		const steps = await lv.locator('.lu-dot').count();
@@ -74,67 +74,67 @@ test('pills: Nimble references, stat block buttons, compendium, Omnisearch and t
 	await measurePills(o, bad, 'Nimble tracker (the legendary beat)', T);
 	await card(o, 'Bram').locator('.hp-display').click();
 	await o.page.keyboard.type('6');
-	await o.page.locator('.nimble-hp-pad .qa-defend').click();
-	await o.page.locator('.nimble-hp-pad .qa-interpose').click();
+	await o.page.locator('.ev-hp-pad .qa-defend').click();
+	await o.page.locator('.ev-hp-pad .qa-interpose').click();
 	await o.page.waitForTimeout(200);
-	await measurePills(o, bad, 'Nimble HP keypad', '.nimble-hp-pad');
+	await measurePills(o, bad, 'Nimble HP keypad', '.ev-hp-pad');
 	await o.page.keyboard.press('Escape');
 	await resetEncounter(o);
 	// Inline references: monsters [level | name | +], compendium entries [icon | name], unknown names; both views.
 	await o.openFile('Compendium refs.md', 'preview');
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-inline-ref.is-compendium`).count()) >= 8, { what: 'compendium refs' });
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-inline-ref.is-compendium`).count()) >= 8, { what: 'compendium refs' });
 	await o.page.waitForTimeout(200);
-	await o.page.locator(`${R} .nimble-inline-ref.kind-spell`).first().screenshot({ path: join(ARTIFACTS, 'pill-nimble-spell.png') });
+	await o.page.locator(`${R} .ev-inline-ref.kind-spell`).first().screenshot({ path: join(ARTIFACTS, 'pill-nimble-spell.png') });
 	await measurePills(o, bad, 'Nimble refs (reading)', `${R}`);
 	await o.openFile('Adventure.md', 'preview');
-	await o.waitFor(async () => (await o.page.locator(`${R} .nimble-inline-ref.nimble-inline-found`).count()) >= 2, { what: 'monster refs' });
+	await o.waitFor(async () => (await o.page.locator(`${R} .ev-inline-ref.ev-inline-found`).count()) >= 2, { what: 'monster refs' });
 	await measurePills(o, bad, 'Nimble monster refs (reading)', `${R}`);
 	// A monster's quick look: its buttons and the stat block's badges.
-	await o.page.locator(`${R} .nimble-inline-ref.nimble-inline-found .nimble-inline-name`).first().click();
-	await o.page.locator('.modal.nimble-record-modal').waitFor({ timeout: 3000 });
+	await o.page.locator(`${R} .ev-inline-ref.ev-inline-found .ev-inline-name`).first().click();
+	await o.page.locator('.modal.ev-record-modal').waitFor({ timeout: 3000 });
 	await o.page.waitForTimeout(200);
-	await measurePills(o, bad, 'Nimble quick look', '.modal.nimble-record-modal');
+	await measurePills(o, bad, 'Nimble quick look', '.modal.ev-record-modal');
 	await o.page.keyboard.press('Escape');
 	// The hover card, with its Add button.
-	await o.page.locator(`${R} .nimble-inline-ref.nimble-inline-found .nimble-inline-name`).first().hover();
-	await o.page.locator('.nimble-hover-preview .nimble-statblock').waitFor({ timeout: 3000 });
+	await o.page.locator(`${R} .ev-inline-ref.ev-inline-found .ev-inline-name`).first().hover();
+	await o.page.locator('.ev-hover-preview .ev-statblock').waitFor({ timeout: 3000 });
 	await o.page.waitForTimeout(200);
-	await measurePills(o, bad, 'Nimble hover card', '.nimble-hover-preview');
+	await measurePills(o, bad, 'Nimble hover card', '.ev-hover-preview');
 	await parkMouse(o);
 	await o.openFile('Compendium refs.md', 'source');
-	await o.waitFor(async () => (await o.page.locator(`${S} .nimble-inline-ref.is-compendium`).count()) >= 8, { what: 'Live Preview refs' });
+	await o.waitFor(async () => (await o.page.locator(`${S} .ev-inline-ref.is-compendium`).count()) >= 8, { what: 'Live Preview refs' });
 	await measurePills(o, bad, 'Nimble refs (Live Preview)', `${S}`);
 	// A stat block and its buttons.
 	await o.openFile('Bestiary/Goblin Boss.md', 'preview');
-	await o.page.locator(`${R} .nimble-statblock`).first().waitFor();
+	await o.page.locator(`${R} .ev-statblock`).first().waitFor();
 	await measurePills(o, bad, 'Nimble stat block', `${R}`);
 	// The compendium: tabs, rows with their pills and tags, a page with its buttons, a filter chip.
 	await openCompendiumTab(o);
-	await o.page.locator(`${CMP} .nimble-cmpx-input`).pressSequentially('level:1 ', { delay: 20 });
-	await o.waitFor(async () => (await o.page.locator(`${CMP} .nimble-cmpx-chip`).count()) === 1, { what: 'a filter chip' });
+	await o.page.locator(`${CMP} .ev-cmpx-input`).pressSequentially('level:1 ', { delay: 20 });
+	await o.waitFor(async () => (await o.page.locator(`${CMP} .ev-cmpx-chip`).count()) === 1, { what: 'a filter chip' });
 	await o.page.waitForTimeout(300);
 	await measurePills(o, bad, 'Nimble compendium', CMP);
 	// The filter and sort panels, then a spell's card and a class's page (its facts, level boxes, folding rows).
-	await o.page.locator(`${CMP} .nimble-cmpx-filter`).click();
+	await o.page.locator(`${CMP} .ev-cmpx-filter`).click();
 	await o.page.waitForTimeout(200);
 	await measurePills(o, bad, 'Nimble compendium (filters)', CMP);
-	await o.page.locator(`${CMP} .nimble-cmpx-sort`).click();
+	await o.page.locator(`${CMP} .ev-cmpx-sort`).click();
 	await o.page.waitForTimeout(200);
 	await measurePills(o, bad, 'Nimble compendium (sorting)', CMP);
-	await o.page.locator(`${CMP} .nimble-cmpx-sort`).click();
+	await o.page.locator(`${CMP} .ev-cmpx-sort`).click();
 	await o.eval((app) => { const leaf = app.workspace.getLeavesOfType('nimble-bestiary')[0]; app.workspace.revealLeaf(leaf); leaf?.view.select('spell:pyroclasm'); });
-	await o.page.locator(`${CMP} .nimble-cmpx-detail .nimble-cmp-card.kind-spell`).waitFor({ timeout: 3000 });
-	await measurePills(o, bad, 'Nimble compendium (a spell)', `${CMP} .nimble-cmpx-detail`);
+	await o.page.locator(`${CMP} .ev-cmpx-detail .nimble-cmp-card.kind-spell`).waitFor({ timeout: 3000 });
+	await measurePills(o, bad, 'Nimble compendium (a spell)', `${CMP} .ev-cmpx-detail`);
 	await o.eval((app) => { const leaf = app.workspace.getLeavesOfType('nimble-bestiary')[0]; app.workspace.revealLeaf(leaf); leaf?.view.select('class:oathsworn'); });
-	await o.page.locator(`${CMP} .nimble-cmpx-detail .nimble-cmp-card.kind-class`).waitFor({ timeout: 3000 });
-	await o.page.locator(`${CMP} .nimble-cmpx-detail .nimble-cmp-summary`).first().click();
+	await o.page.locator(`${CMP} .ev-cmpx-detail .nimble-cmp-card.kind-class`).waitFor({ timeout: 3000 });
+	await o.page.locator(`${CMP} .ev-cmpx-detail .nimble-cmp-summary`).first().click();
 	await o.page.waitForTimeout(200);
-	await measurePills(o, bad, 'Nimble compendium (a class)', `${CMP} .nimble-cmpx-detail`);
+	await measurePills(o, bad, 'Nimble compendium (a class)', `${CMP} .ev-cmpx-detail`);
 	// Omnisearch with a typed filter.
 	await o.eval((app) => { app.commands.executeCommandById('nimble-gm:spotlight'); });
-	const SP = '.modal-container .prompt.nimble-omnisearch';
+	const SP = '.modal-container .prompt.ev-omnisearch';
 	await o.page.locator(`${SP} .prompt-input`).fill('level:2 gob');
-	await o.waitFor(async () => (await o.page.locator(`${SP} .nimble-cmpx-chip`).count()) >= 1, { what: 'Omnisearch chip' });
+	await o.waitFor(async () => (await o.page.locator(`${SP} .ev-cmpx-chip`).count()) >= 1, { what: 'Omnisearch chip' });
 	await o.page.waitForTimeout(300);
 	await measurePills(o, bad, 'Nimble Omnisearch', SP);
 	await o.page.keyboard.press('Escape');
@@ -147,13 +147,13 @@ test('pills: Nimble references, stat block buttons, compendium, Omnisearch and t
 	await o.openFile('Pill slash.md', 'source');
 	await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: 2, ch: 0 }); ed.focus(); });
 	await o.page.keyboard.type('/', { delay: 15 });
-	await o.waitFor(async () => (await o.page.locator('.suggestion-container .nimble-slash-item').count()) > 10, { what: 'the slash menu' });
+	await o.waitFor(async () => (await o.page.locator('.suggestion-container .ev-slash-item').count()) > 10, { what: 'the slash menu' });
 	await o.page.keyboard.type('enc', { delay: 15 });
 	await o.page.waitForTimeout(250);
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(250);
 	await o.page.keyboard.type('3 goblin minion, krogg', { delay: 15 });
-	await o.waitFor(async () => (await o.page.locator('.suggestion-container .nimble-slash-badge').count()) >= 1, { what: 'slash menu badge' });
+	await o.waitFor(async () => (await o.page.locator('.suggestion-container .ev-slash-badge').count()) >= 1, { what: 'slash menu badge' });
 	await measurePills(o, bad, 'Slash menu (encounter)', '.suggestion-container');
 	await o.page.keyboard.press('Escape');
 	await o.eval(async (app) => { const f = app.vault.getAbstractFileByPath('Pill slash.md'); if (f) await app.vault.delete(f); });
@@ -198,7 +198,7 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 		// Every reference sits on the line the same way: a spell's (icon first) as high as a monster's (level first).
 		const tops = await o.page.locator(`${R} p`, { has: o.page.locator('.dnd5e-ref') }).first().evaluate((p) => {
 			const line = (n) => Math.round(n.getBoundingClientRect().top / 4);
-			const refs = [...p.querySelectorAll('.nimble-inline-ref')];
+			const refs = [...p.querySelectorAll('.ev-inline-ref')];
 			const first = refs.filter(r => line(r) === line(refs[0]));
 			return first.map(r => ({ cls: r.className, top: r.getBoundingClientRect().top }));
 		});
@@ -210,7 +210,7 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 		await measurePills(o, bad, '5e note (Live Preview)', `${S}`);
 		// A monster's quick look: the stat block with its buttons.
 		await o.openFile(note, 'preview');
-		await o.page.locator(`${R} .dnd5e-ref`).first().locator('.nimble-inline-name').click();
+		await o.page.locator(`${R} .dnd5e-ref`).first().locator('.ev-inline-name').click();
 		await o.page.locator('.modal.dnd5e-quick-look .dnd5e-statblock').waitFor({ timeout: 3000 });
 		await measurePills(o, bad, '5e quick look', '.modal.dnd5e-quick-look');
 		await o.page.keyboard.press('Escape');
@@ -218,21 +218,21 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 		// The compendium: spells with a filter chip and Fireball's page; monsters with their tags.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:open-bestiary'); });
 		await o.page.locator(V).waitFor({ timeout: 5000 });
-		const input = o.page.locator(`${V} .nimble-cmpx-input`);
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Spells' }).click();
+		const input = o.page.locator(`${V} .ev-cmpx-input`);
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Spells' }).click();
 		await input.fill('');
 		await input.pressSequentially('level:3 fireball', { delay: 20 });
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-row.is-selected .nimble-cmpx-row-name`).innerText().catch(() => '')) === 'Fireball', { what: 'Fireball selected' });
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-row.is-selected .ev-cmpx-row-name`).innerText().catch(() => '')) === 'Fireball', { what: 'Fireball selected' });
 		await o.page.waitForTimeout(300);
 		await measurePills(o, bad, '5e compendium (spells)', V);
-		await o.page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Monsters' }).click();
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Monsters' }).click();
 		await input.fill('goblin');
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-row.is-selected`).count()) === 1, { what: 'a monster selected' });
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-row.is-selected`).count()) === 1, { what: 'a monster selected' });
 		await o.page.waitForTimeout(300);
 		await measurePills(o, bad, '5e compendium (monsters)', V);
 		// By challenge, under their CR headings.
 		await input.fill('');
-		await o.waitFor(async () => (await o.page.locator(`${V} .nimble-cmpx-group`).count()) > 0, { what: 'CR headings' });
+		await o.waitFor(async () => (await o.page.locator(`${V} .ev-cmpx-group`).count()) > 0, { what: 'CR headings' });
 		await measurePills(o, bad, '5e compendium (by challenge)', V);
 
 		// The tracker before the fight (Roll all, the boxes), then mid-fight: the Ogre's card with a condition, the queue.
@@ -277,7 +277,7 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 		}
 
 		// New character: the skill chips (the background's ticked, the class's to pick) and the sheet in brief.
-		const B = '.modal.nimble-entity-builder';
+		const B = '.modal.ev-entity-builder';
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:new-character'); });
 		await o.page.locator(B).waitFor({ timeout: 3000 });
 		await o.page.locator(`${B} .eb-panel.is-active select[data-field="Class"]`).selectOption('Wizard');
@@ -292,9 +292,9 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 
 		// Omnisearch in a 5e campaign, with a typed filter.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:spotlight'); });
-		const SP = '.modal-container .prompt.nimble-omnisearch';
+		const SP = '.modal-container .prompt.ev-omnisearch';
 		await o.page.locator(`${SP} .prompt-input`).fill('school:evocation fire');
-		await o.waitFor(async () => (await o.page.locator(`${SP} .nimble-cmpx-chip`).count()) >= 1, { what: 'Omnisearch chip' });
+		await o.waitFor(async () => (await o.page.locator(`${SP} .ev-cmpx-chip`).count()) >= 1, { what: 'Omnisearch chip' });
 		await o.page.waitForTimeout(300);
 		await measurePills(o, bad, '5e Omnisearch', SP);
 		await o.page.keyboard.press('Escape');
@@ -321,7 +321,7 @@ test('game systems: a new campaign can be 5e (2014 rules), and Campaign settings
 			if (old) await app.vault.delete(old, true);
 			app.commands.executeCommandById('nimble-gm:new-campaign');
 		});
-		const modal = o.page.locator('.modal.nimble-new-campaign');
+		const modal = o.page.locator('.modal.ev-new-campaign');
 		await modal.waitFor({ timeout: 3000 });
 		const options = await modal.locator('select').first().locator('option').allInnerTexts();
 		assert.deepEqual(options, ['Nimble', '5e, 2024 rules (SRD 5.2)', '5e, 2014 rules (SRD 5.1)']);
@@ -341,7 +341,7 @@ test('game systems: a new campaign can be 5e (2014 rules), and Campaign settings
 		await o.eval(async (app, plugin) => { await plugin.openCampaignView(); });
 		await o.page.locator(`${CP} .campaign-switch-btn`).first().click();
 		await clickMenu(o, 'Campaign settings…');
-		const settings = o.page.locator('.modal.nimble-campaign-settings');
+		const settings = o.page.locator('.modal.ev-campaign-settings');
 		await settings.waitFor({ timeout: 3000 });
 		const select = settings.locator('select').filter({ has: o.page.locator('option', { hasText: '5e, 2014 rules' }) });
 		assert.equal(await select.inputValue(), 'dnd5e:2014');
@@ -381,7 +381,7 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 		// Add several, from a reference's Add menu.
 		await o.openFile('Adventure.md');
 		await parkMouse(o);
-		await o.page.locator(`${R} .nimble-inline-name`, { hasText: /^Goblin$/ }).first().hover();
+		await o.page.locator(`${R} .ev-inline-name`, { hasText: /^Goblin$/ }).first().hover();
 		await o.page.waitForSelector(`${PREVIEW} .statblock-action-more`, { timeout: 3000 });
 		await o.page.locator(`${PREVIEW} .statblock-action-more`).click();
 		await clickMenu(o, 'Add several…');
@@ -393,13 +393,13 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 
 		// Add monster: the line over the list.
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:add-monster'));
-		await o.page.locator('.modal.nimble-cmpx-modal .is-then .nimble-difficulty').waitFor({ timeout: 4000 });
-		await measurePills(o, bad, 'Add monster', '.modal.nimble-cmpx-modal .nimble-cmpx-status');
+		await o.page.locator('.modal.ev-cmpx-modal .is-then .ev-difficulty').waitFor({ timeout: 4000 });
+		await measurePills(o, bad, 'Add monster', '.modal.ev-cmpx-modal .ev-cmpx-status');
 		await o.page.keyboard.press('Escape');
-		await o.page.locator('.modal.nimble-cmpx-modal').waitFor({ state: 'detached', timeout: 3000 });
+		await o.page.locator('.modal.ev-cmpx-modal').waitFor({ state: 'detached', timeout: 3000 });
 
 		// The encounter builder with two monsters in it, and its balance suggestions.
-		const B = '.modal.nimble-entity-builder[data-kind="encounter"]';
+		const B = '.modal.ev-entity-builder[data-kind="encounter"]';
 		const measureBuilder = async (what) => {
 			await o.eval((app) => app.commands.executeCommandById('nimble-gm:build-encounter'));
 			await o.page.waitForSelector(B);
@@ -409,15 +409,15 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 				await o.page.locator(`${B} .eb-dot`, { hasText: id }).click();
 				await o.page.waitForTimeout(500);
 				if (!i) {
-					await o.page.locator(`${B} .nimble-cmpx-input`).fill('goblin');
+					await o.page.locator(`${B} .ev-cmpx-input`).fill('goblin');
 					await o.page.waitForTimeout(200);
-					await o.page.locator(`${B} .nimble-cmpx-row.is-card`).first().click();
-					await o.page.locator(`${B} .nimble-cmpx-row.is-card`).nth(1).click();
+					await o.page.locator(`${B} .ev-cmpx-row.is-card`).first().click();
+					await o.page.locator(`${B} .ev-cmpx-row.is-card`).nth(1).click();
 					await o.page.waitForTimeout(250);
 				}
 				await measurePills(o, bad, `${what}: ${id.toLowerCase()}`, B);
 				if (!i) {
-					await o.page.locator(`${B} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(2).click();
+					await o.page.locator(`${B} .ev-cmpx-row.is-card .ev-cmpx-row-btn`).nth(2).click();
 					await o.page.waitForTimeout(300);
 					await measurePills(o, bad, `${what}: peek`, `${B} .xb-peek-head`);
 				}
@@ -437,17 +437,17 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 			return plugin.settings.activeCampaign ?? null;
 		});
 		assert.equal(active, null, 'no campaign active, so the party is a dialog');
-		await o.page.waitForSelector('.modal.nimble-party-modal');
-		await measurePills(o, bad, 'party editor', '.modal.nimble-party-modal');
+		await o.page.waitForSelector('.modal.ev-party-modal');
+		await measurePills(o, bad, 'party editor', '.modal.ev-party-modal');
 		await o.page.keyboard.press('Escape');
 
 		// New monster: the builder's step and kind chips, the verdict tag.
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-		await o.page.waitForSelector('.nimble-entity-builder .eb-panel.is-active');
+		await o.page.waitForSelector('.ev-entity-builder .eb-panel.is-active');
 		await o.page.waitForTimeout(300);
-		await measurePills(o, bad, 'Nimble monster builder', '.modal.nimble-entity-builder');
+		await measurePills(o, bad, 'Nimble monster builder', '.modal.ev-entity-builder');
 		await o.page.keyboard.press('Escape');
-		await o.page.waitForSelector('.modal.nimble-entity-builder', { state: 'detached' });
+		await o.page.waitForSelector('.modal.ev-entity-builder', { state: 'detached' });
 
 		// A crit's toast: its CRIT tag.
 		await o.eval((app, plugin) => plugin.rollDice('1d6+2', 'Pill test', 'attack', [6, 6, 3]));
@@ -460,9 +460,9 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 			await nb.addToEncounter(nb.index.get('Goblin Boss').monster, 'Bestiary/Goblin Boss.md', 1);
 		});
 		await o.openFile(MAP, 'preview');
-		await o.page.locator(`${R} .nimble-map-btn[aria-label="Show the current encounter as tokens"]`).click();
-		await o.page.locator(`${R} .nimble-map-token.in-tray`).first().waitFor();
-		await measurePills(o, bad, 'Nimble map', `${R} .nimble-map`);
+		await o.page.locator(`${R} .ev-map-btn[aria-label="Show the current encounter as tokens"]`).click();
+		await o.page.locator(`${R} .ev-map-token.in-tray`).first().waitFor();
+		await measurePills(o, bad, 'Nimble map', `${R} .ev-map`);
 
 		// 5e: the builder's edition tag, and a 5e campaign's map.
 		await o.eval(async (app, plugin, C) => {
@@ -473,18 +473,18 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 		await o.waitFor(async () => (await o.eval((app, plugin, p) => plugin.system(p).id, `${C}/Forge.md`)) === 'dnd5e', { what: '5e campaign' });
 		await o.openFile(`${C}/Forge.md`, 'preview');
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-		await o.page.waitForSelector('.nimble-entity-builder.ev-sys-dnd5e .eb-panel.is-active');
+		await o.page.waitForSelector('.ev-entity-builder.ev-sys-dnd5e .eb-panel.is-active');
 		await o.page.waitForTimeout(300);
-		await measurePills(o, bad, '5e monster builder', '.modal.nimble-entity-builder');
+		await measurePills(o, bad, '5e monster builder', '.modal.ev-entity-builder');
 		// Its saves step: chips with the bonus each would come to.
-		await o.page.locator('.modal.nimble-entity-builder .eb-dot', { hasText: 'Abilities' }).click();
+		await o.page.locator('.modal.ev-entity-builder .eb-dot', { hasText: 'Abilities' }).click();
 		await o.page.waitForTimeout(400);
-		await measurePills(o, bad, '5e monster builder: saves', '.modal.nimble-entity-builder');
+		await measurePills(o, bad, '5e monster builder: saves', '.modal.ev-entity-builder');
 		await o.page.keyboard.press('Escape');
-		await o.page.locator('.modal.nimble-entity-builder').waitFor({ state: 'detached' });
+		await o.page.locator('.modal.ev-entity-builder').waitFor({ state: 'detached' });
 		await measureBuilder('5e encounter builder');
 		// 5e's character wizard: the roll, the skill and language chips (given and to pick), the summary's chips with their diamonds.
-		const W = '.modal.nimble-entity-builder';
+		const W = '.modal.ev-entity-builder';
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
 		await o.page.waitForSelector(`${W}.ev-sys-dnd5e .eb-panel.is-active`);
 		await o.page.locator(`${W} .eb-dot`, { hasText: 'Abilities' }).click();
@@ -505,8 +505,8 @@ test('pills: builders and dialogs line up (Add several, encounter builder, party
 		await discard.click();
 		await o.page.locator(W).waitFor({ state: 'detached' });
 		await o.openFile(`${C}/Coast Map.md`, 'preview');
-		await o.page.locator(`${R} .nimble-map.ev-sys-dnd5e .nimble-map-btn`).first().waitFor();
-		await measurePills(o, bad, '5e map', `${R} .nimble-map`);
+		await o.page.locator(`${R} .ev-map.ev-sys-dnd5e .ev-map-btn`).first().waitFor();
+		await measurePills(o, bad, '5e map', `${R} .ev-map`);
 	} finally {
 		await o.eval(async (app, plugin, [C, MAP]) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());

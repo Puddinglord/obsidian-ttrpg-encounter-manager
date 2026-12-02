@@ -71,7 +71,7 @@ const IGNORE = [
 	// At 700px a setting with a long description still gets about 245px for its name beside the toggle.
 	{ surface: /^shared\/settings$/, width: 700, kind: /wrap/, sel: /^div\.setting-item-name$/, why: "Obsidian's setting rows beside a long description (its layout, not ours)" },
 	// A map pin's number is a hair wider than its round badge and is centred over it (as in layout-sweep).
-	{ sel: /nimble-map-pin-inner/, kind: /spill|clipped/, why: 'centred over the badge on purpose' },
+	{ sel: /ev-map-pin-inner/, kind: /spill|clipped/, why: 'centred over the badge on purpose' },
 	// Four reaction cards across a narrow sheet: a two-word name ("Opportunity Attack") takes two lines, balanced and centred.
 	{ sel: /^b\.ns-rc-name$/, kind: /wrap/, why: 'a reaction card name in four narrow cards wraps on purpose (text-wrap: balance, centred)' },
 	// The 5e tracker card's name is a heading you can click (role=button), not a button label: in a 260px sidebar or on a
@@ -195,7 +195,7 @@ const c = {
 			plugin.hover?.hide?.();
 			plugin.omnisearch?.close?.();
 			app.setting?.close?.();
-			document.querySelectorAll('.menu, .nimble-popover, .suggestion-container, .notice, .ev-term-popover, .tooltip').forEach(n => n.remove());
+			document.querySelectorAll('.menu, .ev-popover, .suggestion-container, .notice, .ev-term-popover, .tooltip').forEach(n => n.remove());
 			document.querySelectorAll('.modal-container').forEach(n => n.remove());
 			const keymap = app.keymap;
 			for (let i = 0; i < 10 && keymap?.scope && keymap.scope !== app.scope; i++) keymap.popScope(keymap.scope);

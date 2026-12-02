@@ -94,9 +94,9 @@ test('3D dice: a roll from inside a modal draws above the modal', async (o) => {
 	await o.eval((app, plugin) => plugin.openSettings());
 	await o.page.locator('.modal-container').first().waitFor();
 	await o.eval((app, plugin) => plugin.rollDice('1d20', 'From a modal', 'effect', [11]));
-	await o.waitFor(async () => (await o.page.locator('canvas.nimble-dice3d-overlay').count()) === 1, { what: 'the overlay' });
+	await o.waitFor(async () => (await o.page.locator('canvas.ev-dice3d-overlay').count()) === 1, { what: 'the overlay' });
 	const order = await o.page.evaluate(() => {
-		const dice = document.querySelector('canvas.nimble-dice3d-overlay');
+		const dice = document.querySelector('canvas.ev-dice3d-overlay');
 		const modal = document.querySelector('.modal-container');
 		return { dice: Number(getComputedStyle(dice).zIndex), modal: Number(getComputedStyle(modal).zIndex), diceParent: dice.parentElement === document.body };
 	});
@@ -200,41 +200,41 @@ test('Dice Workshop: tests beside their effects, primary die, pool chips, look, 
 	if (!(await webgl(o))) { console.log('      (skipped: no WebGL in this run)'); return; }
 	await diceReset(o, { effects: { crit: 'ring', miss: 'ring', max: 'supernova', min: 'gloom' } });
 	await o.eval((app, plugin) => plugin.openSettings());
-	await o.page.locator('.nimble-dice-workshop-cta button', { hasText: 'Open Dice Workshop' }).click();
-	const ws = o.page.locator('.modal.nimble-dice-workshop');
+	await o.page.locator('.ev-dice-workshop-cta button', { hasText: 'Open Dice Workshop' }).click();
+	const ws = o.page.locator('.modal.ev-dice-workshop');
 	await ws.waitFor();
 	assert.equal(await ws.locator('.modal-title').innerText(), 'Dice Workshop');
 	assert.equal(await o.page.locator('.modal-container').count(), 2, 'it opens over settings');
-	assert.deepEqual(await ws.locator('.nimble-workshop-moment').allInnerTexts(), ['Crit', 'Miss', 'Max', 'Min', 'Pool']);
+	assert.deepEqual(await ws.locator('.ev-workshop-moment').allInnerTexts(), ['Crit', 'Miss', 'Max', 'Min', 'Pool']);
 	assert.equal(await ws.locator('select[data-field="primary"]').inputValue(), '4', 'the primary die starts as a d4');
 	// Crit: a d4 exploding twice by default, one burst per explosion.
-	let st = await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="crit"]').click());
+	let st = await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="crit"]').click());
 	assert.equal(st.segmentsMs.length, 3);
 	assert.deepEqual(st.shown.slice(0, 2), [4, 4]);
 	assert.equal(st.effects, 2);
 	// Bigger primary die, more explosions.
 	await ws.locator('select[data-field="primary"]').selectOption('8');
 	await ws.locator('select[data-field="explosions"]').selectOption('3');
-	st = await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="crit"]').click());
+	st = await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="crit"]').click());
 	assert.deepEqual(st.shown.slice(0, 3), [8, 8, 8]);
 	assert.equal(st.effects, 3);
 	// Miss on the primary die.
-	st = await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="miss"]').click());
+	st = await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="miss"]').click());
 	assert.deepEqual(st.shown, [1]);
 	// Pool chips: starts 2d6 + 1d20; click adds, right-click removes.
-	assert.deepEqual(await ws.locator('.nimble-workshop-die.has-dice').evaluateAll(els => els.map(e => e.textContent)), ['d62', 'd201']);
-	await ws.locator('.nimble-workshop-die[data-sides="4"]').click();
-	await ws.locator('.nimble-workshop-die[data-sides="20"]').click({ button: 'right' });
-	assert.deepEqual(await ws.locator('.nimble-workshop-die.has-dice').evaluateAll(els => els.map(e => e.textContent)), ['d41', 'd62']);
-	st = await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="pool"]').click());
+	assert.deepEqual(await ws.locator('.ev-workshop-die.has-dice').evaluateAll(els => els.map(e => e.textContent)), ['d62', 'd201']);
+	await ws.locator('.ev-workshop-die[data-sides="4"]').click();
+	await ws.locator('.ev-workshop-die[data-sides="20"]').click({ button: 'right' });
+	assert.deepEqual(await ws.locator('.ev-workshop-die.has-dice').evaluateAll(els => els.map(e => e.textContent)), ['d41', 'd62']);
+	st = await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="pool"]').click());
 	assert.equal(st.shown.length, 3);
-	assert.match(await ws.locator('.nimble-workshop-result').innerText(), new RegExp(`^Pool · 1d4 \\+ 2d6 · ${st.shown.join(', ')}$`));
+	assert.match(await ws.locator('.ev-workshop-result').innerText(), new RegExp(`^Pool · 1d4 \\+ 2d6 · ${st.shown.join(', ')}$`));
 	// Max rolls the pool with every die on its highest face.
-	st = await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="max"]').click());
+	st = await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="max"]').click());
 	assert.deepEqual(st.shown.slice().sort((a, b) => a - b), [4, 6, 6]);
 	assert.equal(st.effects, 3);
 	// Changing an effect saves it and plays it straight away.
-	st = await throwAndLand(o, () => { const sel = document.querySelector('.nimble-dice-workshop select[data-event="miss"]'); sel.value = 'shatter'; sel.dispatchEvent(new Event('change')); });
+	st = await throwAndLand(o, () => { const sel = document.querySelector('.ev-dice-workshop select[data-event="miss"]'); sel.value = 'shatter'; sel.dispatchEvent(new Event('change')); });
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.effects.miss), 'shatter');
 	assert.deepEqual(st.shown, [1], 'the preview is a miss');
 	// Size slider saves.
@@ -242,15 +242,15 @@ test('Dice Workshop: tests beside their effects, primary die, pool chips, look, 
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.size), 2);
 	// Try a look, then keep it.
 	await ws.locator('select[data-field="look"]').selectOption('oak');
-	await throwAndLand(o, () => document.querySelector('.nimble-workshop-moment[data-event="pool"]').click());
+	await throwAndLand(o, () => document.querySelector('.ev-workshop-moment[data-event="pool"]').click());
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.normal), 'bone', 'trying a look doesn\'t change your dice');
-	await ws.locator('.nimble-workshop-keep').click();
+	await ws.locator('.ev-workshop-keep').click();
 	await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dice.normal === 'oak'), { what: 'the look to be kept' });
 	await o.page.screenshot({ path: join(ARTIFACTS, 'dice-workshop.png') });
 	// The command palette opens it too.
 	await o.eval(() => document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click()));
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:dice-workshop'));
-	await o.page.locator('.modal.nimble-dice-workshop').waitFor();
+	await o.page.locator('.modal.ev-dice-workshop').waitFor();
 	await o.eval(() => document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click()));
 	await diceReset(o);
 });
@@ -258,26 +258,26 @@ test('Dice Workshop: tests beside their effects, primary die, pool chips, look, 
 test('Dice settings: gallery, new look, edit it, assign it, preview, delete', async (o) => {
 	await diceReset(o);
 	await o.eval((app, plugin) => plugin.openSettings());
-	const studio = o.page.locator('.nimble-dice-studio');
+	const studio = o.page.locator('.ev-dice-studio');
 	await studio.waitFor();
-	assert.ok(await studio.locator('.nimble-dice-card').count() >= 20, 'every preset is in the gallery');
-	await studio.locator('.nimble-dice-card[data-style="oak"]').click();
-	await o.waitFor(async () => (await o.page.locator('.nimble-dice-editor-name').innerText()) === 'Oak', { what: 'the editor to show Oak' });
-	assert.match(await o.page.locator('.nimble-dice-editor').innerText(), /built-in look/);
-	assert.equal(await o.page.locator('.nimble-dice-preview-canvas').count(), 1);
+	assert.ok(await studio.locator('.ev-dice-card').count() >= 20, 'every preset is in the gallery');
+	await studio.locator('.ev-dice-card[data-style="oak"]').click();
+	await o.waitFor(async () => (await o.page.locator('.ev-dice-editor-name').innerText()) === 'Oak', { what: 'the editor to show Oak' });
+	assert.match(await o.page.locator('.ev-dice-editor').innerText(), /built-in look/);
+	assert.equal(await o.page.locator('.ev-dice-preview-canvas').count(), 1);
 	// New look: an editable copy of the selected one.
-	await o.page.locator('.nimble-dice-card-new').click();
-	await o.waitFor(async () => (await o.page.locator('.nimble-dice-editor-name').innerText()) === 'Oak (mine)', { what: 'the new look' });
-	const fields = o.page.locator('.nimble-dice-fields');
+	await o.page.locator('.ev-dice-card-new').click();
+	await o.waitFor(async () => (await o.page.locator('.ev-dice-editor-name').innerText()) === 'Oak (mine)', { what: 'the new look' });
+	const fields = o.page.locator('.ev-dice-fields');
 	await fields.locator('.setting-item', { hasText: 'Finish' }).locator('select').selectOption('chrome');
 	await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dice.styles.at(-1)?.finish === 'chrome'), { what: 'the finish to save' });
-	await o.page.locator('.nimble-dice-fields .setting-item', { hasText: 'Font' }).locator('select').selectOption('mono');
-	await o.page.locator('.nimble-dice-editor-actions button', { hasText: 'Use for all dice' }).click();
+	await o.page.locator('.ev-dice-fields .setting-item', { hasText: 'Font' }).locator('select').selectOption('mono');
+	await o.page.locator('.ev-dice-editor-actions button', { hasText: 'Use for all dice' }).click();
 	const mine = await o.eval((app, plugin) => plugin.settings.dice.styles.at(-1));
 	assert.equal(mine.font, 'mono');
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.normal), mine.id);
 	// Per die size.
-	const d20 = o.page.locator('.nimble-dice-perdie-cell', { hasText: 'd20' }).locator('select');
+	const d20 = o.page.locator('.ev-dice-perdie-cell', { hasText: 'd20' }).locator('select');
 	await d20.selectOption('rainbow');
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.perDie.d20), 'rainbow');
 	// Size, speed, effects.
@@ -285,8 +285,8 @@ test('Dice settings: gallery, new look, edit it, assign it, preview, delete', as
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.effects.miss), 'smoke');
 	await o.page.screenshot({ path: join(ARTIFACTS, 'dice-settings.png') });
 	// Delete asks first, then whatever used it falls back.
-	await o.page.locator('.nimble-dice-card', { hasText: 'Oak (mine)' }).click();
-	await o.page.locator('.nimble-dice-editor-actions button', { hasText: 'Delete' }).click();
+	await o.page.locator('.ev-dice-card', { hasText: 'Oak (mine)' }).click();
+	await o.page.locator('.ev-dice-editor-actions button', { hasText: 'Delete' }).click();
 	await o.page.locator('.modal-container').last().locator('button', { hasText: exact('Delete') }).click();
 	await o.waitFor(() => o.eval((app, plugin, id) => !plugin.settings.dice.styles.some(s => s.id === id) && plugin.settings.dice.normal === 'bone', mine.id), { what: 'the delete' });
 	await o.eval(() => document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click()));
@@ -296,9 +296,9 @@ test('Dice settings: gallery, new look, edit it, assign it, preview, delete', as
 test('Dice import: a Dice So Nice set (zip, then by link) rolls its own models on the rolled number', async (o) => {
 	await diceReset(o);
 	await o.eval((app, plugin) => plugin.openSettings());
-	await o.page.locator('.nimble-dice-import').waitFor();
+	await o.page.locator('.ev-dice-import').waitFor();
 	const chooser = o.page.waitForEvent('filechooser');
-	await o.page.locator('.nimble-dice-import button', { hasText: 'Import file…' }).click();
+	await o.page.locator('.ev-dice-import button', { hasText: 'Import file…' }).click();
 	await (await chooser).setFiles([{ name: 'test-glow.zip', mimeType: 'application/zip', buffer: testDiceZip() }]);
 	await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dice.sets.some(s => s.id === 'test-glow')), { what: 'the set to import', timeout: 15000 });
 	const set = await o.eval((app, plugin) => plugin.settings.dice.sets.find(s => s.id === 'test-glow'));
@@ -311,8 +311,8 @@ test('Dice import: a Dice So Nice set (zip, then by link) rolls its own models o
 	});
 	assert.deepEqual(files, { gltf: true, bin: true, js: false }, 'models kept, scripts never stored');
 	// Its look and colour set are in the gallery.
-	await o.page.locator('.nimble-dice-card[data-style="set:test-glow"]').waitFor();
-	assert.equal(await o.page.locator('.nimble-dice-card', { hasText: 'Test Ember' }).count(), 1);
+	await o.page.locator('.ev-dice-card[data-style="set:test-glow"]').waitFor();
+	assert.equal(await o.page.locator('.ev-dice-card', { hasText: 'Test Ember' }).count(), 1);
 	await o.eval(() => document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click()));
 	if (await webgl(o)) {
 		await diceReset(o, { perDie: { d20: 'set:test-glow' } });
@@ -343,18 +343,18 @@ test('Dice import: a Dice So Nice set (zip, then by link) rolls its own models o
 	await new Promise(r => server.listen(0, '127.0.0.1', r));
 	try {
 		await o.eval((app, plugin) => plugin.openSettings());
-		await o.page.locator('.nimble-dice-import-url').fill(`http://127.0.0.1:${server.address().port}/module.json`);
-		await o.page.locator('.nimble-dice-import button', { hasText: 'Import link' }).click();
+		await o.page.locator('.ev-dice-import-url').fill(`http://127.0.0.1:${server.address().port}/module.json`);
+		await o.page.locator('.ev-dice-import button', { hasText: 'Import link' }).click();
 		await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dice.sets.some(s => s.id === 'linked-glow')), { what: 'the linked set', timeout: 15000 });
 		// A link that isn't a dice set says so.
-		await o.page.locator('.nimble-dice-import-url').fill(`http://127.0.0.1:${server.address().port}/nothing`);
-		await o.page.locator('.nimble-dice-import button', { hasText: 'Import link' }).click();
+		await o.page.locator('.ev-dice-import-url').fill(`http://127.0.0.1:${server.address().port}/nothing`);
+		await o.page.locator('.ev-dice-import button', { hasText: 'Import link' }).click();
 		await o.waitFor(async () => (await notices(o)).some(n => /Couldn't import/.test(n)), { what: 'the error notice' });
 	} finally { server.close(); }
 	// Removing a set deletes its files and its look.
-	await o.page.locator('.nimble-dice-set').first().locator('button', { hasText: 'Edit' }).click();
-	assert.equal(await o.page.locator('.nimble-dice-editor-name').innerText(), 'Test Glow');
-	await o.page.locator('.nimble-dice-editor-actions button', { hasText: 'Remove set' }).click();
+	await o.page.locator('.ev-dice-set').first().locator('button', { hasText: 'Edit' }).click();
+	assert.equal(await o.page.locator('.ev-dice-editor-name').innerText(), 'Test Glow');
+	await o.page.locator('.ev-dice-editor-actions button', { hasText: 'Remove set' }).click();
 	await o.page.locator('.modal-container').last().locator('button', { hasText: exact('Delete') }).click();
 	await o.waitFor(() => o.eval(async (app, plugin) => !plugin.settings.dice.sets.some(s => s.id === 'test-glow') && !(await app.vault.adapter.exists(`${plugin.manifest.dir}/dice-sets/test-glow`))), { what: 'the set to go' });
 	assert.equal(await o.eval((app, plugin) => plugin.settings.dice.perDie.d20 ?? ''), '', 'nothing points at the removed set');
@@ -379,15 +379,15 @@ test('Dice import: a Dice So Nice export brings over your looks and saves', asyn
 		saves: { 'Wood night': { appearance: { global: { labelColor: '#111111', diceColor: '#a0522d', texture: 'wood', material: 'wood', font: 'Georgia', system: 'standard' } } } },
 	};
 	const chooser = o.page.waitForEvent('filechooser');
-	await o.page.locator('.nimble-dice-import button', { hasText: 'Import file…' }).click();
+	await o.page.locator('.ev-dice-import button', { hasText: 'Import file…' }).click();
 	await (await chooser).setFiles([{ name: 'fvtt-dicesonice-export.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exportJson)) }]);
 	await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dice.styles.length === 3), { what: 'the looks to import' });
 	const styles = await o.eval((app, plugin) => plugin.settings.dice.styles.map(s => [s.name, s.body[0], s.finish, s.texture]));
 	assert.deepEqual(styles, [['Dice So Nice', '#7a1f1f', 'glass', 'marble'], ['Dice So Nice (d20)', '#101010', 'pristine', 'stars'], ['Wood night', '#a0522d', 'wood', 'wood']]);
-	await o.page.locator('.nimble-dice-card', { hasText: 'Wood night' }).waitFor();
+	await o.page.locator('.ev-dice-card', { hasText: 'Wood night' }).waitFor();
 	// Bad file: a clear message, nothing added.
 	const chooser2 = o.page.waitForEvent('filechooser');
-	await o.page.locator('.nimble-dice-import button', { hasText: 'Import file…' }).click();
+	await o.page.locator('.ev-dice-import button', { hasText: 'Import file…' }).click();
 	await (await chooser2).setFiles([{ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') }]);
 	await o.waitFor(async () => (await notices(o)).some(n => /no Dice So Nice appearance/.test(n)), { what: 'the error notice' });
 	await o.eval(async (app, plugin) => {

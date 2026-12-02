@@ -33,7 +33,7 @@ export function settingToggle(plugin: EmberVaultPlugin, get: () => boolean, set:
 
 /** A game's licence line and where to buy it; the store's name in the notice becomes the link. */
 export function renderAttribution(el: HTMLElement, a: { text: string; supportNotice: string; storeUrl: string; storeLabel: string }): void {
-	const notice = el.createDiv({ cls: 'nimble-notice' });
+	const notice = el.createDiv({ cls: 'ev-notice' });
 	notice.createDiv({ text: a.text });
 	const support = notice.createDiv();
 	const link = () => support.createEl('a', { text: a.storeLabel, href: a.storeUrl, cls: 'external-link', attr: { target: '_blank', rel: 'noopener' } });

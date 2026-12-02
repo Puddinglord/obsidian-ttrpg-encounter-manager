@@ -362,9 +362,9 @@ export default class EmberVaultPlugin extends Plugin {
 		if (this.settings.spotlightKey) return;
 		const key = Platform.isMacOS ? '⌘K' : 'Ctrl+K';
 		const frag = createFragment((f) => {
-			f.createDiv({ text: 'New in Ember Vault: Omnisearch', cls: 'nimble-notice-title' });
+			f.createDiv({ text: 'New in Ember Vault: Omnisearch', cls: 'ev-notice-title' });
 			f.createDiv({ text: `Search adversaries, roll dice and run commands from one box. ${key} is Obsidian's Insert link key; Omnisearch can share it (selected text still becomes a link).` });
-			const row = f.createDiv({ cls: 'nimble-notice-actions' });
+			const row = f.createDiv({ cls: 'ev-notice-actions' });
 			const use = row.createEl('button', { cls: 'mod-cta', text: `Use ${key}` });
 			use.addEventListener('click', () => {
 				this.settings.spotlightKey = true;
