@@ -10,7 +10,7 @@
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { parseDice } from '../../core/dice';
-import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core/encounter-def';
+import { encounterBlockSource, EncounterDef, parseEncounterArg } from '../../core/encounter-def';
 import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
 import { BattleNotesModal } from '../../core/battle-notes';
 import { nimbleBattleEdit } from './battle-notes';
@@ -86,9 +86,9 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		compendium('class', 'graduation-cap', 'Class or subclass reference', ['subclass'], '/class oathsworn'),
 		compendium('companion', 'paw-print', 'Companion reference', ['pet']),
 		compendium('compendium', 'library', 'Reference anything in the compendium', ['ref', 'lookup', 'cmp'], '/compendium lay on hands'),
-		{ name: 'fought', aliases: ['battle', 'fight-notes', 'encounter'], icon: 'swords', desc: 'Battle notes: who we fought', hint: '/fought 4 goblin, goblin shaman', side: 'player', items: (arg) => foughtItems(p, arg) },
-		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg) => addItems(p, arg) },
-		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg) => encounterItems(p, arg) },
+		{ name: 'fought', aliases: ['battle', 'fight-notes', 'encounter'], icon: 'swords', desc: 'Battle notes: who we fought', hint: '/fought 4 goblin, goblin shaman', side: 'player', items: (arg, q) => foughtItems(p, arg, q.path) },
+		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg, q) => addItems(p, arg, q.path) },
+		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg, q) => encounterItems(p, arg, q.path) },
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock krogg', run: picker('statblock'), items: (arg, q) => monsterItems(p, arg, 'statblock', q.path) },
 		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(LEGENDARY, { block: true }) },
 		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(MINION, { block: true }) },
@@ -123,9 +123,10 @@ function rollItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 	];
 }
 
-function searchMonsters(plugin: EmberVaultPlugin, q: string, limit = 30): MonsterIndexEntry[] {
+/** Monsters the note at `path` can see (its campaign's, and the bestiary), best match first. */
+function searchMonsters(plugin: EmberVaultPlugin, q: string, path: string | undefined, limit = 30): MonsterIndexEntry[] {
 	const query = q.trim().toLowerCase();
-	const all = nimble().index.all();
+	const all = nimble().index.all(path);
 	if (!query) return all.slice(0, limit);
 	const words = query.split(/\s+/);
 	return all
@@ -135,6 +136,11 @@ function searchMonsters(plugin: EmberVaultPlugin, q: string, limit = 30): Monste
 			return (an.startsWith(query) ? 0 : an.includes(query) ? 1 : 2) - (bn.startsWith(query) ? 0 : bn.includes(query) ? 1 : 2) || an.length - bn.length;
 		})
 		.slice(0, limit);
+}
+
+/** A monster by its exact name, or the best match, among those the note at `path` can see. */
+function findMonster(plugin: EmberVaultPlugin, name: string, path: string | undefined): MonsterIndexEntry | undefined {
+	return nimble().index.get(name, path) ?? searchMonsters(plugin, name, path, 1)[0];
 }
 
 function monsterBadge(e: MonsterIndexEntry) {
@@ -172,7 +178,7 @@ function monsterItems(plugin: EmberVaultPlugin, q: string, mode: 'ref' | 'statbl
 		const res = searchCompendium(compendiumEntries(plugin, lore), q, { segment: 'adversaries', only: e => !!e.monster, lore, limit: 30 });
 		return [...res.entries.map(x => monsterItem(x.monster!, mode, lore)), moreItem(plugin, q, picker)];
 	}
-	return [...searchMonsters(plugin, q).map(e => monsterItem(e, mode, lore)), moreItem(plugin, q, picker)];
+	return [...searchMonsters(plugin, q, path).map(e => monsterItem(e, mode, lore)), moreItem(plugin, q, picker)];
 }
 
 function monsterItem(e: MonsterIndexEntry, mode: 'ref' | 'statblock', lore: boolean): SlashItem {
@@ -188,11 +194,11 @@ function monsterItem(e: MonsterIndexEntry, mode: 'ref' | 'statblock', lore: bool
 	};
 }
 
-function addItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
+function addItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
 	const m = arg.match(/^(\d+)\s*[x×]?\s*(.*)$/i);
 	const count = m ? Math.max(1, Number(m[1])) : 1;
 	const q = m ? m[2] : arg;
-	return searchMonsters(plugin, q, 20).map(e => ({
+	return searchMonsters(plugin, q, path, 20).map(e => ({
 		icon: 'swords',
 		title: `Add ${count} × ${e.name}`,
 		detail: describeMonster(e),
@@ -203,16 +209,9 @@ function addItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 }
 
 /** Player battle notes: the foes by name, matched to the bestiary when they're in it, kept as typed when not. */
-function foughtItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const def: EncounterDef = { name: 'Battle', party: false, monsters: [], extra: ['outcome: won'] };
-	for (const part of arg.split(/[,;]+/).map(x => x.trim()).filter(Boolean)) {
-		const parsed = parseMonsterLine(part);
-		if (!parsed) continue;
-		const hit = nimble().index.get(parsed.name) ?? searchMonsters(plugin, parsed.name, 1)[0];
-		const name = hit?.name ?? parsed.name;
-		const ex = def.monsters.find(x => x.name.toLowerCase() === name.toLowerCase());
-		if (ex) ex.count += parsed.count; else def.monsters.push({ name, count: parsed.count });
-	}
+function foughtItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
+	const { monsters } = parseEncounterArg(arg, n => findMonster(plugin, n, path)?.name, true);
+	const def: EncounterDef = { name: 'Battle', party: false, monsters, extra: ['outcome: won'] };
 	const block = (d: EncounterDef) => `\`\`\`nimble-encounter\n${encounterBlockSource(d)}\n\`\`\``;
 	const items: SlashItem[] = [];
 	if (def.monsters.length) {
@@ -232,19 +231,10 @@ function foughtItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 	return items;
 }
 
-function encounterItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const parts = arg.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-	const def: EncounterDef = { name: 'New encounter', party: plugin.settings.party.length > 0, monsters: [] };
-	const missing: string[] = [];
-	for (const part of parts) {
-		const parsed = parseMonsterLine(part);
-		if (!parsed) continue;
-		const hit = nimble().index.get(parsed.name) ?? searchMonsters(plugin, parsed.name, 1)[0];
-		if (!hit) { missing.push(parsed.name); continue; }
-		const ex = def.monsters.find(x => x.name === hit.name);
-		if (ex) ex.count += parsed.count; else def.monsters.push({ name: hit.name, count: parsed.count });
-	}
-	const groups = def.monsters.map(x => ({ monster: nimble().index.get(x.name)!.monster, count: x.count }));
+function encounterItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
+	const { monsters, missing } = parseEncounterArg(arg, n => findMonster(plugin, n, path)?.name);
+	const def: EncounterDef = { name: 'New encounter', party: plugin.settings.party.length > 0, monsters };
+	const groups = def.monsters.map(x => ({ monster: findMonster(plugin, x.name, path)!.monster, count: x.count }));
 	const rating = rateEncounter(groups, partyLevels(plugin));
 	const block = (d: EncounterDef) => `\`\`\`nimble-encounter\n${encounterBlockSource(d)}\n\`\`\``;
 	const items: SlashItem[] = [];

@@ -5,7 +5,6 @@ import { foeBrowser } from '../../core/encounter-builder/foe-browser';
 import type { EncounterGuide } from '../../core/encounter-builder/guide';
 import { balanceCounts } from '../../core/encounter-builder/model';
 import type { EncounterDef } from '../../core/encounter-def';
-import { confirmAction } from '../../core/touch';
 import { source5e } from './compendium-view';
 import { drawEncounter5e, runEncounter5e } from './encounter-block';
 import { counts5e } from './fight-rating';
@@ -43,7 +42,6 @@ export function warnings5e(groups: { monster: Dnd5eMonster; count: number }[], l
 }
 
 export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuide {
-	const plugin = rt.plugin;
 	const edition = () => rt.edition(path);
 	const groups = (def: EncounterDef) => def.monsters
 		.map(m => ({ name: m.name, monster: rt.fighter(m, path)?.entry.monster, count: m.count }))
@@ -108,10 +106,7 @@ export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuid
 		prompts: [{ label: 'Read aloud', icon: 'book' }],
 		preview: (el, def) => { drawEncounter5e(rt, el, def, path ?? ''); },
 		async run(def) {
-			const now = rt.fights.fight;
-			if (now.combatants.length && !await confirmAction(plugin.app, `Replace "${now.name}"?`, `The tracker holds "${now.name}". Running "${def.name}" replaces it, along with its HP, conditions and turns.`, 'Replace', true)) return false;
-			await runEncounter5e(rt, def, path, true);
-			return true;
+			return runEncounter5e(rt, def, path, true);
 		},
 	};
 }

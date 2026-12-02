@@ -7,6 +7,7 @@
 // the note, or nowhere (a story NPC gets one quiet line offering both). Players
 // never see any of it.
 
+import { editFrontmatter } from '../../core/edit-frontmatter';
 import { Notice, setTooltip, TFile } from 'obsidian';
 import { pill } from '../../core/pill';
 import { cluster } from '../../core/cluster';
@@ -54,7 +55,7 @@ class NpcStats5e {
 
 	private edit(fn: (fm: Record<string, unknown>) => void): void {
 		const f = this.file;
-		if (f) void this.rt.plugin.app.fileManager.processFrontMatter(f, fn);
+		if (f) void editFrontmatter(this.rt.plugin.app, f, fn);
 	}
 
 	private roll(expression: string, label: string): void {

@@ -15,6 +15,7 @@ import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { onLongPress } from '../../core/touch';
+import { confirmClearFight } from '../../core/tracker/replace';
 import { holdRedraws } from '../../core/hold-redraws';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
@@ -884,7 +885,10 @@ export class Dnd5eTrackerView extends ItemView {
 		if (f.combatants.length) {
 			menu.addSeparator();
 			if (isRunning(f)) menu.addItem(i => i.setTitle('End combat').setIcon('square').onClick(() => this.change(x => end(x))));
-			menu.addItem(i => i.setTitle('Clear the fight').setIcon('trash-2').onClick(() => this.rt.fights.reset('Encounter', f.edition)));
+			menu.addItem(i => i.setTitle('Clear the fight').setIcon('trash-2').onClick(async () => {
+				if (f.combatants.length && !await confirmClearFight(this.app, f.name)) return;
+				this.rt.fights.reset('Encounter', f.edition);
+			}));
 		}
 		menu.showAtMouseEvent(e);
 	}

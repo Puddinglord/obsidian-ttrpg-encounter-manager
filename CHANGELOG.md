@@ -6,6 +6,16 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+### Changed
+
+- Temp HP in the Nimble tracker work as in 5e: a new amount only replaces what a monster or hero has when it's larger. `t0` clears them, in both games.
+
+### Fixed
+
+- In 5e, **Run** on an encounter block, `/encounter`'s **Insert and run it now** and the encounter builder ask before replacing a fight that has started or has someone hurt in it, as Nimble does. **Clear the fight** asks too.
+- In Nimble, `/add`, `/encounter` and `/fought` only offer monsters from the note's own campaign (and the bestiary), not another campaign's.
+- A 5e character sheet or NPC card whose properties aren't valid YAML says so when a change can't be saved, instead of doing nothing. A 5e sheet keeps working after its note is renamed.
+
 ## [2.3.1] - 2026-12-01
 
 Every fight rated for your party, even one you make up on the spot

@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type EmberVaultPlugin from '../main';
 import { commandsFor, SLASH_ORDER, SlashCommand, slashItems } from '../src/core/slash';
 import { SHIPPED_SYSTEMS } from '../src/app/systems';
-import { parseEncounterArg, rollExpression5e } from '../src/systems/dnd5e/slash';
+import { rollExpression5e } from '../src/systems/dnd5e/slash';
+import { parseEncounterArg } from '../src/core/encounter-def';
 
 /** Just enough plugin for the menu: a system per note and a player-view switch. */
 function fakePlugin(o: { commands?: SlashCommand[]; player?: boolean } = {}): EmberVaultPlugin {

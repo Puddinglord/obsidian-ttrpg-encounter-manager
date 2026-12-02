@@ -257,3 +257,19 @@ export function withBattleField(def: EncounterDef, key: BattleField, value: stri
 	if (!extra.length) delete next.extra;
 	return next;
 }
+
+/** "3 goblin, 2 wolf" → the monsters found (merged by name) and the names that weren't. */
+export function parseEncounterArg(arg: string, find: (name: string) => string | undefined, keepMissing = false): { monsters: { name: string; count: number }[]; missing: string[] } {
+	const monsters: { name: string; count: number }[] = [];
+	const missing: string[] = [];
+	for (const part of arg.split(/[,;]+/).map(s => s.trim()).filter(Boolean)) {
+		const parsed = parseMonsterLine(part);
+		if (!parsed) continue;
+		const found = find(parsed.name);
+		if (!found && !keepMissing) { missing.push(parsed.name); continue; }
+		const name = found ?? parsed.name;
+		const ex = monsters.find(x => x.name.toLowerCase() === name.toLowerCase());
+		if (ex) ex.count += parsed.count; else monsters.push({ name, count: parsed.count });
+	}
+	return { monsters, missing };
+}

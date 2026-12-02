@@ -12,6 +12,7 @@
 // changes. Every roll goes through plugin.rollDice (3D dice, roll log).
 // Note text is only ever set with createEl/setText or appendRichText.
 
+import { editFrontmatter } from '../../core/edit-frontmatter';
 import { App, Component, MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { Compendium, CompendiumHit, CompendiumKind, nameKey, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
@@ -184,14 +185,7 @@ export class CharacterSheetRenderer extends Component {
 
 	/** Change the note's frontmatter. `fn` gets the frontmatter and the sheet read from it. */
 	async mutate(fn: (fm: Frontmatter, s: CharacterSheet) => void): Promise<void> {
-		try {
-			await this.app.fileManager.processFrontMatter(this.file, (fm: Frontmatter) => {
-				fn(fm, readCharacter(fm, this.comp, this.file.basename));
-			});
-		} catch (e) {
-			console.error('Ember Vault: could not update the character', e);
-			new Notice(`Couldn't update ${this.file.basename}: its properties may not be valid YAML.`);
-		}
+		await editFrontmatter<Frontmatter>(this.app, this.file, fm => fn(fm, readCharacter(fm, this.comp, this.file.basename)));
 	}
 
 	/** Roll through the plugin (notice, roll log, 3D dice) with a clear label. */

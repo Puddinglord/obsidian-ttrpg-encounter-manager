@@ -3,9 +3,10 @@
 // durations. Pure: no Obsidian imports, so the rules here are unit-tested.
 // Every function changes the fight in place and returns what happened.
 
-import { HpCommand, parseHpCommand } from '../../core/tracker/hp';
+import { gainTempHp, HpCommand, parseHpCommand } from '../../core/tracker/hp';
 import { applyTiming, emptyResult, EffectBearer, mergeResults, retime, turnEvent, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
 import type { AppliedCondition, ConditionTiming, TurnBoundary } from '../../core/types';
+import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
 import { initiativeOf, saveOf } from './rules';
 import type { Dnd5eEdition } from './editions';
@@ -76,6 +77,14 @@ export function newFight(name = 'Encounter', edition: Dnd5eEdition = '2024'): Fi
 }
 
 export const isRunning = (f: Fight5e) => f.round > 0;
+
+/** The fight, for the question asked before something replaces it: null when nothing would be lost
+ *  (no one in it, or not started and no one hurt). */
+export function heldFight5e(f: Fight5e): HeldFight | null {
+	if (!f.combatants.length) return null;
+	if (!isRunning(f) && !f.combatants.some(c => c.hp < c.maxHp)) return null;
+	return { name: f.name, combatants: f.combatants.length, round: f.round, started: isRunning(f) };
+}
 
 function log(f: Fight5e, text: string): void {
 	f.log.push({ round: f.round, text, time: Date.now() });
@@ -447,8 +456,7 @@ export function applyHp(f: Fight5e, id: string, change: HpChange): string | unde
 			break;
 		}
 		case 'temp':
-			// Temporary HP don't stack: keep the larger.
-			c.tempHp = Math.max(c.tempHp, change.amount);
+			c.tempHp = gainTempHp(c.tempHp, change.amount);
 			text = `${c.label} has ${c.tempHp} temp HP`;
 			break;
 		case 'set':

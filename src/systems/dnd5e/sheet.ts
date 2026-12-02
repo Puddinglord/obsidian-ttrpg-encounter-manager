@@ -13,6 +13,7 @@
 // groups them, spells by level with their slots, features that open to their
 // own words, and the inventory.
 
+import { editFrontmatter } from '../../core/edit-frontmatter';
 import { MarkdownPostProcessorContext, MarkdownRenderChild, Menu, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import {
 	addItem, addListEntry, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, longRest, readSheet5e, removeListEntry, setDeathSaves, setExhaustion, setHitDiceLeft, setItem, Sheet5e, SheetItem, SheetSkill, shortRest, useSlot,
@@ -62,11 +63,13 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 	private vitals = new VitalsMemory();
 	private view: HTMLElement | null = null;
 
-	constructor(private rt: Dnd5eRuntime, el: HTMLElement, private ctx: MarkdownPostProcessorContext) {
-		super(el);
-	}
+	/** The note's path; follows a rename, so edits keep reaching the note. */
+	private path: string;
 
-	private get path(): string { return this.ctx.sourcePath; }
+	constructor(private rt: Dnd5eRuntime, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
+		super(el);
+		this.path = ctx.sourcePath;
+	}
 
 	private get file(): TFile | null {
 		return this.rt.plugin.app.vault.getFileByPath(this.path);
@@ -87,6 +90,13 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 		// A change to the note redraws the sheet, but not under a finger that's down (it would lose the tap).
 		const changed = holdRedraws(this, this.containerEl, () => this.render());
 		this.registerEvent(this.rt.plugin.app.metadataCache.on('changed', (f) => { if (f.path === this.path) changed(); }));
+		this.registerEvent(this.rt.plugin.app.vault.on('rename', (f, old) => {
+			if (old !== this.path) return;
+			const shown = propsShownOf.get(old);
+			if (shown !== undefined) propsShownOf.set(f.path, shown);
+			this.path = f.path;
+			this.render();
+		}));
 		this.render();
 	}
 
@@ -99,7 +109,7 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 		const f = this.file;
 		if (!f) return;
 		const s = this.sheet();
-		void this.rt.plugin.app.fileManager.processFrontMatter(f, (fm: Frontmatter) => fn(fm, s));
+		void editFrontmatter<Frontmatter>(this.rt.plugin.app, f, fm => fn(fm, s));
 	}
 
 	private roll(expression: string, label: string): number | undefined {

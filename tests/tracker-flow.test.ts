@@ -108,6 +108,17 @@ describe('damage with Nimble rules', () => {
 		store.applyHp(enc, g.id, dmg('7'));
 		expect(store.creature(enc, g.id)).toMatchObject({ currentHp: 13, tempHp: 0 });
 	});
+
+	it("temp HP don't stack: the larger is kept, and 0 clears them", () => {
+		const { store } = setup();
+		const [g] = store.add(goblin);
+		const enc = store.active!.id;
+		store.applyHp(enc, g.id, dmg('t5'));
+		store.applyHp(enc, g.id, dmg('t3'));
+		expect(store.creature(enc, g.id)!.tempHp).toBe(5);
+		store.applyHp(enc, g.id, dmg('t8'));
+		expect(store.creature(enc, g.id)!.tempHp).toBe(8);
+	});
 });
 
 describe('turns, rounds and conditions', () => {

@@ -10,7 +10,7 @@ import { App, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, normali
 import type EmberVaultPlugin from '../../../main';
 import { Encounter, EncounterCreature } from './types';
 import { fightInProgress, isDown, isHero, isMinionGroup, sameFight, shownLabel } from './encounters';
-import { confirmAction } from '../../core/touch';
+import { confirmReplaceFight as askReplace } from '../../core/tracker/replace';
 import { conditionLabel } from './rules';
 import { fmText, safeName } from '../../core/campaign-model';
 import { nimble } from './runtime';
@@ -91,12 +91,11 @@ export async function confirmReplaceFight(plugin: EmberVaultPlugin, incoming: st
 	if (plugin.settings.multipleEncounters) return true;
 	const active = nimble().encounters.active;
 	if (!active || !fightInProgress(active)) return true;
-	const round = active.paused?.round ?? active.round ?? 1;
-	const where = active.phase && active.phase !== 'setup' ? `in round ${round}` : active.paused ? `stopped at round ${round}` : 'already has damage on it';
-	const n = active.creatures.length;
-	return confirmAction(plugin.app, `Replace "${active.name}"?`,
-		`The tracker holds "${active.name}" (${n} combatant${n === 1 ? '' : 's'}), which is ${where}. Loading "${incoming}" replaces it, along with its HP, conditions and log. To keep it, cancel and save the fight to a note from the tracker first.`,
-		'Replace', true);
+	const started = !!active.phase && active.phase !== 'setup';
+	return askReplace(plugin.app, {
+		name: active.name, combatants: active.creatures.length, round: active.paused?.round ?? active.round ?? 1,
+		started, paused: !started && !!active.paused, canSave: true,
+	}, incoming);
 }
 
 export async function saveFight(plugin: EmberVaultPlugin, enc: Encounter): Promise<TFile | null> {

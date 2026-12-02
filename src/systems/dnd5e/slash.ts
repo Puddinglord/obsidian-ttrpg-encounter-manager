@@ -10,7 +10,7 @@
 
 import type EmberVaultPlugin from '../../../main';
 import { parseDice } from '../../core/dice';
-import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core/encounter-def';
+import { encounterBlockSource, EncounterDef, parseEncounterArg } from '../../core/encounter-def';
 import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
 import { BattleNotesModal } from '../../core/battle-notes';
 import { rankByName } from '../../core/omnisearch-def';
@@ -175,22 +175,6 @@ function addItems(rt: Dnd5eRuntime, arg: string, path?: string): SlashItem[] {
 		badge: ratingBadge(fightRating5e(rt, [{ monster: e.monster, count }])!),
 		run: (w: SlashWriter) => { w.clear(); void rt.addToFight(e, count); },
 	}));
-}
-
-/** "3 goblin, 2 wolf" → the monsters found (merged by name) and the names that weren't. */
-export function parseEncounterArg(arg: string, find: (name: string) => string | undefined, keepMissing = false): { monsters: { name: string; count: number }[]; missing: string[] } {
-	const monsters: { name: string; count: number }[] = [];
-	const missing: string[] = [];
-	for (const part of arg.split(/[,;]+/).map(s => s.trim()).filter(Boolean)) {
-		const parsed = parseMonsterLine(part);
-		if (!parsed) continue;
-		const found = find(parsed.name);
-		if (!found && !keepMissing) { missing.push(parsed.name); continue; }
-		const name = found ?? parsed.name;
-		const ex = monsters.find(x => x.name.toLowerCase() === name.toLowerCase());
-		if (ex) ex.count += parsed.count; else monsters.push({ name, count: parsed.count });
-	}
-	return { monsters, missing };
 }
 
 const fence = (d: EncounterDef) => `\`\`\`nimble-encounter\n${encounterBlockSource(d)}\n\`\`\``;

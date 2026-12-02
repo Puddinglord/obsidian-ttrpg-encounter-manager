@@ -16,7 +16,8 @@ import { conditionLabel, formatLevel, groupAttack, lastStandEffect, minionDie, m
 import { appendRichText } from '../../core/markdown';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { HeroReaction, openHpCalculator } from './hp-pad';
-import { confirmAction, isTouch, onLongPress } from '../../core/touch';
+import { isTouch, onLongPress } from '../../core/touch';
+import { confirmClearFight } from '../../core/tracker/replace';
 import { holdRedraws } from '../../core/hold-redraws';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { HpCommand } from './rules';
@@ -243,8 +244,7 @@ export class EncounterTrackerView extends ItemView {
 			if (inCombat) menu.addItem(i => i.setTitle('End combat').setIcon('square').onClick(() => this.endCombat(enc)));
 			menu.addItem(i => i.setTitle('Restart (round 1, keep combatants)').setIcon('rotate-ccw').onClick(() => this.store.start(enc.id)));
 			menu.addItem(i => i.setTitle(this.plugin.settings.multipleEncounters ? 'Delete encounter' : 'Clear encounter').setIcon('trash-2').onClick(async () => {
-				const verb = this.plugin.settings.multipleEncounters ? 'Delete' : 'Clear';
-				if (!await confirmAction(this.app, `${verb} "${enc.name}"?`, 'Everyone in it and its combat log will be removed.', verb, true)) return;
+				if (!await confirmClearFight(this.app, enc.name, this.plugin.settings.multipleEncounters ? 'Delete' : 'Clear')) return;
 				this.prompts = [];
 				if (this.plugin.settings.multipleEncounters) this.store.delete(enc.id);
 				else this.store.clear(enc.id);

@@ -10,6 +10,7 @@ import {
 	shiftMonster,
 } from './rules';
 import { applyTiming, EffectBearer, EffectPrompt, retime, turnEvent, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { gainTempHp } from '../../core/tracker/hp';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
@@ -492,7 +493,7 @@ export class EncounterStore extends Events {
 			} else if (cmd.kind === 'set') {
 				c.currentHp = Math.max(0, Math.min(c.maxHp, cmd.amount));
 			} else if (cmd.kind === 'temp') {
-				c.tempHp = cmd.amount;
+				c.tempHp = gainTempHp(c.tempHp, cmd.amount);
 			}
 		} else {
 			if (cmd.kind === 'damage') {
@@ -511,7 +512,7 @@ export class EncounterStore extends Events {
 			} else if (cmd.kind === 'set') {
 				c.currentHp = Math.max(0, Math.min(c.maxHp, cmd.amount));
 			} else if (cmd.kind === 'temp') {
-				c.tempHp = cmd.amount;
+				c.tempHp = gainTempHp(c.tempHp, cmd.amount);
 			}
 		}
 

@@ -5,7 +5,8 @@
 import { MarkdownPostProcessorContext, MarkdownRenderChild, Notice, setIcon } from 'obsidian';
 import { pill } from '../../core/pill';
 import type { EncounterDef } from '../../core/encounter-def';
-import { addHero, addMonster } from './combat';
+import { addHero, addMonster, heldFight5e } from './combat';
+import { confirmReplaceFight } from '../../core/tracker/replace';
 import type { Dnd5eRuntime } from './runtime';
 import { ratingCls, ratingNote } from '../../core/difficulty';
 import { fightRating5e, partyText5e } from './fight-rating';
@@ -87,7 +88,7 @@ export class Dnd5eEncounterBlock extends MarkdownRenderChild {
 		battleEditButton(bar, app, def, save, battleEdit5e(this.rt, path), '');
 	}
 
-	private run(fresh: boolean): Promise<void> {
+	private run(fresh: boolean): Promise<boolean> {
 		return runEncounter5e(this.rt, this.def, this.ctx.sourcePath, fresh);
 	}
 }
@@ -155,9 +156,11 @@ export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: Encounte
 	return card;
 }
 
-/** Run: a new fight with these monsters (and the party, if the block asks). Add: into the current one. */
-export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: string | undefined, fresh: boolean): Promise<void> {
+/** Run: a new fight with these monsters (and the party, if the block asks), after asking when that would lose a
+ *  fight in progress. Add: into the current one. False when nothing happened (the GM kept the fight). */
+export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: string | undefined, fresh: boolean): Promise<boolean> {
 	const store = rt.fights;
+	if (fresh && !await confirmReplaceFight(rt.plugin.app, heldFight5e(store.fight), def.name)) return false;
 	if (fresh) store.reset(def.name, rt.edition(path), path);
 	store.change(f => {
 		for (const m of def.monsters) {
@@ -171,4 +174,5 @@ export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: 
 	});
 	if (!fresh) new Notice(`Added ${def.name}'s monsters to the fight${ratingNote(fightRating5e(rt))}`);
 	await rt.openTracker();
+	return true;
 }
