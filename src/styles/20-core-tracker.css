@@ -95,8 +95,9 @@
 .ev-tracker .ev-row.is-acted :is(.creature-label, .creature-sub) { color: var(--ev-text-2); }
 .ev-tracker .ev-row.is-down { opacity: 0.5; }
 .ev-tracker .ev-row.is-down .creature-label { text-decoration: line-through; }
-.ev-tracker .ev-row.dragging { opacity: 0.4; }
-.ev-tracker .ev-row.drag-over { box-shadow: inset 0 2px 0 var(--ev-accent); }
+/* Rows dragged into a new order (core/tracker/sortable.ts): a mouse drags the row, which lifts off the list. */
+.ev-tracker .ev-sortable > .ev-row:not(.ev-sort-lifted) { cursor: grab; }
+.ev-tracker .ev-sortable > .ev-row.ev-sort-lifted { background: var(--ev-surface); box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.35), 0 0 0 1px var(--ev-line-strong); }
 
 /* The turn mark: the same 20px mark at the left of every row, in every game */
 .ev-tracker .ev-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.75px var(--ev-line-strong); color: var(--ev-surface); }
