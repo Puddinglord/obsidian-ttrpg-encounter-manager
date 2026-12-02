@@ -1,0 +1,343 @@
+/* ---------- Nimble's character wizard (character-wizard.ts): New character and Level up ----------
+   A game dialog (core/dialog.ts) on Nimble's paper: step chips along the top, one decision a step in a carousel,
+   the sheet's own stat boxes and save triangles, names in Vollkorn, labels in the condensed capitals, tags dark
+   with white text. Colour has its jobs: red for HP, blue for spells, ochre for the class's own things (key stats,
+   the subclass chosen), charcoal for everything else. */
+.modal.ev-dialog.nimble-wizard { width: min(820px, 96vw); height: min(760px, 92vh); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+.nimble-wizard .modal-content { flex: 1 1 auto; min-height: 0; gap: 0; overflow: hidden; }
+.nimble-wizard .modal-title { padding-right: 30px; }
+.nimble-wizard .lu-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 24px; margin: -4px 0 10px; color: var(--ev-text-2); font: 600 13.5px/normal var(--ev-font-ui); }
+.nimble-wizard .lu-badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--ev-r-chip); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 15px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.nimble-wizard .lu-badge-from { opacity: 0.7; }
+.nimble-wizard .lu-badge-arrow { display: inline-flex; }
+.nimble-wizard .lu-badge-arrow svg { display: block; width: 12px; height: 12px; }
+body.is-phone .nimble-wizard .lu-sub { justify-content: center; }
+.nimble-wizard .lu-level-tag { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 12px/normal var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Step chips: where you are, what's done */
+.nimble-wizard .lu-dots { display: flex; flex: 0 0 auto; gap: 6px; padding: 2px 1px 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ev-line); }
+.nimble-wizard .lu-dots::-webkit-scrollbar { display: none; }
+.nimble-wizard button.lu-dot { flex: 0 0 auto; height: 30px; padding: 0 11px; border: 1px solid var(--ev-line-strong); border-radius: 999px; background: var(--ev-surface); box-shadow: none; color: var(--ev-text-2); font: 600 12.5px/normal var(--ev-font-ui); white-space: nowrap; cursor: pointer; --ev-pill-icon: 14px; --ev-pill-gap: 6px; }
+.nimble-wizard button.lu-dot:hover { color: var(--ev-text); }
+.nimble-wizard button.lu-dot.is-done { color: var(--ev-text); }
+.nimble-wizard button.lu-dot.is-done .ev-pill-icon { color: var(--ev-ok); }
+.nimble-wizard button.lu-dot.is-active { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-wizard button.lu-dot.is-active .ev-pill-icon { color: inherit; }
+
+/* The carousel: the dialog keeps its height; a long step scrolls inside itself */
+.nimble-wizard .lu-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.nimble-wizard .lu-track { display: flex; align-items: stretch; height: 100%; transform: translateX(calc(var(--lu-at, 0) * -100%)); transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nimble-wizard .lu-track.no-anim { transition: none; }
+.nimble-wizard .lu-panel { flex: 0 0 100%; min-width: 0; height: 100%; box-sizing: border-box; padding: 14px 2px 18px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; opacity: 0.25; transition: opacity 0.3s ease; container: lu / inline-size; }
+.nimble-wizard .lu-panel.is-active { opacity: 1; }
+.nimble-wizard .lu-panel.is-shake { animation: lu-shake 0.4s ease; }
+@keyframes lu-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.nimble-wizard .ev-dialog-foot { flex: 0 0 auto; margin-top: 0; padding-top: 12px; border-top: 1px solid var(--ev-line); }
+
+/* Step heads, labels and tags */
+.nimble-wizard .lu-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+.nimble-wizard .lu-step-title { flex: 1 1 auto; min-width: 0; font: italic 800 21px/1.2 var(--ev-font-name); color: var(--ev-text); }
+.nimble-wizard .lu-count { height: 24px; padding: 0 9px; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 700 14px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; --ev-pill-icon: 13px; --ev-pill-gap: 4px; }
+.nimble-wizard .lu-count.is-done { background: var(--ev-bar); color: var(--ev-on-bar); }
+.nimble-wizard .lu-section-label { margin: 16px 0 8px; }
+.nimble-wizard .lu-tag { height: 20px; padding: 0 7px; border-radius: var(--ev-r-chip); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11px/normal var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; --ev-pill-icon: 11px; --ev-pill-gap: 4px; }
+.nimble-wizard .lu-tag.is-quiet { background: var(--ev-chip-bg); color: var(--ev-chip-text); }
+.nimble-wizard .lu-tag.is-light { background: rgb(255 255 255 / 0.18); color: #fff; }
+.nimble-wizard .lu-tag.is-count { background: var(--ev-ochre-fill); color: #fff; }
+.nimble-wizard .lu-tag.is-school { background: var(--ev-mana-fill); color: #fff; }
+.nimble-wizard :is(.lu-intro, .lu-from) { margin-bottom: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ev-text-2); }
+.nimble-wizard .lu-empty { margin-top: 6px; font-size: 13.5px; font-style: italic; color: var(--ev-text-2); }
+.nimble-wizard .lu-warn { padding: 8px 10px; border-radius: var(--ev-r-md); background: var(--ev-danger-bg); color: var(--ev-danger-text); font: 600 13px/1.35 var(--ev-font-ui); }
+.nimble-wizard :is(button.lu-reset, button.lu-skill-reset, button.lu-option-less, button.lu-compare-choose, button.lu-view-btn) { height: 30px; padding: 0 11px; border: 1px solid var(--ev-line-strong); border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); font: 600 13px/normal var(--ev-font-ui); cursor: pointer; --ev-pill-icon: 14px; --ev-pill-gap: 6px; }
+.nimble-wizard :is(button.lu-reset, button.lu-skill-reset, button.lu-option-less, button.lu-compare-choose, button.lu-view-btn):hover { background: var(--ev-surface-2); }
+
+/* Hero: the form, the class at a glance, the gear */
+.nimble-wizard .lu-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.nimble-wizard .lu-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nimble-wizard .lu-field.is-wide { grid-column: 1 / -1; }
+.nimble-wizard :is(input.lu-input, select.lu-select) { width: 100%; height: 38px; border-radius: var(--ev-r-md); font: 500 14.5px/normal var(--ev-font-ui); }
+.nimble-wizard input.lu-name-input { height: 42px; font: italic 800 19px/normal var(--ev-font-name); }
+.nimble-wizard .lu-level-keys { display: flex; align-items: center; gap: 6px; }
+.nimble-wizard input.lu-level-input { width: 58px; height: 40px; padding: 0; border-radius: var(--ev-r-md); text-align: center; font: 700 19px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.nimble-wizard .lu-field-note { font-size: 12.5px; color: var(--ev-text-2); }
+.nimble-wizard .lu-field-note.is-warn { color: var(--ev-danger-text); font-weight: 600; }
+.nimble-wizard .lu-class { margin-top: 16px; padding: 12px 14px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.nimble-wizard .lu-class-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 10px; }
+.nimble-wizard .lu-class-name { font: italic 900 20px/1.15 var(--ev-font-name); }
+.nimble-wizard .lu-class-tagline { font-size: 13px; color: var(--ev-text-2); }
+.nimble-wizard .lu-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+.nimble-wizard .lu-fact { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nimble-wizard .lu-fact.is-wide { grid-column: span 2; }
+.nimble-wizard .lu-fact-label { font: 700 11.5px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.nimble-wizard .lu-fact-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; font: 600 14px/1.35 var(--ev-font-ui); color: var(--ev-text); }
+.nimble-wizard .lu-fact-value .ns-die { width: 22px; height: 22px; color: var(--ev-bar-2); }
+.nimble-wizard .lu-fact-icon { display: inline-flex; }
+.nimble-wizard .lu-fact-icon svg { display: block; width: 16px; height: 16px; }
+.nimble-wizard .lu-fact-icon.is-hp { color: var(--ev-hp); }
+.nimble-wizard .lu-key-tag { height: 22px; padding: 0 7px; border-radius: var(--ev-r-chip); background: var(--ev-ochre-fill); color: #fff; font: 700 13px/normal var(--ev-font-num); letter-spacing: 0.04em; }
+.nimble-wizard .lu-save { display: inline-flex; align-items: center; gap: 4px; font: 700 14px/normal var(--ev-font-num); }
+.nimble-wizard svg.lu-tri { display: block; width: 15px; height: 7px; overflow: visible; }
+.nimble-wizard svg.lu-tri path { fill: var(--ev-bar); stroke: var(--ev-bar); stroke-width: 1.5; stroke-linejoin: round; }
+.nimble-wizard .lu-gear { margin-top: 16px; }
+.nimble-wizard .lu-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nimble-wizard .lu-chip { height: 28px; padding: 0 10px; border: 0; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); box-shadow: none; color: var(--ev-chip-text); font: 600 13px/normal var(--ev-font-ui); --ev-pill-icon: 14px; --ev-pill-gap: 6px; }
+.nimble-wizard button.lu-chip { cursor: pointer; }
+.nimble-wizard button.lu-chip:hover { background: color-mix(in srgb, var(--ev-text) 10%, var(--ev-chip-bg)); }
+.nimble-wizard button.lu-chip.is-on { background: var(--ev-mana-fill); color: #fff; }
+.nimble-wizard .ev-seg.lu-seg > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: auto; min-height: 36px; padding: 4px; }
+.nimble-wizard .lu-seg-label { line-height: normal; }
+.nimble-wizard .lu-seg-sub { font: 600 12px/normal var(--ev-font-num); letter-spacing: 0.1em; color: var(--ev-text-2); }
+
+/* Stats: the array, then the sheet's boxes; tap two to swap them */
+.nimble-wizard .lu-field + .lu-field { margin-top: 16px; }
+.nimble-wizard .lu-place-label .ev-dialog-label-value { font-weight: 500; color: var(--ev-text-2); }
+.nimble-wizard .nimble-sheet.ns-sheet.lu-sheet { padding: 0; border-radius: 0; background: none; }
+.nimble-wizard .lu-sheet .ns-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 460px; }
+.nimble-wizard .lu-place { display: flex; flex-direction: column; gap: 4px; }
+.nimble-wizard .lu-place .ns-stat-box { transition: transform 0.15s var(--ev-ease); }
+.nimble-wizard .lu-place.is-picked .ns-stat-box { transform: translateY(-3px); }
+.nimble-wizard .lu-place.is-picked .ns-stat-face { box-shadow: 0 0 0 3px var(--ev-ochre); }
+.nimble-wizard .lu-place.is-swapped .ns-stat-value { animation: lu-swap 0.35s var(--ev-ease); }
+@keyframes lu-swap { from { transform: scale(0.55); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.nimble-wizard .lu-key-mark { height: 16px; text-align: center; font: 700 11.5px/16px var(--ev-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-ochre); }
+.nimble-wizard .lu-place-notes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 10px; }
+
+/* Overview and features */
+.nimble-wizard .lu-gains { display: flex; flex-wrap: wrap; gap: 6px; }
+.nimble-wizard .lu-gain { height: 30px; padding: 0 11px; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 600 13.5px/normal var(--ev-font-ui); --ev-pill-icon: 15px; --ev-pill-gap: 6px; }
+.nimble-wizard .lu-gain.is-hp .ev-pill-icon { color: var(--ev-hp); }
+.nimble-wizard .lu-gain.is-big { background: var(--ev-bar); color: var(--ev-on-bar); }
+.nimble-wizard .lu-features { display: flex; flex-direction: column; gap: 8px; }
+.nimble-wizard .lu-feature { padding: 10px 12px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.nimble-wizard .lu-feature-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.nimble-wizard .lu-feature-name { font: italic 800 16px/1.25 var(--ev-font-name); color: var(--ev-text); }
+.nimble-wizard .lu-feature-text { margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: var(--ev-text); }
+.nimble-wizard .lu-feature-text .nimble-cmp-text { margin: 0; }
+
+/* Hit points: roll ▲, the flat bonus, or what you rolled at the table */
+.nimble-wizard .lu-hp-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nimble-wizard .lu-hp-option { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 14px 10px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); text-align: center; cursor: pointer; transition: box-shadow var(--ev-dur) ease; }
+.nimble-wizard .lu-hp-option:hover { box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.nimble-wizard .lu-hp-option:focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 2px; }
+.nimble-wizard .lu-hp-option.is-picked { box-shadow: inset 0 0 0 2px var(--ev-accent); }
+.nimble-wizard .lu-hp-option.is-invalid { box-shadow: inset 0 0 0 2px var(--ev-danger-text); }
+.nimble-wizard .lu-hp-icon { display: inline-flex; color: var(--ev-text-2); }
+.nimble-wizard .lu-hp-icon svg { display: block; width: 22px; height: 22px; }
+.nimble-wizard .lu-hp-title { font: 700 14px/normal var(--ev-font-ui); }
+.nimble-wizard .lu-hp-value { font: 700 30px/1 var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; color: var(--ev-hp); }
+.nimble-wizard input.lu-hp-input { width: 92px; height: 40px; text-align: center; font: 700 20px/normal var(--ev-font-num); }
+.nimble-wizard .lu-hp-more { position: absolute; top: 6px; right: 6px; }
+.nimble-wizard .lu-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; max-height: 120px; overflow-y: auto; }
+.nimble-wizard .lu-dice-pair { display: inline-flex; gap: 3px; }
+.nimble-wizard .lu-dice .ns-die { width: 32px; height: 32px; color: var(--ev-line-strong); --ns-class-dice-ink: var(--ev-text); }
+.nimble-wizard .lu-dice.is-many .ns-die { width: 26px; height: 26px; }
+.nimble-wizard .lu-dice .ns-die.is-kept { color: var(--ev-bar); --ns-class-dice-ink: var(--ev-on-bar); animation: lu-pop 0.35s ease; }
+.nimble-wizard .lu-dice .ns-die.is-dropped { opacity: 0.55; }
+.nimble-wizard .lu-dice .ns-die.is-blank .ns-die-body { fill: var(--ev-surface-2); stroke: var(--ev-line-strong); }
+.nimble-wizard .lu-dice .ns-die-num { font-size: 13px; }
+.nimble-wizard .lu-hp-result { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.nimble-wizard .lu-hp-result-nums { display: flex; align-items: center; gap: 10px; min-height: 34px; font-variant-numeric: tabular-nums lining-nums; }
+.nimble-wizard .lu-hp-old { font: 700 20px/1 var(--ev-font-num); color: var(--ev-text-2); }
+.nimble-wizard .lu-hp-new { font: 700 32px/1 var(--ev-font-num); color: var(--ev-text); }
+.nimble-wizard .lu-hp-result.is-set .lu-hp-new { color: var(--ev-hp); }
+.nimble-wizard .lu-hp-new.is-pending { color: var(--ev-text-2); }
+.nimble-wizard .lu-hp-arrow { display: inline-flex; color: var(--ev-text-2); }
+.nimble-wizard .lu-hp-arrow svg { display: block; width: 16px; height: 16px; }
+.nimble-wizard .lu-hp-bar { display: flex; height: var(--ev-bar-h, 8px); border-radius: var(--ev-bar-r, 2px); background: var(--ev-track-empty); overflow: hidden; }
+.nimble-wizard .lu-hp-bar-old { width: var(--w); background: var(--ev-hp); }
+.nimble-wizard .lu-hp-bar-new { width: var(--w); background: color-mix(in srgb, var(--ev-hp) 45%, var(--ev-surface)); transition: width 0.4s ease; }
+
+/* Subclass: a tab for each, one on show using the step (or every one side by side) */
+.nimble-wizard .lu-view-toggle { display: inline-flex; }
+.nimble-wizard .lu-view-toggle > button.lu-view-btn { border-radius: 0; }
+.nimble-wizard .lu-view-toggle > button.lu-view-btn:first-child { border-radius: var(--ev-r-md) 0 0 var(--ev-r-md); }
+.nimble-wizard .lu-view-toggle > button.lu-view-btn:last-child { margin-left: -1px; border-radius: 0 var(--ev-r-md) var(--ev-r-md) 0; }
+.nimble-wizard .lu-view-toggle > button.lu-view-btn.is-on { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-wizard .lu-sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.nimble-wizard button.lu-sub-tab { height: 32px; padding: 0 12px; border: 1px solid var(--ev-line-strong); border-radius: 999px; background: var(--ev-surface); box-shadow: none; color: var(--ev-text-2); font: italic 800 14.5px/normal var(--ev-font-name); cursor: pointer; --ev-pill-icon: 14px; --ev-pill-gap: 5px; }
+.nimble-wizard button.lu-sub-tab > .ev-pill-text { position: relative; top: 1px; } /* Vollkorn's capitals sit high in its line box */
+.nimble-wizard button.lu-sub-tab:hover { color: var(--ev-text); }
+.nimble-wizard button.lu-sub-tab.is-chosen { border-color: var(--ev-ochre); color: var(--ev-text); }
+.nimble-wizard button.lu-sub-tab.is-chosen .ev-pill-icon { color: var(--ev-ochre); }
+.nimble-wizard button.lu-sub-tab.is-active { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-wizard button.lu-sub-tab.is-active .ev-pill-icon { color: inherit; }
+.nimble-wizard .lu-sub-view { overflow: hidden; border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg); background: var(--ev-surface); }
+.nimble-wizard .lu-sub-view.is-chosen { border-color: var(--ev-ochre); box-shadow: 0 0 0 1px var(--ev-ochre); }
+.nimble-wizard .lu-sub-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 12px; padding: 14px 16px; background: var(--ev-bar); color: var(--ev-on-bar); }
+.nimble-wizard .lu-sub-lead { font: 700 11.5px/normal var(--ev-font-display); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.nimble-wizard .lu-sub-name { font: italic 900 26px/1.1 var(--ev-font-name); }
+.nimble-wizard .lu-sub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.nimble-wizard button.lu-sub-band-choose { height: 34px; padding: 0 13px; border: 1px solid rgb(255 255 255 / 0.55); border-radius: var(--ev-r-md); background: rgb(255 255 255 / 0.12); box-shadow: none; color: #fff; font: 700 13.5px/normal var(--ev-font-ui); cursor: pointer; --ev-pill-icon: 15px; --ev-pill-gap: 6px; }
+.nimble-wizard button.lu-sub-band-choose:hover { background: rgb(255 255 255 / 0.22); }
+.nimble-wizard button.lu-sub-band-choose.is-chosen { border-color: var(--ev-ochre-fill); background: var(--ev-ochre-fill); }
+.nimble-wizard .lu-sub-flavor { grid-column: 1 / -1; font-size: 14px; font-style: italic; line-height: 1.45; opacity: 0.9; }
+.nimble-wizard .lu-complexity { display: inline-flex; align-items: center; gap: 3px; }
+.nimble-wizard .lu-complexity-label { margin-right: 3px; font: 700 11px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.85; }
+.nimble-wizard .lu-pip { width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0.55; }
+.nimble-wizard .lu-pip.is-on { background: currentColor; opacity: 1; }
+.nimble-wizard .lu-sub-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; }
+.nimble-wizard .lu-sub-intro { font-size: 13.5px; line-height: 1.5; }
+.nimble-wizard .lu-sub-levels { display: flex; flex-direction: column; gap: 8px; }
+.nimble-wizard .lu-sub-level { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--ev-r-md); background: var(--ev-surface-2); }
+.nimble-wizard .lu-sub-level.is-now { background: var(--ev-ochre-soft); }
+.nimble-wizard .lu-sub-level-head { display: flex; align-items: center; gap: 6px; }
+.nimble-wizard .lu-now-pill { background: var(--ev-ochre-fill); }
+.nimble-wizard .lu-sub-feat .lu-feature-text { margin-top: 2px; }
+.nimble-wizard .lu-sub-body .nimble-cmp-source { font-size: 12px; color: var(--ev-text-2); }
+.nimble-wizard .lu-compare { overflow: auto; max-height: 100%; border-radius: var(--ev-r-lg); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.nimble-wizard .lu-compare table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.nimble-wizard .lu-compare :is(th, td) { min-width: 190px; padding: 8px 10px; border-bottom: 1px solid var(--ev-line); vertical-align: top; text-align: left; }
+.nimble-wizard .lu-compare thead th { position: sticky; top: 0; z-index: 1; background: var(--ev-surface); }
+.nimble-wizard .lu-compare .lu-compare-corner, .nimble-wizard .lu-compare .lu-compare-level { position: sticky; left: 0; z-index: 2; width: 44px; min-width: 44px; background: var(--ev-surface); font: 700 15px/normal var(--ev-font-num); }
+.nimble-wizard .lu-compare .lu-compare-corner { font: 700 11.5px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.nimble-wizard .lu-compare tr.is-now :is(td, th) { background: var(--ev-ochre-soft); }
+.nimble-wizard .lu-compare td.is-chosen { background: color-mix(in srgb, var(--ev-ochre) 10%, var(--ev-surface)); }
+.nimble-wizard .lu-compare-name { font: italic 800 15px/1.2 var(--ev-font-name); }
+.nimble-wizard button.lu-compare-choose { margin-top: 6px; height: 28px; }
+.nimble-wizard button.lu-compare-choose.is-chosen { border-color: var(--ev-ochre-fill); background: var(--ev-ochre-fill); color: #fff; }
+
+/* Picks, spells and the Epic Boon: a card each */
+.nimble-wizard .lu-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.nimble-wizard .lu-options.is-compact { margin-top: 6px; }
+.nimble-wizard .lu-option { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); cursor: pointer; transition: box-shadow var(--ev-dur) ease; }
+.nimble-wizard .lu-option:hover { box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.nimble-wizard .lu-option:focus-visible { outline: 2px solid var(--ev-ochre); outline-offset: 2px; }
+.nimble-wizard .lu-option.is-chosen { box-shadow: inset 0 0 0 2px var(--ev-accent); }
+.nimble-wizard .lu-option.is-dim { opacity: 0.72; }
+.nimble-wizard .lu-option.is-taken { opacity: 0.55; cursor: default; }
+.nimble-wizard .lu-option-top { display: flex; align-items: center; gap: 6px; }
+/* It wraps between words but never narrower than its longest word (a one-word name ran under its tags). */
+.nimble-wizard .lu-option-name { flex: 1 1 auto; min-width: min-content; font: italic 800 15.5px/1.25 var(--ev-font-name); }
+.nimble-wizard .lu-option-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.nimble-wizard .lu-option-check { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-wizard .lu-option-check svg { display: block; width: 12px; height: 12px; }
+.nimble-wizard .lu-option-req { font: 600 12px/normal var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-wizard .lu-option-text { font-size: 13px; line-height: 1.45; }
+.nimble-wizard .lu-option-text .nimble-cmp-text { margin: 0; }
+.nimble-wizard button.lu-option-less { align-self: flex-start; height: 26px; padding: 0 9px; font-size: 12px; --ev-pill-icon: 12px; --ev-pill-gap: 4px; }
+.nimble-wizard :is(.lu-spell-box, .lu-stat-box) { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.nimble-wizard .lu-spell-label .ev-dialog-label-value { font-variant-numeric: tabular-nums; }
+
+/* Stat increases */
+.nimble-wizard .lu-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.nimble-wizard button.lu-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; height: auto; padding: 10px 6px; border: 0; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); color: var(--ev-text); cursor: pointer; }
+.nimble-wizard button.lu-stat:hover { box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.nimble-wizard button.lu-stat.is-chosen { box-shadow: inset 0 0 0 2px var(--ev-accent); }
+.nimble-wizard .lu-stat-key { font: 700 14px/normal var(--ev-font-num); letter-spacing: 0.05em; }
+.nimble-wizard .lu-stat-nums { display: inline-flex; align-items: center; gap: 5px; font: 700 18px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.nimble-wizard .lu-stat-old { color: var(--ev-text-2); }
+.nimble-wizard .lu-stat-arrow { display: inline-flex; color: var(--ev-text-2); }
+.nimble-wizard .lu-stat-arrow svg { display: block; width: 13px; height: 13px; }
+
+/* Skills */
+.nimble-wizard .lu-skill-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nimble-wizard :is(.lu-skill-budget, .lu-skill-move) { height: 26px; padding: 0 9px; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 700 12.5px/normal var(--ev-font-ui); --ev-pill-icon: 13px; --ev-pill-gap: 5px; }
+.nimble-wizard .lu-skill-budget.is-open { background: var(--ev-bar); color: var(--ev-on-bar); }
+.nimble-wizard .lu-skill-move.is-used { opacity: 0.6; }
+.nimble-wizard button.lu-skill-reset { height: 26px; font-size: 12.5px; --ev-pill-icon: 13px; }
+.nimble-wizard .lu-heroic { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; padding: 8px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface-2); }
+.nimble-wizard .lu-heroic .ev-keys > button { width: 34px; height: 34px; }
+.nimble-wizard .lu-skill-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.nimble-wizard .lu-skill-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.nimble-wizard .lu-skill-row.is-up { box-shadow: inset 0 0 0 2px var(--ev-accent); }
+.nimble-wizard .lu-skill-row.is-down { background: var(--ev-surface-2); }
+.nimble-wizard .lu-skill-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.nimble-wizard .lu-skill-stat { font: 600 11px/normal var(--ev-font-num); letter-spacing: 0.06em; color: var(--ev-bar-2); }
+.nimble-wizard .lu-skill-name { overflow: hidden; font: 600 14px/normal var(--ev-font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.nimble-wizard .lu-skill-row .lu-stat-nums { font-size: 16px; }
+.nimble-wizard .lu-skill-step { gap: 2px; }
+.nimble-wizard .lu-skill-step > button { width: 34px; height: 34px; }
+
+/* Review */
+.nimble-wizard .lu-review { display: flex; flex-direction: column; gap: 6px; }
+.nimble-wizard button.lu-review-row { display: grid; grid-template-columns: auto minmax(0, 7.5rem) minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); color: var(--ev-text); font: inherit; text-align: left; white-space: normal; cursor: pointer; }
+.nimble-wizard button.lu-review-row:hover { box-shadow: inset 0 0 0 1px var(--ev-text-2); }
+.nimble-wizard button.lu-review-row.is-missing { background: var(--ev-ochre-soft); }
+.nimble-wizard :is(.lu-review-icon, .lu-review-go) { display: inline-flex; color: var(--ev-text-2); }
+.nimble-wizard button.lu-review-row.is-missing .lu-review-icon { color: var(--ev-ochre); }
+.nimble-wizard :is(.lu-review-icon, .lu-review-go) svg { display: block; width: 16px; height: 16px; }
+.nimble-wizard .lu-review-label { font: 700 12px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.nimble-wizard .lu-review-value { font: 600 14px/1.35 var(--ev-font-ui); overflow-wrap: anywhere; }
+
+/* Level up's moment: the level pops in, confetti behind it */
+.nimble-wizard.is-celebrating .modal-title { display: none; }
+.nimble-wizard .lu-celebrate { position: relative; display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 320px; }
+.nimble-wizard .lu-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nimble-wizard .lu-celebrate-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; text-align: center; }
+.nimble-wizard .lu-celebrate-level { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--ev-bar); box-shadow: 0 0 0 4px var(--ev-ochre); color: var(--ev-on-bar); font: 700 48px/1 var(--ev-font-num); animation: lu-pop 0.6s var(--ev-ease); }
+@keyframes lu-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+.nimble-wizard .lu-celebrate-text { font: italic 900 24px/1.2 var(--ev-font-name); }
+.nimble-wizard .lu-celebrate-gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.nimble-wizard .lu-celebrate-chip { height: 30px; padding: 0 11px; border-radius: var(--ev-r-chip); background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 600 13.5px/normal var(--ev-font-ui); --ev-pill-icon: 15px; --ev-pill-gap: 6px; }
+.nimble-wizard button.lu-celebrate-ok { min-width: 200px; justify-content: center; }
+
+/* Narrow (a phone, a small window): one column, the boxes and cards closer together */
+@container lu (max-width: 560px) {
+	.nimble-wizard .lu-form { grid-template-columns: minmax(0, 1fr); }
+	.nimble-wizard .lu-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nimble-wizard .lu-hp-options { grid-template-columns: minmax(0, 1fr); }
+	.nimble-wizard .lu-hp-option { min-height: 0; padding: 12px 10px; }
+	.nimble-wizard .lu-skill-list { grid-template-columns: minmax(0, 1fr); }
+	.nimble-wizard .lu-sub-band { grid-template-columns: minmax(0, 1fr); }
+	.nimble-wizard button.lu-sub-band-choose { justify-self: start; }
+	.nimble-wizard button.lu-review-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 2px; }
+	.nimble-wizard .lu-review-icon { grid-row: span 2; }
+	.nimble-wizard .lu-review-label, .nimble-wizard .lu-review-value { grid-column: 2; }
+	.nimble-wizard .lu-review-go { grid-column: 3; grid-row: 1 / span 2; }
+}
+@container lu (max-width: 380px) {
+	.nimble-wizard .lu-sheet .ns-stats { gap: 7px; }
+	.nimble-wizard .lu-sub-name { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.nimble-wizard :is(.lu-track, .lu-panel, .lu-place .ns-stat-box, .lu-hp-bar-new) { transition: none; }
+	.nimble-wizard :is(.lu-panel.is-shake, .lu-place.is-swapped .ns-stat-value, .ns-die.is-kept, .lu-celebrate-level) { animation: none; }
+}
+body.is-tablet .nimble-wizard :is(.lu-dot, .lu-chip, .lu-reset, .lu-view-btn, .lu-sub-tab, .lu-sub-band-choose, .lu-compare-choose, .lu-option-less, .lu-skill-reset) { padding-left: 11px; padding-right: 11px; }
+body.is-tablet .nimble-wizard :is(.lu-stat, .lu-review-row) { padding: 8px 10px; }
+body.is-tablet .nimble-wizard :is(.lu-step-btn, .lu-level-keys > button, .lu-heroic .ev-keys > button) { padding: 0; }
+
+/* Obsidian's tablet theme pads every button; the sheet's compact ones keep their own padding */
+body.is-tablet .nimble-sheet :is(.ns-meter-bar, .ns-pip, .ns-tri, .ns-step, .ns-tab, .ns-row-toggle, .ns-equip, .ns-cond-x, .ns-cond-name, .ns-chip-label, .ns-icon-btn) { padding: 0; }
+body.is-tablet .nimble-sheet :is(.ns-chip, .ns-roll, .ns-add, .ns-coin, .ns-cond-add, .ns-rest-btn, .ns-remove, .ns-jump) { padding-left: 0.6rem; padding-right: 0.6rem; }
+body.is-tablet .nimble-omnisearch .nimble-omnisearch-chip { padding: 0 0.7rem; }
+body.is-tablet button.nimble-cmp-back { padding: 0 0.75rem 0 0.55rem; }
+body.is-tablet .nimble-count-modal button.nimble-count-step { padding: 0; }
+body.is-tablet .nimble-count-modal button.nimble-count-seg { padding: 0 0.5rem; }
+
+/* Actions: three dots a turn, End turn (character-sheet.ts renderActionsCard) */
+.nimble-sheet .ns-turn { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.75rem 0.9rem; }
+.nimble-sheet .ns-actions-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.nimble-sheet .ns-turn .ns-strip { margin: 0; padding-top: 0.7rem; border-top: 1px solid var(--ns-card-line); }
+.nimble-sheet .ns-turn .ns-strip:empty { display: none; }
+.nimble-sheet .ns-action-dots { display: inline-flex; align-items: center; gap: 0.55rem; }
+.nimble-sheet button.ns-action-dot {
+	position: relative; width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; box-shadow: none; cursor: pointer;
+	border: 2.5px solid var(--ns-accent); background: transparent; transition: box-shadow 0.2s, transform 0.12s;
+}
+/* The fill is its own layer, so it can grow in and shrink out. */
+.nimble-sheet button.ns-action-dot::before, .nimble-sheet button.ns-pip:not(.is-skull)::before {
+	content: ""; position: absolute; inset: -2.5px; border-radius: 50%; background: var(--ns-accent); transform: scale(0);
+}
+.nimble-sheet button.ns-action-dot.is-on::before, .nimble-sheet button.ns-pip.is-on:not(.is-skull)::before { transform: scale(1); }
+.nimble-sheet button.ns-action-dot.is-on { box-shadow: 0 2px 8px color-mix(in srgb, var(--ns-accent) 35%, transparent); }
+.nimble-sheet button.ns-action-dot:active { transform: scale(0.92); }
+.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-on::before { animation: ns-dot-fill 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-off::before { animation: ns-dot-empty 0.32s ease-in forwards; }
+.nimble-sheet :is(button.ns-action-dot, button.ns-pip).just-on { animation: ns-dot-bump 0.38s ease-out; }
+.nimble-sheet button.ns-pip.is-skull.just-on { animation: ns-skull-shake 0.5s ease-in-out; }
+@keyframes ns-dot-fill { from { transform: scale(0); } 65% { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes ns-dot-empty { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0.3; } }
+@keyframes ns-dot-bump { 40% { transform: scale(1.12); } }
+@keyframes ns-skull-shake { 20% { transform: rotate(-14deg) scale(1.2); } 45% { transform: rotate(12deg) scale(1.2); } 70% { transform: rotate(-6deg); } }
+.nimble-sheet .ns-reactions-used { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.nimble-sheet .ns-reaction-used { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--background-modifier-hover); color: var(--text-muted); }
+.nimble-sheet button.ns-actions-end {
+	margin-left: auto; gap: 0.35rem; height: 2.1rem; padding: 0 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; box-shadow: none;
+	border: 1px solid var(--background-modifier-border); background: var(--background-primary);
+}
+.nimble-sheet button.ns-actions-end:hover { border-color: var(--ns-accent); color: var(--text-accent); }
+.nimble-sheet .ns-actions-end svg { width: 15px; height: 15px; }
+@media (pointer: coarse) { .nimble-sheet button.ns-action-dot { width: 2.4rem; height: 2.4rem; } }
+
+

@@ -1,0 +1,193 @@
+/* ============================================
+   INLINE MONSTER REFERENCES  (`nimble:Name`, `5e:Name`)
+   A split pill: [level | name | +], [icon | name], built by refPill() in core/inline-refs.ts for every
+   game. Its segments stretch to the pill's height and centre their own content, so it isn't in the
+   shared pill rule; e2e/align.mjs measures it all the same.
+   ============================================ */
+
+.nimble-inline-ref {
+	--ref-tint: var(--interactive-accent);
+	display: inline-flex;
+	align-items: stretch;
+	height: 1.5em;
+	max-width: 100%;
+	/* An inline-flex box's baseline is its first item's text baseline, so the
+	   name lines up with the surrounding sentence instead of sinking below it. */
+	vertical-align: baseline;
+	/* Baseline alignment leaves the box optically low; lift it ~2px without changing line spacing. */
+	position: relative;
+	top: -0.12em;
+	margin: 0 0.1em;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--ref-tint) 32%, transparent);
+	background: color-mix(in srgb, var(--ref-tint) 9%, var(--background-primary));
+	font-size: 0.92em;
+	line-height: normal;
+	overflow: hidden;
+	transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+/* Every pill sits on the line the same way, whatever comes first. An inline-flex box takes its baseline from
+   its first item: a monster's level badge is text, but a spell's icon isn't, and the browser then used the
+   icon's bottom edge and the pill rode ~3px high. This zero-width first item, set like the level badge and
+   centred, gives every pill the badge's baseline. */
+.nimble-inline-ref::before { content: "\200b"; align-self: center; width: 0; overflow: hidden; font-size: 0.78em; font-weight: 700; }
+.nimble-inline-ref:hover { border-color: color-mix(in srgb, var(--ref-tint) 60%, transparent); box-shadow: 0 1px 4px color-mix(in srgb, var(--ref-tint) 18%, transparent); }
+.nimble-inline-ref.role-legendary { --ref-tint: var(--nimble-legendary); }
+.nimble-inline-ref.role-minion { --ref-tint: var(--nimble-minion); }
+
+.nimble-inline-level {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 0.45em 0 0.6em;
+	font-size: 0.78em;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+	color: color-mix(in srgb, var(--ref-tint) 80%, var(--text-normal));
+	background: color-mix(in srgb, var(--ref-tint) 14%, transparent);
+	border-right: 1px solid color-mix(in srgb, var(--ref-tint) 22%, transparent);
+	cursor: default;
+}
+
+.nimble-inline-name {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 0.6em;
+	color: var(--text-normal);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+.nimble-inline-name:hover { color: color-mix(in srgb, var(--ref-tint) 75%, var(--text-normal)); }
+/* Obsidian underlines links on hover (a:hover); the pill never does. */
+.nimble-inline-ref .nimble-inline-name, .nimble-inline-ref .nimble-inline-name:hover { text-decoration: none; }
+
+.nimble-inline-ref .nimble-inline-add-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75em;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0 0.1em 0 0;
+	border: none;
+	border-left: 1px solid color-mix(in srgb, var(--ref-tint) 22%, transparent);
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	color: color-mix(in srgb, var(--ref-tint) 85%, var(--text-normal));
+	cursor: pointer;
+	transition: background 0.12s, color 0.12s;
+}
+.nimble-inline-ref .nimble-inline-add-btn:is(:hover, :focus-visible, .mobile-tap) { box-shadow: none; }
+.nimble-inline-ref .nimble-inline-add-btn svg { width: 0.95em; height: 0.95em; stroke-width: 2.6; }
+.nimble-inline-ref .nimble-inline-add-btn:hover { background: var(--ref-tint); color: #fff; }
+.nimble-inline-ref .nimble-inline-add-btn:focus-visible { outline: none; background: var(--ref-tint); color: #fff; }
+
+.nimble-inline-ref.nimble-inline-unresolved {
+	--ref-tint: var(--text-faint);
+	border-style: dashed;
+	background: transparent;
+}
+.nimble-inline-name.unresolved { color: var(--text-muted); font-weight: 500; cursor: default; }
+.nimble-inline-unknown {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 0.55em;
+	font-size: 0.8em;
+	font-weight: 700;
+	color: var(--text-error);
+	border-left: 1px dashed var(--background-modifier-border);
+}
+
+/* Compendium references (`nimble:spell:Name`, `5e:spell:Fireball`, `nimble:condition:Dazed`…): [icon | name], tinted by kind. */
+.nimble-inline-ref.is-compendium:is(.kind-item, .kind-equipment) { --ref-tint: #b8703a; }
+.nimble-inline-ref.is-compendium.kind-spell { --ref-tint: #3d7fe0; }
+.nimble-inline-ref.is-compendium:is(.kind-feature, .kind-boon, .kind-feat) { --ref-tint: #a35fd6; }
+.nimble-inline-ref.is-compendium:is(.kind-class, .kind-subclass, .kind-ancestry, .kind-background, .kind-species) { --ref-tint: #24a06b; }
+.nimble-inline-ref.is-compendium.kind-condition { --ref-tint: #d0613c; }
+.nimble-inline-kind {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 0.3em 0 0.5em;
+	color: color-mix(in srgb, var(--ref-tint) 85%, var(--text-normal));
+	background: color-mix(in srgb, var(--ref-tint) 14%, transparent);
+	border-right: 1px solid color-mix(in srgb, var(--ref-tint) 22%, transparent);
+	cursor: default;
+}
+.nimble-inline-kind svg { display: block; width: 0.95em; height: 0.95em; stroke-width: 2.2; }
+/* In a game's look (refPill's `system`): one anatomy, each game's colour. The tint is the game's own (its
+   --interactive-accent: charcoal in Nimble, oxblood in 5e), on the game's paper; a kind takes the colour the game
+   gives it (Nimble: spells blue as mana, items ochre; 5e: items gold, the rest the book's red). */
+.nimble-inline-ref:is(.ev-sys-nimble, .ev-sys-dnd5e) { border-color: color-mix(in srgb, var(--ref-tint) 30%, var(--ev-line)); }
+.nimble-inline-ref.ev-sys-nimble:is(.role-legendary, .role-minion, .role-regular, .is-lore) { --ref-tint: var(--ev-accent); }
+.nimble-inline-ref.ev-sys-nimble.is-compendium[class*="kind-"] { --ref-tint: var(--ev-accent); }
+.nimble-inline-ref.ev-sys-nimble.is-compendium.kind-spell { --ref-tint: var(--ev-mana); }
+.nimble-inline-ref.ev-sys-nimble.is-compendium:is(.kind-item, .kind-equipment) { --ref-tint: var(--ev-ochre); }
+.nimble-inline-ref.ev-sys-dnd5e.is-compendium[class*="kind-"] { --ref-tint: var(--ev-accent); }
+.nimble-inline-ref.ev-sys-dnd5e.is-compendium:is(.kind-item, .kind-equipment) { --ref-tint: var(--ev-gold); }
+.nimble-inline-ref:is(.ev-sys-nimble, .ev-sys-dnd5e).nimble-inline-unresolved { --ref-tint: var(--ev-text-2); }
+/* 5e's oxblood is a fill in the dark theme, too dim as type on the pill (3.9:1): a level or kind it tints reads in the game's accent text. */
+.nimble-inline-ref.ev-sys-dnd5e:not(.kind-item, .kind-equipment, .nimble-inline-unresolved) :is(.nimble-inline-level, .nimble-inline-kind) { color: var(--ev-accent-text); }
+.nimble-inline-ref.ev-sys-nimble .nimble-inline-level { font-family: var(--ev-font-num); font-size: 0.86em; }
+.nimble-inline-ref:is(.ev-sys-nimble, .ev-sys-dnd5e) .nimble-inline-add-btn:is(:hover, :focus-visible) { color: var(--ev-on-accent); }
+
+
+.nimble-encounter-block .encounter-block-meta, .nimble-encounter-block .encounter-block-notes { font-size: 0.8rem; color: var(--text-muted); }
+.nimble-encounter-block .encounter-block-notes { font-style: italic; margin-top: 0.25rem; }
+.nimble-encounter-block .encounter-block-empty { color: var(--text-muted); font-size: 0.85rem; }
+.encounter-block-warning { font-size: 0.8rem; color: var(--nimble-warn); margin-top: 0.2rem; }
+.encounter-block-warning::before { content: "⚠ "; }
+.nimble-encounter-block .encounter-block-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.nimble-encounter-block .encounter-block-actions button { display: inline-flex; align-items: center; gap: 0.3rem; }
+.nimble-encounter-block .encounter-block-actions svg { width: 14px; height: 14px; }
+
+.nimble-difficulty { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 4px; white-space: nowrap; }
+.diff-trivial { background: var(--background-modifier-hover); color: var(--text-muted); }
+.diff-easy { background: rgba(76, 175, 109, 0.18); color: #3f9d5d; }
+.diff-medium { background: rgba(201, 182, 72, 0.2); color: #a8922a; }
+.diff-hard { background: rgba(224, 138, 65, 0.2); color: #c9702a; }
+.diff-deadly { background: rgba(224, 93, 93, 0.2); color: #d24c4c; }
+.diff-very-deadly { background: rgba(208, 64, 138, 0.2); color: #c23a82; }
+
+
+/* Settings: party rows */
+/* Settings: party table */
+.nimble-party-table { display: grid; gap: 0.3rem; margin: 0.5rem 0 0.6rem; }
+.nimble-party-head, .nimble-party-row { display: grid; grid-template-columns: minmax(7rem, 1.4fr) minmax(6rem, 1.2fr) 3.6rem 4.2rem 4.2rem 4.6rem 2rem; gap: 0.4rem; align-items: center; }
+.nimble-party-head { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0 0.15rem; }
+.nimble-party-row input { width: 100%; min-width: 0; }
+.nimble-party-row input.nimble-party-num { text-align: center; }
+.nimble-party-row.is-sheet .nimble-party-value { display: block; padding: 0 0.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+.nimble-party-row.is-sheet .field-name .nimble-party-value { color: var(--text-normal); font-weight: 600; }
+.nimble-party-row.is-sheet :is(.field-level, .field-max-hp, .field-defense, .field-max-wounds) .nimble-party-value { text-align: center; }
+.nimble-party-empty { color: var(--text-muted); font-size: 0.85rem; padding: 0.3rem 0; }
+.nimble-party-actions { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.nimble-party-actions button { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nimble-party-actions svg { width: 15px; height: 15px; }
+.nimble-party-modal { width: min(760px, 94vw); }
+
+/* The party editor as a game dialog (core/party.ts, PartyModal): column heads as the game's labels, the name in its
+   name type, numbers in its figures, Add hero and Level up as the dialog's buttons. */
+.modal.nimble-party-modal.ev-dialog { width: min(780px, 96vw); }
+.ev-dialog .nimble-party-head > div { font: 700 12px/normal var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-dialog.ev-sys-nimble .nimble-party-head > div { font: 700 12.5px/normal var(--ev-font-display); letter-spacing: 0.07em; }
+.ev-dialog.ev-sys-dnd5e .nimble-party-head > div { font: 600 15px/normal var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.04em; color: var(--ev-accent-text); }
+.ev-dialog .nimble-party-row input { height: 36px; border-radius: var(--ev-r-md); font: 500 14px/normal var(--ev-font-ui); }
+.ev-dialog .nimble-party-row input.nimble-party-num { font: 700 16px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.ev-dialog.ev-sys-nimble .nimble-party-row .field-name input { font: italic 800 15.5px/normal var(--ev-font-name); }
+.ev-dialog.ev-sys-dnd5e .nimble-party-row .field-name input { font: 600 16px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; }
+.ev-dialog .nimble-party-row button.nimble-party-del { color: var(--ev-text-2); }
+.ev-dialog .nimble-party-actions { gap: 8px; margin: 2px 0 0; }
+.ev-dialog .nimble-party-actions button.nimble-party-btn { height: 40px; padding: 0 14px; border-radius: var(--ev-r-md); border: 1px solid var(--ev-line-strong); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); font: 600 14px/normal var(--ev-font-ui); --ev-pill-icon: 17px; --ev-pill-gap: 7px; }
+.ev-dialog .nimble-party-actions button.nimble-party-btn:hover { background: var(--ev-surface-2); }
+.ev-dialog .nimble-party-actions button.nimble-party-btn.mod-cta { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
+.ev-dialog .nimble-party-actions button.nimble-party-btn.mod-cta:hover { background: var(--ev-accent-hover); }
+.nimble-bestiary .bestiary-attribution { font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--background-modifier-border); padding-top: 0.4rem; display: grid; gap: 0.3rem; }
+.nimble-bestiary .bestiary-attribution summary { cursor: pointer; color: var(--text-faint); }
+.nimble-bestiary .bestiary-attribution a { color: var(--text-muted); }
+

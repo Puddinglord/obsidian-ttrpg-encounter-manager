@@ -1,5 +1,5 @@
 // Tables: DC columns get their numbers as pills (in reading view and inside
-// boxes). The rest of the table styling is CSS (see "Tables" in styles.css).
+// boxes). The rest of the table styling is CSS (see "Tables" in src/styles/44-core-tables-hover-card.css).
 
 import type EmberVaultPlugin from '../../main';
 

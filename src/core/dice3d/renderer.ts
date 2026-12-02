@@ -520,7 +520,7 @@ function getStage(): Stage {
 	if (idleTimer) { window.clearTimeout(idleTimer); idleTimer = null; }
 	if (stage) return stage;
 	const canvas = createEl('canvas');
-	canvas.className = 'nimble-dice3d-overlay'; // full-window, click-through; see styles.css
+	canvas.className = 'nimble-dice3d-overlay'; // full-window, click-through; see src/styles/44-core-tables-hover-card.css
 	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: (window.devicePixelRatio || 1) < 2, powerPreference: 'low-power', premultipliedAlpha: true });
 	renderer.setClearColor(0x000000, 0);
 	renderer.outputColorSpace = SRGBColorSpace;

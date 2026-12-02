@@ -1,5 +1,5 @@
 // Builds Ember-Vault-Sample-Adventure.zip from sample-vault/: the vault plus the
-// plugin (main.js, manifest.json, styles.css in the project root) in
+// plugin (main.js, manifest.json, styles.css in the project root, as npm run build leaves them) in
 // .obsidian/plugins/<id>/, enabled, so it opens ready to play.
 //
 //   node scripts/package-sample-vault.mjs [outDir]   (default: the project root)

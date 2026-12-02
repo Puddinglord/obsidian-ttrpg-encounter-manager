@@ -1,4 +1,4 @@
-// All of Obsidian in the active campaign's game: <body> gets `ev-theme-<id>` (in every window), and styles.css
+// All of Obsidian in the active campaign's game: <body> gets `ev-theme-<id>` (in every window), and src/styles/10-core-looks.css
 // gives Obsidian's own variables that game's colours and headings (GAME TOKENS, then "The whole app in the active
 // campaign's game"). Notes, sidebars, tabs and dialogs wear it; a game's own surfaces keep `.ev-sys-<id>` on top.
 // Off (settings.appLook) or with no active campaign, Obsidian is left as your theme draws it.

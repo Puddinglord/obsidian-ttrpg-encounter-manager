@@ -1,0 +1,155 @@
+/* ============================================
+   BESTIARY
+   ============================================ */
+
+/* Beats Obsidian's .workspace-leaf-content .view-content padding. */
+.workspace-leaf-content .view-content.nimble-bestiary { padding: 0; }
+.nimble-bestiary .bestiary-layout { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); height: 100%; }
+.nimble-bestiary .bestiary-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--background-modifier-border); padding: 0.75rem; gap: 0.5rem; }
+.nimble-bestiary .bestiary-detail { overflow: auto; padding: 1rem 1.5rem 2rem; }
+.nimble-bestiary .bestiary-detail .nimble-statblock { max-width: 720px; }
+.nimble-bestiary .bestiary-search { position: relative; }
+.nimble-bestiary .bestiary-search-icon { position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); color: var(--text-faint); display: inline-flex; pointer-events: none; }
+.nimble-bestiary .bestiary-search-icon svg { width: 15px; height: 15px; }
+.nimble-bestiary .bestiary-search-input { width: 100%; padding-left: 1.9rem; }
+.nimble-bestiary .bestiary-filters { display: grid; gap: 0.35rem; }
+.nimble-bestiary .bestiary-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; font-size: 0.8rem; }
+.nimble-bestiary .bestiary-filter-label { width: 3.4rem; color: var(--text-muted); }
+.nimble-bestiary .bestiary-level-input { width: 3.4rem; }
+.nimble-bestiary .bestiary-habitat { flex: 1; min-width: 0; }
+.nimble-bestiary .bestiary-count { font-size: 0.76rem; color: var(--text-muted); }
+.nimble-bestiary .bestiary-list { flex: 1; overflow: auto; min-height: 120px; margin: 0 -0.3rem; }
+.nimble-bestiary .bestiary-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.4rem; border-radius: 6px; cursor: pointer; }
+.nimble-bestiary .bestiary-row:hover { background: var(--background-modifier-hover); }
+.nimble-bestiary .bestiary-row.is-selected { background: var(--background-modifier-active-hover); }
+.nimble-bestiary .bestiary-row-text { flex: 1; min-width: 0; }
+.nimble-bestiary .bestiary-row-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nimble-bestiary .bestiary-row-meta { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nimble-bestiary .bestiary-row.role-legendary .bestiary-level { background: color-mix(in srgb, var(--nimble-legendary) 25%, transparent); }
+.nimble-bestiary .bestiary-row.role-minion .bestiary-level { background: color-mix(in srgb, var(--nimble-minion) 22%, transparent); }
+/* Where a creature is from (M&M, GMG, your own note), and a Notes pill when you've written some. */
+.nimble-bestiary .bestiary-tags { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+.nimble-cmpx .bestiary-tag, .nimble-bestiary .bestiary-tag { font-size: 0.66rem; font-weight: 600; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--background-modifier-hover); color: var(--text-muted); white-space: nowrap; }
+.nimble-cmpx .bestiary-tag.is-gmg, .nimble-bestiary .bestiary-tag.is-gmg { background: color-mix(in srgb, var(--color-purple) 16%, transparent); color: var(--color-purple); }
+.nimble-cmpx .bestiary-tag.is-note, .nimble-bestiary .bestiary-tag.is-note { background: color-mix(in srgb, var(--color-green) 16%, transparent); color: var(--color-green); }
+.nimble-cmpx .bestiary-tag.is-noted, .nimble-bestiary .bestiary-tag.is-noted { background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
+.nimble-bestiary .bestiary-row-add { opacity: 0; }
+.nimble-bestiary .bestiary-row:hover .bestiary-row-add, .nimble-bestiary .bestiary-row.is-selected .bestiary-row-add { opacity: 1; }
+.nimble-bestiary .bestiary-empty { padding: 1rem; color: var(--text-muted); text-align: center; }
+.nimble-bestiary .bestiary-attribution { margin: 0; }
+.bestiary-level {
+	flex-shrink: 0;
+	min-width: 2.2rem;
+	text-align: center;
+	font-size: 0.74rem;
+	font-weight: 700;
+	padding: 0.05rem 0.2rem;
+	border-radius: 4px;
+	background: var(--background-modifier-hover);
+}
+
+/* ============================================
+   ENCOUNTER BLOCK AND BUILDER
+   ============================================ */
+
+/* ```nimble-encounter in a Nimble campaign: a card on the game's paper (its look, .ev-sys-nimble). The name in the
+   book's heavy italic, the rating as a tag, the monsters as reference pills with their counts, Run and the rest
+   as one row of compact buttons. Every width from a phone column to a wide note. */
+.nimble-encounter-block {
+	container-type: inline-size;
+	margin: 0.75rem 0; padding: 12px 14px 12px;
+	border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line);
+	color: var(--ev-text); font-family: var(--ev-font-ui); font-size: 14px; line-height: 20px;
+}
+/* Wraps: on a phone a long name and the difficulty pill don't fit on one line. */
+.nimble-encounter-block .encounter-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.nimble-encounter-block .encounter-block-icon { display: inline-flex; color: var(--ev-red); }
+.nimble-encounter-block .encounter-block-icon svg { width: 18px; height: 18px; }
+.nimble-encounter-block .encounter-block-name { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; font: italic 900 19px/24px var(--ev-font-name); color: var(--ev-text); }
+/* The rating as a tag (dark, white text), its colour as a dot: both games' encounter blocks. */
+.nimble-encounter-block .encounter-block-head .nimble-difficulty.nimble-difficulty, .dnd5e-encounter .dnd5e-encounter-head .nimble-difficulty.nimble-difficulty { gap: 6px; border: 0; background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); }
+.dnd5e-encounter .dnd5e-encounter-head .nimble-difficulty.nimble-difficulty { background: var(--ev-accent); color: var(--ev-on-accent); }
+:is(.nimble-encounter-block .encounter-block-head, .dnd5e-encounter .dnd5e-encounter-head) .nimble-difficulty::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--diff-dot, currentColor); }
+:is(.nimble-encounter-block, .dnd5e-encounter) :is(.diff-easy, .diff-low) { --diff-dot: #6cc48a; }
+:is(.nimble-encounter-block, .dnd5e-encounter) :is(.diff-medium, .diff-moderate) { --diff-dot: #e3cd5a; }
+:is(.nimble-encounter-block, .dnd5e-encounter) :is(.diff-hard, .diff-high) { --diff-dot: #f0a05a; }
+:is(.nimble-encounter-block, .dnd5e-encounter) .diff-deadly { --diff-dot: #ff7a6b; }
+:is(.nimble-encounter-block, .dnd5e-encounter) .diff-very-deadly { --diff-dot: #f06aac; }
+:is(.nimble-encounter-block, .dnd5e-encounter) .diff-trivial { --diff-dot: var(--ev-line-strong); }
+/* A wide note doesn't stretch a block: the rating stays by the name, the stats by the monster. */
+.nimble-encounter-block, .dnd5e-encounter { max-width: 640px; }
+.nimble-encounter-block .encounter-block-monsters { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 8px; }
+.nimble-encounter-block .encounter-block-monster { display: inline-flex; align-items: center; gap: 0.3rem; }
+.nimble-encounter-block .encounter-block-count { font-weight: 700; color: var(--ev-text-2); }
+.nimble-encounter-block .encounter-block-meta, .nimble-encounter-block .encounter-block-notes { font-size: 12.5px; line-height: 18px; color: var(--ev-text-2); }
+.nimble-encounter-block .encounter-party-link { color: var(--ev-text-2); text-decoration: underline; text-underline-offset: 3px; }
+.nimble-encounter-block .encounter-party-link:hover { color: var(--ev-text); }
+.nimble-encounter-block .encounter-block-notes { font-style: italic; margin-top: 4px; white-space: pre-line; }
+.nimble-encounter-block .encounter-block-empty { color: var(--ev-text-2); font-size: 13px; }
+.encounter-block-warning { font-size: 0.8rem; color: var(--nimble-warn); margin-top: 0.2rem; }
+.encounter-block-warning::before { content: "⚠ "; }
+.nimble-encounter-block .encounter-block-warning { color: var(--ev-danger-text); font-size: 12.5px; }
+.nimble-encounter-block .encounter-block-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.nimble-encounter-block button.encounter-block-btn { height: 32px; padding: 0 12px; border-radius: var(--ev-r-md); border: 1px solid var(--ev-line-strong); background: var(--ev-surface); color: var(--ev-text); box-shadow: none; font: 600 13.5px/normal var(--ev-font-ui); --ev-pill-icon: 16px; --ev-pill-gap: 6px; }
+.nimble-encounter-block button.encounter-block-btn:hover { background: var(--ev-surface-2); }
+.nimble-encounter-block button.encounter-block-btn.mod-cta { background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-encounter-block button.encounter-block-btn.mod-cta:hover { background: var(--ev-accent-hover); }
+.nimble-encounter-block button.encounter-block-btn.mod-warning { background: var(--ev-danger-bg); border-color: color-mix(in srgb, var(--ev-danger-text) 35%, transparent); color: var(--ev-danger-text); }
+/* A narrow column: Run takes the row, the rest share the next one. */
+@container (max-width: 360px) {
+	.nimble-encounter-block .encounter-block-actions > .mod-cta { flex: 1 1 100%; }
+	.nimble-encounter-block .encounter-block-actions > :not(.mod-cta) { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+}
+
+.nimble-difficulty { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 4px; white-space: nowrap; }
+.diff-trivial { background: var(--background-modifier-hover); color: var(--text-muted); }
+.diff-easy { background: rgba(76, 175, 109, 0.18); color: #3f9d5d; }
+.diff-medium { background: rgba(201, 182, 72, 0.2); color: #a8922a; }
+.diff-hard { background: rgba(224, 138, 65, 0.2); color: #c9702a; }
+.diff-deadly { background: rgba(224, 93, 93, 0.2); color: #d24c4c; }
+.diff-very-deadly { background: rgba(208, 64, 138, 0.2); color: #c23a82; }
+
+/* The rating in Balance and where monsters are added: the encounter block's tag (dark, white text), its colour a dot. */
+.ev-rating.ev-rating.nimble-difficulty { gap: 6px; height: 22px; padding: 0 8px; border: 0; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 11.5px/normal var(--ev-font-ui); letter-spacing: 0.05em; text-transform: uppercase; }
+.ev-rating.ev-rating.nimble-difficulty::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--diff-dot, currentColor); }
+:is(.ev-rating, .ev-rate):is(.diff-easy, .diff-low) { --diff-dot: #6cc48a; }
+:is(.ev-rating, .ev-rate):is(.diff-medium, .diff-moderate) { --diff-dot: #e3cd5a; }
+:is(.ev-rating, .ev-rate):is(.diff-hard, .diff-high) { --diff-dot: #f0a05a; }
+:is(.ev-rating, .ev-rate).diff-deadly { --diff-dot: #ff7a6b; }
+:is(.ev-rating, .ev-rate).diff-very-deadly { --diff-dot: #f06aac; }
+:is(.ev-rating, .ev-rate).diff-trivial { --diff-dot: var(--ev-line-strong); }
+
+/* Balance (balance-ui.ts), in the encounter block's popover: the target as segments, each
+   suggestion a card with the rating it lands on. */
+.nimble-balance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.nimble-balance .balance-title { font: italic 900 17px/22px var(--ev-font-name); color: var(--ev-text); }
+.nimble-balance .balance-targets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); padding: 3px; border-radius: var(--ev-r-md); background: color-mix(in srgb, var(--ev-text) 7%, transparent); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface); }
+.nimble-balance .balance-targets > .seg-thumb { border-radius: calc(var(--ev-r-md) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line); }
+.nimble-balance .balance-targets > button { min-width: 0; height: 30px; padding: 0 4px; border: 0; border-radius: calc(var(--ev-r-md) - 2px); background: transparent; box-shadow: none; color: var(--ev-text-2); font: 500 13px/normal var(--ev-font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nimble-balance .balance-targets > button:hover:not(.is-active) { color: var(--ev-text); }
+.nimble-balance .balance-targets > button.is-active { color: var(--ev-text); font-weight: 650; }
+.nimble-balance .balance-list { display: grid; gap: 6px; }
+.nimble-balance button.balance-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; height: auto; min-height: 40px; padding: 8px 10px; border-radius: var(--ev-r-md); border: 1px solid var(--ev-line-strong); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); text-align: left; white-space: normal; font: 500 13px/18px var(--ev-font-ui); }
+.nimble-balance button.balance-option:hover { background: var(--ev-surface-2); }
+.nimble-balance .balance-option-text { flex: 1 1 9rem; min-width: 0; }
+.nimble-balance .balance-empty { font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-popover.balance-popover { background: var(--ev-surface, var(--background-primary)); }
+@media (pointer: coarse) { .nimble-balance .balance-targets > button { height: 38px; } }
+
+
+/* Settings: party rows */
+/* Settings: party table */
+.nimble-party-table { display: grid; gap: 0.3rem; margin: 0.5rem 0 0.6rem; }
+.nimble-party-head, .nimble-party-row { display: grid; grid-template-columns: minmax(7rem, 1.4fr) minmax(6rem, 1.2fr) 3.6rem 4.2rem 4.2rem 4.6rem 2rem; gap: 0.4rem; align-items: center; }
+.nimble-party-head { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0 0.15rem; }
+.nimble-party-row input { width: 100%; min-width: 0; }
+.nimble-party-row input.nimble-party-num { text-align: center; }
+.nimble-party-empty { color: var(--text-muted); font-size: 0.85rem; padding: 0.3rem 0; }
+.nimble-party-actions { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.nimble-party-actions button { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nimble-party-actions svg { width: 15px; height: 15px; }
+.nimble-party-modal { width: min(760px, 94vw); }
+.nimble-bestiary .bestiary-attribution { font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--background-modifier-border); padding-top: 0.4rem; display: grid; gap: 0.3rem; }
+.nimble-bestiary .bestiary-attribution summary { cursor: pointer; color: var(--text-faint); }
+.nimble-bestiary .bestiary-attribution a { color: var(--text-muted); }
+

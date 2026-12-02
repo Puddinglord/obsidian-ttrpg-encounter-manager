@@ -1,5 +1,5 @@
 // A game's look: everything drawn for one game carries `.ev-sys-<id>`, and
-// styles.css (the GAME LOOKS section) gives each game its colour, paper and type
+// src/styles/10-core-looks.css gives each game its colour, paper and type
 // through shared tokens (--ev-accent, --ev-paper, --ev-display-font…). Core marks
 // the surfaces it draws for a game (the builder, note cards, quick looks); a game
 // marks its own (sheet, tracker, stat blocks). A new game adds its tokens under

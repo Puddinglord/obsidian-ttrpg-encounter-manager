@@ -13,7 +13,7 @@ export function makes(then: EncounterRating, now: string | undefined, what: stri
 
 /** Draw it in `el`, again whenever the encounter changes; nothing when adding it isn't rated. */
 export function drawMakes(el: HTMLElement, m: Makes | undefined): void {
-	el.empty(); // an empty one is hidden (styles.css)
+	el.empty(); // an empty one is hidden (src/styles/74-core-compendium.css)
 	el.className = `ev-rate xb-makes ${m?.cls ?? ''}`.trim();
 	if (!m) return;
 	el.setAttr('title', m.title);

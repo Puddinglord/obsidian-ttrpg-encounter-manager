@@ -50,7 +50,7 @@ const typeName = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCa
 
 /**
  * A damage roll: the dice, and the damage type as its icon (its name in the tooltip).
- * Every damage button on a sheet is one width (styles.css, `.dnd5e-dmg`).
+ * Every damage button on a sheet is one width (src/styles/83-dnd5e-sheet.css, `.dnd5e-dmg`).
  */
 export function damageButton(parent: HTMLElement, expr: string, type: string | undefined, onRoll: () => void, cls = ''): HTMLElement {
 	const icon = damageIcon(type);
@@ -68,7 +68,7 @@ export function profMark(parent: HTMLElement, state: 0 | 1 | 2, tag: 'span' | 'b
 	return el;
 }
 
-/** Gold-leaf corners on a framed card (drawn by one mask in styles.css). */
+/** Gold-leaf corners on a framed card (drawn by one mask in src/styles/83-dnd5e-sheet.css). */
 export function corners(parent: HTMLElement): HTMLElement {
 	return parent.createSpan({ cls: 'dnd5e-corners', attr: { 'aria-hidden': 'true' } });
 }

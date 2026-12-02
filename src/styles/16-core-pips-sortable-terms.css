@@ -1,0 +1,77 @@
+/* Pips (core/pip-row.ts), the same in every game: Nimble's tracker look, a ring that fills when on.
+   A filled pip takes one away, an empty one adds one (core/pips.ts). The row's class sets the colour. */
+.ev-pips { --pip: var(--interactive-accent); display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.ev-pips-label { margin-right: 0.25rem; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.ev-pip {
+	position: relative;
+	width: 13px;
+	height: 13px;
+	padding: 0;
+	min-height: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	background: transparent;
+	border: 1.5px solid var(--pip);
+	cursor: pointer;
+	transition: transform 0.12s;
+}
+span.ev-pip { display: inline-block; cursor: default; }
+/* The fill is its own layer, so it can grow in and shrink out (Nimble's sheet pips). */
+.ev-pip::before { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; background: var(--pip); transform: scale(0); }
+.ev-pip.is-on::before { transform: scale(1); }
+.ev-pip:active { transform: scale(0.88); }
+.ev-pip.just-on::before { animation: ns-dot-fill 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ev-pip.just-off::before { animation: ns-dot-empty 0.32s ease-in forwards; }
+.ev-pip.just-on { animation: ns-dot-bump 0.38s ease-out; }
+.ev-pip:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pip) 25%, transparent); }
+.ev-pips.is-legendary { --pip: var(--nimble-legendary); }
+.ev-pips.is-success { --pip: var(--color-green); }
+.ev-pips.is-failure { --pip: var(--color-red); }
+body.is-tablet .ev-pip { padding: 0; }
+@media (pointer: coarse) { .ev-pip { width: 18px; height: 18px; } .ev-pips { gap: 6px; } }
+
+/* Sortable lists (core/tracker/sortable.ts), any game's: the dragged item lifts and follows the pointer, the
+   others slide apart, and a dashed slot shows where it lands. A finger drags from the handle only. */
+.ev-sort-handle { touch-action: none; cursor: grab; }
+.ev-sortable.is-sorting { position: relative; user-select: none; }
+.ev-sortable > .ev-sort-shifting { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ev-sortable > .ev-sort-lifted {
+	position: relative; z-index: 3; transition: none; cursor: grabbing;
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+.ev-sortable > .ev-sort-settling { position: relative; z-index: 2; }
+.ev-sort-slot {
+	position: absolute; left: 0; right: 0; box-sizing: border-box; pointer-events: none;
+	border: 2px dashed color-mix(in srgb, var(--ev-accent, var(--interactive-accent)) 55%, transparent);
+	border-radius: var(--radius-m);
+	background: color-mix(in srgb, var(--ev-accent, var(--interactive-accent)) 7%, transparent);
+	transition: top 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.ev-is-sorting { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .ev-sortable > .ev-sort-shifting, .ev-sort-slot { transition: none; } }
+
+/* Rules words a game makes clickable (core/rule-term-ui.ts): a quiet solid underline, unlike the dotted one on rolls. */
+.ev-term {
+	cursor: help;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.ev-term:hover, .ev-term:focus-visible { border-bottom-color: currentColor; background: var(--background-modifier-hover); outline: none; }
+.ev-term-card .ev-term-head { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem; }
+.ev-term-card .ev-term-head .popover-title { margin: 0; }
+.ev-term-card .ev-term-back { padding: 0 0.3rem; font-size: 1.1em; }
+.ev-term-card .ev-term-tag {
+	margin-left: auto;
+	padding: 0.05rem 0.45rem;
+	border-radius: 999px;
+	font-size: 0.75em;
+	color: var(--text-muted);
+	background: var(--background-modifier-hover);
+}
+.ev-term-card .ev-term-body { max-height: 18rem; overflow-y: auto; }
+.ev-term-card .ev-term-para + .ev-term-para,
+.ev-term-card .ev-term-para + .ev-term-item,
+.ev-term-card .ev-term-item + .ev-term-para { margin-top: 0.4rem; }
+.ev-term-card .ev-term-item { padding-left: 1rem; position: relative; }
+.ev-term-card .ev-term-item::before { content: "•"; position: absolute; left: 0.3rem; }
+.ev-term-card .ev-term-open { margin-top: 0.6rem; }
+

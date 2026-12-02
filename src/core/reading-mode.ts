@@ -16,7 +16,7 @@ const FRESH_MS = 15_000;
 /**
  * Campaign notes show their properties as a row of tags in reading view
  * (Ancestry Human · Status alive…) instead of Obsidian's form. The class goes
- * on the tab; styles.css does the rest, and Live Preview keeps the form for editing.
+ * on the tab; src/styles/40-core-player-mode.css does the rest, and Live Preview keeps the form for editing.
  */
 function tagProperties(plugin: EmberVaultPlugin): void {
 	for (const leaf of plugin.app.workspace.getLeavesOfType('markdown')) {
@@ -29,7 +29,7 @@ function tagProperties(plugin: EmberVaultPlugin): void {
 	}
 }
 
-/** Properties the row of tags always leaves out (styles.css hides them too). */
+/** Properties the row of tags always leaves out (src/styles/40-core-player-mode.css hides them too). */
 const BOOKKEEPING = ['nimble', 'portrait', 'portrait-position', 'cssclasses', 'title', 'order'];
 
 /** What an NPC's card shows (its facts and the game's fields); the row of tags leaves them to the card. */
@@ -59,7 +59,7 @@ const watching = new WeakMap<MarkdownView, MutationObserver>();
 
 /**
  * A property left empty stays out of the row of tags. Obsidian draws the properties whenever
- * the page renders, so the reading view is watched and each empty one is marked for styles.css.
+ * the page renders, so the reading view is watched and each empty one is marked for the CSS.
  */
 function watchEmptyProperties(view: MarkdownView, on: boolean, onCard: () => Set<string>): void {
 	const current = watching.get(view);

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { buildStyles } from '../scripts/build-styles.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE_VAULT = join(ROOT, 'e2e', 'fixtures', 'vault');
@@ -87,6 +88,8 @@ async function sendToBackground(page, previous) {
 export async function launchObsidian({ settings, vaultDir, pluginFrom = ROOT } = {}) {
 	if (!existsSync(OBSIDIAN_BIN)) throw new Error(`Obsidian not found at ${OBSIDIAN_BIN}. Set OBSIDIAN_BIN.`);
 	// pluginFrom: a folder with another build's main.js, manifest.json and styles.css (a release, for e2e/upgrade.mjs).
+	// Ours gets styles.css fresh from src/styles/, so a CSS change needs no full build.
+	if (pluginFrom === ROOT) buildStyles();
 	for (const f of ['main.js', 'manifest.json', 'styles.css']) {
 		if (!existsSync(join(pluginFrom, f))) throw new Error(`${f} missing${pluginFrom === ROOT ? ', run npm run build first' : ` in ${pluginFrom}`}`);
 	}

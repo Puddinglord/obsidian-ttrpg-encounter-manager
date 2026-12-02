@@ -29,7 +29,7 @@ export interface RefPillOptions {
 /**
  * The pill for an inline reference, the same in every game: [icon or badge | name], or
  * [name | ?] for one that names nothing. Each segment is full height with its text or
- * icon centred (styles.css, "INLINE MONSTER REFERENCES"). Returns the pill and its name
+ * icon centred (src/styles/32-core-references.css). Returns the pill and its name
  * (a link when found): wire clicks and the hover card to the name, and append any
  * trailing segment (Nimble's + button) to the pill.
  */

@@ -10,7 +10,7 @@
 // and redraws; the moved item then settles from where it was let go. Reduced
 // motion keeps the moves and drops the animation.
 //
-// Nothing here is game-specific. CSS: the "Sortable lists" section of styles.css.
+// Nothing here is game-specific. CSS: "Sortable lists" in src/styles/16-core-pips-sortable-terms.css.
 
 export interface SortableOptions {
 	/** The items: a selector for the list's children that can be dragged (and dropped between). */

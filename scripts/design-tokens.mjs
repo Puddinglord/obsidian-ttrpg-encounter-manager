@@ -1,10 +1,12 @@
-// Each game's design tokens, from the design study into styles.css (between the GAME TOKENS markers).
+// Each game's design tokens, from the design study into src/styles/10-core-looks.css (between the GAME TOKENS
+// markers), then styles.css rebuilt from its parts.
 // The study sets them as --g-* on .g-<game>; the plugin reads them as --ev-* on .ev-sys-<id>, in light and
 // dark. A game's private tokens (--x5-*, --xn-*) keep their names. Run after changing a game's tokens in
 // the study, so the two never disagree:
 //
 //   node scripts/design-tokens.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildStyles } from './build-styles.mjs';
 
 const GAMES = [['nimble', 'nimble'], ['5e', 'dnd5e']]; // [study class, plugin system id]
 const START = '/* ===== GAME TOKENS (generated from the design study by scripts/design-tokens.mjs; do not edit by hand) ===== */';
@@ -45,7 +47,7 @@ for (const [study, id] of GAMES) {
 	parts.push(block(`body.ev-theme-${id}`, new Map([...app(light, true), ...(heading ? [['--ev-app-heading-font', heading]] : [])])));
 	parts.push(block(`body.theme-dark.ev-theme-${id}`, app(dark, false)));
 }
-const path = new URL('../styles.css', import.meta.url);
+const path = new URL('../src/styles/10-core-looks.css', import.meta.url);
 let out = readFileSync(path, 'utf8');
 const gen = `${START}\n${parts.join('\n')}\n${END}`;
 const a = out.indexOf(START), b = out.indexOf(END);
@@ -55,4 +57,5 @@ else {
 	out = out.slice(0, at) + gen + '\n' + out.slice(at);
 }
 writeFileSync(path, out);
+buildStyles();
 console.log(parts.map(p => p.split('\n')[0] + ' ' + (p.split('\n').length - 2) + ' tokens').join('\n'));

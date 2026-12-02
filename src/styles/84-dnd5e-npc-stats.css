@@ -1,0 +1,147 @@
+/* 5e NPC stats (src/systems/dnd5e/npc-card.ts): a mini character sheet under the NPC card, GM only, in the
+   sheet's dress (the design study's 70n): head (fold, source, Add to fight), vitals (AC shield, HP meter, four
+   tiles), six small plaques with their saves, skills, senses and languages, then actions. Its own container,
+   so it fits the card it's in (a note, a hover card, a phone). */
+.nimble-npc-card > .dnd5e-npc-stats { grid-column: 1 / -1; order: 1; margin-top: 14px; }
+.dnd5e-npc-stats {
+	--d5-dmg-w: 7rem;
+	container: d5npc / inline-size;
+	position: relative; padding: 10px 16px 14px; border-radius: var(--ev-r-lg);
+	background: var(--ev-surface) var(--x5-glow); box-shadow: inset 0 0 0 1px var(--x5-gold-soft), 0 6px 16px -14px rgb(70 30 10 / 0.5);
+	font-family: var(--ev-font-ui); color: var(--ev-text); line-height: 1.3;
+}
+.dnd5e-npc-stats > :not(.dnd5e-corners) { position: relative; z-index: 2; }
+.dnd5e-npc-stats :where(button):not(.ev-pip) { background: none; box-shadow: none; border: none; padding: 0; height: auto; font: inherit; color: inherit; cursor: pointer; }
+.dnd5e-npc-stats :where(button):not(.ev-pip):focus-visible { outline: 2px solid var(--ev-accent); outline-offset: 2px; }
+.dnd5e-npc-stats button.dnd5e-npc-btn {
+	height: 30px; padding: 0 12px; border-radius: var(--ev-r-md); border: 1px solid color-mix(in srgb, var(--x5-gold-soft) 70%, var(--ev-line-strong));
+	background: linear-gradient(var(--ev-surface), color-mix(in srgb, var(--ev-surface-2) 60%, var(--ev-surface))); box-shadow: 0 1px 0 rgb(80 50 20 / 0.06);
+	font: 500 13.5px/normal var(--ev-font-ui); color: var(--ev-text);
+}
+.dnd5e-npc-stats button.dnd5e-npc-btn:hover { border-color: var(--x5-gold); }
+.dnd5e-npc-stats button.dnd5e-npc-btn .ev-pill-icon { color: var(--ev-text-2); }
+/* Head: the fold, the source, Add to fight. */
+.dnd5e-npc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 32px; padding-bottom: 8px; border-bottom: 1px solid var(--d5-rule); }
+.dnd5e-npc-stats button.dnd5e-npc-fold { --ev-pill-icon: 14px; --ev-pill-gap: 6px; height: 28px; padding: 0 6px 0 2px; border-radius: var(--ev-r-sm); font: 600 16px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.05em; color: var(--ev-accent-text); }
+.dnd5e-npc-stats button.dnd5e-npc-fold:hover { background: var(--ev-surface-2); }
+.dnd5e-npc-fold > .ev-pill-icon { color: var(--x5-gold); }
+.dnd5e-npc-src { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+.dnd5e-npc-src small { font: italic 400 14px/18px var(--ev-font-display); color: var(--ev-text-2); }
+/* A reference lifts itself to sit on a sentence's line; in this row it centres like the rest. */
+.dnd5e-npc-src .nimble-inline-ref { top: 0; }
+.dnd5e-npc-changed { display: inline-flex; align-items: center; gap: 5px; }
+/* The NPC's own number (over the linked block's): a small oxblood diamond. */
+.dnd5e-npc-own { display: inline-block; flex: none; width: 6px; height: 6px; transform: rotate(45deg); background: var(--ev-accent); box-shadow: 0 0 0 1.5px var(--ev-surface); }
+/* Vitals: AC, HP, then four tiles. */
+.dnd5e-npc-vitals { display: grid; grid-template-columns: auto minmax(160px, 1fr) auto; align-items: center; gap: 10px 16px; padding: 12px 0; border-bottom: 1px solid var(--ev-line); }
+.dnd5e-npc-ac { position: relative; display: flex; }
+.dnd5e-npc-ac > .dnd5e-npc-own { position: absolute; top: 2px; right: -3px; }
+.dnd5e-npc-hp { min-width: 0; }
+.dnd5e-npc-stats .ns-meter { gap: 6px; }
+.dnd5e-npc-stats button.ns-meter-bar { height: 28px; }
+.dnd5e-npc-stats .ns-meter-row { gap: 6px; }
+.dnd5e-npc-stats .ns-meter-row button.ns-step { width: 28px; height: 28px; }
+.dnd5e-npc-stats .ns-meter-nums { padding: 2px 8px 1px; }
+.dnd5e-npc-stats .ns-meter-cur { font-size: 18px; }
+.dnd5e-npc-stats :is(.ns-meter-slash, .ns-meter-max) { font-size: 14px; }
+.dnd5e-npc-hpd { display: inline-flex; align-items: center; gap: 6px; font: 400 13px/16px var(--x5-font-book); color: var(--ev-text-2); }
+.dnd5e-npc-facts { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.dnd5e-npc-fact {
+	display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 52px; height: 46px; padding: 0 8px; border-radius: var(--ev-r-md);
+	background: color-mix(in srgb, var(--x5-gold) 7%, var(--ev-surface)); box-shadow: inset 0 0 0 1px var(--x5-gold-soft); color: var(--ev-text);
+}
+.dnd5e-npc-fact small { font: 600 12px/14px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.06em; color: var(--ev-accent-text); white-space: nowrap; }
+.dnd5e-npc-fact b { font: 600 18px/22px var(--ev-font-display); font-variant-numeric: lining-nums; white-space: nowrap; }
+.dnd5e-npc-stats button.dnd5e-npc-fact { display: grid; height: 46px; padding: 0 8px; border-radius: var(--ev-r-md); background: color-mix(in srgb, var(--x5-gold) 7%, var(--ev-surface)); box-shadow: inset 0 0 0 1px var(--x5-gold); }
+.dnd5e-npc-stats button.dnd5e-npc-fact:hover { background: color-mix(in srgb, var(--x5-gold) 14%, var(--ev-surface)); }
+/* Abilities: the sheet's plaques, small. */
+.dnd5e-npc-abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 14px 0 12px; border-bottom: 1px solid var(--ev-line); }
+.dnd5e-npc-ab { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.dnd5e-npc-ab-top {
+	position: relative; display: grid; justify-items: center; margin-bottom: 9px; padding: 5px 4px 12px; border-radius: var(--ev-r-md);
+	background: linear-gradient(color-mix(in srgb, var(--ev-surface-2) 60%, var(--ev-surface)), var(--ev-surface)); box-shadow: inset 0 0 0 1px var(--x5-gold-soft);
+}
+.dnd5e-npc-ab-k { font: 600 13px/16px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.07em; color: var(--ev-accent-text); }
+.dnd5e-npc-stats button.dnd5e-npc-ab-m { display: flex; align-items: center; justify-content: center; height: 28px; padding: 0 4px 3px; border-radius: var(--ev-r-sm); font: 600 24px/normal var(--ev-font-display); font-variant-numeric: lining-nums; color: var(--ev-text); }
+.dnd5e-npc-stats button.dnd5e-npc-ab-m:hover { background: color-mix(in srgb, var(--x5-gold) 12%, transparent); }
+.dnd5e-npc-ab-s {
+	position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 30px; height: 18px; padding: 0 6px;
+	border-radius: 999px; background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--x5-gold), 0 0 0 2px var(--ev-surface);
+	font: 600 12.5px/normal var(--ev-font-display); font-variant-numeric: lining-nums; color: var(--ev-text-2);
+}
+.dnd5e-npc-stats button.dnd5e-npc-save { display: grid; grid-template-columns: 10px auto auto; justify-content: center; align-items: center; gap: 5px; min-height: 22px; padding: 0 3px; border-radius: var(--ev-r-sm); font: 400 12.5px/16px var(--ev-font-ui); color: var(--ev-text); }
+.dnd5e-npc-stats button.dnd5e-npc-save:hover { background: var(--ev-surface-2); }
+.dnd5e-npc-save-l { font: 600 13px/16px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ev-text-2); }
+.dnd5e-npc-ab.is-prof .dnd5e-npc-save-l { color: var(--ev-text); }
+.dnd5e-npc-save b { font: 600 13.5px/16px var(--ev-font-display); font-variant-numeric: lining-nums tabular-nums; }
+/* Skills, senses, languages. */
+.dnd5e-npc-lines { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--ev-line); font: 400 14px/20px var(--x5-font-book); }
+.dnd5e-npc-line { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; }
+.dnd5e-npc-line-l { justify-self: start; font: 600 14px/20px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; color: var(--ev-accent-text); }
+.dnd5e-npc-line-v.is-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.dnd5e-npc-stats button.dnd5e-npc-skill {
+	display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border-radius: var(--ev-r-md); background: var(--ev-surface);
+	box-shadow: inset 0 0 0 1px var(--x5-gold-soft); font: 400 13.5px/normal var(--x5-font-book); color: var(--ev-text);
+}
+.dnd5e-npc-stats button.dnd5e-npc-skill:hover { background: var(--ev-surface-2); }
+/* Alegreya Sans sits a pixel higher than Garamond in the same box: the skill's name comes down onto the line. */
+.dnd5e-npc-skill-n { position: relative; top: 1px; }
+.dnd5e-npc-skill small { font: 600 11.5px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.05em; color: var(--ev-text-2); }
+.dnd5e-npc-skill b { font: 600 14.5px/normal var(--ev-font-display); font-variant-numeric: lining-nums; }
+/* Actions: one grid for every group; each name opens the action's own words. */
+.dnd5e-npc-acts { display: grid; grid-template-columns: fit-content(11rem) 3.4rem var(--d5-dmg-w) minmax(0, 1fr); gap: 0 10px; padding-top: 4px; }
+.dnd5e-npc-grp { grid-column: 1 / -1; padding: 8px 0 2px; font: 600 14px/18px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.06em; color: var(--ev-accent-text); }
+.dnd5e-npc-act { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 4px; padding: 6px 0; border-top: 1px solid var(--ev-line); font: 400 14px/19px var(--x5-font-book); }
+.dnd5e-npc-grp + .dnd5e-npc-act { border-top: 0; }
+.dnd5e-npc-stats button.dnd5e-npc-act-name { --ev-pill-icon: 12px; --ev-pill-gap: 5px; min-width: 0; text-align: left; font: 700 15px/19px var(--x5-font-book); color: var(--ev-text); }
+.dnd5e-npc-act-name.ev-pill:not(#ev-pill) { justify-content: flex-start; white-space: normal; }
+.dnd5e-npc-act-name > .ev-pill-icon { color: var(--x5-gold); transition: rotate 0.15s; }
+.dnd5e-npc-act.is-open .dnd5e-npc-act-name > .ev-pill-icon { rotate: 90deg; }
+.dnd5e-npc-act-hit, .dnd5e-npc-act-dmg { display: flex; min-width: 0; }
+.dnd5e-npc-act-hit > *, .dnd5e-npc-act-dmg > * { flex: 1 1 auto; }
+.dnd5e-npc-act-note { min-width: 0; padding-left: 4px; font: 400 13.5px/18px var(--x5-font-book); color: var(--ev-text-2); }
+.dnd5e-npc-act-text { grid-column: 1 / -1; padding: 2px 0 4px 17px; font: 400 14px/20px var(--x5-font-book); color: var(--ev-text); -webkit-user-select: text; user-select: text; }
+.dnd5e-npc-act-text p { margin: 0 0 6px; }
+/* Folded: one line. */
+.dnd5e-npc-stats.is-folded { padding-bottom: 10px; }
+.dnd5e-npc-stats.is-folded .dnd5e-npc-head { padding-bottom: 0; border-bottom: 0; }
+.dnd5e-npc-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 0 0 24px; font: 400 14px/20px var(--x5-font-book); }
+.dnd5e-npc-sum-fact { display: inline-flex; align-items: center; gap: 5px; }
+.dnd5e-npc-sum-fact small { font: 600 13px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.05em; color: var(--ev-accent-text); }
+.dnd5e-npc-sum-fact b { font: 600 17px/normal var(--ev-font-display); font-variant-numeric: lining-nums; }
+.dnd5e-npc-sum-fact em { font-style: normal; color: var(--ev-text-2); }
+.dnd5e-npc-sum-acts { color: var(--ev-text-2); }
+/* A story NPC: one quiet line, its offer beside its words. */
+/* Its two offers are quiet: words, not buttons that compete with the card. */
+.dnd5e-npc-stats.is-empty button.dnd5e-npc-btn { border-color: transparent; background: none; box-shadow: none; }
+.dnd5e-npc-stats.is-empty button.dnd5e-npc-btn:hover { background: var(--ev-surface-2); }
+.dnd5e-npc-stats.is-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: none; box-shadow: inset 0 0 0 1px var(--ev-line); }
+.dnd5e-npc-empty { --ev-pill-icon: 14px; --ev-pill-gap: 7px; font: italic 400 15px/normal var(--ev-font-display); color: var(--ev-text-2); }
+.dnd5e-npc-empty > .ev-pill-icon { color: var(--x5-gold); }
+@container d5npc (max-width: 600px) {
+	.dnd5e-npc-vitals { grid-template-columns: auto minmax(0, 1fr); }
+	.dnd5e-npc-facts { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	/* Each action's buttons right after its name; the notes under them. */
+	.dnd5e-npc-acts { grid-template-columns: fit-content(11rem) 3.4rem var(--d5-dmg-w) minmax(0, 1fr); }
+	.dnd5e-npc-act-note { grid-column: 1 / -1; padding-left: 17px; }
+}
+@container d5npc (max-width: 520px) {
+	.dnd5e-npc-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+	.dnd5e-npc-changed { display: none; }
+}
+@container d5npc (max-width: 400px) {
+	.dnd5e-npc-line { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+	.dnd5e-npc-acts { --d5-dmg-w: 6.2rem; grid-template-columns: minmax(0, 1fr) 3.2rem var(--d5-dmg-w); gap: 0 8px; }
+}
+/* In a narrow card (a phone, a hover card) the block gives its padding to its rows. The card's wrapper is the
+   container here: the block can't query its own width. */
+@container (max-width: 440px) {
+	.dnd5e-npc-stats { padding-left: 10px; padding-right: 10px; }
+}
+@media (pointer: coarse) {
+	.dnd5e-npc-stats button:is(.dnd5e-npc-save, .dnd5e-npc-skill) { min-height: 32px; }
+}
+body.is-tablet .dnd5e-npc-stats :is(.ns-step, .ns-meter-bar, .dnd5e-npc-fold, .dnd5e-npc-ab-m, .dnd5e-npc-save, .dnd5e-npc-act-name, .dnd5e-npc-fact) { padding: 0; }
+body.is-tablet .dnd5e-npc-stats :is(button.dnd5e-npc-btn, button.dnd5e-dmg, button.dnd5e-npc-roll) { padding: 0 10px; }
+body.is-tablet .dnd5e-npc-stats button.dnd5e-npc-skill { padding: 0 8px; }
+

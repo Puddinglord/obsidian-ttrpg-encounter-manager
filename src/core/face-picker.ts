@@ -28,7 +28,7 @@ export interface FacePickerOptions {
 }
 
 /**
- * The strip, in `parent`. Styled by `.ev-face-pick` (styles.css); the row counts
+ * The strip, in `parent`. Styled by `.ev-face-pick` (src/styles/60-nimble-sheet.css); the row counts
  * are `--ev-faces` and `--ev-faces-narrow`, so the sheet's container queries pick one.
  */
 export function renderFacePicker(parent: HTMLElement, o: FacePickerOptions): HTMLElement {

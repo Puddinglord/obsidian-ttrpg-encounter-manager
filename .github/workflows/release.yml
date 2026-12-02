@@ -53,10 +53,12 @@ jobs:
 
       - name: Verify build output
         run: |
-          if [ ! -f main.js ]; then
-            echo "Error: main.js was not created by the build step"
-            exit 1
-          fi
+          for f in main.js styles.css; do
+            if [ ! -f "$f" ]; then
+              echo "Error: $f was not created by the build step"
+              exit 1
+            fi
+          done
           ls -la main.js manifest.json styles.css
 
       - name: Attest build provenance
