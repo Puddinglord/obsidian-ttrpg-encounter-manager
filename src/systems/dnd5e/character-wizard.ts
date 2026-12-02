@@ -21,7 +21,7 @@ import { compendium5e, spellsFor5e } from './compendium';
 import type { Dnd5eEdition } from './editions';
 import { formatMod } from './rules';
 import type { Dnd5eRuntime } from './runtime';
-import { SHEET_LANG } from './sheet';
+import { SHEET_LANG } from './character';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 import { abilityCards, equipmentGroups, groupChips, increaseCards, levelUpBrief, pointBudget, rollRow, sheetBrief, spellLevelLabel } from './wizard-ui';
 

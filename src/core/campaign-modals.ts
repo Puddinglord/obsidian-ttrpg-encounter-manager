@@ -1,12 +1,11 @@
 // Small dialogs for campaigns: create one, name a new chapter/scene/NPC,
 // and pick a campaign or chapter from a list.
 
-import { App, FuzzySuggestModal, FuzzyMatch, Modal, setIcon, Setting } from 'obsidian';
+import { App, FuzzySuggestModal, FuzzyMatch, Modal, Notice, setIcon, Setting } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
-import { Campaign, Chapter, CampaignRole, FileRef } from './campaign-model';
+import { Campaign, Chapter, CampaignRole, FileRef, homeFolderFor } from './campaign-model';
 import { STARTERS, StarterKind } from './campaign-templates';
 import { isTouch } from './touch';
-import { promptCharacter } from './campaign-ui';
 import type { GameSystem } from '../systems/contract';
 
 /** One entry in the Game system picker: a system, and for systems with versions, one of them. */
@@ -415,3 +414,17 @@ export function pickFiles(): Promise<File[]> {
 
 /** Touch screens get a bigger hit area in lists; desktop keeps them compact. */
 export const listDensity = () => (isTouch() ? 'is-touch' : 'is-compact');
+
+/** Make a new hero (ancestry, class, stats, background) in the campaign's Party folder. Yours, or another party member. */
+export function promptCharacter(plugin: EmberVaultPlugin, c: Campaign, mine: boolean, name = '', level = c.level): void {
+	const folder = homeFolderFor(c, 'character', c.folder);
+	const system = plugin.system(c.folder);
+	if (!system.characters) { new Notice(`${system.name} campaigns don't have character sheets yet.`); return; }
+	system.characters.promptNew(plugin, {
+		folder, mine, name, level,
+		onCreated: (f) => void (async () => {
+			if (mine) await plugin.campaigns.setMine(c, f.path);
+			await plugin.campaigns.open(f.path);
+		})(),
+	});
+}

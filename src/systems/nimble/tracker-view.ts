@@ -36,7 +36,8 @@ import { openRecord } from './record-modal';
 import { attachMonsterHover } from './inline-ref';
 import { nimble } from './runtime';
 
-export const ENCOUNTER_VIEW_TYPE = 'nimble-encounter-tracker';
+export { ENCOUNTER_VIEW_TYPE } from './view-types';
+import { ENCOUNTER_VIEW_TYPE } from './view-types';
 
 export function hpClass(current: number, max: number): string {
 	const ratio = max > 0 ? current / max : 0;

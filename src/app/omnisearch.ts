@@ -28,7 +28,7 @@ import { evIcon } from '../core/icons';
 import { applyLook } from '../core/look';
 import type { Suggestion } from '../core/compendium/query';
 import { chooseSelected, pluginCommands, runCommand, setSuggestSelection } from '../core/internals';
-import { portraitOf, renderAvatar } from '../core/npc-card';
+import { portraitOf, renderAvatar } from '../core/portrait';
 import { parseOmnisearch, rankByName, rankOmnisearch, OmnisearchCandidate, OmnisearchQuery } from '../core/omnisearch-def';
 import type { OmnisearchFilters, OmnisearchRow, OmnisearchSource } from '../core/omnisearch-source';
 import type { ConditionDef } from '../core/types';

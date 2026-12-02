@@ -5,18 +5,13 @@
 import type EmberVaultPlugin from '../../../main';
 import type { FightStatus } from '../../core/difficulty';
 import { partyLevels } from '../../core/party-levels';
-import { isDown, isHero, isMinionGroup } from './encounters';
+import { FightGroup, fightGroups } from './encounters';
 import { EncounterRating, levelValue, monsterRole, partyPhrase, rateEncounter } from './rules';
 import { nimble } from './runtime';
-import type { Encounter, NimbleMonster } from './types';
+import type { NimbleMonster } from './types';
 
-export interface FightGroup { monster: NimbleMonster; count: number }
-
-/** The monsters still up, as rateEncounter takes them. */
-export function fightGroups(enc: Encounter | null | undefined): FightGroup[] {
-	return (enc?.creatures ?? []).filter(c => !isHero(c) && !isDown(c))
-		.map(c => ({ monster: c.monster, count: isMinionGroup(c) ? c.alive ?? 0 : 1 }));
-}
+export type { FightGroup } from './encounters';
+export { fightGroups } from './encounters';
 
 /** The current fight, with `extra` in it, against the party; null when there's nothing to rate. */
 export function fightRating(plugin: EmberVaultPlugin, extra: FightGroup[] = []): EncounterRating | null {

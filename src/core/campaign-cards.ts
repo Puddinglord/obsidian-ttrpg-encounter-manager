@@ -18,7 +18,7 @@ import {
 import { appendRichText } from './markdown';
 import { wireWikiLinks } from './wiki-links';
 import { evIcon, EvIconName } from './icons';
-import { portraitOf, renderAvatar } from './npc-card';
+import { portraitOf, renderAvatar } from './portrait';
 import { isRemote, portraitLink, IMAGE_EXTENSIONS } from './npc-card-def';
 
 /** The kinds that get core's card. */

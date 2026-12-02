@@ -3,7 +3,7 @@
 // as Nimble's quick look (record-* classes), for systems with no stat-aware one.
 
 import { App, Component, MarkdownRenderer, Modal, TFile } from 'obsidian';
-import { portraitOf, renderAvatar } from './npc-card';
+import { portraitOf, renderAvatar } from './portrait';
 import { closePopover } from './popover';
 import { pill } from './pill';
 import { applyLook } from './look';

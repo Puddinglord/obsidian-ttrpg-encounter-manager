@@ -28,7 +28,7 @@ import { openHpCalculator } from './hp-pad';
 import { defendedDamage } from './encounters';
 import { closePopover } from '../../core/popover';
 import { confirmAction, isTouch, onLongPress } from '../../core/touch';
-import { resolvePortrait } from '../../core/npc-card';
+import { resolvePortrait } from '../../core/portrait';
 import type { EncounterCreature } from './types';
 import { pickFromCompendium } from './compendium-pickers';
 import { CustomFeatureModal } from './character-modals';

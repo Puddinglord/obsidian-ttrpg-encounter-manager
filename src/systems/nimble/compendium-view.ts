@@ -20,7 +20,8 @@ import { applyLook } from '../../core/look';
 import { COMPENDIUM_SPLIT_MIN } from '../../core/compendium/browser';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
 
-export const COMPENDIUM_VIEW_TYPE = 'nimble-bestiary';
+export { COMPENDIUM_VIEW_TYPE } from './view-types';
+import { COMPENDIUM_VIEW_TYPE } from './view-types';
 
 /** What New makes on each tab: monsters, spells and items in their builders, the rest as a note in the content folder. */
 const NEW_KINDS: Record<Segment, string[]> = {

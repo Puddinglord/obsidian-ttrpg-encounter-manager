@@ -15,6 +15,8 @@ import { setCompendiumDrafts, setContentLayer, setHomebrew } from './compendium-
 import { contentNimble, hasContent, NimbleContent } from './content';
 import type { MonsterIndexEntry } from './types';
 import { COMPENDIUM_VIEW_TYPE, CompendiumView } from './compendium-view';
+import { AddSeveralModal } from './count-modal';
+import { openAddMonsterPicker } from './compendium-pickers';
 import { registerHomebrewBlocks } from './homebrew-block';
 import { nimbleRefProvider } from './inline-ref';
 import { readStatblock } from './parser';
@@ -29,6 +31,12 @@ import { ENCOUNTER_VIEW_TYPE, EncounterTrackerView } from './tracker-view';
 
 export function registerNimble(plugin: EmberVaultPlugin): void {
 	const nb = createNimbleRuntime(plugin);
+	nb.views = {
+		compendium: (view) => view instanceof CompendiumView ? view : null,
+		tracker: (view) => view instanceof EncounterTrackerView ? view : null,
+		addSeveral: (monster, filePath) => new AddSeveralModal(plugin.app, plugin, monster, filePath).open(),
+		addMonster: () => openAddMonsterPicker(plugin),
+	};
 	nb.loadBundledBestiary();
 	// The plugin's events: settings re-read from disk (sync), about to be saved, and fights for the screen lock.
 	plugin.registerEvent(plugin.events.on('settings-reloaded', () => {

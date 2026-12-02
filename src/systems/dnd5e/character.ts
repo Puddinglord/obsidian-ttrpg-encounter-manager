@@ -33,6 +33,9 @@ import { ABILITIES, ABILITY_NAME, AbilityKey, Feature5e } from './types';
 
 export type Frontmatter = Record<string, unknown>;
 
+/** The fence a 5e character sheet is written in (saved in notes: never rename). */
+export const SHEET_LANG = '5e-sheet';
+
 export const SKILLS: readonly { name: string; ability: AbilityKey }[] = [
 	{ name: 'Acrobatics', ability: 'dex' }, { name: 'Animal Handling', ability: 'wis' }, { name: 'Arcana', ability: 'int' },
 	{ name: 'Athletics', ability: 'str' }, { name: 'Deception', ability: 'cha' }, { name: 'History', ability: 'int' },

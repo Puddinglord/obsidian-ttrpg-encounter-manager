@@ -14,7 +14,7 @@ import { conditionLabel, formatLevel, HpCommand, monsterRole } from './rules';
 import { renderActionDots, renderMeter, renderWoundPips, VitalsMemory } from './vitals-ui';
 import { openHpCalculator } from './hp-pad';
 import { closePopover } from '../../core/popover';
-import { portraitOf, renderAvatar } from '../../core/npc-card';
+import { portraitOf, renderAvatar } from '../../core/portrait';
 import { nimble } from './runtime';
 import { pill } from '../../core/pill';
 import { applyLook } from '../../core/look';

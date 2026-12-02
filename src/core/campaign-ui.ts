@@ -8,12 +8,12 @@
 // folders, including straight from Obsidian's file explorer.
 
 import { Menu, Notice, setIcon, TFile, TFolder } from 'obsidian';
-import { portraitOf, renderAvatar } from './npc-card';
+import { portraitOf, renderAvatar } from './portrait';
 import type EmberVaultPlugin from '../../main';
 import { Campaign, Chapter, defaultKindFor, FileRef, homeFolderFor, isFileFolder, KIND_ICON, NoteRef, questOrder, questsIn, questState, Section } from './campaign-model';
 import { evIcon } from './icons';
 import { CharacterInfo, SECTION_FOR } from './campaigns';
-import { CampaignPicker, CampaignSettingsModal, ChapterPicker, MovePicker, MoveTarget, NamePrompt, NewNoteModal, pickFiles, ROLE_INFO } from './campaign-modals';
+import { CampaignPicker, CampaignSettingsModal, ChapterPicker, MovePicker, MoveTarget, NamePrompt, NewNoteModal, pickFiles, promptCharacter, ROLE_INFO } from './campaign-modals';
 import { STARTERS, StarterKind } from './campaign-templates';
 import { draggedPaths, startFileDrag } from './internals';
 import { handEnteredLeft, PartyMember } from './types';
@@ -256,20 +256,6 @@ function heroCard(list: HTMLElement, plugin: EmberVaultPlugin, h: Partial<Charac
 		draggable(card, plugin, path);
 	}
 	return card;
-}
-
-/** Make a new hero (ancestry, class, stats, background) in the campaign's Party folder. Yours, or another party member. */
-export function promptCharacter(plugin: EmberVaultPlugin, c: Campaign, mine: boolean, name = '', level = c.level): void {
-	const folder = homeFolderFor(c, 'character', c.folder);
-	const system = plugin.system(c.folder);
-	if (!system.characters) { new Notice(`${system.name} campaigns don't have character sheets yet.`); return; }
-	system.characters.promptNew(plugin, {
-		folder, mine, name, level,
-		onCreated: (f) => void (async () => {
-			if (mine) await plugin.campaigns.setMine(c, f.path);
-			await plugin.campaigns.open(f.path);
-		})(),
-	});
 }
 
 /** The party, as character sheets: the same section for campaigns you run and ones you play in. */

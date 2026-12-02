@@ -75,6 +75,14 @@ export function monsterHit(c: Pick<EncounterCreature, 'monster' | 'currentHp' | 
 }
 
 /** True when loading something else over this encounter would lose a fight: it has started, was ended mid-way, or someone is hurt. */
+export interface FightGroup { monster: NimbleMonster; count: number }
+
+/** The monsters still up, as rateEncounter takes them. */
+export function fightGroups(enc: Encounter | null | undefined): FightGroup[] {
+	return (enc?.creatures ?? []).filter(c => !isHero(c) && !isDown(c))
+		.map(c => ({ monster: c.monster, count: isMinionGroup(c) ? c.alive ?? 0 : 1 }));
+}
+
 export function fightInProgress(enc: Encounter | null | undefined): boolean {
 	if (!enc || !enc.creatures.length) return false;
 	if ((enc.phase && enc.phase !== 'setup') || enc.paused) return true;

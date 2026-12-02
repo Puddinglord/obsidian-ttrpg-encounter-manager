@@ -36,7 +36,7 @@ import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
-import { resolvePortrait } from '../../core/npc-card';
+import { resolvePortrait } from '../../core/portrait';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
 import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
@@ -44,7 +44,7 @@ import { markSheetPage, unmarkSheetPage } from '../../core/sheet-page';
 import { onLongPress } from '../../core/touch';
 import { holdRedraws } from '../../core/hold-redraws';
 
-export const SHEET_LANG = '5e-sheet';
+export { SHEET_LANG } from './character';
 const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 /** "Ilse Vane" → "IV". */

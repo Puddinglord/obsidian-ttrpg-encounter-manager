@@ -4,7 +4,7 @@
 // Nimble's register(); everything in Nimble reaches it through nimble(), as 5e
 // does through dnd5e(). The plugin itself holds no Nimble state.
 
-import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, WorkspaceLeaf } from 'obsidian';
+import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, View, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { safeName } from '../../core/campaign-model';
 import { creatureNote } from '../../core/campaign-templates';
@@ -12,23 +12,22 @@ import { markTerm, showTerm, termContext } from '../../core/rule-term-ui';
 import { RuleTerm, RuleTerms, ruleTerms } from '../../core/rule-terms';
 import { nimbleRuleTerms } from './rule-terms';
 import { BestiaryEntry, bestiaryEntries } from './bestiary';
-import { openAddMonsterPicker } from './compendium-pickers';
 import { baseCreatureName, bookOf, monsterEntryId } from './compendium-entries';
 import type { Segment } from './compendium-entries';
 import { bundledCompendium, contentVersion, packContent } from './compendium-data';
-import { COMPENDIUM_VIEW_TYPE, CompendiumView } from './compendium-view';
-import { AddSeveralModal } from './count-modal';
+import type { CompendiumView } from './compendium-view';
 import { notesBody } from './creature-notes';
 import BESTIARY from './data/bestiary.json';
-import { EncounterStore, shownLabel } from './encounters';
+import { EncounterStore, fightGroups, shownLabel } from './encounters';
 import { MonsterIndex } from './monster-index';
 import { toStatblockSource } from './parser';
 import { DiceKind, renderStatblock, RenderOptions, StatblockAction } from './render';
-import { monsterRole, shiftMonster } from './rules';
-import { ENCOUNTER_VIEW_TYPE, EncounterTrackerView } from './tracker-view';
+import { monsterRole, rateEncounter, shiftMonster } from './rules';
+import type { EncounterTrackerView } from './tracker-view';
+import { COMPENDIUM_VIEW_TYPE, ENCOUNTER_VIEW_TYPE } from './view-types';
 import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } from './types';
 import { ratingNote } from '../../core/difficulty';
-import { fightRating } from './fight-rating';
+import { partyLevels } from '../../core/party-levels';
 import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 
 let runtime: NimbleRuntime | null = null;
@@ -39,9 +38,28 @@ export function nimble(): NimbleRuntime {
 	return runtime;
 }
 
+/**
+ * The views and dialogs the runtime opens. register.ts hands them over at load, so this module
+ * doesn't import them: they import the runtime, and an import loop makes load order fragile.
+ */
+export interface NimbleViews {
+	/** The leaf's view, if it's Nimble's compendium. */
+	compendium(view: View): CompendiumView | null;
+	/** The leaf's view, if it's Nimble's tracker. */
+	tracker(view: View): EncounterTrackerView | null;
+	/** "Add several…" for a monster. */
+	addSeveral(monster: NimbleMonster, filePath?: string): void;
+	/** The compendium as the Add monster picker. */
+	addMonster(): void;
+}
+
+const NO_VIEWS: NimbleViews = { compendium: () => null, tracker: () => null, addSeveral: () => undefined, addMonster: () => undefined };
+
 export class NimbleRuntime {
 	readonly index: MonsterIndex;
 	readonly encounters: EncounterStore;
+	/** Set by register.ts. */
+	views: NimbleViews = NO_VIEWS;
 	private termCache: { key: string; list: RuleTerm[] } | null = null;
 
 	constructor(readonly plugin: EmberVaultPlugin) {
@@ -185,7 +203,7 @@ export class NimbleRuntime {
 						.onClick(() => void this.addToEncounter(shiftMonster(entry.monster, shift), entry.filePath || undefined, n)));
 					m.addItem(i => i.setTitle('Add several…').setIcon('copy-plus').onClick(() => {
 						this.hover.hide();
-						new AddSeveralModal(this.app, this.plugin, entry.monster, entry.filePath || undefined).open();
+						this.views.addSeveral(entry.monster, entry.filePath || undefined);
 					}));
 					if (monsterRole(entry.monster) !== 'minion') {
 						m.addSeparator();
@@ -264,7 +282,7 @@ export class NimbleRuntime {
 			await leaf.setViewState({ type: COMPENDIUM_VIEW_TYPE, active: true });
 		}
 		await this.app.workspace.revealLeaf(leaf);
-		const view = leaf.view instanceof CompendiumView ? leaf.view : null;
+		const view = this.views.compendium(leaf.view);
 		if (view && (segment || query !== undefined)) view.search(segment, query);
 		return view;
 	}
@@ -295,7 +313,7 @@ export class NimbleRuntime {
 
 	getEncounterView(): EncounterTrackerView | null {
 		const leaf = this.app.workspace.getLeavesOfType(ENCOUNTER_VIEW_TYPE)[0];
-		return leaf?.view instanceof EncounterTrackerView ? leaf.view : null;
+		return leaf ? this.views.tracker(leaf.view) : null;
 	}
 
 	/** Show the tracker: the open one, else in the right sidebar; or in a main tab, or the sidebar, when asked. */
@@ -318,13 +336,15 @@ export class NimbleRuntime {
 		const added = this.encounters.add(monster, sourceFile, count);
 		if (!added.length) return;
 		await this.showTracker();
+		const groups = fightGroups(this.encounters.active);
+		const rating = groups.length ? rateEncounter(groups, partyLevels(this.plugin)) : null;
 		new Notice((added.length === 1 && added[0].count !== undefined
 			? `${count} × ${monster.name} added (${added[0].alive} in the group)`
-			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`) + ratingNote(fightRating(this.plugin)));
+			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`) + ratingNote(rating));
 	}
 
 	openAddMonsterModal(): void {
-		openAddMonsterPicker(this.plugin);
+		this.views.addMonster();
 	}
 
 	/** The bundled player compendium (classes, items, spells…). */
