@@ -610,10 +610,10 @@ export function updateCondition(f: Fight5e, id: string, name: string, o: { round
 
 export function removeCondition(f: Fight5e, id: string, name: string): void {
 	const c = find(f, id);
-	const kept = c && dropCondition(c.conditions, name);
-	if (!c || !kept) return;
-	c.conditions = kept;
-	log(f, `${c.label} is no longer ${name}`);
+	const was = c && findCondition(c.conditions, name);
+	if (!c || !was) return;
+	c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
+	log(f, `${c.label} is no longer ${was.name}`);
 }
 
 /** Read whatever the store saved (an older version, a hand edit): never throws, drops what it can't use. */

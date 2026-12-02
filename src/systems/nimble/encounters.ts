@@ -632,10 +632,10 @@ export class EncounterStore extends Events {
 	removeCondition(encId: string, creatureId: string, name: string): void {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
-		const kept = c && dropCondition(c.conditions, name);
-		if (!enc || !c || !kept) return;
-		c.conditions = kept;
-		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${name}`, false);
+		const was = c && findCondition(c.conditions, name);
+		if (!enc || !c || !was) return;
+		c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
+		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${was.name}`, false);
 		this.commit();
 	}
 

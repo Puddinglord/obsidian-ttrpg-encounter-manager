@@ -3,7 +3,7 @@ import { gainTempHp } from '../src/core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition } from '../src/core/tracker/conditions';
 import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
-import { addMonster, applyHp, heldFight5e, newFight, start } from '../src/systems/dnd5e/combat';
+import { addCondition, addMonster, applyHp, heldFight5e, newFight, removeCondition, start } from '../src/systems/dnd5e/combat';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 
 describe('temp HP, every game', () => {
@@ -56,5 +56,32 @@ describe('a condition list, every game', () => {
 		expect(findCondition(list, 'POISONED')).toBe(list[0]);
 		expect(dropCondition(list, 'Stunned')).toBeNull();
 		expect(dropCondition(list, 'poisoned')).toEqual([]);
+	});
+});
+
+describe('both fight models follow the same rules', () => {
+	const ogre = { name: 'Ogre', hp: 59, ac: 11, cr: '2', abilities: { str: 19, dex: 8, con: 16, int: 5, wis: 7, cha: 7 } } as unknown as Dnd5eMonster;
+
+	it('5e: temp HP keep the larger, 0 clears', () => {
+		const f = newFight('Bridge');
+		addMonster(f, ogre, 1);
+		const id = f.combatants[0].id;
+		applyHp(f, id, { kind: 'temp', amount: 5 });
+		applyHp(f, id, { kind: 'temp', amount: 3 });
+		expect(f.combatants[0].tempHp).toBe(5);
+		applyHp(f, id, { kind: 'temp', amount: 0 });
+		expect(f.combatants[0].tempHp).toBe(0);
+	});
+
+	it('5e: conditions match in any case, and taking one off is logged', () => {
+		const f = newFight('Bridge');
+		addMonster(f, ogre, 1);
+		const id = f.combatants[0].id;
+		addCondition(f, id, 'Poisoned', { rounds: 2 });
+		addCondition(f, id, 'poisoned', { value: 2 });
+		expect(f.combatants[0].conditions).toEqual([expect.objectContaining({ name: 'Poisoned', rounds: 2, value: 2 })]);
+		removeCondition(f, id, 'POISONED');
+		expect(f.combatants[0].conditions).toEqual([]);
+		expect(f.log.at(-1)?.text).toBe('Ogre is no longer Poisoned');
 	});
 });
