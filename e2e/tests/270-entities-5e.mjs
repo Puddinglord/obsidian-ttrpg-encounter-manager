@@ -1,4 +1,4 @@
-// 5e's own e2e suites, run by run.mjs in the same Obsidian (see "Suites in their own files" there).
+// 5e's own e2e suites, run by run.mjs in the same Obsidian as the rest.
 //
 // The builders for your own character content: New on the compendium's Classes tab builds a class and a
 // subclass, the pencil on their blocks reopens them, and a hero is made and levelled with both.
@@ -14,8 +14,14 @@
 // returns without failing. (None are open now.)
 
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { pillOffenders, PILL_SELECTORS } from '../align.mjs';
+import { test } from '../lib/suite.mjs';
+import * as helpers from '../lib/helpers.mjs';
 
-export function register(test, h) {
+// The helpers come in as one object (h), as they did when run.mjs handed them over.
+function register(test, h) {
 	const { importAndClose } = h;
 	const { R, S, ARTIFACTS, ROOT, assert, join, exact, read, exists, clickMenu, CP, cgroup, crow, panelSections, cmpNames, cmpRow, hpPad5e, measurePills, pillOffenders, PILL_SELECTORS } = h;
 
@@ -1898,3 +1904,5 @@ export function register(test, h) {
 		});
 	});
 }
+
+register(test, { ...helpers, assert, join, pillOffenders, PILL_SELECTORS });
