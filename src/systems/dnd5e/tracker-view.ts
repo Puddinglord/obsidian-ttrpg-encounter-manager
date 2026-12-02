@@ -16,13 +16,14 @@ import { pill } from '../../core/pill';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { onLongPress } from '../../core/touch';
 import { confirmClearFight } from '../../core/tracker/replace';
+import { chipRemoveButton, ConditionChipClasses, renderConditionChip, triggerMarkIcon } from '../../core/tracker/condition-chip';
 import { holdRedraws } from '../../core/hold-redraws';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
 import { isSheetMember, type AppliedCondition, type PartyMember } from '../../core/types';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
-import { chipSummary, triggerMark } from '../../core/tracker/effects';
+import { triggerMark } from '../../core/tracker/effects';
 import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
@@ -106,6 +107,9 @@ function renderTaper(parent: HTMLElement): void {
 	const t = rule.createSvg('svg', { attr: { viewBox: '0 0 312 5', preserveAspectRatio: 'none' } });
 	t.createSvg('path', { attr: { d: 'M0 0.6 L312 2.5 L0 4.4 Z', fill: 'currentColor' } });
 }
+
+/** 5e's class names for core's condition chip. */
+const DND5E_CHIP: ConditionChipClasses = { chip: 'dnd5e-condition', mark: 'dnd5e-condition-mark', name: 'dnd5e-condition-name', rounds: 'dnd5e-condition-rounds', roundsIcon: 'dnd5e-condition-rounds-icon', remove: 'dnd5e-condition-x' };
 
 export class Dnd5eTrackerView extends ItemView {
 	/** Folded sections stay as they were across redraws. */
@@ -584,7 +588,7 @@ export class Dnd5eTrackerView extends ItemView {
 			for (const x of c.conditions) {
 				const mark = triggerMark(x);
 				const s = sub.createSpan({ cls: mark ? 'is-acts' : '' });
-				if (mark) setIcon(s.createSpan({ cls: 'dnd5e-row-cond-icon', attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
+				if (mark) setIcon(s.createSpan({ cls: 'dnd5e-row-cond-icon', attr: { 'aria-hidden': 'true' } }), triggerMarkIcon(mark));
 				s.createSpan({ text: `${x.name}${x.value ? ` ${x.value}` : ''}${x.rounds !== undefined ? ` · ${x.rounds} rd` : ''}` });
 			}
 		}
@@ -737,37 +741,19 @@ export class Dnd5eTrackerView extends ItemView {
 	// Conditions and concentration
 
 	private renderCondition(parent: HTMLElement, c: Combatant5e, x: AppliedCondition): void {
-		const mark = triggerMark(x);
-		const chip = parent.createSpan({ cls: `dnd5e-condition${mark ? ' is-acts' : ''}`, attr: { role: 'button', tabindex: '0', 'aria-haspopup': 'dialog' } });
-		if (mark) setIcon(chip.createSpan({ cls: `dnd5e-condition-mark is-${mark}`, attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-		chip.createSpan({ cls: 'dnd5e-condition-name', text: `${x.name}${x.value ? ` ${x.value}` : ''}` });
-		if (x.rounds !== undefined) {
-			const t = chip.createSpan({ cls: 'dnd5e-condition-rounds', attr: { 'aria-label': `${x.rounds} round${x.rounds === 1 ? '' : 's'} left` } });
-			setIcon(t.createSpan({ cls: 'dnd5e-condition-rounds-icon', attr: { 'aria-hidden': 'true' } }), evIcon('hourglass'));
-			t.createSpan({ text: String(x.rounds) });
-		}
-		const summary = chipSummary(x, { save: 'save' });
-		if (summary) chip.setAttr('aria-label', `${x.name}: ${summary}`);
-		this.chipRemove(chip, `Remove ${x.name}`, () => this.change(f => removeCondition(f, c.id, x.name)));
-		const open = () => openConditionDetails(chip, this.conditionOptions(c), x);
-		chip.onclick = open;
-		chip.onkeydown = (e) => {
-			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); }
-			else if (e.key === 'Delete' || e.key === 'Backspace') this.change(f => removeCondition(f, c.id, x.name));
-		};
+		renderConditionChip(parent, x, {
+			cls: DND5E_CHIP,
+			label: `${x.name}${x.value ? ` ${x.value}` : ''}`,
+			open: (chip) => openConditionDetails(chip, this.conditionOptions(c), x),
+			remove: () => this.change(f => removeCondition(f, c.id, x.name)),
+		});
 	}
 
 	private renderConcentration(parent: HTMLElement, c: Combatant5e): void {
 		const chip = parent.createSpan({ cls: 'dnd5e-condition is-concentration', attr: { 'aria-label': 'Concentrating: damage calls for a Constitution save' } });
 		setIcon(chip.createSpan({ cls: 'dnd5e-condition-icon' }), evIcon('concentration'));
 		chip.createSpan({ cls: 'dnd5e-condition-name', text: 'Concentrating' });
-		this.chipRemove(chip, 'Stop concentrating', () => this.change(f => setConcentration(f, c.id, false)));
-	}
-
-	private chipRemove(chip: HTMLElement, label: string, run: () => void): void {
-		const x = chip.createSpan({ cls: 'dnd5e-condition-x', attr: { role: 'button', 'aria-label': label } });
-		setIcon(x, evIcon('x'));
-		x.onclick = (e) => { e.stopPropagation(); run(); };
+		chipRemoveButton(chip, DND5E_CHIP.remove, 'Stop concentrating', () => this.change(f => setConcentration(f, c.id, false)));
 	}
 
 	private conditionDefs() {

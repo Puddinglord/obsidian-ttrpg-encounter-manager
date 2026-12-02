@@ -18,13 +18,15 @@ import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover'
 import { HeroReaction, openHpCalculator } from './hp-pad';
 import { isTouch, onLongPress } from '../../core/touch';
 import { confirmClearFight } from '../../core/tracker/replace';
+import { makeSortable } from '../../core/tracker/sortable';
+import { ConditionChipClasses, renderConditionChip, triggerMarkIcon } from '../../core/tracker/condition-chip';
 import { holdRedraws } from '../../core/hold-redraws';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { HpCommand } from './rules';
 import { openPluginSettings } from '../../core/internals';
 import { slideThumb } from '../../core/segmented';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
-import { chipSummary, triggerMark } from '../../core/tracker/effects';
+import { triggerMark } from '../../core/tracker/effects';
 import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
@@ -80,6 +82,9 @@ function armorShield(parent: HTMLElement, armor: string): HTMLElement {
 	el.createEl('b', { text: armor === 'medium' ? 'M' : armor === 'heavy' ? 'H' : '–' });
 	return el;
 }
+
+/** Nimble's class names for core's condition chip. */
+const NIMBLE_CHIP: ConditionChipClasses = { chip: 'condition-tag', mark: 'condition-mark', name: 'condition-name', rounds: 'condition-rounds', roundsIcon: 'condition-rounds-icon', remove: 'remove-condition' };
 
 export class EncounterTrackerView extends ItemView {
 	private prompts: Prompt[] = [];
@@ -736,7 +741,7 @@ export class EncounterTrackerView extends ItemView {
 		const shown = this.nm(enc, c);
 		selectableRow(row, c.id, `${shown}: put on the card`, () => this.store.setActing(enc.id, c.id));
 		onLongPress(row, (e) => this.creatureMenu(e, enc, c));
-		this.makeDraggable(row, list, enc, c);
+		this.sortableList(list, enc);
 
 		turnMark(row, o.mark, {
 			cls: `turn-toggle${c.done ? ' is-done' : ''}`,
@@ -753,7 +758,7 @@ export class EncounterTrackerView extends ItemView {
 		for (const x of c.conditions) {
 			const s = sub.createSpan({ cls: `row-cond${triggerMark(x) ? ' is-acts' : ''}` });
 			const mark = triggerMark(x);
-			if (mark) setIcon(s.createSpan({ cls: 'row-cond-icon', attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
+			if (mark) setIcon(s.createSpan({ cls: 'row-cond-icon', attr: { 'aria-hidden': 'true' } }), triggerMarkIcon(mark));
 			s.createSpan({ text: `${conditionLabel(x)}${x.rounds ? ` · ${x.rounds} rd` : ''}` });
 		}
 		const note = o.note ?? (c.conditions.length || this.autoConditions(c).length ? undefined : hero ? undefined : role === 'legendary' ? 'Acts after each hero' : role === 'minion' ? 'Die to any damage' : undefined);
@@ -1039,25 +1044,13 @@ export class EncounterTrackerView extends ItemView {
 	}
 
 	private renderConditionChip(row: HTMLElement, enc: Encounter, c: EncounterCreature, applied: AppliedCondition): void {
-		const cond = nimble().condition(applied.name);
-		const mark = triggerMark(applied);
-		const tag = row.createSpan({ cls: `condition-tag${mark ? ' is-acts' : ''}`, attr: { role: 'button', tabindex: '0' } });
-		if (cond?.minor) tag.addClass('is-minor');
-		if (mark) setIcon(tag.createSpan({ cls: `condition-mark is-${mark}`, attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-		tag.createSpan({ cls: 'condition-name', text: conditionLabel(applied) });
-		if (applied.rounds) {
-			const t = tag.createSpan({ cls: 'condition-rounds', attr: { 'aria-label': `${applied.rounds} round${applied.rounds === 1 ? '' : 's'} left` } });
-			setIcon(t.createSpan({ cls: 'condition-rounds-icon', attr: { 'aria-hidden': 'true' } }), evIcon('hourglass'));
-			t.createSpan({ text: String(applied.rounds) });
-		}
-		const summary = chipSummary(applied, { save: 'save' });
-		if (summary) tag.setAttr('aria-label', `${conditionLabel(applied)}: ${summary}`);
-		const x = tag.createSpan({ cls: 'remove-condition', attr: { 'aria-label': `Remove ${applied.name}`, role: 'button' } });
-		setIcon(x, evIcon('x'));
-		x.onclick = (e) => { e.stopPropagation(); this.store.removeCondition(enc.id, c.id, applied.name); };
-		const open = () => openConditionDetails(tag, this.conditionOptions(enc, c), applied);
-		tag.onclick = open;
-		tag.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } else if (e.key === 'Delete' || e.key === 'Backspace') this.store.removeCondition(enc.id, c.id, applied.name); };
+		renderConditionChip(row, applied, {
+			cls: NIMBLE_CHIP,
+			label: conditionLabel(applied),
+			extraCls: nimble().condition(applied.name)?.minor ? 'is-minor' : undefined,
+			open: (chip) => openConditionDetails(chip, this.conditionOptions(enc, c), applied),
+			remove: () => this.store.removeCondition(enc.id, c.id, applied.name),
+		});
 	}
 
 	/** Core's condition editor (core/tracker/condition-editor.ts), told Nimble's words and how to change this fight. */
@@ -1116,29 +1109,22 @@ export class EncounterTrackerView extends ItemView {
 		input.select();
 	}
 
-	private makeDraggable(item: HTMLElement, list: HTMLElement, enc: Encounter, c: EncounterCreature): void {
-		item.setAttr('draggable', 'true');
-		item.ondragstart = (e) => {
-			if ((e.target as HTMLElement).closest('input, button')) { e.preventDefault(); return; }
-			item.addClass('dragging');
-			e.dataTransfer?.setData('text/plain', c.id);
-		};
-		item.ondragend = () => {
-			item.removeClass('dragging');
-			list.querySelectorAll('.drag-over').forEach(el => el.removeClass('drag-over'));
-		};
-		item.ondragover = (e) => {
-			e.preventDefault();
-			const dragging = list.querySelector('.dragging');
-			if (dragging && dragging !== item) item.addClass('drag-over');
-		};
-		item.ondragleave = () => item.removeClass('drag-over');
-		item.ondrop = (e) => {
-			e.preventDefault();
-			item.removeClass('drag-over');
-			const draggedId = e.dataTransfer?.getData('text/plain');
-			if (draggedId && draggedId !== c.id) this.store.reorder(enc.id, draggedId, c.id);
-		};
+	/** Drag rows to change the order (core's sortable, once per list): a mouse drags the row. */
+	private sortableList(list: HTMLElement, enc: Encounter): void {
+		if (list.hasClass('ev-sortable')) return;
+		const ids = () => Array.from(list.children).filter((x): x is HTMLElement => x.instanceOf(HTMLElement) && x.matches('.nimble-row')).map(x => x.dataset.creatureId ?? '');
+		makeSortable(list, {
+			items: '.nimble-row',
+			key: (row) => row.dataset.creatureId ?? '',
+			find: (id) => list.querySelector<HTMLElement>(`:scope > .nimble-row[data-creature-id="${CSS.escape(id)}"]`),
+			ignore: 'button, input, a, .condition-tag',
+			onStart: () => { this.plugin.hover.hide(); closePopover(); },
+			onDrop: (id, to) => {
+				const order = ids().filter(x => x !== id);
+				order.splice(Math.max(0, Math.min(to, order.length)), 0, id);
+				this.store.reorderWithin(enc.id, order);
+			},
+		});
 	}
 
 	// ------------------------------------------------------------------------

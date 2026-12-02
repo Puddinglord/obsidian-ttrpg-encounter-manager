@@ -494,3 +494,29 @@ describe('the card and the queue (Nimble)', () => {
 		expect(store.creature(enc.id, bram.id)).toMatchObject({ currentHp: 16, actions: 1 });
 	});
 });
+
+describe('conditions and order, through core', () => {
+	it('names match in any case; re-adding without timing keeps the timing', () => {
+		const { store } = setup();
+		const [g] = store.add(goblin);
+		const enc = store.active!.id;
+		store.addCondition(enc, g.id, 'Dazed', { rounds: 2 });
+		store.addCondition(enc, g.id, 'dazed', { value: 3 });
+		expect(store.creature(enc, g.id)!.conditions).toEqual([expect.objectContaining({ name: 'Dazed', rounds: 2, value: 3 })]);
+		store.removeCondition(enc, g.id, 'DAZED');
+		expect(store.creature(enc, g.id)!.conditions).toEqual([]);
+	});
+
+	it('a dragged list keeps everyone else where they are', () => {
+		const { store } = setup();
+		const [a, b, c, d] = [1, 2, 3, 4].map(() => store.add(goblin)[0]);
+		const enc = store.active!.id;
+		const ids = () => store.active!.creatures.map(x => x.id);
+		// Reorder b, d (as if they were one list) to d, b: a and c stay put.
+		store.reorderWithin(enc, [d.id, b.id]);
+		expect(ids()).toEqual([a.id, d.id, c.id, b.id]);
+		// An unknown id changes nothing.
+		store.reorderWithin(enc, ['nope', a.id]);
+		expect(ids()).toEqual([a.id, d.id, c.id, b.id]);
+	});
+});

@@ -3,14 +3,15 @@
 
 import { Events } from 'obsidian';
 import {
-	AppliedCondition, Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, Side, uid,
+	Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, Side, uid,
 } from './types';
 import {
 	DamageMod, HpCommand, heroDamage, lastStandEffect, minionDie, minionKills, monsterDamage, monsterRole, parseHpCommand, scaledHp,
 	shiftMonster,
 } from './rules';
-import { applyTiming, EffectBearer, EffectPrompt, retime, turnEvent, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
 import { gainTempHp } from '../../core/tracker/hp';
+import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
@@ -614,13 +615,8 @@ export class EncounterStore extends Events {
 		const c = enc?.creatures.find(x => x.id === creatureId);
 		if (!enc || !c) return;
 		const src = opts.sourceId ? enc.creatures.find(x => x.id === opts.sourceId) : undefined;
-		const timing: ConditionTiming = { ...opts.timing };
-		if (opts.rounds && opts.rounds > 0) timing.rounds = opts.rounds;
 		// Nimble's sides have no one current turn, so nothing is skipped: "1 round" ends when its turn is marked done.
-		const applied: AppliedCondition = applyTiming(name, timing, { bearerId: c.id, value: opts.value, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
-		const i = c.conditions.findIndex(x => x.name === name);
-		if (i === -1) c.conditions.push(applied);
-		else c.conditions[i] = applied;
+		const { applied } = putCondition(c.conditions, name, opts, { bearerId: c.id, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
 		this.log(enc, `${shownLabel(c, enc.creatures)} is ${name}${opts.value !== undefined ? ` ${opts.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`, false);
 		this.commit();
 	}
@@ -628,32 +624,26 @@ export class EncounterStore extends Events {
 	removeCondition(encId: string, creatureId: string, name: string): void {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
-		if (!enc || !c || !c.conditions.some(x => x.name === name)) return;
-		c.conditions = c.conditions.filter(x => x.name !== name);
+		const kept = c && dropCondition(c.conditions, name);
+		if (!enc || !c || !kept) return;
+		c.conditions = kept;
 		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${name}`, false);
 		this.commit();
 	}
 
 	updateCondition(encId: string, creatureId: string, name: string, patch: { rounds?: number | null; value?: number | null }): void {
 		const c = this.creature(encId, creatureId);
-		const cond = c?.conditions.find(x => x.name === name);
+		const cond = c && findCondition(c.conditions, name);
 		if (!cond) return;
-		if (patch.rounds !== undefined) {
-			if (patch.rounds === null || patch.rounds <= 0) delete cond.rounds;
-			else cond.rounds = patch.rounds;
-			delete cond.tickedRound;
-		}
-		if (patch.value !== undefined) {
-			if (patch.value === null) delete cond.value;
-			else cond.value = patch.value;
-		}
+		patchCondition(cond, patch);
 		this.commit();
 	}
 
 	/** Change how long a condition lasts and what it does each turn (the condition editor, from its chip). */
 	retimeCondition(encId: string, creatureId: string, name: string, timing: ConditionTiming, sourceId?: string): void {
 		const enc = this.find(encId);
-		const cond = enc?.creatures.find(x => x.id === creatureId)?.conditions.find(x => x.name === name);
+		const conds = enc?.creatures.find(x => x.id === creatureId)?.conditions;
+		const cond = conds && findCondition(conds, name);
 		if (!enc || !cond) return;
 		const src = sourceId ? enc.creatures.find(x => x.id === sourceId) : undefined;
 		retime(cond, timing, { bearerId: creatureId, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
@@ -666,9 +656,7 @@ export class EncounterStore extends Events {
 	 * goes out as an 'effects' event once the change is saved.
 	 */
 	private boundary(enc: Encounter, creatureId: string, when: TurnBoundary): TurnEventResult {
-		const bearers: EffectBearer[] = enc.creatures.map(c => ({ id: c.id, conditions: c.conditions, out: isDown(c) }));
-		const r = turnEvent(bearers, { combatantId: creatureId, when, round: enc.round ?? 1 });
-		bearers.forEach((b, i) => { enc.creatures[i].conditions = b.conditions; });
+		const r = runTurnBoundary(enc.creatures, isDown, { combatantId: creatureId, when, round: enc.round ?? 1 });
 		// What ran out on someone else (counting on this creature's turn) goes in the log.
 		for (const e of r.expired) {
 			if (e.bearerId === creatureId) continue;
@@ -697,7 +685,8 @@ export class EncounterStore extends Events {
 
 	/** Compatibility helper: on/off with no duration. */
 	toggleCondition(encId: string, creatureId: string, name: string, on: boolean): void {
-		const has = !!this.creature(encId, creatureId)?.conditions.some(x => x.name === name);
+		const conds = this.creature(encId, creatureId)?.conditions;
+		const has = !!conds && !!findCondition(conds, name);
 		if (on === has) return;
 		if (on) this.addCondition(encId, creatureId, name);
 		else this.removeCondition(encId, creatureId, name);
@@ -1024,6 +1013,23 @@ export class EncounterStore extends Events {
 		if (from === -1 || to === -1 || from === to) return;
 		const [moved] = enc.creatures.splice(from, 1);
 		enc.creatures.splice(to, 0, moved);
+		this.commit();
+	}
+
+	/**
+	 * Put these combatants in this order, in the places they hold among everyone (a list dragged into
+	 * a new order: core/tracker/sortable.ts). Anyone not named stays where they are.
+	 */
+	reorderWithin(encId: string, ids: string[]): void {
+		const enc = this.find(encId);
+		if (!enc) return;
+		const want = new Set(ids);
+		const moving = ids.map(id => enc.creatures.find(c => c.id === id)).filter((c): c is EncounterCreature => !!c);
+		if (moving.length !== want.size) return;
+		let k = 0;
+		const next = enc.creatures.map(c => want.has(c.id) ? moving[k++] : c);
+		if (next.every((c, i) => c === enc.creatures[i])) return;
+		enc.creatures = next;
 		this.commit();
 	}
 

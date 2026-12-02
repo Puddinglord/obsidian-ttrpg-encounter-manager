@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gainTempHp } from '../src/core/tracker/hp';
+import { dropCondition, findCondition, patchCondition, putCondition } from '../src/core/tracker/conditions';
+import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
 import { addMonster, applyHp, heldFight5e, newFight, start } from '../src/systems/dnd5e/combat';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
@@ -36,5 +38,23 @@ describe('replacing a fight', () => {
 		addMonster(f, goblin, 1);
 		start(f);
 		expect(heldFight5e(f)).toMatchObject({ started: true, round: 1 });
+	});
+});
+
+describe('a condition list, every game', () => {
+	it('puts on, updates in place keeping what fired, patches and drops by name in any case', () => {
+		const list: AppliedCondition[] = [];
+		expect(putCondition(list, 'Poisoned', { rounds: 2 }, { bearerId: 'a' }).added).toBe(true);
+		list[0].fired = { start: 1 };
+		const again = putCondition(list, 'poisoned', { timing: { rounds: 3 } }, { bearerId: 'a' });
+		expect(again.added).toBe(false);
+		expect(list).toHaveLength(1);
+		expect(list[0]).toMatchObject({ name: 'Poisoned', rounds: 3, fired: { start: 1 } });
+		patchCondition(list[0], { rounds: 0, value: 0 });
+		expect(list[0].rounds).toBeUndefined();
+		expect(list[0].value).toBe(1);
+		expect(findCondition(list, 'POISONED')).toBe(list[0]);
+		expect(dropCondition(list, 'Stunned')).toBeNull();
+		expect(dropCondition(list, 'poisoned')).toEqual([]);
 	});
 });

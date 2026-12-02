@@ -4,7 +4,8 @@
 // Every function changes the fight in place and returns what happened.
 
 import { gainTempHp, HpCommand, parseHpCommand } from '../../core/tracker/hp';
-import { applyTiming, emptyResult, EffectBearer, mergeResults, retime, turnEvent, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
+import { emptyResult, EffectBearer, mergeResults, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
 import type { AppliedCondition, ConditionTiming, TurnBoundary } from '../../core/types';
 import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
@@ -282,9 +283,7 @@ export function startCombat(f: Fight5e, rng: Rng = Math.random, rolls: StartRoll
 
 /** Run a turn boundary through the effects engine: counts down, ends what ran out (logged), and says what to ask. */
 export function boundary(f: Fight5e, id: string, when: TurnBoundary): TurnEventResult {
-	const bearers: EffectBearer[] = f.combatants.map(c => ({ id: c.id, conditions: c.conditions, out: !takesTurns(c) }));
-	const r = turnEvent(bearers, { combatantId: id, when, round: f.round });
-	bearers.forEach((b, i) => { f.combatants[i].conditions = b.conditions; });
+	const r = runTurnBoundary(f.combatants, c => !takesTurns(c), { combatantId: id, when, round: f.round });
 	const ended = new Map<string, string[]>();
 	for (const e of r.expired) ended.set(e.bearerId, [...(ended.get(e.bearerId) ?? []), e.condition.name]);
 	for (const [cid, names] of ended) log(f, `${find(f, cid)?.label ?? '?'}: ${names.join(', ')} ended`);
@@ -553,16 +552,8 @@ export function useLegendary(f: Fight5e, id: string, delta = 1): void {
 export function addCondition(f: Fight5e, id: string, name: string, o: { rounds?: number; value?: number; timing?: ConditionTiming; sourceId?: string } = {}): void {
 	const c = find(f, id);
 	if (!c) return;
-	const existing = c.conditions.find(x => x.name.toLowerCase() === name.toLowerCase());
-	if (existing && !o.timing) { if (o.rounds !== undefined) existing.rounds = o.rounds; if (o.value !== undefined) existing.value = o.value; return; }
-	const timing: ConditionTiming = { ...o.timing, ...(o.rounds !== undefined ? { rounds: o.rounds } : {}) };
-	const applied = applyTiming(existing?.name ?? name, timing, { ...turnContext(f, id, o.sourceId), value: o.value ?? existing?.value });
-	if (existing) {
-		if (existing.fired) applied.fired = existing.fired;
-		c.conditions[c.conditions.indexOf(existing)] = applied;
-		return;
-	}
-	c.conditions.push(applied);
+	const { applied, added } = putCondition(c.conditions, name, o, turnContext(f, id, o.sourceId));
+	if (!added) return;
 	log(f, `${c.label} is ${name}${o.value ? ` ${o.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`);
 }
 
@@ -578,7 +569,8 @@ function turnContext(f: Fight5e, id: string, sourceId?: string) {
 
 /** Change how long a condition lasts and what it does (the condition editor, from its chip). */
 export function retimeCondition(f: Fight5e, id: string, name: string, timing: ConditionTiming, sourceId?: string): void {
-	const x = find(f, id)?.conditions.find(x => x.name.toLowerCase() === name.toLowerCase());
+	const list = find(f, id)?.conditions;
+	const x = list && findCondition(list, name);
 	if (x) retime(x, timing, turnContext(f, id, sourceId));
 }
 
@@ -610,16 +602,18 @@ export function effectDamage(f: Fight5e, id: string, amount: number, damageType?
 }
 
 /** Change a condition's duration (null: until removed) or value. */
-export function updateCondition(f: Fight5e, id: string, name: string, o: { rounds?: number | null; value?: number }): void {
-	const x = find(f, id)?.conditions.find(x => x.name.toLowerCase() === name.toLowerCase());
-	if (!x) return;
-	if (o.rounds === null) { delete x.rounds; delete x.tickedRound; } else if (o.rounds !== undefined) { x.rounds = o.rounds; delete x.tickedRound; }
-	if (o.value !== undefined) x.value = Math.max(1, o.value);
+export function updateCondition(f: Fight5e, id: string, name: string, o: { rounds?: number | null; value?: number | null }): void {
+	const list = find(f, id)?.conditions;
+	const x = list && findCondition(list, name);
+	if (x) patchCondition(x, o);
 }
 
 export function removeCondition(f: Fight5e, id: string, name: string): void {
 	const c = find(f, id);
-	if (c) c.conditions = c.conditions.filter(x => x.name.toLowerCase() !== name.toLowerCase());
+	const kept = c && dropCondition(c.conditions, name);
+	if (!c || !kept) return;
+	c.conditions = kept;
+	log(f, `${c.label} is no longer ${name}`);
 }
 
 /** Read whatever the store saved (an older version, a hand edit): never throws, drops what it can't use. */
