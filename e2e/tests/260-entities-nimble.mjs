@@ -11,8 +11,14 @@
 // when it's done, pass or fail.
 
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { pillOffenders, PILL_SELECTORS } from '../align.mjs';
+import { test } from '../lib/suite.mjs';
+import * as helpers from '../lib/helpers.mjs';
 
-export function register(test, h) {
+// The helpers come in as one object (h), as they did when run.mjs handed them over.
+function register(test, h) {
 	const { importAndClose } = h;
 	const {
 		R, S, T, PREVIEW, ARTIFACTS, ROOT, assert, join,
@@ -1458,3 +1464,5 @@ export function register(test, h) {
 		}
 	});
 }
+
+register(test, { ...helpers, assert, join, pillOffenders, PILL_SELECTORS });

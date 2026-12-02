@@ -106,7 +106,7 @@ Add the system to `SHIPPED_SYSTEMS` in `src/app/systems.ts`. The lint rules pick
 **7. Tests.**
 - Unit-test every pure module: rules (with the book's own worked examples), the parser (**round-trip every shipped entry**: write it as a note and read it back), combat state, the character sheet.
 - The conformance suite runs automatically.
-- e2e: one test per feature in `e2e/run.mjs`. Create a campaign with `system: '<id>'`, drive the real UI, and clean up in `finally`. Keep a screenshot (`ARTIFACTS`) of each new view and look at it.
+- e2e: one test per feature in the area's file in `e2e/tests/` (a new area is a new numbered file, imported by `e2e/run.mjs`). Create a campaign with `system: '<id>'`, drive the real UI, and clean up in `finally`. Keep a screenshot (`ARTIFACTS`) of each new view and look at it.
 
 **8. Docs.**
 - `docs/<id>.md` (user guide, linked from docs/README.md).
