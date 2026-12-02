@@ -1,5 +1,6 @@
 // The CSS checks Obsidian's community plugin review runs (`npm run lint`). The bot reads every CSS file
-// in the repo, not only styles.css, so the lint does too.
+// in the repo, not only styles.css, so the lint does too. styles.css itself is built from src/styles/ and
+// git-ignored, so the lint checks its parts (--ignore-path .gitignore skips the built file).
 // The review targets Obsidian 1.6.5, which ships Electron 30 (Chromium 124).
 export default {
 	plugins: ["stylelint-no-unsupported-browser-features"],

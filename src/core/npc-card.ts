@@ -112,7 +112,7 @@ class NpcCard extends MarkdownRenderChild {
 	private render(): void {
 		const el = this.containerEl;
 		el.empty();
-		// The card's narrow layout is a container query on this wrapper (see styles.css).
+		// The card's narrow layout is a container query on this wrapper (see src/styles/46-core-npc-cards.css).
 		el.addClass('nimble-npc-wrap');
 		applyLook(el, this.plugin.system(this.path).id);
 		const fm = this.frontmatter();

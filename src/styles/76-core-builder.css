@@ -1,0 +1,528 @@
+/* ============================================
+   BUILDER (entity-builder.ts): monsters, spells, items
+   One size for every step and kind, wide rather than tall: the form on the
+   left, the live preview on the right. Controls share one height and one
+   text size, so pills and segments line up.
+   ============================================ */
+
+.modal.nimble-entity-builder {
+	--eb-h: 2.25rem;
+	--eb-gap: 0.7rem;
+	--eb-text: var(--font-ui-small);
+	/* The game's look (GAME LOOKS at the top): its colour, paper, rules and type. A game that sets
+	   nothing follows the user's theme, and the builder looks as it always has. */
+	--eb-accent: var(--ev-accent);
+	--eb-on-accent: var(--ev-on-accent);
+	--background-modifier-border-focus: color-mix(in srgb, var(--eb-accent) 55%, var(--ev-paper-edge));
+	width: min(1080px, 96vw); height: min(680px, 90vh); max-height: 90vh; max-width: 96vw;
+	display: flex; flex-direction: column; padding: 0; overflow: hidden;
+}
+body.is-tablet .modal.nimble-entity-builder, body.is-mobile .modal.nimble-entity-builder { --eb-h: 2.75rem; }
+body.is-tablet .modal.nimble-entity-builder:not(.is-phone-layout) { height: min(740px, 94vh); max-height: 94vh; }
+.nimble-entity-builder .modal-header { display: none; }
+.nimble-entity-builder .modal-close-button { z-index: 3; }
+.nimble-entity-builder .modal-content { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; margin: 0; padding: 0; }
+.nimble-entity-builder button { box-shadow: none; }
+
+/* Head: what you're making, and the level check at a glance (phones) */
+.nimble-entity-builder .eb-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 3.25rem 0.6rem 1.25rem; flex: 0 0 auto; }
+.nimble-entity-builder .eb-kinds { display: flex; align-items: center; gap: 0.35rem; min-width: 0; flex: 1 1 auto; }
+.nimble-entity-builder button.eb-kind { display: inline-flex; align-items: center; gap: 0.4rem; height: var(--eb-h); padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); color: var(--text-muted); font-size: var(--eb-text); font-weight: 600; line-height: 1; }
+.nimble-entity-builder button.eb-kind.is-active { background: color-mix(in srgb, var(--eb-accent) 14%, var(--background-primary)); border-color: color-mix(in srgb, var(--eb-accent) 55%, transparent); color: var(--text-normal); }
+.nimble-entity-builder .eb-kind-icon { display: inline-flex; }
+.nimble-entity-builder .eb-kind-icon svg { width: 15px; height: 15px; }
+.nimble-entity-builder:not(.is-phone-layout) .eb-chip:not(#nimble-pill), .nimble-entity-builder .eb-chip.is-hidden:not(#nimble-pill) { display: none; } /* :not(#nimble-pill) outranks the shared pill rule */
+
+/* Step chips */
+:is(.nimble-entity-builder, .ev-import) .eb-dots { display: flex; gap: 0.35rem; padding: 0.15rem 1.25rem 0.7rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ev-paper-edge); flex: 0 0 auto; }
+:is(.nimble-entity-builder, .ev-import) .eb-dots::-webkit-scrollbar { display: none; }
+:is(.nimble-entity-builder, .ev-import) button.eb-dot { display: inline-flex; align-items: center; gap: 0.35rem; flex: 0 0 auto; height: 1.9rem; padding: 0 0.75rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); color: var(--text-muted); font-size: 0.78rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+:is(.nimble-entity-builder, .ev-import) .eb-dot-icon { display: inline-flex; }
+:is(.nimble-entity-builder, .ev-import) .eb-dot-icon svg { width: 13px; height: 13px; }
+:is(.nimble-entity-builder, .ev-import) button.eb-dot.is-done { color: var(--text-normal); }
+:is(.nimble-entity-builder, .ev-import) button.eb-dot.is-active { background: var(--eb-accent); border-color: var(--eb-accent); color: var(--eb-on-accent); }
+
+/* Body: the steps and the side panel */
+.nimble-entity-builder .eb-body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); flex: 1 1 auto; min-height: 0; }
+.nimble-entity-builder .eb-viewport { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.nimble-entity-builder .eb-track { display: flex; align-items: stretch; height: 100%; transform: translateX(calc(var(--eb-at, 0) * -100%)); transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nimble-entity-builder .eb-track.no-anim { transition: none; }
+.nimble-entity-builder .eb-panel { flex: 0 0 100%; min-width: 0; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem 1.25rem; opacity: 0.15; transition: opacity 0.25s ease; }
+.nimble-entity-builder .eb-panel.is-active { opacity: 1; }
+.nimble-entity-builder .eb-panel.is-shake { animation: lu-shake 0.4s ease; }
+@media (prefers-reduced-motion: reduce) {
+	.nimble-entity-builder .eb-track, .nimble-entity-builder .eb-panel { transition: none; }
+	.nimble-entity-builder .eb-panel.is-shake { animation: none; }
+}
+.nimble-entity-builder .eb-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--ev-paper-edge); background: var(--ev-paper); }
+.nimble-entity-builder .eb-sheet-head { display: none; }
+.nimble-entity-builder .eb-check { flex: 0 0 auto; padding: 0.9rem 1rem 0.8rem; border-bottom: 1px solid var(--ev-paper-edge); display: flex; flex-direction: column; gap: 0.55rem; }
+.nimble-entity-builder .eb-check.is-empty { display: none; }
+.nimble-entity-builder .eb-preview { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1rem 1rem; }
+.nimble-entity-builder .eb-preview .nimble-statblock { margin: 0; }
+
+/* Level check */
+.nimble-entity-builder .eb-check-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.nimble-entity-builder .eb-check-level { display: flex; flex-direction: column; line-height: 1.15; }
+.nimble-entity-builder .eb-check-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.nimble-entity-builder .eb-check-value { font-size: 1.35rem; font-weight: 800; }
+/* A game's display type, at its weight (a serif's bold, not its black). */
+.nimble-entity-builder :is(.eb-check-value, .eb-step-title) { font-family: var(--ev-display-font); font-variant: var(--ev-display-variant); }
+.modal.nimble-entity-builder :is(.eb-check-value, .eb-step-title) { font-weight: var(--ev-heading-weight); }
+.nimble-entity-builder .eb-check-title { font-weight: 700; }
+.nimble-entity-builder .eb-check-text { font-size: 0.8rem; color: var(--text-muted); }
+.nimble-entity-builder :is(.eb-pill, .eb-chip).tone-ok { background: color-mix(in srgb, var(--color-green) 16%, transparent); color: var(--color-green); }
+.nimble-entity-builder :is(.eb-pill, .eb-chip).tone-high { background: color-mix(in srgb, var(--color-red) 14%, transparent); color: var(--color-red); }
+.nimble-entity-builder :is(.eb-pill, .eb-chip).tone-low { background: color-mix(in srgb, var(--color-blue) 14%, transparent); color: var(--color-blue); }
+.nimble-entity-builder .eb-meter { display: flex; flex-direction: column; gap: 0.25rem; }
+.nimble-entity-builder .eb-meter-top { display: flex; justify-content: space-between; font-size: 0.78rem; }
+.nimble-entity-builder .eb-meter-label { color: var(--text-muted); }
+.nimble-entity-builder .eb-meter-value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.nimble-entity-builder .eb-meter-bar { position: relative; height: 0.45rem; border-radius: 999px; background: var(--ev-paper-edge); overflow: hidden; }
+.nimble-entity-builder .eb-meter-fill { height: 100%; width: var(--eb-fill, 50%); border-radius: 999px; background: var(--color-green); transition: width 0.2s ease; }
+.nimble-entity-builder .eb-meter-fill.is-high { background: var(--color-red); }
+.nimble-entity-builder .eb-meter-fill.is-low { background: var(--color-blue); }
+.nimble-entity-builder .eb-meter-mark { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 2px; background: var(--text-normal); opacity: 0.55; }
+.nimble-entity-builder button.eb-check-fix { align-self: flex-start; height: 2rem; padding: 0 0.8rem; font-size: var(--eb-text); font-weight: 600; }
+
+/* Steps */
+.nimble-entity-builder .eb-step-head { position: relative; margin-bottom: 0.75rem; }
+.nimble-entity-builder .eb-step-title { font-size: 1.1rem; font-weight: 800; line-height: 1.25; }
+/* A game's rule under the step's heading (none unless the game sets --ev-rule); in the margin, so it moves nothing. */
+.nimble-entity-builder .eb-step-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -0.4rem; height: 1px; background: linear-gradient(90deg, var(--ev-rule), transparent 85%); pointer-events: none; }
+.nimble-entity-builder .eb-step-sub { margin-top: 0.2rem; font-size: 0.85rem; color: var(--text-muted); max-width: 60ch; }
+.nimble-entity-builder .eb-grid { display: grid; gap: var(--eb-gap) 1rem; margin-bottom: var(--eb-gap); }
+.nimble-entity-builder .eb-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nimble-entity-builder .eb-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nimble-entity-builder .eb-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.nimble-entity-builder .eb-field.is-wide { margin-bottom: var(--eb-gap); }
+.nimble-entity-builder .eb-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.3rem; }
+.nimble-entity-builder .eb-label { font-size: var(--eb-text); font-weight: 650; color: var(--text-normal); }
+.nimble-entity-builder .eb-aside { display: flex; align-items: center; gap: 0.35rem; }
+.nimble-entity-builder .eb-control { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.nimble-entity-builder .eb-help { font-size: 0.78rem; line-height: 1.35; color: var(--text-muted); }
+.nimble-entity-builder .eb-help.is-empty { display: none; }
+.nimble-entity-builder .eb-help.is-warn { color: var(--text-warning); }
+
+.nimble-entity-builder input.eb-input, .nimble-entity-builder textarea.eb-textarea { width: 100%; min-width: 0; font-size: var(--font-ui-medium); }
+.nimble-entity-builder input.eb-input { height: var(--eb-h); }
+.nimble-entity-builder textarea.eb-textarea { resize: vertical; min-height: calc(var(--eb-h) * 1.6); line-height: 1.45; }
+
+/* Numbers: − field + */
+.nimble-entity-builder .eb-num { display: inline-flex; align-items: stretch; height: var(--eb-h); border: 1px solid var(--ev-paper-edge); border-radius: var(--input-radius, 6px); overflow: hidden; background: var(--background-modifier-form-field); }
+.nimble-entity-builder button.eb-num-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--eb-h); height: var(--eb-h); padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-muted); }
+.nimble-entity-builder button.eb-num-btn:hover:not(:disabled) { background: var(--background-modifier-hover); color: var(--text-normal); }
+.nimble-entity-builder button.eb-num-btn svg { width: 15px; height: 15px; }
+.nimble-entity-builder input.eb-num-input { width: 4.5rem; height: 100%; border: 0; border-radius: 0; text-align: center; font-size: var(--font-ui-medium); font-weight: 650; font-variant-numeric: tabular-nums; background: transparent; box-shadow: none; }
+.nimble-entity-builder input.eb-num-input::placeholder { color: var(--text-faint); font-weight: 500; }
+
+/* Level: − 4 + Auto */
+.nimble-entity-builder .eb-level { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nimble-entity-builder .eb-level .eb-num-btn { border: 1px solid var(--ev-paper-edge); border-radius: 999px; }
+.nimble-entity-builder .eb-level-value { min-width: 3rem; text-align: center; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nimble-entity-builder button.eb-auto { height: var(--eb-h); padding: 0 0.8rem; margin-left: 0.25rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); font-size: var(--eb-text); font-weight: 600; color: var(--text-muted); }
+.nimble-entity-builder button.eb-auto.is-active { background: var(--eb-accent); border-color: var(--eb-accent); color: var(--eb-on-accent); }
+
+/* Segmented: a row of buttons, one picked */
+.nimble-entity-builder .eb-seg { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 2px; border-radius: 999px; background: var(--ev-paper-edge); max-width: 100%; }
+.nimble-entity-builder .eb-seg.is-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: calc(var(--eb-h) / 2 + 2px); }
+.nimble-entity-builder button.eb-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; height: calc(var(--eb-h) - 4px); padding: 0 0.85rem; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font-size: var(--eb-text); font-weight: 600; line-height: 1; white-space: nowrap; }
+.nimble-entity-builder .eb-seg.is-compact button.eb-seg-btn { padding: 0 0.6rem; }
+.nimble-entity-builder .eb-seg.is-tight button.eb-seg-btn { min-width: 2.1rem; padding: 0 0.45rem; }
+/* Options that don't fit on one line: even rows, as many columns as the widest fits (segmented() in frame.ts). */
+.nimble-entity-builder .eb-seg.is-rows { display: grid; grid-template-columns: repeat(var(--eb-cols, 3), minmax(0, 1fr)); width: 100%; border-radius: calc(var(--eb-h) / 2 + 2px); }
+.nimble-entity-builder .eb-seg.is-rows button.eb-seg-btn { min-width: 0; padding: 0 0.3rem; }
+.nimble-entity-builder button.eb-seg-btn:hover:not(.is-active) { color: var(--text-normal); }
+.nimble-entity-builder button.eb-seg-btn.is-active { background: transparent; color: var(--text-normal); }
+/* The thumb slides to the picked segment (across rows when the control wraps into a grid). */
+.nimble-entity-builder .eb-seg { position: relative; isolation: isolate; }
+.nimble-entity-builder button.eb-seg-btn { position: relative; z-index: 1; transition: color 0.2s ease; }
+.nimble-entity-builder .eb-seg-thumb { position: absolute; z-index: 0; top: 0; left: 0; width: var(--w, 0); height: var(--h, 0); transform: translate(var(--x, 0), var(--y, 0)); border-radius: 999px; background: var(--background-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.26s cubic-bezier(0.3, 0.8, 0.25, 1), width 0.26s cubic-bezier(0.3, 0.8, 0.25, 1), height 0.26s cubic-bezier(0.3, 0.8, 0.25, 1); pointer-events: none; }
+.nimble-entity-builder .eb-seg-thumb.is-still { transition: none; }
+@media (prefers-reduced-motion: reduce) { .nimble-entity-builder .eb-seg-thumb { transition: none; } }
+.nimble-entity-builder .eb-seg-icon { display: inline-flex; }
+.nimble-entity-builder .eb-seg-icon svg { width: 14px; height: 14px; }
+
+/* "Book: 52 · Use" beside a field you've changed */
+.nimble-entity-builder .eb-book { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; color: var(--text-muted); }
+.nimble-entity-builder .eb-book.is-hidden { display: none; }
+.nimble-entity-builder button.eb-book-use { height: 1.4rem; padding: 0 0.5rem; font-size: 0.72rem; font-weight: 600; border-radius: 999px; }
+
+/* Start from: a search, or the monster it was copied from */
+.nimble-entity-builder .eb-search { position: relative; width: 100%; }
+.nimble-entity-builder .eb-search-list { display: none; position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; border: 1px solid var(--ev-paper-edge); border-radius: var(--radius-m); background: var(--background-primary); box-shadow: var(--shadow-s); }
+.nimble-entity-builder .eb-search-list.is-open { display: block; }
+.nimble-entity-builder .eb-search-row { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.6rem; border-radius: var(--radius-s); cursor: pointer; }
+.nimble-entity-builder .eb-search-row.is-selected, .nimble-entity-builder .eb-search-row:hover { background: var(--background-modifier-hover); }
+.nimble-entity-builder .eb-search-name { font-weight: 600; }
+.nimble-entity-builder .eb-search-meta { font-size: 0.75rem; color: var(--text-muted); }
+.nimble-entity-builder .eb-template { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: var(--eb-h); padding: 0.2rem 0.3rem 0.2rem 0.75rem; border-radius: var(--input-radius, 6px); border: 1px solid color-mix(in srgb, var(--eb-accent) 45%, var(--ev-paper-edge)); background: color-mix(in srgb, var(--eb-accent) 8%, var(--background-primary)); }
+.nimble-entity-builder .eb-template-icon { display: inline-flex; color: var(--text-accent); }
+.nimble-entity-builder .eb-template-icon svg { width: 15px; height: 15px; }
+.nimble-entity-builder .eb-template-name { font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nimble-entity-builder .eb-template-meta { flex: 1 1 auto; font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+
+/* Movement modes and saves */
+.nimble-entity-builder .eb-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.nimble-entity-builder .eb-mode { display: inline-flex; align-items: center; height: var(--eb-h); border: 1px solid var(--ev-paper-edge); border-radius: 999px; overflow: hidden; background: var(--background-primary); }
+.nimble-entity-builder button.eb-mode-toggle { height: 100%; padding: 0 0.75rem; border: 0; border-radius: 0; background: transparent; font-size: var(--eb-text); font-weight: 600; color: var(--text-muted); }
+.nimble-entity-builder input.eb-mode-num { display: none; width: 2.6rem; height: 100%; border: 0; border-left: 1px solid var(--ev-paper-edge); border-radius: 0; text-align: center; font-variant-numeric: tabular-nums; background: transparent; }
+.nimble-entity-builder .eb-mode.is-on { border-color: color-mix(in srgb, var(--eb-accent) 55%, transparent); }
+.nimble-entity-builder .eb-mode.is-on button.eb-mode-toggle { color: var(--text-normal); background: color-mix(in srgb, var(--eb-accent) 12%, transparent); }
+.nimble-entity-builder .eb-mode.is-on input.eb-mode-num { display: block; }
+.nimble-entity-builder .eb-saves { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.5rem 1.5rem; justify-content: start; }
+.nimble-entity-builder .eb-save { display: flex; align-items: center; gap: 0.45rem; }
+.nimble-entity-builder .eb-save-stat { width: 2.2rem; font-size: var(--eb-text); font-weight: 750; letter-spacing: 0.03em; }
+.nimble-entity-builder .eb-saves-summary { display: flex; align-items: center; gap: 0.6rem; min-height: var(--eb-h); }
+.nimble-entity-builder .eb-saves-text { font-size: var(--font-ui-medium); font-weight: 600; }
+.nimble-entity-builder .eb-saves-text.is-plain { color: var(--text-muted); font-weight: 500; }
+
+/* Attacks and abilities */
+.nimble-entity-builder .eb-attacks, .nimble-entity-builder .eb-abilities { display: flex; flex-direction: column; gap: 0.5rem; }
+.nimble-entity-builder .eb-attack { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.55rem 0.7rem; border: 1px solid var(--ev-paper-edge); border-radius: var(--radius-m); background: var(--background-primary); }
+.nimble-entity-builder .eb-attack-head { display: flex; align-items: center; gap: 0.5rem; }
+.nimble-entity-builder .eb-attack-head input.eb-attack-name { flex: 0 1 11rem; min-width: 6rem; font-weight: 650; }
+.nimble-entity-builder .eb-attack-head input.eb-attack-body { flex: 1 1 14rem; min-width: 0; }
+/* Builders from a schema (core/builder/schema.ts): lists of things, chips, dropdowns. */
+.nimble-entity-builder .eb-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.4rem; }
+.nimble-entity-builder .eb-list:empty { display: none; }
+.nimble-entity-builder .eb-control.is-stack > button.eb-list-add { align-self: flex-start; }
+.nimble-entity-builder .eb-list-head { justify-content: space-between; }
+.nimble-entity-builder .eb-list-title { font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nimble-entity-builder .eb-picks { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.nimble-entity-builder button.eb-pick {
+	height: 1.9rem; padding: 0 0.7rem; border-radius: 999px; box-shadow: none; border: 1px solid var(--ev-paper-edge);
+	background: var(--background-primary); color: var(--text-muted); font-size: var(--eb-text); font-weight: 600;
+}
+.nimble-entity-builder button.eb-pick.is-active { background: var(--eb-accent); border-color: var(--eb-accent); color: var(--eb-on-accent); }
+.nimble-entity-builder button.eb-pick:disabled:not(.is-active) { opacity: 0.45; cursor: default; }
+.nimble-entity-builder .eb-pick-meta { margin-left: 0.4em; font-size: 0.85em; font-weight: 600; opacity: 0.6; }
+/* Already theirs (a background's skills): shown first, ticked, not a button. */
+.nimble-entity-builder .eb-pick-given {
+	--ev-pill-icon: 0.95em; --ev-pill-gap: 0.3em;
+	height: 1.9rem; padding: 0 0.7rem 0 0.55rem; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--eb-accent) 45%, var(--ev-paper-edge));
+	background: color-mix(in srgb, var(--eb-accent) 8%, var(--background-primary)); color: var(--text-normal); font-size: var(--eb-text); font-weight: 600; cursor: default;
+}
+.nimble-entity-builder .eb-pick-given .ev-pill-icon { color: var(--ev-accent-text); }
+/* Long lists under headings (spells by level): a heading with how many are picked, then the chips. */
+.nimble-entity-builder .eb-picks.is-grouped { flex-direction: column; flex-wrap: nowrap; gap: 0.7rem; }
+.nimble-entity-builder .eb-pick-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.nimble-entity-builder .eb-pick-head { display: flex; align-items: baseline; gap: 0.6rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--ev-paper-edge); }
+.nimble-entity-builder .eb-pick-head-label { font-family: var(--ev-display-font); font-variant: var(--ev-display-variant); font-weight: var(--ev-display-weight); font-size: 0.95rem; color: var(--ev-accent-text); }
+.nimble-entity-builder .eb-pick-head-count { margin-left: auto; font-size: 0.75rem; font-weight: 650; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.nimble-entity-builder .eb-pick-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.nimble-entity-builder select.eb-select { width: 100%; height: var(--eb-h); }
+.nimble-entity-builder .eb-check-line { font-weight: 650; }
+
+/* Stat tiles (statTiles): the numbers checked at a glance, on the game's paper, in its type */
+.nimble-entity-builder .eb-tiles, .ev-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); gap: 0.4rem; }
+.eb-tiles .eb-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-width: 0; padding: 0.4rem 0.3rem 0.45rem; border: 1px solid var(--ev-paper-edge); border-radius: var(--radius-m); background: var(--background-primary); text-align: center; }
+.eb-tiles .eb-tile-label { font-size: 0.66rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.eb-tiles .eb-tile-value { font-family: var(--ev-display-font); font-size: 1.3rem; font-weight: var(--ev-heading-weight); line-height: 1.15; font-variant-numeric: lining-nums tabular-nums; color: var(--text-normal); white-space: nowrap; }
+.eb-tiles .eb-tile-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+.eb-tiles .eb-tile.is-lead { border-color: color-mix(in srgb, var(--eb-accent, var(--ev-accent)) 45%, var(--ev-paper-edge)); background: color-mix(in srgb, var(--eb-accent, var(--ev-accent)) 7%, var(--background-primary)); }
+.eb-tiles .eb-tile.is-lead .eb-tile-value { color: var(--ev-accent-text); }
+.nimble-entity-builder .eb-check-tag { flex: 0 0 auto; height: 1.5rem; padding: 0 0.6rem; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); color: var(--text-muted); font-size: 0.72rem; font-weight: 650; }
+.nimble-entity-builder .eb-check-line.is-muted { font-weight: 500; font-size: 0.8rem; color: var(--text-muted); }
+.nimble-entity-builder .eb-dice { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.nimble-entity-builder button.eb-dice-btn, .nimble-entity-builder button.eb-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); color: var(--text-muted); flex: 0 0 auto; }
+.nimble-entity-builder button.eb-dice-btn svg, .nimble-entity-builder button.eb-icon-btn svg { width: 14px; height: 14px; }
+.nimble-entity-builder button.eb-icon-btn:hover, .nimble-entity-builder button.eb-dice-btn:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.nimble-entity-builder .eb-dice-text { min-width: 2.6rem; text-align: center; font-family: var(--font-monospace); font-size: var(--eb-text); font-weight: 700; }
+.nimble-entity-builder .eb-dice-sep { margin-left: 0.4rem; font-size: 0.72rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+.nimble-entity-builder .eb-dice-avg { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; font-size: 0.78rem; }
+.nimble-entity-builder .eb-dice-avg-have { font-weight: 650; font-variant-numeric: tabular-nums; }
+.nimble-entity-builder .eb-dice-avg-want { font-weight: 650; }
+.nimble-entity-builder .eb-dice-avg-want.is-ok { background: color-mix(in srgb, var(--color-green) 14%, transparent); color: var(--color-green); }
+.nimble-entity-builder .eb-dice-avg-want.is-high { background: color-mix(in srgb, var(--color-red) 14%, transparent); color: var(--color-red); }
+.nimble-entity-builder .eb-dice-avg-want.is-low { background: color-mix(in srgb, var(--color-blue) 14%, transparent); color: var(--color-blue); }
+.nimble-entity-builder .eb-add-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.45rem 0 var(--eb-gap); }
+.nimble-entity-builder button.eb-text-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 2rem; padding: 0 0.8rem; border-radius: 999px; font-size: var(--eb-text); font-weight: 600; line-height: 1; }
+.nimble-entity-builder .eb-text-btn-icon { display: inline-flex; }
+.nimble-entity-builder .eb-text-btn-icon svg { width: 14px; height: 14px; }
+
+/* Review */
+.nimble-entity-builder .eb-review { display: flex; flex-direction: column; margin-bottom: 0.6rem; border: 1px solid var(--ev-paper-edge); border-radius: var(--radius-m); overflow: hidden; }
+.nimble-entity-builder .eb-review-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.4rem 0.75rem; }
+.nimble-entity-builder .eb-review-row + .eb-review-row { border-top: 1px solid var(--ev-paper-edge); }
+.nimble-entity-builder .eb-review-label { font-size: var(--eb-text); color: var(--text-muted); }
+.nimble-entity-builder .eb-review-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nimble-entity-builder button.eb-review-edit { height: 1.75rem; padding: 0 0.6rem; font-size: 0.75rem; }
+
+/* Footer */
+.nimble-entity-builder .eb-foot { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--ev-paper-edge); background: var(--background-primary); flex: 0 0 auto; }
+.nimble-entity-builder .eb-foot-space { flex: 1 1 auto; }
+/* Fixed widths: nothing shifts as the labels change from step to step (Next grows only for a label that wouldn't fit). */
+.nimble-entity-builder button.eb-back { width: 6.5rem; }
+.nimble-entity-builder button.eb-create { width: 8rem; }
+.nimble-entity-builder button.eb-next { width: auto; min-width: 11rem; }
+.nimble-entity-builder button.eb-create.is-gone { visibility: hidden; }
+.nimble-entity-builder :is(button.eb-back, button.eb-next, button.eb-create, button.eb-preview-btn) { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: var(--eb-h); padding: 0 1rem; line-height: 1; font-weight: 700; }
+.nimble-entity-builder :is(.eb-back, .eb-next) > span { display: flex; align-items: center; }
+.nimble-entity-builder :is(.eb-back, .eb-next) svg { width: 16px; height: 16px; }
+.nimble-entity-builder button.eb-create { font-weight: 600; }
+
+/* Narrow windows and phones: one column; the preview is a sheet behind a button */
+@media (max-width: 760px) {
+	.nimble-entity-builder .eb-body { grid-template-columns: minmax(0, 1fr); }
+	.nimble-entity-builder .eb-grid.cols-2, .nimble-entity-builder .eb-grid.cols-3 { grid-template-columns: minmax(0, 1fr); }
+	.nimble-entity-builder .eb-review-row { grid-template-columns: minmax(0, 1fr) auto; }
+	.nimble-entity-builder .eb-review-label { grid-column: 1 / -1; }
+	.nimble-entity-builder button.eb-next { flex: 1 1 auto; width: auto; }
+	.nimble-entity-builder button.eb-back, .nimble-entity-builder button.eb-create { width: auto; }
+}
+.modal.nimble-entity-builder.is-phone-layout { width: 100vw; height: 100%; max-width: 100vw; max-height: none; border-radius: 0; }
+.nimble-entity-builder.is-phone-layout .eb-head { padding: calc(0.6rem + var(--safe-area-inset-top, 0px)) 4.25rem 0.5rem 0.9rem; }
+.nimble-entity-builder.is-phone-layout .eb-dots { padding-left: 0.9rem; padding-right: 0.9rem; }
+.nimble-entity-builder.is-phone-layout .eb-panel { padding: 0.9rem 0.9rem 1.5rem; }
+.nimble-entity-builder.is-phone-layout .eb-foot { padding: 0.6rem 0.9rem calc(0.6rem + var(--safe-area-inset-bottom, 0px)); }
+.nimble-entity-builder.is-phone-layout .eb-chip { display: inline-flex; align-items: center; height: 1.75rem; padding: 0 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.nimble-entity-builder.is-phone-layout .eb-chip.is-hidden { display: none; }
+.nimble-entity-builder.is-phone-layout .eb-kind:not(#nimble-pill) > span:last-child { display: none; }
+.nimble-entity-builder.is-phone-layout button.eb-kind { width: var(--eb-h); padding: 0; justify-content: center; }
+.nimble-entity-builder.is-phone-layout .eb-body { position: relative; overflow: hidden; grid-template-columns: minmax(0, 1fr); }
+.nimble-entity-builder.is-phone-layout .eb-side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 94%; border: 0; border-top: 1px solid var(--ev-paper-edge); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25); transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nimble-entity-builder.is-phone-layout .eb-side.is-open { transform: translateY(0); }
+.nimble-entity-builder.is-phone-layout .eb-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.9rem; font-weight: 700; border-bottom: 1px solid var(--ev-paper-edge); }
+.nimble-entity-builder.is-phone-layout button.eb-sheet-close { width: var(--eb-h); height: var(--eb-h); padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
+.nimble-entity-builder.is-phone-layout button.eb-preview-btn { width: var(--eb-h); padding: 0; }
+.nimble-entity-builder.is-phone-layout button.eb-preview-btn.is-active { background: var(--eb-accent); color: var(--eb-on-accent); }
+.nimble-entity-builder.is-phone-layout input, .nimble-entity-builder.is-phone-layout textarea { font-size: 16px; }
+body.is-tablet .nimble-entity-builder :is(button.eb-seg-btn, button.eb-kind, button.eb-dot, button.eb-auto, button.eb-text-btn, button.eb-back, button.eb-next, button.eb-create) { padding-left: 0.85rem; padding-right: 0.85rem; }
+body.is-tablet .nimble-entity-builder :is(button.eb-num-btn, button.eb-dice-btn, button.eb-icon-btn, button.eb-preview-btn) { padding: 0; }
+
+/* Spells and items */
+.nimble-entity-builder .eb-row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; width: 100%; }
+.nimble-entity-builder input.eb-input.eb-input-short { width: 9rem; flex: 0 0 auto; }
+.nimble-entity-builder .eb-tier-value { min-width: 6.5rem; font-size: 1.15rem; }
+.nimble-entity-builder .eb-seg.eb-seg-3 { width: 100%; }
+.nimble-entity-builder button.eb-chip-toggle { height: 2rem; padding: 0 0.75rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); color: var(--text-muted); font-size: var(--eb-text); font-weight: 600; line-height: 1; }
+.nimble-entity-builder button.eb-chip-toggle.is-active { border-color: color-mix(in srgb, var(--eb-accent) 55%, transparent); background: color-mix(in srgb, var(--eb-accent) 12%, var(--background-primary)); color: var(--text-normal); }
+.nimble-entity-builder .eb-inline-field { display: inline-flex; align-items: center; gap: 0.45rem; }
+.nimble-entity-builder .eb-inline-label { font-size: var(--eb-text); color: var(--text-muted); }
+.nimble-entity-builder .eb-peer { display: flex; flex-direction: column; gap: 0.05rem; padding: 0.35rem 0.55rem; border-radius: var(--radius-s); background: var(--background-primary); }
+.nimble-entity-builder .eb-peer-name { font-size: var(--eb-text); font-weight: 650; }
+.nimble-entity-builder .eb-peer-detail { font-size: 0.75rem; color: var(--text-muted); }
+.nimble-entity-builder .eb-preview .nimble-cmp-card { margin: 0; }
+
+/* Text in pills, chips and buttons is trimmed to its capital letters and baseline, so flex centring
+   centres the letters whatever the font's ascent and descent (line-height: 1 alone centres the font's
+   box, which sits the letters high in many fonts, more so with descenders). */
+.nimble-entity-builder .eb-t { text-box: trim-both cap alphabetic; }
+.nimble-entity-builder .eb-pill { display: inline-flex; align-items: center; height: 1.6rem; padding: 0 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.nimble-entity-builder .eb-dice-avg .eb-pill { height: 1.4rem; padding: 0 0.5rem; }
+.nimble-entity-builder .eb-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* Remove asks first; the bin is a muted red under the pointer. */
+.nimble-entity-builder button.eb-remove:hover { color: color-mix(in srgb, var(--color-red) 80%, var(--text-muted)); background: color-mix(in srgb, var(--color-red) 10%, transparent); border-color: color-mix(in srgb, var(--color-red) 35%, var(--ev-paper-edge)); }
+
+/* The die of an attack: a chip with a menu */
+.nimble-entity-builder button.eb-die-chip { display: inline-flex; align-items: center; gap: 0.2rem; height: 2rem; padding: 0 0.45rem 0 0.6rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); font-family: var(--font-monospace); font-size: var(--eb-text); font-weight: 700; color: var(--text-normal); }
+.nimble-entity-builder button.eb-die-chip:disabled { padding-right: 0.6rem; opacity: 1; cursor: default; }
+.nimble-entity-builder .eb-die-caret { display: inline-flex; color: var(--text-muted); }
+.nimble-entity-builder .eb-die-caret svg { width: 13px; height: 13px; }
+
+/* Saved in: a pill that opens into a folder picker */
+.nimble-entity-builder .eb-folder { width: 100%; }
+.nimble-entity-builder button.eb-folder-pill { display: inline-flex; align-items: center; gap: 0.45rem; max-width: 100%; height: var(--eb-h); padding: 0 0.6rem 0 0.75rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); font-size: var(--eb-text); }
+.nimble-entity-builder .eb-folder-icon, .nimble-entity-builder .eb-folder-edit { display: inline-flex; color: var(--text-muted); }
+.nimble-entity-builder .eb-folder-icon svg, .nimble-entity-builder .eb-folder-edit svg { width: 14px; height: 14px; }
+.nimble-entity-builder .eb-folder-kicker { color: var(--text-muted); }
+.nimble-entity-builder .eb-folder-name { font-weight: 700; color: var(--text-normal); }
+.nimble-entity-builder .eb-folder-parent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); }
+
+/* Review: what's worth a second look, each with its fix */
+.nimble-entity-builder .eb-checks { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: var(--eb-gap); }
+.nimble-entity-builder .eb-note { display: flex; gap: 0.55rem; align-items: center; padding: 0.5rem 0.7rem; border-radius: var(--radius-m); border: 1px solid var(--ev-paper-edge); background: var(--background-primary); }
+.nimble-entity-builder .eb-note-icon { display: inline-flex; flex: 0 0 auto; }
+.nimble-entity-builder .eb-note-icon svg { width: 16px; height: 16px; }
+.nimble-entity-builder .eb-note.tone-ok { background: color-mix(in srgb, var(--color-green) 8%, var(--background-primary)); border-color: color-mix(in srgb, var(--color-green) 30%, var(--ev-paper-edge)); }
+.nimble-entity-builder .eb-note.tone-ok .eb-note-icon { color: var(--color-green); }
+.nimble-entity-builder .eb-note.tone-warn { background: color-mix(in srgb, var(--color-orange) 8%, var(--background-primary)); border-color: color-mix(in srgb, var(--color-orange) 35%, var(--ev-paper-edge)); }
+.nimble-entity-builder .eb-note.tone-warn .eb-note-icon { color: var(--color-orange); }
+.nimble-entity-builder .eb-note.tone-tip .eb-note-icon { color: var(--text-accent); }
+.nimble-entity-builder .eb-note-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; min-width: 0; flex: 1 1 auto; }
+.nimble-entity-builder .eb-note-text { flex: 1 1 18rem; }
+.nimble-entity-builder .eb-note-text { font-size: var(--font-ui-small); line-height: 1.4; color: var(--text-normal); }
+.nimble-entity-builder .eb-note-fixes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-left: auto; }
+.nimble-entity-builder button.eb-note-fix { display: inline-flex; align-items: center; height: 1.75rem; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--ev-paper-edge); background: var(--background-primary); font-size: var(--eb-text); font-weight: 600; cursor: var(--cursor-link, pointer); transition: background-color 0.15s ease, border-color 0.15s ease; }
+.nimble-entity-builder button.eb-note-fix:hover { background: var(--background-modifier-hover); border-color: var(--background-modifier-border-hover); }
+/* Touch: the review's small buttons get the hint Fix button's height */
+body.is-tablet .nimble-entity-builder button.eb-note-fix, body.is-mobile .nimble-entity-builder button.eb-note-fix,
+body.is-tablet .nimble-entity-builder button.eb-review-edit, body.is-mobile .nimble-entity-builder button.eb-review-edit,
+body.is-tablet .nimble-entity-builder button.eb-book-use, body.is-mobile .nimble-entity-builder button.eb-book-use { height: auto; min-height: 2.25rem; }
+.nimble-entity-builder .eb-step-head.has-aside { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.nimble-entity-builder .eb-step-head.has-aside .eb-folder { width: auto; min-width: 0; }
+
+/* Template pill: the x keeps clear of the edge */
+.nimble-entity-builder .eb-template button.eb-icon-btn { width: 1.75rem; height: 1.75rem; margin-left: auto; border-color: transparent; background: transparent; }
+.nimble-entity-builder .eb-template button.eb-icon-btn:hover { background: var(--background-modifier-hover); }
+
+/* A fix that jumps to a field: the field glows, then fades */
+@keyframes eb-nudge { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+/* The glow is a layer over the whole field, above the focused box's own focus ring. */
+.nimble-entity-builder .eb-nudge { position: relative; }
+.nimble-entity-builder .eb-nudge::after { content: ''; position: absolute; inset: -5px; z-index: 10; border-radius: calc(var(--radius-m) + 4px); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eb-accent) 60%, transparent), 0 0 14px color-mix(in srgb, var(--eb-accent) 35%, transparent); pointer-events: none; opacity: 0; animation: eb-nudge 1.8s ease-out; }
+@media (prefers-reduced-motion: reduce) { .nimble-entity-builder .eb-nudge::after { animation: none; opacity: 0.6; } }
+.nimble-entity-builder .eb-control.is-stack { flex-direction: column; align-items: stretch; }
+.nimble-entity-builder .eb-control.is-stack > .eb-seg { align-self: stretch; }
+/* The schools fill the field's width (to the same gutter as the name field under them), each segment growing to share it. */
+.nimble-entity-builder .eb-seg.is-schools button.eb-seg-btn { flex: 1 1 auto; padding: 0 0.3rem; gap: 0.3rem; }
+.nimble-entity-builder .eb-school-other { width: 100%; }
+
+/* Dice in one joined field: [ 1 ⌃⌄ │ d8 ▾ │ + 6 ⌃⌄ ] */
+.nimble-entity-builder .eb-dice { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.nimble-entity-builder .eb-dicefield { display: inline-flex; align-items: stretch; height: 2.1rem; border: 1px solid var(--ev-paper-edge); border-radius: var(--input-radius, 6px); background: var(--background-modifier-form-field); overflow: hidden; }
+.nimble-entity-builder .eb-df-seg { display: inline-flex; align-items: center; }
+.nimble-entity-builder .eb-df-seg + .eb-df-seg, .nimble-entity-builder .eb-df-plus + .eb-df-seg { border-left: 1px solid var(--ev-paper-edge); }
+.nimble-entity-builder input.eb-df-num { width: 2.6rem; height: 100%; padding: 0 0.1rem 0 0.5rem; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: center; font-family: var(--font-monospace); font-size: var(--font-ui-medium); font-weight: 700; font-variant-numeric: tabular-nums; }
+.nimble-entity-builder .eb-df-steps { display: flex; flex-direction: column; height: 100%; }
+.nimble-entity-builder button.eb-df-step { flex: 1 1 50%; width: 1.4rem; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-faint); display: inline-flex; align-items: center; justify-content: center; }
+.nimble-entity-builder button.eb-df-step:hover:not(:disabled) { color: var(--text-normal); background: var(--background-modifier-hover); }
+.nimble-entity-builder button.eb-df-step:disabled { opacity: 0.35; }
+.nimble-entity-builder button.eb-df-step svg { width: 12px; height: 12px; }
+.nimble-entity-builder button.eb-df-die { gap: 3px; height: 100%; padding: 0 0.45rem 0 0.6rem; border: 0; border-radius: 0; background: transparent; font-family: var(--font-monospace); font-size: var(--font-ui-medium); font-weight: 700; color: var(--text-accent); }
+.nimble-entity-builder button.eb-df-die:hover:not(:disabled) { background: var(--background-modifier-hover); }
+.nimble-entity-builder button.eb-df-die:disabled { padding-right: 0.6rem; opacity: 1; cursor: default; }
+.nimble-entity-builder .eb-df-plus { display: inline-flex; align-items: center; padding: 0 0.1rem 0 0.55rem; border-left: 1px solid var(--ev-paper-edge); color: var(--text-muted); font-weight: 700; }
+.nimble-entity-builder .eb-df-plus + .eb-df-seg { border-left: 0; }
+.nimble-entity-builder .eb-df-plus + .eb-df-seg input.eb-df-num { padding-left: 0.15rem; }
+.nimble-entity-builder .eb-dice-avg { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto; font-size: 0.8rem; }
+.nimble-entity-builder button.eb-book-reset { gap: 0.3rem; border: 0; cursor: var(--cursor-link, pointer); }
+.nimble-entity-builder .eb-book-reset-icon { display: inline-flex; }
+.nimble-entity-builder .eb-book-reset-icon svg { width: 12px; height: 12px; }
+.nimble-entity-builder button.eb-book-reset:hover { filter: brightness(1.1); box-shadow: 0 0 0 1px currentColor inset; }
+body.is-mobile .nimble-entity-builder .eb-dicefield { height: 2.75rem; }
+body.is-mobile .nimble-entity-builder button.eb-df-step { width: 1.9rem; }
+body.is-mobile .nimble-entity-builder input.eb-df-num { font-size: 16px; }
+
+/* Attacks: room between the parts */
+.nimble-entity-builder .eb-attack { gap: 0.6rem; padding: 0.7rem 0.8rem; }
+.nimble-entity-builder .eb-attack-head { gap: 0.6rem; }
+.nimble-entity-builder .eb-attacks { margin-top: 0.4rem; gap: 0.65rem; }
+
+/* Abilities: the name on its line, what it does below it */
+.nimble-entity-builder .eb-ability { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.7rem 0.8rem; border: 1px solid var(--ev-paper-edge); border-radius: var(--radius-m); background: var(--background-primary); }
+.nimble-entity-builder .eb-ability-head { display: flex; align-items: center; gap: 0.6rem; }
+.nimble-entity-builder .eb-ability-head input.eb-input { flex: 1 1 auto; font-weight: 650; }
+
+/* Spell schools and kinds: their colours on the icon, and on the thumb when picked (theme colours, so they hold up in light and dark) */
+.nimble-entity-builder .tone-fire { --tone: color-mix(in srgb, var(--color-red) 55%, var(--color-orange)); }
+.nimble-entity-builder .tone-ice { --tone: var(--color-cyan); }
+.nimble-entity-builder .tone-lightning { --tone: var(--color-yellow); }
+.nimble-entity-builder .tone-necrotic { --tone: var(--color-purple); }
+.nimble-entity-builder .tone-radiant { --tone: color-mix(in srgb, var(--color-yellow) 55%, var(--color-orange)); }
+.nimble-entity-builder .tone-wind { --tone: var(--color-green); }
+.nimble-entity-builder .tone-damage { --tone: color-mix(in srgb, var(--color-red) 55%, var(--color-orange)); }
+.nimble-entity-builder .tone-utility { --tone: var(--color-blue); }
+.nimble-entity-builder button.eb-seg-btn[class*="tone-"] .eb-seg-icon { color: var(--tone); }
+.nimble-entity-builder button.eb-seg-btn[class*="tone-"].is-active { color: color-mix(in srgb, var(--tone) 45%, var(--text-normal)); }
+.nimble-entity-builder .eb-seg-thumb[class*="tone-"] { background: color-mix(in srgb, var(--tone) 16%, var(--background-primary)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent), 0 1px 3px rgba(0, 0, 0, 0.18); }
+.nimble-entity-builder .eb-seg.is-schools { flex-wrap: wrap; border-radius: calc(var(--eb-h) / 2 + 2px); }
+
+/* Tablets and phones: the schools sit four over three, rather than squeezing seven onto one row. A 12-column
+   grid: the first four take a quarter each, the last three a third each, so both rows are full (no empty cell). */
+body.is-tablet .nimble-entity-builder .eb-seg.is-schools, .nimble-entity-builder.is-phone-layout .eb-seg.is-schools { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+body.is-tablet .nimble-entity-builder .eb-seg.is-schools button.eb-seg-btn, .nimble-entity-builder.is-phone-layout .eb-seg.is-schools button.eb-seg-btn { grid-column: span 3; min-width: 0; padding-left: 0.3rem; padding-right: 0.3rem; }
+body.is-tablet .nimble-entity-builder .eb-seg.is-schools button.eb-seg-btn:nth-of-type(n+5), .nimble-entity-builder.is-phone-layout .eb-seg.is-schools button.eb-seg-btn:nth-of-type(n+5) { grid-column: span 4; }
+
+/* Phones: three to a row (Fire Ice Lightning / Necrotic Radiant Wind) and Other across the last, so every
+   name has room beside its icon and no row has a gap. */
+@media (max-width: 440px) {
+	.nimble-entity-builder.is-phone-layout .eb-seg.is-schools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.nimble-entity-builder.is-phone-layout .eb-seg.is-schools button.eb-seg-btn, .nimble-entity-builder.is-phone-layout .eb-seg.is-schools button.eb-seg-btn:nth-of-type(n+5) { grid-column: span 1; }
+	.nimble-entity-builder.is-phone-layout .eb-seg.is-schools button.eb-seg-btn:nth-of-type(7) { grid-column: 1 / -1; }
+}
+
+/* Small phones: the footer's four buttons fit without the preview button being squeezed or Next running off. */
+.nimble-entity-builder.is-phone-layout button.eb-preview-btn { flex: 0 0 auto; }
+/* The last step's Create (in Next's place) gets the room the hidden "Create now" held: on a narrow footer,
+   Next already stretches, so taking the hidden button out doesn't move anything. */
+@media (max-width: 760px) {
+	.nimble-entity-builder button.eb-create.is-gone:not(#nimble-pill) { display: none; }
+	.nimble-entity-builder button.eb-next { min-width: 0; }
+	.nimble-entity-builder button.eb-next .eb-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.nimble-entity-builder.is-phone-layout button.eb-create.is-gone:not(#nimble-pill) { display: none; }
+.nimble-entity-builder.is-phone-layout button.eb-next { min-width: 0; }
+.nimble-entity-builder.is-phone-layout button.eb-next .eb-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The builder in each game's look (design pass, with the game dialogs): step headings and the check's value in the
+   game's name type (Nimble's heavy italic Vollkorn; 5e's Garamond small caps), field labels as the sheets set them,
+   the verdict and the edition as dark tags (the verdict's tone a dot), the check's bars in the game's colours, and
+   each meter's label beside its value. */
+.nimble-entity-builder.ev-sys-nimble .eb-step-title { font: italic 900 21px/26px var(--ev-font-name); letter-spacing: 0; }
+.nimble-entity-builder.ev-sys-nimble .eb-check-value { font: italic 900 22px/26px var(--ev-font-name); }
+.nimble-entity-builder.ev-sys-nimble .eb-check-kicker { font: 700 12px/16px var(--ev-font-display); letter-spacing: 0.07em; }
+.nimble-entity-builder.ev-sys-nimble .eb-label { font: 700 12.5px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-label { font: 600 15px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; color: var(--ev-accent-text); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-check-kicker { font: 600 14px/16px var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.05em; color: var(--ev-accent-text); }
+.nimble-entity-builder :is(.eb-pill.eb-verdict, .eb-check-tag) { gap: 6px; height: 24px; padding: 0 9px; border: 0; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); font: 700 12px/normal var(--ev-font-ui); }
+.nimble-entity-builder.ev-sys-dnd5e :is(.eb-pill.eb-verdict, .eb-check-tag) { background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-entity-builder .eb-pill.eb-verdict::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--verdict-dot, currentColor); }
+.nimble-entity-builder .eb-pill.eb-verdict.tone-ok { --verdict-dot: #6cc48a; }
+.nimble-entity-builder .eb-pill.eb-verdict.tone-high { --verdict-dot: #ff7a6b; }
+.nimble-entity-builder .eb-pill.eb-verdict.tone-low { --verdict-dot: #8db4f0; }
+.nimble-entity-builder .eb-meter-top { justify-content: flex-start; align-items: baseline; gap: 8px; }
+.nimble-entity-builder .eb-meter-value { color: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder .eb-meter-bar { height: var(--ev-bar-h, 0.45rem); border-radius: var(--ev-bar-r, 999px); background: var(--ev-track-empty, var(--ev-paper-edge)); }
+.nimble-entity-builder.ev-sys-nimble .eb-meter-fill { border-radius: inherit; background: var(--ev-bar); }
+.nimble-entity-builder.ev-sys-nimble .eb-meter-fill.is-high { background: var(--ev-red); }
+.nimble-entity-builder.ev-sys-nimble .eb-meter-fill.is-low { background: var(--ev-mana); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-meter-fill { border-radius: inherit; background: var(--ev-accent); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-meter-fill.is-high { background: var(--ev-danger-text); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-meter-fill.is-low { background: var(--ev-temp); }
+.nimble-entity-builder .eb-meter-mark { background: var(--ev-text, var(--text-normal)); }
+.nimble-entity-builder.ev-sys-nimble .eb-meter.is-hp .eb-meter-fill { background: var(--ev-hp); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-meter.is-hp .eb-meter-fill { background: var(--ev-track); }
+.nimble-entity-builder.ev-sys-nimble input.eb-input[data-field="Name"] { font: italic 800 17px/normal var(--ev-font-name); }
+.nimble-entity-builder.ev-sys-dnd5e input.eb-input[data-field="Name"] { font: 600 18px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; }
+/* 5e's check sits on the sheet's oxblood banner (a gold rule at its foot), the numbers on gold-edged plaques under it. */
+.nimble-entity-builder.ev-sys-dnd5e .eb-check-head {
+	margin: -0.9rem -1rem 0; padding: 12px 16px 15px; color: var(--x5-on-banner);
+	background-color: var(--x5-banner-b); background-image: var(--x5-paper), radial-gradient(120% 140% at 15% 0%, var(--x5-banner-a), var(--x5-banner-b) 70%);
+	box-shadow: inset 0 -2px 0 var(--x5-gold), inset 0 -4px 0 var(--x5-banner-b), inset 0 -5px 0 color-mix(in srgb, var(--x5-gold) 55%, transparent);
+}
+.nimble-entity-builder.ev-sys-dnd5e .eb-check-head .eb-check-kicker { color: var(--x5-on-banner-2); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-check-head .eb-check-value { font: 600 24px/28px var(--ev-font-display); font-variant: small-caps; color: var(--x5-on-banner); text-shadow: 0 1px 0 rgb(0 0 0 / 0.35); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-check-head .eb-check-tag { border: 1px solid color-mix(in srgb, var(--x5-gold) 60%, transparent); background: rgb(255 240 210 / 0.08); color: var(--x5-on-banner); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-tiles .eb-tile { border-color: var(--x5-gold-soft); border-radius: var(--ev-r-lg); background: var(--ev-surface); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-tiles .eb-tile-label { font: 600 13px/16px var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.06em; color: var(--ev-accent-text); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-tiles .eb-tile-value { font: 600 24px/28px var(--ev-font-display); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-tiles .eb-tile.is-lead { border-color: var(--x5-gold); background: var(--ev-tint); }
+.nimble-entity-builder.ev-sys-dnd5e .eb-step-title { font: 600 21px/26px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
+/* 5e's content builders (dnd5e/content-builders.ts). A number that steps up the levels as twenty small fields, one a
+   level: the one you type is gold-edged, the levels after it follow faintly until the next. The class check's level
+   strip (oxblood for the level shown, a gold dot where a level grants something), and abilities as diamond chips. */
+.nimble-entity-builder .dnd5e-lv-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: 100%; }
+.nimble-entity-builder.is-phone-layout .dnd5e-lv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nimble-entity-builder .dnd5e-lv-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nimble-entity-builder .dnd5e-lv-n { font: 600 12px/14px var(--ev-font-display); font-variant: small-caps; text-align: center; color: var(--ev-text-2); }
+.nimble-entity-builder input.dnd5e-lv-input { width: 100%; min-width: 0; height: 2rem; padding: 0; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.nimble-entity-builder.is-phone-layout input.dnd5e-lv-input { height: 2.75rem; }
+.nimble-entity-builder .dnd5e-lv-cell.is-set .dnd5e-lv-n { color: var(--ev-accent-text); }
+.nimble-entity-builder .dnd5e-lv-cell.is-set input.dnd5e-lv-input { border-color: var(--x5-gold); font-weight: 700; }
+.nimble-entity-builder .dnd5e-cb-levels { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.nimble-entity-builder button.dnd5e-cb-level {
+	position: relative; height: 1.75rem; min-width: 0; padding: 0; border: 1px solid var(--x5-gold-soft); border-radius: var(--ev-r-chip, 3px);
+	background: var(--ev-surface); box-shadow: none; font: 600 12px/normal var(--ev-font-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text-2); cursor: pointer;
+}
+.nimble-entity-builder button.dnd5e-cb-level.has-more { border-color: var(--x5-gold); color: var(--ev-text); }
+.nimble-entity-builder button.dnd5e-cb-level.has-more::after { content: ""; position: absolute; left: calc(50% - 2px); bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--x5-gold); }
+.nimble-entity-builder button.dnd5e-cb-level.is-active { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
+.nimble-entity-builder button.dnd5e-cb-level.is-active.has-more::after { background: var(--x5-on-banner); }
+.nimble-entity-builder.is-phone-layout button.dnd5e-cb-level { height: 2.4rem; }
+.nimble-entity-builder .dnd5e-cb-abilities { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.nimble-entity-builder .dnd5e-cb-abilities-title { margin-right: 0.2rem; font: 600 17px/22px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; color: var(--ev-accent-text); }
+.nimble-entity-builder .dnd5e-cb-ability:not(.is-on) { color: var(--ev-text-2); }
+.nimble-entity-builder .dnd5e-cb-warn { font-size: 0.8rem; font-weight: 600; color: var(--ev-danger-text); }
+/* What a field works out to ("PB +2 · 200 XP", "Book: 52") sits beside its label, not at the far edge. */
+.nimble-entity-builder .eb-label-row { justify-content: flex-start; flex-wrap: wrap; row-gap: 2px; }
+/* A schema's segments on a phone: even rows (--eb-cols, from how many options there are), never off the edge. */
+.nimble-entity-builder.is-phone-layout .eb-seg.is-schema { display: grid; grid-template-columns: repeat(var(--eb-cols, 3), minmax(0, 1fr)); width: 100%; border-radius: calc(var(--eb-h) / 2 + 2px); }
+.nimble-entity-builder.is-phone-layout .eb-seg.is-schema button.eb-seg-btn { min-width: 0; padding: 0 0.3rem; }
+@media (max-width: 380px) {
+	.nimble-entity-builder.is-phone-layout .eb-foot { gap: 0.4rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+	.nimble-entity-builder.is-phone-layout :is(button.eb-back, button.eb-create, button.eb-next) { min-width: 0; padding-left: 0.65rem; padding-right: 0.65rem; }
+}
+

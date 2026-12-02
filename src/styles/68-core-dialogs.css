@@ -1,0 +1,102 @@
+/* The roll dialog (roll-dialog.ts): advantage slider, modifier, dice to spend */
+/* ---------- Game dialogs (core/dialog.ts): the roll dialog, Add several, the encounter builder, the party ----------
+   Obsidian's modal on the game's paper (--modal-background follows the game), the title in the game's type,
+   labels over their controls, segmented controls and keys as the HP keypad draws them, and the keypad's footer:
+   Cancel | main, 1 : 2 on a compact dialog; Cancel left and the actions right on a wide one. */
+.modal.ev-dialog { font-family: var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.modal.ev-dialog.is-compact { width: min(420px, 94vw); }
+.modal.ev-dialog .modal-title { font: var(--ev-display-weight, 700) 21px/26px var(--ev-font-display, var(--font-interface)); font-variant: var(--ev-display-variant, normal); color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.modal.ev-dialog.ev-sys-nimble .modal-title { font: italic 900 22px/27px var(--ev-font-name); letter-spacing: 0; }
+.modal.ev-dialog.ev-sys-dnd5e .modal-title { font-size: 24px; line-height: 28px; letter-spacing: 0.02em; color: var(--ev-accent-text); padding-bottom: 6px; border-bottom: 1px solid var(--ev-rule); }
+.modal.ev-dialog .modal-content { display: flex; flex-direction: column; gap: 14px; }
+.modal.ev-dialog button { box-shadow: none; }
+/* A label over its control, its value right beside it (never stretched to the far edge). */
+.ev-dialog .ev-dialog-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 18px; }
+.ev-dialog .ev-dialog-label-text { display: inline-flex; align-items: center; line-height: normal; font: 700 12px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2, var(--text-muted)); }
+.ev-dialog.ev-sys-nimble .ev-dialog-label-text { font: 700 12.5px/normal var(--ev-font-display); letter-spacing: 0.07em; }
+.ev-dialog.ev-sys-dnd5e .ev-dialog-label-text { font: 600 15px/normal var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.04em; color: var(--ev-accent-text); }
+.ev-dialog .ev-dialog-label-value { display: inline-flex; align-items: center; line-height: normal; font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+/* The footer */
+.ev-dialog .ev-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; container-type: inline-size; }
+.ev-dialog .ev-dialog-foot .is-cancel { margin-right: auto; }
+/* A narrow dialog (a phone-width window): the buttons fill the footer, each at least its label's width, and with
+   a second action (Run now) the main one takes a row of its own under Cancel | the second. */
+@container (max-width: 360px) {
+	.ev-dialog:not(.is-compact) .ev-dialog-foot > .ev-dialog-btn { flex: 1 1 auto; padding-left: 10px; padding-right: 10px; }
+	.ev-dialog:not(.is-compact) .ev-dialog-foot > .ev-dialog-btn.is-cancel { margin-right: 0; }
+	.ev-dialog:not(.is-compact) .ev-dialog-foot > .ev-dialog-btn.is-second ~ .is-main { flex-basis: 100%; }
+}
+.ev-dialog.is-compact .ev-dialog-foot { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 2fr); }
+.ev-dialog.is-compact .ev-dialog-foot .is-cancel { margin-right: 0; }
+.ev-dialog button.ev-dialog-btn { height: 40px; min-width: 0; padding: 0 16px; border-radius: var(--ev-r-md, 6px); font: 600 14px/normal var(--ev-font-ui, var(--font-interface)); --ev-pill-icon: 17px; --ev-pill-gap: 7px; }
+.ev-dialog.is-compact button.ev-dialog-btn { height: 44px; }
+.ev-dialog button.ev-dialog-btn.is-cancel, .ev-dialog button.ev-dialog-btn.is-second { border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); background: var(--ev-surface, var(--background-primary)); color: var(--ev-text, var(--text-normal)); }
+.ev-dialog button.ev-dialog-btn.is-cancel:hover, .ev-dialog button.ev-dialog-btn.is-second:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-dialog button.ev-dialog-btn.is-main { border: 1px solid var(--ev-accent, var(--interactive-accent)); background: var(--ev-accent, var(--interactive-accent)); color: var(--ev-on-accent, var(--text-on-accent)); }
+.ev-dialog button.ev-dialog-btn.is-main:hover { background: var(--ev-accent-hover, var(--interactive-accent-hover)); }
+.ev-dialog button.ev-dialog-btn:disabled { opacity: 0.45; cursor: default; }
+.ev-dialog .ev-dialog-btn .ev-pill-text { overflow: hidden; text-overflow: ellipsis; }
+/* Segmented controls: the keypad's modes (a paper thumb slides on a tinted track). */
+.ev-dialog .ev-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.ev-dialog .ev-seg > .seg-thumb { border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, transparent); }
+.ev-dialog .ev-seg > button { min-width: 0; height: 32px; padding: 0 4px; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 500 13px/normal var(--ev-font-ui, var(--font-interface)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-dialog .ev-seg > button:hover:not(.is-on, .is-active) { color: var(--ev-text, var(--text-normal)); }
+.ev-dialog .ev-seg > button:is(.is-on, .is-active) { color: var(--ev-text, var(--text-normal)); font-weight: 650; }
+/* Keys: − value +, the keypad's. */
+.ev-dialog .ev-keys { display: inline-flex; align-items: center; gap: 6px; }
+.ev-dialog .ev-keys > button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
+.ev-dialog .ev-keys > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-text, #000) 8%, var(--ev-surface-2, var(--background-secondary))); }
+.ev-dialog .ev-keys > button:disabled { opacity: 0.35; cursor: default; }
+.ev-dialog .ev-keys > button svg { width: 16px; height: 16px; display: block; }
+.ev-dialog.ev-sys-dnd5e .ev-keys > button { background: var(--ev-bg); box-shadow: inset 0 0 0 1px var(--ev-line); }
+@media (pointer: coarse) {
+	.ev-dialog .ev-keys > button { width: 44px; height: 44px; }
+	.ev-dialog .ev-seg > button { height: 38px; font-size: 14px; }
+}
+
+/* The roll dialog (nimble/roll-dialog.ts): the dice on a screen, Advantage and Modifier over their controls, the
+   dice to spend as tiles. Advantage isn't coloured: its value says it, with the sheet's ▲ / ▼. */
+.nimble-roll-dialog .rd-mode { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.nimble-roll-dialog .rd-mode > .seg-thumb, .nimble-roll-dialog .rd-seg > .seg-thumb { border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, transparent); }
+.nimble-roll-dialog button.rd-mode-btn { justify-content: center; gap: 5px; min-width: 0; height: 36px; padding: 0 6px; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 14px/normal var(--ev-font-ui, var(--font-interface)); }
+.nimble-roll-dialog button.rd-mode-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog button.rd-mode-btn.is-on { color: var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog .rd-mode-mark { display: inline-flex; width: 11px; height: 11px; color: currentColor; }
+.nimble-roll-dialog .rd-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); }
+.nimble-roll-dialog .rd-expr { font: 700 26px/30px var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.nimble-roll-dialog .rd-cost { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-bar, var(--text-normal)); color: var(--ev-on-bar, var(--background-primary)); font: 700 12px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.02em; }
+.nimble-roll-dialog .rd-edge, .nimble-roll-dialog .rd-mod { display: grid; gap: 8px; }
+.nimble-roll-dialog .rd-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-hover)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.nimble-roll-dialog button.rd-seg-btn { justify-content: center; min-width: 0; height: 34px; padding: 0; border: 0; border-radius: calc(var(--ev-r-md, 8px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 15px/normal var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.nimble-roll-dialog button.rd-seg-btn:hover:not(.is-on) { color: var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog button.rd-seg-btn.is-on { color: var(--ev-text, var(--text-normal)); font-weight: 800; }
+.nimble-roll-dialog button.rd-seg-btn:focus-visible { box-shadow: 0 0 0 2px var(--ev-line-strong, var(--background-modifier-border-focus)); }
+.nimble-roll-dialog .rd-reason { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-roll-dialog .rd-step { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.nimble-roll-dialog button.rd-step-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog button.rd-step-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ev-text, #000) 8%, var(--ev-surface-2, var(--background-secondary))); }
+.nimble-roll-dialog button.rd-step-btn:disabled { opacity: 0.35; cursor: default; }
+.nimble-roll-dialog .rd-step-btn svg { width: 16px; height: 16px; display: block; }
+.nimble-roll-dialog .rd-step-value { min-width: 3.2rem; text-align: center; font: 700 20px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+/* A pool of dice to put in: a tile; in the roll, a full outline and a filled tick. */
+.nimble-roll-dialog .rd-spend { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); cursor: pointer; }
+.nimble-roll-dialog .rd-spend:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.nimble-roll-dialog .rd-spend:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog .rd-spend.is-on { background: var(--ev-surface-2, var(--background-secondary)); box-shadow: inset 0 0 0 2px var(--ev-text, var(--text-normal)); }
+.nimble-roll-dialog .rd-spend-check { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--ev-r-sm, 3px); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong, var(--background-modifier-border)); color: transparent; }
+.nimble-roll-dialog .rd-spend.is-on .rd-spend-check { background: var(--ev-bar, var(--text-normal)); box-shadow: none; color: var(--ev-on-bar, var(--background-primary)); }
+.nimble-roll-dialog .rd-spend-check svg { width: 13px; height: 13px; display: block; }
+.nimble-roll-dialog .rd-spend-label { flex: 1 1 auto; display: grid; gap: 1px; min-width: 0; }
+.nimble-roll-dialog .rd-spend-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.nimble-roll-dialog .rd-spend-title { font: italic 800 16px/20px var(--ev-font-name, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nimble-roll-dialog .rd-spend-dmg { flex: none; display: inline-flex; color: var(--ev-ochre, var(--text-muted)); }
+.nimble-roll-dialog .rd-spend-dmg svg { width: 15px; height: 15px; display: block; }
+.nimble-roll-dialog .rd-spend-have { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.nimble-roll-dialog .rd-spend .rd-step { flex: none; }
+@media (pointer: coarse) {
+	.nimble-roll-dialog button.rd-step-btn { width: 44px; height: 44px; }
+	.nimble-roll-dialog button.rd-seg-btn, .nimble-roll-dialog button.rd-mode-btn { height: 40px; }
+}
+body.is-tablet :is(.nimble-roll-dialog button.rd-seg-btn, .nimble-roll-dialog button.rd-mode-btn, .nimble-roll-dialog button.rd-step-btn, .ev-dialog .ev-keys > button, .ev-dialog .ev-seg > button), body.is-tablet .nimble-sheet button.ns-action-dot { padding: 0; }
+body.is-tablet .ev-dialog button.ev-dialog-btn { padding-left: 14px; padding-right: 14px; }
+

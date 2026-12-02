@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"styles": "node scripts/build-styles.mjs",
 		"deploy": "./deploy.sh",
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"test": "vitest run",

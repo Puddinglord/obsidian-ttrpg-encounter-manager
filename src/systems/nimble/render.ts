@@ -285,7 +285,7 @@ function abilities(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): v
 
 /**
  * A ribbon's points keep the book's angle at any height: each ribbon's height goes in `--nb-ribbon-h`, and the
- * CSS makes its pointed ends that much wider (see "Passives" in styles.css). Written a frame later, so a ribbon
+ * CSS makes its pointed ends that much wider (see "Passives" in src/styles/14-nimble-statblock.css). Written a frame later, so a ribbon
  * that rewraps doesn't loop the observer.
  */
 function followRibbonHeights(box: HTMLElement): void {

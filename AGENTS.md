@@ -21,6 +21,7 @@ main.ts              the plugin: what every game shares (settings, dice, campaig
 src/app/             wiring that needs both core and systems: settings tab, Omnisearch,
                      maps with encounter tokens, encounter blocks (picks the system), SHIPPED_SYSTEMS
 src/core/            shared by every game; imports no system
+src/styles/          the stylesheet in ordered parts; built into styles.css (scripts/build-styles.mjs)
 src/systems/
   contract.ts        GameSystem: everything core may ask a game system for
   registry.ts        which system a campaign uses (`system:` on its home note, aliases, editions)

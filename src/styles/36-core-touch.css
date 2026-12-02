@@ -1,0 +1,294 @@
+/* ============================================
+   TOUCH, PHONE AND TABLET
+   Bottom sheets, the HP keypad, finger-sized targets and narrow layouts.
+   ============================================ */
+
+/* Bottom sheets (phones): popovers and the stat block preview */
+.nimble-popover.is-sheet, .nimble-hover-preview.is-sheet {
+	left: 0;
+	right: 0;
+	top: auto;
+	bottom: 0;
+	width: 100%;
+	max-width: none;
+	max-height: 78vh;
+	border-radius: 14px 14px 0 0;
+	border-bottom: none;
+	padding-bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px) + var(--mobile-toolbar-height, 0px));
+	animation: nimble-sheet-in 0.18s ease-out;
+	overscroll-behavior: contain;
+}
+.nimble-popover.is-sheet { padding-left: 1rem; padding-right: 1rem; font-size: 0.95rem; }
+.nimble-hover-preview.is-sheet .hover-preview-bar { font-size: 0.85rem; font-weight: 600; color: var(--text-normal); padding: 0.1rem 0.4rem 0.3rem 1rem; }
+.nimble-hover-preview.is-sheet .hover-preview-close { width: 2.5rem; height: 2.5rem; }
+.sheet-handle { width: 2.4rem; height: 4px; border-radius: 2px; background: var(--background-modifier-border-hover, var(--text-faint)); margin: 0.45rem auto 0.5rem; flex-shrink: 0; }
+.nimble-hover-preview.is-sheet .sheet-handle { position: sticky; top: 0; z-index: 2; margin: 0 auto; padding: 0; height: 18px; width: 100%; background: var(--background-primary); }
+.nimble-hover-preview.is-sheet .sheet-handle::after { content: ""; display: block; width: 2.4rem; height: 4px; margin: 7px auto; border-radius: 2px; background: var(--text-faint); }
+.nimble-hover-preview.is-sheet .hover-preview-bar { top: 18px; }
+@keyframes nimble-sheet-in { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nimble-popover.is-sheet, .nimble-hover-preview.is-sheet { animation: none; } }
+
+/* Group attack: how many minions attack */
+.nimble-encounter-tracker .group-attack-all, .group-attack-all { width: 100%; margin-bottom: 0.4rem; }
+
+/* Map pin / token cards (touch) */
+.nimble-pin-card .pin-card-actions, .nimble-popover .pin-card-actions { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.nimble-popover .pin-card-actions button { flex: 1; }
+
+/* HP keypad (core/tracker/hp-pad.ts): beside the button that opened it, a bottom sheet on phones. Drawn in the
+   game's look (.ev-sys-<id> on the popover): who and where it lands on the left, the amount on the right, the
+   modes, the players' quiet chips (Defend, Interpose), the keys, Cancel and Apply. */
+.nimble-popover.nimble-hp-pad {
+	--calc-color: var(--ev-danger-text, var(--text-error));
+	box-sizing: border-box;
+	max-width: calc(100vw - 16px);
+	padding: 10px 12px 12px;
+	display: flex; flex-direction: column; gap: 10px;
+	outline: none;
+	background: var(--ev-surface, var(--background-primary));
+	color: var(--ev-text, var(--text-normal));
+	font-family: var(--ev-font-ui, var(--font-interface));
+}
+/* As a phone bottom sheet it spans the full width (the cap above would leave a gap on the right). */
+.nimble-popover.nimble-hp-pad.is-sheet { max-width: none; }
+.nimble-hp-pad[data-mode="heal"] { --calc-color: var(--ev-ok, var(--color-green)); }
+.nimble-hp-pad[data-mode="set"] { --calc-color: var(--ev-text, var(--text-normal)); }
+.nimble-hp-pad[data-mode="temp"] { --calc-color: var(--ev-temp, var(--color-blue)); }
+.nimble-popover.nimble-hp-pad.nimble-mana-pad { --calc-color: var(--ev-mana, var(--color-blue)); }
+.nimble-popover.nimble-hp-pad.nimble-mana-pad[data-mode="heal"] { --calc-color: var(--ev-ok, var(--color-green)); }
+.nimble-hp-pad.is-shake { animation: nimble-shake 0.25s; }
+@keyframes nimble-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.nimble-hp-pad .hp-pad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nimble-hp-pad .hp-pad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--ev-display-weight, 700) 18px/24px var(--ev-font-display, var(--font-interface)); font-variant: var(--ev-display-variant, normal); color: var(--ev-text, var(--text-normal)); }
+.ev-sys-nimble.nimble-hp-pad .hp-pad-name { font: italic 900 19px/24px var(--ev-font-name); }
+.ev-sys-dnd5e.nimble-hp-pad .hp-pad-name { font-size: 20px; color: var(--ev-accent-text); letter-spacing: 0.02em; }
+.nimble-hp-pad .hp-pad-close { flex: none; width: 28px; height: 28px; margin-right: -6px; padding: 0; color: var(--ev-text-2, var(--text-muted)); }
+.nimble-hp-pad .hp-pad-close svg { width: 16px; height: 16px; }
+.nimble-hp-pad .hp-pad-read { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 2px 2px 10px; border-bottom: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.nimble-hp-pad .hp-pad-who { min-width: 0; display: grid; gap: 2px; }
+.nimble-hp-pad .hp-pad-sub { font-size: 12.5px; line-height: 16px; color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.nimble-hp-pad .hp-pad-preview { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ev-text, var(--text-normal)); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.nimble-hp-pad .hp-pad-preview.is-hint { font-weight: 500; color: var(--ev-text-2, var(--text-faint)); }
+.nimble-hp-pad .hp-pad-screen { flex: none; display: flex; align-items: baseline; gap: 1px; color: var(--calc-color); font: 600 34px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.ev-sys-dnd5e.nimble-hp-pad .hp-pad-screen { font: 600 40px/1 var(--ev-font-display); font-variant-numeric: lining-nums tabular-nums; }
+.nimble-hp-pad .hp-pad-display.is-empty { color: var(--ev-line-strong, var(--text-faint)); }
+.nimble-hp-pad .hp-pad-modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2, var(--background-modifier-border)); --seg-pad: 3px; --seg-gap: 0px; --seg-color: var(--ev-surface, var(--background-primary)); }
+.nimble-hp-pad .hp-pad-modes .seg-thumb { border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
+.nimble-hp-pad .hp-pad-mode { position: relative; z-index: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 30px; padding: 0 4px; border: none; border-radius: calc(var(--ev-r-md, 8px) - 2px); box-shadow: none; background: transparent; font: 500 13px/normal var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-hp-pad .hp-pad-mode:hover:not(.is-active) { color: var(--ev-text, var(--text-normal)); }
+.nimble-hp-pad .hp-pad-mode.is-active { color: var(--ev-text, var(--text-normal)); font-weight: 600; }
+/* The players' answers: present, not asking. Dashed until said, solid when picked. */
+.nimble-hp-pad .hp-pad-quick { display: grid; gap: 6px; }
+.nimble-hp-pad .hp-pad-quick.is-off { display: none; }
+.nimble-hp-pad .hp-pad-quick-label { font: 500 12px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-hp-pad .hp-pad-quick-row, .nimble-hp-pad .hp-pad-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.nimble-hp-pad .hp-pad-qa { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px dashed var(--ev-line-strong, var(--background-modifier-border)); background: transparent; box-shadow: none; color: var(--ev-text, var(--text-normal)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); white-space: nowrap; }
+.nimble-hp-pad .hp-pad-qa-text, .nimble-hp-pad .hp-pad-qa-sub { display: inline-flex; align-items: center; }
+.nimble-hp-pad .hp-pad-qa-sub { font-weight: 500; font-size: 12px; color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.nimble-hp-pad .hp-pad-qa:hover { border-style: solid; background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.nimble-hp-pad .hp-pad-qa.is-active { border-style: solid; border-color: var(--ev-text, var(--text-normal)); background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-sys-nimble.nimble-hp-pad .hp-pad-qa-text { position: relative; top: 1px; font: italic 800 14px/normal var(--ev-font-name); }
+.ev-sys-dnd5e.nimble-hp-pad .hp-pad-qa { border-color: var(--x5-gold-soft); }
+.ev-sys-dnd5e.nimble-hp-pad .hp-pad-qa-text { font: 600 15px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
+.nimble-hp-pad .hp-pad-choice { height: 28px; padding: 0 10px; border-radius: var(--ev-r-md, 6px); border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); background: var(--ev-surface, var(--background-primary)); box-shadow: none; font: 500 13px/normal var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.nimble-hp-pad .hp-pad-choice.is-active { background: var(--ev-accent, var(--interactive-accent)); border-color: var(--ev-accent, var(--interactive-accent)); color: var(--ev-on-accent, var(--text-on-accent)); }
+.nimble-hp-pad .hp-pad-toggles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.nimble-hp-pad .hp-pad-toggles.is-off { visibility: hidden; }
+.nimble-hp-pad .hp-pad-toggles button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 30px; padding: 0 4px; font: 500 12.5px/normal var(--ev-font-ui, var(--font-interface)); box-shadow: none; border-radius: var(--ev-r-md, 6px); border: 1px solid var(--ev-line, var(--background-modifier-border)); background: var(--ev-surface, var(--background-primary)); color: var(--ev-text, var(--text-normal)); }
+.nimble-hp-pad .hp-pad-toggles button.is-active { background: var(--calc-color); border-color: var(--calc-color); color: var(--ev-surface, #fff); }
+.nimble-hp-pad .hp-pad-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.nimble-hp-pad .hp-pad-keys button { height: 44px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); box-shadow: none; background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); font: 500 20px/normal var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; }
+.ev-sys-dnd5e.nimble-hp-pad .hp-pad-keys button { background: var(--ev-bg); box-shadow: inset 0 0 0 1px var(--ev-line), 0 1px 0 rgb(80 50 20 / 0.06); font: 500 22px/normal var(--ev-font-display); }
+.nimble-hp-pad .hp-pad-keys button:hover { background: color-mix(in srgb, var(--ev-text, #000) 8%, var(--ev-surface-2, var(--background-secondary))); }
+.nimble-hp-pad .hp-pad-keys button.is-fn { font: 500 14px/normal var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-hp-pad .hp-pad-keys .hp-pad-back { display: inline-flex; align-items: center; justify-content: center; }
+.nimble-hp-pad .hp-pad-keys .hp-pad-back svg { width: 20px; height: 20px; }
+.nimble-hp-pad .hp-pad-keys .hp-pad-crit.is-active { background: var(--calc-color); color: var(--ev-surface, #fff); }
+.nimble-hp-pad .hp-pad-keys .hp-pad-crit:disabled { opacity: 0.35; cursor: default; }
+.nimble-hp-pad .hp-pad-go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+.nimble-hp-pad .hp-pad-go button { height: 44px; border-radius: var(--ev-r-md, 6px); box-shadow: none; font: 600 14px/normal var(--ev-font-ui, var(--font-interface)); }
+.nimble-hp-pad .hp-pad-cancel { border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); background: var(--ev-surface, var(--background-primary)); color: var(--ev-text, var(--text-normal)); }
+.nimble-hp-pad .hp-pad-apply { border: 1px solid var(--ev-accent, var(--interactive-accent)); background: var(--ev-accent, var(--interactive-accent)); color: var(--ev-on-accent, var(--text-on-accent)); }
+.nimble-hp-pad .hp-pad-apply:disabled { background: var(--ev-surface-2, var(--background-modifier-hover)); border-color: var(--ev-line, var(--background-modifier-border)); color: var(--ev-text-2, var(--text-faint)); cursor: default; }
+/* Phones: thumb-sized keys in the bottom sheet */
+.nimble-popover.is-sheet.nimble-hp-pad { padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+.nimble-popover.is-sheet.nimble-hp-pad .hp-pad-mode { height: 38px; font-size: 14px; }
+.nimble-popover.is-sheet.nimble-hp-pad .hp-pad-keys button { height: 50px; font-size: 22px; }
+.nimble-popover.is-sheet.nimble-hp-pad .hp-pad-go button { height: 48px; font-size: 15px; }
+@media (pointer: coarse) {
+	.nimble-hp-pad .hp-pad-keys button { height: 48px; }
+	.nimble-hp-pad .hp-pad-mode, .nimble-hp-pad .hp-pad-toggles button, .nimble-hp-pad .hp-pad-qa { height: 36px; }
+}
+
+/* Add monster dialog */
+.nimble-add-monster-modal { width: min(640px, 96vw); }
+.nimble-add-monster-modal .nimble-add-filters { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.45rem 0.75rem 0.5rem; border-bottom: 1px solid var(--background-modifier-border); }
+.nimble-add-monster-modal .nimble-add-filter { height: 1.7rem; padding: 0 0.65rem; border-radius: 999px; font-size: 0.78rem; box-shadow: none; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); color: var(--text-muted); }
+.nimble-add-monster-modal .nimble-add-filter:hover { color: var(--text-normal); }
+.nimble-add-monster-modal .nimble-add-filter.is-active { background: var(--interactive-accent); border-color: var(--interactive-accent); color: var(--text-on-accent); }
+.nimble-add-monster-modal .nimble-add-row { display: flex; align-items: center; gap: 0.65rem; transition: background 0.2s; }
+.nimble-add-monster-modal .nimble-add-row.is-added { background: color-mix(in srgb, var(--nimble-ok) 14%, transparent); }
+.nimble-add-monster-modal .nimble-add-level {
+	flex-shrink: 0; min-width: 2.1rem; height: 1.6rem; padding: 0 0.35rem; border-radius: 6px;
+	display: inline-flex; align-items: center; justify-content: center;
+	font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums;
+	background: color-mix(in srgb, var(--nimble-hp) 14%, transparent); color: var(--nimble-hp);
+}
+.nimble-add-monster-modal .nimble-add-level.role-minion { background: color-mix(in srgb, var(--nimble-minion) 16%, transparent); color: var(--nimble-minion); }
+.nimble-add-monster-modal .nimble-add-level.role-legendary { background: color-mix(in srgb, var(--nimble-legendary) 18%, transparent); color: var(--nimble-legendary); }
+.nimble-add-monster-modal .nimble-add-text { flex: 1; min-width: 0; }
+.nimble-add-monster-modal .nimble-add-name { display: flex; align-items: baseline; gap: 0.45rem; font-weight: 600; }
+.nimble-add-monster-modal .nimble-add-here:not(:empty) { font-size: 0.7rem; font-weight: 600; padding: 0 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--nimble-ok) 18%, transparent); color: color-mix(in srgb, var(--nimble-ok) 80%, var(--text-normal)); }
+.nimble-add-monster-modal .nimble-add-meta { font-size: 0.78rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nimble-add-monster-modal .nimble-add-qty { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: var(--background-primary); height: 1.9rem; }
+.nimble-add-monster-modal .nimble-add-step { width: 1.8rem; height: 100%; padding: 0; border: none; box-shadow: none; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; }
+.nimble-add-monster-modal .nimble-add-step:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.nimble-add-monster-modal .nimble-add-step svg { width: 13px; height: 13px; }
+.nimble-add-monster-modal .nimble-add-n { min-width: 1.4rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nimble-add-monster-modal .nimble-add-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.25rem; height: 1.9rem; padding: 0 0.7rem; min-width: 4.6rem; justify-content: center; }
+.nimble-add-monster-modal .nimble-add-btn svg { width: 13px; height: 13px; }
+
+/* Add several (count-modal.ts): labelled rows (what / control), then a summary beside the actions. */
+/* Add several (nimble/count-modal.ts): a compact game dialog. The count on the keypad's keys (the number takes
+   typing), Strength as three equal segments with what you'd get beside its label, the total above the footer. */
+.nimble-count-modal .nimble-count-to { margin-top: -8px; font: 500 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.nimble-count-modal .nimble-count-row { display: grid; gap: 8px; }
+.nimble-count-modal .nimble-count-desc { font-variant-numeric: tabular-nums; }
+.nimble-count-modal .nimble-count-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+.nimble-count-modal .nimble-count-stepper > button.nimble-count-step { width: 44px; height: 44px; }
+.nimble-count-modal input.nimble-count-input { width: 100%; height: 44px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); box-shadow: inset 0 0 0 1px var(--ev-line, transparent); text-align: center; color: var(--ev-text, var(--text-normal)); font: 700 24px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: tabular-nums lining-nums; -moz-appearance: textfield; appearance: textfield; }
+.nimble-count-modal input.nimble-count-input:focus { box-shadow: inset 0 0 0 2px var(--ev-text, var(--interactive-accent)); }
+.nimble-count-input::-webkit-inner-spin-button, .nimble-count-input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; appearance: none; }
+.nimble-count-modal .nimble-count-shift button.nimble-count-seg { justify-content: center; height: 36px; font-size: 14px; }
+.nimble-count-modal .nimble-count-summary { font: 600 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Desktop: row controls show on hover or when the row is selected, so the list stays calm */
+@media (hover: hover) and (pointer: fine) {
+	.nimble-add-monster-modal .nimble-add-row :is(.nimble-add-qty, .nimble-add-btn) { opacity: 0; transition: opacity 0.12s; }
+	.nimble-add-monster-modal .nimble-add-row:is(:hover, .is-selected, .is-added) :is(.nimble-add-qty, .nimble-add-btn) { opacity: 1; }
+}
+body.is-phone .nimble-add-monster-modal .nimble-add-meta { white-space: normal; }
+body.is-phone .nimble-add-monster-modal .nimble-add-row { flex-wrap: wrap; }
+body.is-phone .nimble-add-monster-modal .nimble-add-text { flex-basis: calc(100% - 3rem); }
+body.is-phone .nimble-add-monster-modal .nimble-add-qty { margin-left: 2.75rem; height: 2.4rem; }
+body.is-phone .nimble-add-monster-modal .nimble-add-step { width: 2.4rem; }
+body.is-phone .nimble-add-monster-modal .nimble-add-btn { flex: 1; height: 2.4rem; }
+
+/* Bestiary: filter toggle and the narrow (phone / slim pane) layout */
+.nimble-bestiary .bestiary-search { display: flex; align-items: center; gap: 0.3rem; }
+.nimble-bestiary .bestiary-filter-toggle { display: none; position: relative; flex-shrink: 0; }
+.nimble-bestiary .bestiary-filter-toggle.has-active::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--interactive-accent); }
+/* (Each rule names :not(#nimble-pill) to stay above the shared pill rule: the Back button is a pill.) */
+.nimble-bestiary .bestiary-back:not(#nimble-pill) { display: none; }
+.nimble-bestiary .bestiary-layout.is-narrow { grid-template-columns: minmax(0, 1fr); }
+.nimble-bestiary .bestiary-side, .nimble-bestiary .bestiary-detail { min-width: 0; }
+.nimble-bestiary .is-narrow .bestiary-level-input { width: 4.5rem; flex: none; }
+body.is-phone .nimble-bestiary .bestiary-side, body.is-phone .nimble-bestiary .bestiary-detail { padding-bottom: 5.5rem; }
+.nimble-bestiary .is-narrow .bestiary-side { border-right: none; min-height: 0; height: 100%; }
+.nimble-bestiary .is-narrow .bestiary-filter-toggle { display: inline-flex; }
+.nimble-bestiary .is-narrow:not(.filters-open) .bestiary-filters { display: none; }
+.nimble-bestiary .is-narrow .bestiary-detail { display: none; padding: 0.5rem 0.75rem 2rem; }
+.nimble-bestiary .is-narrow.show-detail .bestiary-side { display: none; }
+.nimble-bestiary .is-narrow.show-detail .bestiary-detail { display: block; height: 100%; }
+.nimble-bestiary .is-narrow .bestiary-back:not(#nimble-pill) {
+	display: inline-flex; align-items: center; gap: 0.2rem;
+	position: sticky; top: 0; z-index: 2;
+	margin: 0 0 0.4rem -0.3rem; padding: 0 0.6rem 0 0.3rem; height: 2.2rem;
+	background: var(--background-primary); box-shadow: none; color: var(--text-accent);
+}
+.nimble-bestiary .is-narrow .bestiary-back svg { width: 18px; height: 18px; }
+.nimble-bestiary .is-narrow .bestiary-row-add { opacity: 1; }
+.nimble-bestiary .is-narrow .bestiary-filter-row { flex-wrap: wrap; }
+.nimble-bestiary .is-narrow .bestiary-filter-label { width: 100%; }
+
+/* Party editor: cards when narrow. Labels only show on cards. */
+.nimble-party-table { container-type: inline-size; }
+.nimble-party-field { display: flex; flex-direction: column; min-width: 0; }
+.nimble-party-field-label { display: none; }
+@container (max-width: 560px) {
+	.nimble-party-head { display: none; }
+	.nimble-party-row {
+		grid-template-columns: repeat(4, minmax(0, 1fr)) 2.4rem;
+		gap: 0.45rem 0.4rem;
+		padding: 0.55rem;
+		border: 1px solid var(--background-modifier-border);
+		border-radius: var(--nimble-radius, 8px);
+	}
+	.nimble-party-field { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+	.nimble-party-field-label { display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+	.nimble-party-field.field-name { grid-column: 1 / 3; }
+	.nimble-party-field.field-class { grid-column: 3 / 5; }
+	.nimble-party-del { grid-column: 5; grid-row: 1; align-self: end; }
+}
+/* A phone-width card: the name beside its button, the class on a line of its own (whole), the four numbers across it all. */
+@container (max-width: 360px) {
+	.nimble-party-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.nimble-party-field.field-name { grid-column: 1 / 4; }
+	.nimble-party-field.field-class { grid-column: 1 / -1; grid-row: 2; }
+	.nimble-party-del { grid-column: 4; justify-self: end; }
+}
+/* Narrower still (a 320px window): the numbers two by two, so "Wounds" keeps its label over its box. */
+@container (max-width: 300px) {
+	.nimble-party-field:is(.field-level, .field-max-hp, .field-defense, .field-max-wounds) { grid-column: span 2; }
+}
+
+/* Maps on phones: a shorter viewport and the token tray underneath */
+body.is-phone .nimble-map-viewport { flex: none; height: 60vh; resize: none; }
+body.is-phone .nimble-map-body, body.is-phone .nimble-map-main { flex-direction: column; }
+body.is-phone .nimble-map-tray { width: auto; min-width: 0; max-width: none; max-height: none; border-left: none; border-top: 1px solid var(--background-modifier-border); flex-direction: row; flex-wrap: wrap; }
+body.is-phone .nimble-map-tray-head { flex: 1 1 100%; }
+/* The same stacking in a narrow pane on any device (sidebar, split, hover preview, Canvas card).
+   .nimble-map is the container, so only elements inside it are restyled here. */
+.nimble-map { container-type: inline-size; }
+@container (max-width: 520px) {
+	.nimble-map-viewport { flex: none; }
+	.nimble-map-body { flex-direction: column; }
+	.nimble-map-tray { width: auto; min-width: 0; max-width: none; max-height: none; border-left: none; border-top: 1px solid var(--background-modifier-border); flex-direction: row; flex-wrap: wrap; }
+	.nimble-map-tray-head { flex: 1 1 100%; }
+}
+
+/* Finger-sized targets wherever the main pointer is a finger */
+@media (pointer: coarse) {
+	.nimble-map-viewport { resize: none; }
+
+	/* Encounter chips and bestiary: no hover, so show the controls */
+	.nimble-bestiary .bestiary-row-add { opacity: 1; }
+	.nimble-bestiary .bestiary-row { padding: 0.5rem 0.4rem; }
+	.nimble-segmented button { padding: 0.4rem 0.7rem; font-size: 0.85rem; }
+	.nimble-statblock .statblock-action { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
+	.nimble-inline-ref .nimble-inline-add-btn { min-width: 1.6em; }
+
+	/* Tracker: finger-sized marks, HP and chips */
+	.ev-tracker .ev-mark { width: 26px; height: 26px; }
+	.ev-tracker .ev-card-btn, .ev-tracker .ev-card-icon { height: 42px; }
+	.ev-tracker .ev-card-icon { width: 42px; }
+	.ev-tracker .ev-foot > button { height: 44px; }
+	.ev-tracker .ev-foot-back { width: 44px; }
+	.nimble-encounter-tracker .phase-pill { height: 44px; }
+	.nimble-encounter-tracker .condition-tag { height: 30px; }
+	.nimble-encounter-tracker .remove-condition { width: 26px; height: 26px; }
+	.nimble-encounter-tracker .wound-pip { width: 18px; height: 18px; }
+	.nimble-encounter-tracker .wound-pip.is-skull, .nimble-encounter-tracker .wound-pip.is-skull svg { width: 20px; height: 20px; }
+	.nimble-encounter-tracker .nimble-acts.is-lg > * { width: 26px; height: 34px; }
+	.nimble-encounter-tracker .nimble-minions.is-lg > * { width: 22px; height: 22px; }
+	.nimble-encounter-tracker .group-attack, .nimble-encounter-tracker .laststand-btn { height: 40px; }
+
+	/* Map */
+	.nimble-map-toolbar button { min-height: 2.3rem; }
+
+	/* Party */
+	.nimble-party-row input { min-height: 2.4rem; font-size: 16px; }
+}
+
+/* iOS zooms into inputs under 16px; keep typing fields at 16px on phones */
+body.is-phone .nimble-encounter-tracker input, body.is-phone .nimble-bestiary input { font-size: 16px; }
+
+/* Obsidian's tablet theme pads every button (.is-tablet button:not(.clickable-icon)),
+   which outranks the compact controls above. Put their padding back. */
+body.is-tablet :is(.turn-toggle, .pip, .creature-label, .stepper-btn, .nimble-inline-add-btn, .link-btn, .hp-pad-keys button, .ev-mark, .ev-card-icon, .ev-foot-back, .wound-pip, .minion-pip, .action-pip, .hp-display, .hp-pad-close) { padding: 0; }
+body.is-tablet :is(.round-btn, .phase-pill, .group-attack, .laststand-btn, .hp-btn, .phase-chip, .nimble-map-btn, .statblock-action, .bestiary-back, .nimble-difficulty.is-button) { padding-left: 0.6rem; padding-right: 0.6rem; }
+body.is-tablet .nimble-encounter-tracker .remove-condition { padding: 0; }
+body.is-tablet :is(.ev-card-btn, .ev-foot-primary, .ev-foot-second, .hp-pad-qa, .hp-pad-choice, .hp-pad-mode, .hp-pad-cancel, .hp-pad-apply) { padding-left: 10px; padding-right: 10px; }
+body.is-tablet .nimble-segmented button { padding: 0.4rem 0.7rem; }
+body.is-tablet .condition-picker .condition-option { padding: 0.25rem 0.5rem; }
+body.is-mobile .nimble-bestiary .bestiary-level-input { width: 4.5rem; flex: none; }
+

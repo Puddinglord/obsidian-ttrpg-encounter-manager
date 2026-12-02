@@ -1,6 +1,6 @@
 // A note whose page is a character sheet: the sheet is the page's title and
 // its properties, so the note's inline title and Properties box step aside
-// (styles.css, "Notes whose page is a sheet"). A sheet marks the view it's
+// (src/styles/85-core-sheet-page-content-packs.css). A sheet marks the view it's
 // drawn in, so this works for notes written before `cssclasses:
 // [nimble-sheet-note]` existed and for notes that never had it. The sheet's
 // own button shows the properties again (`nimble-show-props`, the class

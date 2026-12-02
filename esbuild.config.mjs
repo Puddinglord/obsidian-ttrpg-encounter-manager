@@ -1,7 +1,9 @@
 import esbuild from "esbuild";
 import process from "process";
 import { builtinModules } from "node:module";
+import { watch } from "node:fs";
 import { gzDataEsbuild } from "./scripts/gz-data.mjs";
+import { buildStyles, STYLES_DIR } from "./scripts/build-styles.mjs";
 
 const banner =
 `/*
@@ -43,9 +45,24 @@ const context = await esbuild.context({
 	plugins: [gzDataEsbuild],
 });
 
+// styles.css is built from its parts in src/styles/ (scripts/build-styles.mjs).
+buildStyles();
+
 if (prod) {
 	await context.rebuild();
 	process.exit(0);
 } else {
 	await context.watch();
+	let timer = null;
+	watch(STYLES_DIR, (_event, name) => {
+		if (name && !name.endsWith(".css")) return;
+		clearTimeout(timer);
+		timer = setTimeout(() => {
+			try {
+				if (buildStyles()) console.log(`[styles] styles.css rebuilt (${name ?? "src/styles"})`);
+			} catch (e) {
+				console.error("[styles]", e.message);
+			}
+		}, 50);
+	});
 }

@@ -80,7 +80,7 @@ export interface CardActionSpec {
 }
 
 /** The card's buttons: Damage | Heal joined and equal, then Condition and the stat block at the right edge.
- *  On a narrow card (styles.css) the pair takes the whole row and the others share a row below, each named. */
+ *  On a narrow card (src/styles/20-core-tracker.css) the pair takes the whole row and the others share a row below, each named. */
 export function cardActions(parent: HTMLElement, a: CardActionSpec): HTMLElement {
 	const row = clusters(parent, 'ev-card-acts');
 	const pair = cluster(row, { joined: true, fill: true, cls: 'ev-card-pair', label: 'HP' });
