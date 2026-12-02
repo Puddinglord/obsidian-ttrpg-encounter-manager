@@ -85,7 +85,7 @@
 .dnd5e-card-table tr:nth-child(odd) td { background: color-mix(in srgb, var(--ev-paper) 55%, transparent); }
 .dnd5e-level-table td:nth-child(n+4),
 .dnd5e-level-table th:nth-child(n+4) { text-align: center; }
-.dnd5e-card .ev-dice.is-clickable { cursor: pointer; border-bottom: 1px dotted currentColor; }
+.dnd5e-card .ev-dice-roll.is-clickable { cursor: pointer; border-bottom: 1px dotted currentColor; }
 .dnd5e-card-modal { width: min(720px, 94vw); }
 /* In the builder's preview, a card is a page of the book: paper, red bars. */
 .eb-preview > .dnd5e-card { padding: 0.8rem 1rem; border: 1px solid var(--ev-paper-edge); border-top: 3px solid var(--ev-accent); border-bottom: 3px solid var(--ev-accent); border-radius: var(--nimble-radius); background: var(--ev-paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
@@ -165,12 +165,12 @@
 .dnd5e-entry .dnd5e-card-table tr:nth-child(even) td { background: var(--x5-cell); }
 .dnd5e-entry .dnd5e-level-table :is(td, th):nth-child(n+4) { text-align: center; }
 /* Every roll a gold wash and underline; rules words a dotted gold line (the stat block's). */
-.dnd5e-entry :is(.dnd5e-roll, .ev-dice).is-clickable {
+.dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable {
 	padding: 0 2px; border-radius: 2px; cursor: pointer; font-weight: 700; white-space: nowrap; color: inherit;
 	background: color-mix(in srgb, var(--x5-gold) 13%, transparent);
 	border-bottom: 1px solid color-mix(in srgb, var(--x5-gold) 70%, transparent);
 }
-.dnd5e-entry :is(.dnd5e-roll, .ev-dice).is-clickable:hover, .dnd5e-entry :is(.dnd5e-roll, .ev-dice).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
+.dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable:hover, .dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
 .dnd5e-entry .ev-term { border-bottom: 1.5px dotted color-mix(in srgb, var(--x5-gold) 80%, var(--ev-text-2)); }
 .dnd5e-entry .ev-term:hover { background: none; border-bottom-color: var(--x5-gold); }
 .dnd5e-entry .dnd5e-source { margin-top: 10px; font: 400 12px/16px var(--x5-font-book); color: var(--ev-text-2); text-align: right; }

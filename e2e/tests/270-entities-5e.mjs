@@ -1717,7 +1717,7 @@ function register(test, h) {
 			await write(o, map, (await read(o, map)).replace('pins:\n', 'pins:\n- 40, 60 | The stair | [[The Salt Stair]] | place\n- 70, 30 | Marta | [[Marta Vey]] | npc\n'));
 			await o.openFile(map, 'preview');
 			await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} .ev-map img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
-			const pins = o.page.locator(`${M} .ev-map-pin .ev-map-pin-inner`);
+			const pins = o.page.locator(`${M} .ev-map-marker .ev-map-marker-inner`);
 			await o.waitFor(async () => (await pins.count()) === 2, { what: 'two pins' });
 			assert.ok(await o.page.locator(`${M} .ev-map`).first().evaluate(n => !!n.closest('.ev-sys-dnd5e')), 'the map in 5e\'s look');
 			// The chapter in the panel has a button for its map.
@@ -1796,8 +1796,8 @@ function register(test, h) {
 			await o.waitFor(async () => (await read(o, map)) === mapText('The Salt Steps'), { what: 'the pin follows', timeout: 8000 });
 			await o.waitFor(async () => (await read(o, fightNote)) === fightText('The Salt Steps'), { what: 'the encounter\'s where: follows' });
 			await o.openFile(map, 'preview');
-			await o.page.locator(`${M} .ev-map-pin .ev-map-pin-inner`).first().waitFor({ state: 'visible', timeout: 10000 });
-			await o.page.locator(`${M} .ev-map-pin .ev-map-pin-inner`).first().click();
+			await o.page.locator(`${M} .ev-map-marker .ev-map-marker-inner`).first().waitFor({ state: 'visible', timeout: 10000 });
+			await o.page.locator(`${M} .ev-map-marker .ev-map-marker-inner`).first().click();
 			const look = o.page.locator('.modal.ev-record-modal');
 			await look.waitFor({ timeout: 3000 });
 			assert.equal(await look.locator('.record-title').innerText(), 'The Salt Steps');

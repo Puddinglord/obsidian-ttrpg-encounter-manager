@@ -40,7 +40,7 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 			more: el.querySelectorAll('.statblock-actions .statblock-action-more').length,
 			source: el.querySelector('.monster-source')?.textContent,
 			// The note's block, a size down, in Nimble's look.
-			block: [...(el.querySelector('.ev-statblock')?.classList ?? [])].filter(c => c === 'is-compact' || c === 'ev-sys-nimble').sort(),
+			block: [...(el.querySelector('.ev-stat-block')?.classList ?? [])].filter(c => c === 'is-compact' || c === 'ev-sys-nimble').sort(),
 		};
 	}, PREVIEW);
 	assert.deepEqual(p.block, ['ev-sys-nimble', 'is-compact']);
@@ -176,7 +176,7 @@ test('hover preview is interactive: roll dice inside it, it pins, never covers i
 	assert.equal(await o.page.locator(`${PREVIEW}.is-pinned`).count(), 0);
 
 	// Move into the preview and roll the Scimitar damage.
-	const dice = o.page.locator(`${PREVIEW} .ev-dice.is-clickable`, { hasText: '1d6+2' });
+	const dice = o.page.locator(`${PREVIEW} .ev-dice-roll.is-clickable`, { hasText: '1d6+2' });
 	await dice.hover();
 	await o.page.waitForTimeout(500); // longer than the hide delay: it must stay open
 	assert.equal(await o.page.locator(PREVIEW).count(), 1);
@@ -210,7 +210,7 @@ test('clicking an inline reference opens a quick look; Open page (or Cmd-click) 
 	await o.waitFor(async () => (await o.page.locator(Q).count()) === 1, { what: 'the quick-look modal' });
 	assert.equal(await o.eval((app) => app.workspace.getActiveFile()?.path), 'Adventure.md', 'no page jump');
 	assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Goblin Boss');
-	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Goblin Boss');
+	assert.equal(await o.page.locator(`${Q} .ev-stat-block .monster-name`).textContent(), 'Goblin Boss');
 	assert.equal(await o.page.locator(PREVIEW).count(), 0);
 	await o.page.locator(`${Q} .record-btn`, { hasText: 'Open page' }).click();
 	await o.page.waitForTimeout(400);

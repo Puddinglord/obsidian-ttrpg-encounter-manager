@@ -1173,7 +1173,7 @@ const features = {
 			const json = readFileSync(join(ROOT, 'tests/fixtures/nexus-collection.json'), 'utf8');
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 			await page.locator('.modal.ev-import input.ev-import-file').setInputFiles({ name: 'marsh-folk.json', mimeType: 'application/json', buffer: Buffer.from(json) });
-			await page.locator('.modal.ev-import .ev-import-paper .ev-statblock').waitFor();
+			await page.locator('.modal.ev-import .ev-import-paper .ev-stat-block').waitFor();
 			await page.waitForTimeout(600);
 		},
 		show: () => ['.modal.ev-import'],
@@ -1216,7 +1216,7 @@ const features = {
 			const goblin = 'Goblin Warrior\nSmall Fey (Goblinoid), Chaotic Neutral\nAC 15 Initiative +2 (12)\nHP 10 (3d6)\nSpeed 30 ft.\nMOD SAVE MOD SAVE MOD SAVE\nStr 8 −1 −1 Dex 15 +2 +2 Con 10 +0 +0\nInt 10 +0 +0 Wis 8 −1 −1 Cha 8 −1 −1\nSkills Stealth +6\nSenses Darkvision 60 ft.; Passive Perception 9\nLanguages Common, Goblin\nCR 1/4 (XP 50; PB +2)\nActions\nScimitar. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.\nShortbow. Ranged Attack Roll: +4, range 80/320 ft. Hit: 5 (1d6 + 2) Piercing damage.';
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 			await page.locator('.modal.ev-import textarea').fill(goblin);
-			await page.locator('.modal.ev-import .ev-import-paper .ev-statblock').waitFor();
+			await page.locator('.modal.ev-import .ev-import-paper .ev-stat-block').waitFor();
 			await page.waitForTimeout(600);
 		},
 		show: () => ['.modal.ev-import'],
@@ -1253,7 +1253,7 @@ const features = {
 			await page.locator('.workspace-leaf.mod-active .markdown-reading-view .ev-original-body .dnd5e-statblock').waitFor();
 			await page.waitForTimeout(400);
 		},
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-statblock', '.workspace-leaf.mod-active .markdown-reading-view .ev-original'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-stat-block', '.workspace-leaf.mod-active .markdown-reading-view .ev-original'],
 	},
 	'feature-homebrew': {
 		lineWidth: 500,
@@ -1895,7 +1895,7 @@ const features = {
 			].join('\n'));
 			await open('Feature Shots/Krogg.md');
 		},
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-statblock'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-stat-block'],
 	},
 };
 

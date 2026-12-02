@@ -13,7 +13,7 @@ test('compendium: search, role filter, add to the tracker', async (o) => {
 	const total = Number((await o.page.locator(`${CMP} .ev-cmpx-count`).textContent()).match(/^(\d+) entries/)?.[1]);
 	assert.ok(total >= 525, `count shows every monster (${total})`);
 	// The detail pane shows a stat block with an action bar.
-	assert.ok(await o.page.locator(`${CMP} .ev-cmpx-detail .ev-statblock .statblock-actions`).count());
+	assert.ok(await o.page.locator(`${CMP} .ev-cmpx-detail .ev-stat-block .statblock-actions`).count());
 
 	await input.fill('krogg');
 	await o.waitFor(async () => (await cmpRows(o).count()) === 2, { timeout: 3000, what: 'search to narrow to the two Kroggs' });

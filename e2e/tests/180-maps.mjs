@@ -19,11 +19,11 @@ test('map pins: a click shows the note in a quick look over the map; Cmd/Ctrl-cl
 		});
 		await o.openFile('Pin Map.md', 'preview');
 		// The pin's own box is a point; its badge is what you click.
-		const pin = o.page.locator(`${M} .ev-map-pin .ev-map-pin-inner`).first();
+		const pin = o.page.locator(`${M} .ev-map-marker .ev-map-marker-inner`).first();
 		await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} .ev-map img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
 		await pin.waitFor({ state: 'visible', timeout: 10000 });
 		// Show pin labels shows them (a small image counts as zoomed out; a label without a key still shows), and hides them.
-		const label = o.page.locator(`${M} .ev-map-pin .pin-label-full`).first();
+		const label = o.page.locator(`${M} .ev-map-marker .pin-label-full`).first();
 		const toggle = o.page.locator(`${M} .ev-map-btn[aria-label="Show pin labels"]`);
 		assert.equal(await label.isVisible(), true, 'labels show by default');
 		await toggle.click();

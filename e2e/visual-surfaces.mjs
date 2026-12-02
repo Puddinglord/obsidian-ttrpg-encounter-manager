@@ -415,9 +415,9 @@ const nimble = [
 		setup: async (c) => { await c.campaign(BJ); await c.open(`${BJ}/Sessions/Session 1 - Down the Cellar Stair.md`); await c.click(`${R} button[aria-label="Edit these battle notes"]`); await c.page.locator('.modal.ev-battle-modal').waitFor({ timeout: 3000 }); },
 	},
 	// Stat blocks.
-	{ name: 'statblock', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.campaign(NQ); await c.open(`${NQ}/Monsters/Quicksilver Hound.md`); } },
-	{ name: 'statblock-legendary', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.open(`${V}/Krogg.md`); } },
-	{ name: 'statblock-minion', mode: 'content', root: `${R} .ev-statblock`, setup: async (c) => { await c.open(`${V}/Goblin Sneak.md`); } },
+	{ name: 'statblock', mode: 'content', root: `${R} .ev-stat-block`, setup: async (c) => { await c.campaign(NQ); await c.open(`${NQ}/Monsters/Quicksilver Hound.md`); } },
+	{ name: 'statblock-legendary', mode: 'content', root: `${R} .ev-stat-block`, setup: async (c) => { await c.open(`${V}/Krogg.md`); } },
+	{ name: 'statblock-minion', mode: 'content', root: `${R} .ev-stat-block`, setup: async (c) => { await c.open(`${V}/Goblin Sneak.md`); } },
 	{ name: 'statblock-hints', mode: 'content', root: SIZER, setup: async (c) => { await c.open(`${V}/Hand-written Bear.md`); const t = c.page.locator(`${R} .nimble-issues-toggle, ${R} .nimble-issues-summary`).first(); if (await t.count()) { await t.click(); await c.wait(300); } } },
 	{
 		name: 'quick-look', mode: 'window', root: '.modal.ev-record-modal',
@@ -538,7 +538,7 @@ const nimble = [
 			await c.campaign(NQ);
 			await c.open(`${V}/Nimble References.md`);
 			await c.page.locator(`${R} .ev-inline-name`, { hasText: 'Krogg' }).first().hover();
-			await c.page.locator('.ev-hover-preview .ev-statblock').first().waitFor({ timeout: 4000 });
+			await c.page.locator('.ev-hover-preview .ev-stat-block').first().waitFor({ timeout: 4000 });
 			await c.page.locator('.ev-hover-preview').first().hover({ position: { x: 4, y: 4 } });
 			await c.wait(400);
 		},

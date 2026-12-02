@@ -128,9 +128,9 @@ body.is-tablet button.nimble-npc-fight { padding: 0 12px; }
 /* The shared pill centring (see "one centring rule" under Character sheet & compendium), for the card's chips and
    facts and the stat block's icons: a flex row, icons as blocks, labels at line-height normal. Measured by
    e2e/align.mjs (PILL_SELECTORS). */
-:is(.nimble-npc-stat, .ev-npc-link, .ev-statblock .stat-badge, .ev-statblock .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) { display: inline-flex; align-items: center; line-height: normal; }
-:is(.nimble-npc-stat, .ev-npc-link, .ev-statblock .stat-badge, .ev-statblock .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) > :is(span, div) { display: inline-flex; align-items: center; line-height: normal; }
-:is(.nimble-npc-stat, .ev-npc-link, .ev-statblock .stat-badge, .ev-statblock .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) svg { display: block; flex: 0 0 auto; }
+:is(.nimble-npc-stat, .ev-npc-link, .ev-stat-block .stat-badge, .ev-stat-block .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) { display: inline-flex; align-items: center; line-height: normal; }
+:is(.nimble-npc-stat, .ev-npc-link, .ev-stat-block .stat-badge, .ev-stat-block .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) > :is(span, div) { display: inline-flex; align-items: center; line-height: normal; }
+:is(.nimble-npc-stat, .ev-npc-link, .ev-stat-block .stat-badge, .ev-stat-block .save-mark, .ev-cq-kicker, .ev-cq-stamp, .ev-cq-change, .ev-cq-loot-item, .ev-cq-secret-label, .ev-cq-read-label, .ev-cq-mons-label, .campaign-quest):not(#nimble-pill) svg { display: block; flex: 0 0 auto; }
 
 /* The NPC card's armor shield keeps its own grid: the shared rule above would make it a flex row and push the
    letter (or the dash for none) to the shield's left edge. */

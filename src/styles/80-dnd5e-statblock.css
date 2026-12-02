@@ -21,13 +21,13 @@
 .dnd5e-statblock .dnd5e-intro { margin: 7px 0; color: var(--ev-text-2); }
 .dnd5e-statblock .dnd5e-section { margin: 14px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ev-rule); font: 600 21px/24px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
 /* Every number a roll: a gold wash and underline; rules words a dotted gold line. */
-.dnd5e-statblock :is(.dnd5e-roll, .ev-dice).is-clickable {
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable {
 	padding: 0 2px; border-radius: 2px; cursor: pointer; font-weight: 700; white-space: nowrap; color: inherit;
 	background: color-mix(in srgb, var(--x5-gold) 13%, transparent);
 	border-bottom: 1px solid color-mix(in srgb, var(--x5-gold) 70%, transparent);
 }
-.dnd5e-statblock :is(.dnd5e-roll, .ev-dice).is-clickable:hover,
-.dnd5e-statblock :is(.dnd5e-roll, .ev-dice).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable:hover,
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
 .dnd5e-statblock .ev-term { border-bottom: 1.5px dotted color-mix(in srgb, var(--x5-gold) 80%, var(--ev-text-2)); }
 .dnd5e-statblock .ev-term:hover { background: none; border-bottom-color: var(--x5-gold); }
 /* Labels and headings still open their rule, but stay plain until pointed at, as the book sets them. */

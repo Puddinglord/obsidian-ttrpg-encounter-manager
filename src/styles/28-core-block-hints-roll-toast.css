@@ -42,7 +42,7 @@ body.is-mobile button.ev-block-edit { opacity: 0.85; }
 .ev-content-new-icon svg { width: 14px; height: 14px; }
 
 /* Stat block hints (statblock-issues.ts): one quiet line under a hand-written block, opening into notes. */
-.ev-statblock + .nimble-issues { margin-top: -0.6rem; }
+.ev-stat-block + .nimble-issues { margin-top: -0.6rem; }
 .nimble-issues { margin: 0.4rem 0 1rem; font-size: var(--font-ui-small); color: var(--text-muted); }
 .nimble-issues button.nimble-issues-toggle { display: inline-flex; align-items: center; gap: 0.4rem; height: auto; min-height: 1.75rem; padding: 0.15rem 0.55rem 0.15rem 0.4rem; background: transparent; box-shadow: none; border: 1px solid transparent; border-radius: var(--radius-s); color: var(--text-muted); font-size: var(--font-ui-small); font-weight: 500; cursor: pointer; }
 .nimble-issues button.nimble-issues-toggle:hover, .nimble-issues.is-open button.nimble-issues-toggle { background: var(--background-modifier-hover); color: var(--text-normal); }
@@ -112,10 +112,10 @@ body.is-phone .nimble-issues button.nimble-issue-fix, body.is-tablet .nimble-iss
 
 
 
-.ev-statblock button:focus-visible,
+.ev-stat-block button:focus-visible,
 .nimble-encounter-tracker button:focus-visible,
 .nimble-encounter-tracker [role="button"]:focus-visible,
-.ev-dice.is-clickable:focus-visible,
+.ev-dice-roll.is-clickable:focus-visible,
 .condition-picker .picker-option:focus-visible {
 	outline: 2px solid var(--interactive-accent);
 	outline-offset: 1px;

@@ -254,7 +254,7 @@ body.is-phone .ev-map-tray-head { flex: 1 1 100%; }
 	.ev-bestiary .bestiary-row-add { opacity: 1; }
 	.ev-bestiary .bestiary-row { padding: 0.5rem 0.4rem; }
 	.ev-segmented button { padding: 0.4rem 0.7rem; font-size: 0.85rem; }
-	.ev-statblock .statblock-action { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
+	.ev-stat-block .statblock-action { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
 	.ev-inline-ref .nimble-inline-add-btn { min-width: 1.6em; }
 
 	/* Tracker: finger-sized marks, HP and chips */

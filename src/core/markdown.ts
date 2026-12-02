@@ -77,7 +77,7 @@ const DICE_RULE: Rule = {
 	lead: true,
 	build: (m, parent, opts) => {
 		const expression = m[0].replace(/\s+/g, '').replace('−', '-');
-		const span = parent.createSpan({ cls: 'ev-dice', text: m[0], attr: { 'data-dice': expression } });
+		const span = parent.createSpan({ cls: 'ev-dice-roll', text: m[0], attr: { 'data-dice': expression } });
 		opts.onDice?.(span, expression);
 	},
 };

@@ -14,7 +14,7 @@ test('plugin loads cleanly', async (o) => {
 test('regular stat block renders kicker, badges, abilities and attacks', async (o) => {
 	await o.openFile('Bestiary/Goblin Boss.md');
 	const info = await o.page.evaluate((R) => {
-		const b = document.querySelector(`${R} .ev-statblock`);
+		const b = document.querySelector(`${R} .ev-stat-block`);
 		return {
 			look: b.classList.contains('ev-sys-nimble'),
 			kicker: b.querySelector('.monster-kicker')?.textContent,
@@ -41,7 +41,7 @@ test('regular stat block renders kicker, badges, abilities and attacks', async (
 	// "Always show armor and speed" off: speed 6 is left out, as the books do.
 	await o.eval(async (app, plugin) => { plugin.settings.statblockDefaults = false; await plugin.saveSettings(); plugin.rerenderNotes(); });
 	try {
-		await o.waitFor(async () => (await o.page.locator(`${R} .ev-statblock .monster-badges .badge-value`).allInnerTexts()).join() === '36,M', { what: 'speed 6 left off the block' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-stat-block .monster-badges .badge-value`).allInnerTexts()).join() === '36,M', { what: 'speed 6 left off the block' });
 	} finally {
 		await o.eval(async (app, plugin) => { plugin.settings.statblockDefaults = true; await plugin.saveSettings(); plugin.rerenderNotes(); });
 	}
@@ -59,7 +59,7 @@ test('regular stat block renders kicker, badges, abilities and attacks', async (
 test('legendary stat block renders header, senses and phases', async (o) => {
 	await o.openFile('Bestiary/Young Dragon.md');
 	const info = await o.page.evaluate((R) => {
-		const b = document.querySelector(`${R} .ev-statblock.solo-monster`);
+		const b = document.querySelector(`${R} .ev-stat-block.solo-monster`);
 		return {
 			role: b.classList.contains('role-legendary'),
 			kicker: b.querySelector('.monster-kicker')?.textContent,
@@ -97,7 +97,7 @@ test('stat block text can never inject HTML or script', async (o) => {
 	await o.openFile('Edge Cases.md');
 	const r = await o.page.evaluate((R) => ({
 		xss: !!window.__nimbleXss,
-		tags: document.querySelectorAll(`${R} .ev-statblock b, ${R} .ev-statblock img, ${R} .ev-statblock i`).length,
+		tags: document.querySelectorAll(`${R} .ev-stat-block b, ${R} .ev-stat-block img, ${R} .ev-stat-block i`).length,
 		name: [...document.querySelectorAll(`${R} .monster-name`)].map(e => e.textContent).find(t => t.includes('Rat')),
 	}), R);
 	assert.equal(r.xss, false);
@@ -117,7 +117,7 @@ test('wikilinks with underscores resolve and open', async (o) => {
 test('hp 0, tilde fences and missing names are handled', async (o) => {
 	await o.openFile('Edge Cases.md');
 	const r = await o.page.evaluate((R) => ({
-		golemHp: [...document.querySelectorAll(`${R} .ev-statblock`)].find(b => b.textContent.includes('Paper Golem'))?.querySelector('.hp-badge .badge-value')?.textContent,
+		golemHp: [...document.querySelectorAll(`${R} .ev-stat-block`)].find(b => b.textContent.includes('Paper Golem'))?.querySelector('.hp-badge .badge-value')?.textContent,
 		error: document.querySelector(`${R} .ev-error`)?.textContent,
 	}), R);
 	assert.equal(r.golemHp, '0');
@@ -130,8 +130,8 @@ test('stat block hints: a quiet line under a hand-written block, opening into fi
 	const box = o.page.locator(`${R} .nimble-issues`);
 	await box.waitFor();
 	// The forgiving reader still shows the bear's attacks and Bloodied.
-	assert.equal(await o.page.locator(`${R} .ev-statblock .actions-list li`).count(), 3);
-	assert.match(await o.page.locator(`${R} .ev-statblock .phase-section`).first().textContent(), /bite as a free action/);
+	assert.equal(await o.page.locator(`${R} .ev-stat-block .actions-list li`).count(), 3);
+	assert.match(await o.page.locator(`${R} .ev-stat-block .phase-section`).first().textContent(), /bite as a free action/);
 	assert.match(await box.locator('.nimble-issues-summary').textContent(), /3 lines here aren't shown as written/);
 	assert.equal(await box.locator('.nimble-issues-list').isVisible(), false);
 	await box.locator('.nimble-issues-toggle').click();

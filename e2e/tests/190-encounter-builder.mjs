@@ -53,7 +53,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 		const back = p.locator(`${B} .xb-peek-back`);
 		await search('goblin');
 		await row('Goblin').locator('.ev-cmpx-row-btn').click();
-		await peek.locator('.ev-statblock').waitFor();
+		await peek.locator('.ev-stat-block').waitFor();
 		assert.match(await peek.innerText(), /Goblin/i);
 		assert.equal(await peek.locator('.statblock-actions').count(), 0, 'nothing that adds to the tracker');
 		assert.equal(await p.locator(`${B} .ev-cmpx-row.is-peeked`).count(), 1);
@@ -89,7 +89,7 @@ test('encounter builder, Nimble: plan, monsters and NPCs, tune, notes, review; i
 
 		// Tune: tougher counts for more, the stat block follows the card, an idea lands on the aim.
 		await step('Tune');
-		await p.locator(`${B} .eb-preview .ev-statblock`).waitFor();
+		await p.locator(`${B} .eb-preview .ev-stat-block`).waitFor();
 		// The vault's Goblin has no level: it says so, and tougher only moves its HP. Marta is level 2, so tougher counts for more.
 		const goblin = p.locator(`${B} .xb-tune-card[data-foe="Goblin"]`);
 		assert.match(await goblin.locator('.xb-foe-facts').innerText(), /No level$/);

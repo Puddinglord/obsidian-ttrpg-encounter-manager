@@ -27,7 +27,7 @@
 .ev-cmpx-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 12px; }
 .ev-cmpx.has-detail .ev-cmpx-side { border-right: 1px solid var(--ev-line, var(--background-modifier-border)); }
 .ev-cmpx-detail { min-width: 0; overflow: auto; padding: 16px 24px 32px; }
-.ev-cmpx-detail :is(.ev-statblock, .nimble-cmpx-page, .dnd5e-statblock, .dnd5e-cmp-page) { max-width: 760px; }
+.ev-cmpx-detail :is(.ev-stat-block, .nimble-cmpx-page, .dnd5e-statblock, .dnd5e-cmp-page) { max-width: 760px; }
 
 /* Tabs: the sheet's tabs. A word each in the game's display face on a hairline; the chosen one underlined by the
    segmented control's thumb, drawn as a bar that slides to it (core/segmented.ts). Crowded and narrow: icons. */

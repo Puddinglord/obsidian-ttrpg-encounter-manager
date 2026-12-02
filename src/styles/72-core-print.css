@@ -3,8 +3,8 @@
    ============================================ */
 /* `html body :is(...):not(#nimble-pill)` outranks every screen rule for these, the shared pill rule too, so no !important. */
 @media print {
-	html body :is(.ev-statblock .add-btn,
-	.ev-statblock .statblock-actions,
+	html body :is(.ev-stat-block .add-btn,
+	.ev-stat-block .statblock-actions,
 	.encounter-block-actions,
 	.ev-map-toolbar,
 	.ev-map-hint,

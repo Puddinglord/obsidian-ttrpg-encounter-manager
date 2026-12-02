@@ -12,7 +12,7 @@ test('monster builder: a quick build makes a note with a clean stat block', asyn
 	// One level up from the party's (1), then Create from the first step.
 	await o.page.locator(`${B} button[aria-label="Higher level"]`).click();
 	assert.equal(await o.page.locator(`${B} .eb-level-value`).textContent(), '2');
-	assert.match(await o.page.locator(`${B} .eb-preview .ev-statblock`).textContent(), /Quick Bear/);
+	assert.match(await o.page.locator(`${B} .eb-preview .ev-stat-block`).textContent(), /Quick Bear/);
 	await o.page.locator(`${B} .eb-create`).click();
 	await o.page.locator(B).waitFor({ state: 'detached' });
 	const text = await o.eval((app) => app.vault.adapter.read('Bestiary/Quick Bear.md'));
@@ -20,7 +20,7 @@ test('monster builder: a quick build makes a note with a clean stat block', asyn
 	assert.match(text, /```nimble\nname: Quick Bear\nlevel: 2\nsize: Medium\nhp: 31\nattacks:\n- \*\*Strike\.\*\* 1d8\+6\.\n```/);
 	// The new note opens in the editor (Live Preview), its block rendered there.
 	const leaf = '.workspace-leaf.mod-active';
-	await o.page.locator(`${leaf} .ev-statblock >> visible=true`).first().waitFor();
+	await o.page.locator(`${leaf} .ev-stat-block >> visible=true`).first().waitFor();
 	assert.equal(await o.page.locator(`${leaf} .nimble-issues`).count(), 0);
 	assert.ok(await o.eval((app, plugin) => !!plugin.runtime('nimble').index.get('Quick Bear')));
 });
@@ -54,7 +54,7 @@ test('monster builder: a solo from a template, re-levelled, with stats typed fir
 	assert.match(text, /hp: 44\/hero/);
 	assert.match(text, /actionText: After each hero's turn, choose one:/);
 	assert.match(text, /lastStand: Regains \d+ HP per hero and fights on\./);
-	await o.page.locator('.workspace-leaf.mod-active .ev-statblock >> visible=true').first().waitFor();
+	await o.page.locator('.workspace-leaf.mod-active .ev-stat-block >> visible=true').first().waitFor();
 	assert.equal(await o.page.locator('.workspace-leaf.mod-active .nimble-issues').count(), 0);
 });
 

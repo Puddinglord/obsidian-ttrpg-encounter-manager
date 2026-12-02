@@ -28,7 +28,7 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 		await o.waitFor(async () => (await selected()) === 'Fireball', { what: 'Fireball selected' });
 		const card = o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card`);
 		assert.match(await card.innerText(), /Level 3 Evocation[\s\S]*Casting Time\s*Action[\s\S]*Range\s*150 feet/);
-		await card.locator('.ev-dice.is-clickable').first().click();
+		await card.locator('.ev-dice-roll.is-clickable').first().click();
 		await o.waitFor(async () => /8d6/.test(await o.eval((app, plugin) => plugin.settings.rollLog[0]?.expression ?? '')), { what: 'fireball damage rolled' });
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-compendium.png') });
 

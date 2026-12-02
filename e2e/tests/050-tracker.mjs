@@ -270,7 +270,7 @@ test('tracker controls: calculator modes, quick look from the tracker, End and s
 	const krogg = (await creatures(o)).find(c => c.label.startsWith('Krogg'));
 	await (await onCard(o, 'Krogg, Goblin King')).locator('.ev-card-sheet').click();
 	await o.waitFor(async () => (await o.page.locator(Q).count()) === 1, { what: 'the quick look' });
-	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Krogg, Goblin King');
+	assert.equal(await o.page.locator(`${Q} .ev-stat-block .monster-name`).textContent(), 'Krogg, Goblin King');
 	assert.match(await o.page.locator(`${Q} .record-sub`).textContent(), /Legendary|Solo/);
 	assert.equal(await o.page.locator(`${Q} .record-btn`, { hasText: 'Open in compendium' }).count(), 1);
 	// The strip is the sheet's own HP bar (tap it for the calculator), action dots, Wounds and turn pill.
@@ -544,7 +544,7 @@ test('legendary: Bloodied and Last Stand prompts, acts after each hero', async (
 	const bloodied = o.page.locator(`${T} .tracker-prompt.prompt-bloodied`);
 	assert.equal(await bloodied.locator('.prompt-title').textContent(), `${label} is Bloodied`);
 	assert.match(await bloodied.locator('.prompt-text').textContent(), /damage increases to 2d8\+2/);
-	assert.equal(await bloodied.locator('.ev-dice').count(), 1);
+	assert.equal(await bloodied.locator('.ev-dice-roll').count(), 1);
 	assert.equal(await row.locator('.nimble-phase-chip.is-on').textContent(), 'Bloodied');
 	assert.equal(await notices(o).then(n => n.filter(t => /Bloodied/.test(t)).length), 0, 'Bloodied is a tracker prompt, not a Notice');
 
@@ -612,7 +612,7 @@ test('creature menu: view stat block, duplicate, add note', async (o) => {
 	const Q = '.modal.ev-record-modal';
 	// The only Goblin Boss: shown without its number.
 	assert.equal(await o.page.locator(`${Q} .record-title`).textContent(), 'Goblin Boss');
-	assert.equal(await o.page.locator(`${Q} .ev-statblock .monster-name`).textContent(), 'Goblin Boss');
+	assert.equal(await o.page.locator(`${Q} .ev-stat-block .monster-name`).textContent(), 'Goblin Boss');
 	await o.page.keyboard.press('Escape');
 	assert.equal(await o.page.locator(Q).count(), 0);
 

@@ -97,7 +97,7 @@ test('pills: Nimble references, stat block buttons, compendium, Omnisearch and t
 	await o.page.keyboard.press('Escape');
 	// The hover card, with its Add button.
 	await o.page.locator(`${R} .ev-inline-ref.ev-inline-found .ev-inline-name`).first().hover();
-	await o.page.locator('.ev-hover-preview .ev-statblock').waitFor({ timeout: 3000 });
+	await o.page.locator('.ev-hover-preview .ev-stat-block').waitFor({ timeout: 3000 });
 	await o.page.waitForTimeout(200);
 	await measurePills(o, bad, 'Nimble hover card', '.ev-hover-preview');
 	await parkMouse(o);
@@ -106,7 +106,7 @@ test('pills: Nimble references, stat block buttons, compendium, Omnisearch and t
 	await measurePills(o, bad, 'Nimble refs (Live Preview)', `${S}`);
 	// A stat block and its buttons.
 	await o.openFile('Bestiary/Goblin Boss.md', 'preview');
-	await o.page.locator(`${R} .ev-statblock`).first().waitFor();
+	await o.page.locator(`${R} .ev-stat-block`).first().waitFor();
 	await measurePills(o, bad, 'Nimble stat block', `${R}`);
 	// The compendium: tabs, rows with their pills and tags, a page with its buttons, a filter chip.
 	await openCompendiumTab(o);

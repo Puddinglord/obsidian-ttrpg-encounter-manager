@@ -182,8 +182,8 @@ class MapBlock extends MarkdownRenderChild {
 		const pins = Array.from(this.pinLayer.children).filter((n): n is HTMLElement => n.instanceOf(HTMLElement));
 		// Every size first, then every change, so a pan lays the map out once rather than once per pin.
 		const sizes = pins.map(el => {
-			const lab = el.querySelector<HTMLElement>('.ev-map-pin-label');
-			const inner = el.querySelector<HTMLElement>('.ev-map-pin-inner');
+			const lab = el.querySelector<HTMLElement>('.ev-map-marker-label');
+			const inner = el.querySelector<HTMLElement>('.ev-map-marker-inner');
 			return { lab, w: lab?.offsetWidth ?? 0, h: lab?.offsetHeight ?? 0, pinH: inner?.offsetHeight ?? 0 };
 		});
 		pins.forEach((el, i) => {
@@ -301,7 +301,7 @@ class MapBlock extends MarkdownRenderChild {
 			const wasTap = !pan.moved;
 			pan = null;
 			if (!wasTap || e.type === 'pointercancel') return;
-			if ((e.target as HTMLElement).closest('.ev-map-pin, .ev-map-token')) return;
+			if ((e.target as HTMLElement).closest('.ev-map-marker, .ev-map-token')) return;
 			if (this.mode === 'add') {
 				const pos = this.toPercent(e.clientX, e.clientY);
 				new PinModal(this.app, { ...pos, label: '', kind: 'place' }, (pin) => { this.def.pins.push(pin); void this.save(); }).open();
@@ -327,7 +327,7 @@ class MapBlock extends MarkdownRenderChild {
 			else if (e.key === '0') this.fit();
 		});
 		this.registerDomEvent(vp, 'dblclick', (e: MouseEvent) => {
-			if ((e.target as HTMLElement).closest('.ev-map-pin, .ev-map-token')) return;
+			if ((e.target as HTMLElement).closest('.ev-map-marker, .ev-map-token')) return;
 			const p = local(e);
 			this.zoomAt(1.6, p.x, p.y);
 		});
@@ -339,13 +339,13 @@ class MapBlock extends MarkdownRenderChild {
 	private renderPins(): void {
 		this.pinLayer.empty();
 		this.def.pins.forEach((pin, i) => {
-			const el = this.pinLayer.createDiv({ cls: `ev-map-pin kind-${pin.kind}`, attr: { role: 'button', tabindex: '0', 'aria-label': pin.label } });
+			const el = this.pinLayer.createDiv({ cls: `ev-map-marker kind-${pin.kind}`, attr: { role: 'button', tabindex: '0', 'aria-label': pin.label } });
 			el.style.left = `${pin.x}%`;
 			el.style.top = `${pin.y}%`;
-			const inner = el.createDiv({ cls: 'ev-map-pin-inner' });
-			setIcon(inner.createDiv({ cls: 'ev-map-pin-icon' }), PIN_ICON[pin.kind]);
+			const inner = el.createDiv({ cls: 'ev-map-marker-inner' });
+			setIcon(inner.createDiv({ cls: 'ev-map-marker-icon' }), PIN_ICON[pin.kind]);
 			// Zoomed out, labels shrink to their key ("N5") so a busy map stays readable.
-			const lab = inner.createDiv({ cls: 'ev-map-pin-label' });
+			const lab = inner.createDiv({ cls: 'ev-map-marker-label' });
 			const key = /^([A-Za-z]{0,2}\d+[a-z]?)(?=[\s.:)\-–]|$)/.exec(pin.label.trim())?.[1];
 			lab.createSpan({ cls: 'pin-label-full', text: pin.label });
 			if (key) { lab.createSpan({ cls: 'pin-label-short', text: key }); el.addClass('has-key'); }

@@ -109,7 +109,7 @@
 .ev-sheet.ns-embed > :last-child { margin-bottom: 0; }
 .ev-sheet button.ns-actions-end.is-done { color: var(--nimble-ok); border-color: color-mix(in srgb, var(--nimble-ok) 45%, transparent); }
 .ev-record-modal .record-body { overflow-y: auto; min-height: 0; }
-.ev-record-modal .record-body .ev-statblock { margin: 0; }
+.ev-record-modal .record-body .ev-stat-block { margin: 0; }
 .ev-record-modal .record-empty { color: var(--text-muted); font-style: italic; padding: 0.5rem 0; }
 @media (pointer: coarse) {
 	.ev-record-modal .record-btn { height: 2.6rem; }

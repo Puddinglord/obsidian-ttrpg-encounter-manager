@@ -331,13 +331,13 @@ export class EncounterTrackerView extends ItemView {
 		if (heroes.length) {
 			const sec = flowSection(body, 'Initiative', { small: 'sets first-turn actions' });
 			sec.setAttr('title', '1–9: one action on the first turn. 10–19: two. 20 or a natural 20: all three. Everyone has three after that.');
-			const list = body.createDiv({ cls: 'ev-list creature-list side-hero' });
+			const list = body.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 			for (const c of heroes) if (c.id !== cur?.id) this.renderInitRow(list, enc, c);
 		}
 		const shown = monsters.filter(c => c.id !== cur?.id);
 		if (shown.length) {
 			flowSection(body, 'Monsters', { small: `${monsters.length}` });
-			const list = body.createDiv({ cls: 'ev-list creature-list side-monster' });
+			const list = body.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			for (const c of shown) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : 'todo', setup: true });
 		}
 	}
@@ -396,21 +396,21 @@ export class EncounterTrackerView extends ItemView {
 			if (heroSide) {
 				const toGo = heroes.filter(c => !c.done && c.id !== cur?.id && !isDown(c));
 				flowSection(el, 'Heroes still to act', { small: `${toGo.length} · any order` });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-hero' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 				if (toGo.length) for (const c of toGo) this.renderRow(list, enc, c, { mark: 'todo' });
 				else list.createDiv({ cls: 'ev-list-empty', text: monsters.length ? 'Every hero has gone. Next: the monsters.' : 'Every hero has gone.' });
 			}
 			const done = heroes.filter(c => (c.done || isDown(c)) && c.id !== cur?.id);
 			if (done.length) {
 				flowSection(el, heroSide ? 'Done' : 'Heroes, done this round', { small: String(done.length), acted: true });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-hero is-done-list' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero is-done-list' });
 				for (const c of done) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : 'acted', acted: true });
 			}
 			if (!heroSide) {
 				const waiting = heroes.filter(c => !c.done && !isDown(c) && c.id !== cur?.id);
 				if (waiting.length) {
 					flowSection(el, 'Heroes', { small: 'not marked done' });
-					const list = el.createDiv({ cls: 'ev-list creature-list side-hero' });
+					const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 					for (const c of waiting) this.renderRow(list, enc, c, { mark: 'todo' });
 				}
 			}
@@ -421,7 +421,7 @@ export class EncounterTrackerView extends ItemView {
 				const shown = monsters.filter(c => c.id !== cur?.id);
 				if (!shown.length) return;
 				flowSection(el, 'Monsters', { small: 'their side is next' });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-monster' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 				for (const c of shown) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : c.done ? 'acted' : 'todo', acted: c.done || isDown(c) });
 				return;
 			}
@@ -429,13 +429,13 @@ export class EncounterTrackerView extends ItemView {
 			const toGo = monsters.filter(c => !c.done && !isDown(c) && !legendary(c) && c.id !== cur?.id);
 			const nxt = cur ? nextMonster(enc, cur.id) : undefined;
 			flowSection(el, 'Monsters still to act', { small: `${toGo.length} · any order` });
-			const list = el.createDiv({ cls: 'ev-list creature-list side-monster' });
+			const list = el.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			if (toGo.length) for (const c of toGo) this.renderRow(list, enc, c, { mark: c.id === nxt?.id ? 'next' : 'todo' });
 			else list.createDiv({ cls: 'ev-list-empty', text: `Everyone has acted. Next: round ${(enc.round ?? 1) + 1}.` });
 			const acted = monsters.filter(c => (c.done || isDown(c) || legendary(c)) && c.id !== cur?.id);
 			if (acted.length) {
 				flowSection(el, 'Acted', { small: String(acted.filter(c => c.done).length), acted: true });
-				const al = el.createDiv({ cls: 'ev-list creature-list side-monster is-done-list' });
+				const al = el.createDiv({ cls: 'ev-row-list creature-list side-monster is-done-list' });
 				for (const c of acted) {
 					const moment = legendary(c) && !c.done && !isDown(c);
 					this.renderRow(al, enc, c, { mark: isDown(c) ? 'out' : moment ? 'moment' : 'acted', acted: !moment, note: moment ? 'Acts after heroes' : undefined });

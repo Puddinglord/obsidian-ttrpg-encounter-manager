@@ -35,7 +35,7 @@ try {
 		await shot('03-' + f.replace(/[/ ]/g, '_'));
 	}
 	findings.edge = await page.evaluate(() => {
-		const blocks = [...document.querySelectorAll('.markdown-reading-view .ev-statblock')];
+		const blocks = [...document.querySelectorAll('.markdown-reading-view .ev-stat-block')];
 		return {
 			count: blocks.length,
 			names: blocks.map(b => b.querySelector('.monster-name-inline, .monster-name')?.textContent),
@@ -51,7 +51,7 @@ try {
 
 	// 3. Encounter tracker: rapid adds, label numbering after removal
 	await o.openFile('Bestiary/Goblin.md');
-	await page.click('.markdown-reading-view .ev-statblock .add-btn');
+	await page.click('.markdown-reading-view .ev-stat-block .add-btn');
 	await page.waitForTimeout(600);
 	await o.eval((app, plugin) => {
 		const g = plugin.runtime('nimble').index.get('Goblin');

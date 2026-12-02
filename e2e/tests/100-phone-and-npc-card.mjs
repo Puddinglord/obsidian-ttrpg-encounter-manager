@@ -90,7 +90,7 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 		assert.ok(s1 > s0 * 2, `pinch zooms in (${s0} → ${s1})`);
 		await o.eval((app, plugin) => document.querySelector('.markdown-reading-view .ev-map-viewport').focus());
 		await p.keyboard.press('0'); // fit again so the pin is on screen
-		await tap(p.locator(`${R} .ev-map-pin`).first());
+		await tap(p.locator(`${R} .ev-map-marker`).first());
 		assert.equal(await p.locator('.ev-popover.ev-pin-card').count(), 1, 'tapping a pin opens its card');
 		assert.equal(await p.locator('.menu').count(), 0, 'no stray long-press menu');
 	} finally {

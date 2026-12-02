@@ -40,7 +40,7 @@ async function shown(o, path) {
 	await o.page.waitForTimeout(900);
 	return o.page.evaluate(() => {
 		const v = document.querySelector('.workspace-leaf.mod-active .markdown-reading-view');
-		return { text: v?.innerText ?? '', errors: [...(v?.querySelectorAll('.ev-error, .ev-error, .callout[data-callout="error"]') ?? [])].map(e => e.textContent.trim().slice(0, 100)) };
+		return { text: v?.innerText ?? '', errors: [...(v?.querySelectorAll('.nimble-error, .ev-error, .callout[data-callout="error"]') ?? [])].map(e => e.textContent.trim().slice(0, 100)) };
 	});
 }
 

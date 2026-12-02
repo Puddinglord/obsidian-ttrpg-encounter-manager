@@ -325,7 +325,7 @@ function register(test, h) {
 			// Its stat block, as a reference: hover for the Goblin Boss's block.
 			const ref = npc.locator('.nimble-npc-stats .ev-inline-ref[data-nimble-ref="Goblin Boss"]');
 			await ref.locator('.ev-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Goblin Boss' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${PREVIEW} .ev-stat-block .monster-name`, { hasText: 'Goblin Boss' }).waitFor({ timeout: 5000 });
 			await parkMouse(o);
 
 			// Edit: the status pill's menu writes the property.
@@ -408,14 +408,14 @@ function register(test, h) {
 			await openPicker(o, `${F}/Monsters`);
 			await createFromPicker(o, 'Quarry Boss');
 			await o.waitFor(() => o.eval((app, plugin, M) => plugin.runtime('nimble').index.get('Quarry Boss', M)?.filePath === M, M), { what: 'the monster in the index' });
-			await o.page.locator(`${S} .ev-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${S} .ev-stat-block .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
 			// Edit it by hand: the block re-renders and the index follows.
 			const starter = await read(o, M);
 			const body = '```nimble\nname: Quarry Boss\nlevel: 3\nsize: Medium\nhp: 40\narmor: medium\nattacks:\n- **Pick.** 2d6+3 piercing.\n```';
 			await write(o, M, starter.replace(/```nimble\n[\s\S]*?\n```/, body));
 			await o.waitFor(() => o.eval((app, plugin) => plugin.runtime('nimble').index.get('Quarry Boss', 'Campaigns/EN Monsters/x.md')?.monster.hp === 40), { what: 'the edit indexed' });
 			await o.openFile(M, 'preview');
-			const block = o.page.locator(`${R} .ev-statblock`);
+			const block = o.page.locator(`${R} .ev-stat-block`);
 			await block.waitFor();
 			assert.deepEqual(await block.locator('.monster-badges .badge-value').allInnerTexts(), ['40', 'M', '6']);
 			assert.equal(await o.page.locator(`${R} .nimble-issues`).count(), 0, 'no hints under a clean block');
@@ -456,14 +456,14 @@ function register(test, h) {
 			await o.waitFor(async () => (await o.page.locator(`${R} .ev-inline-ref.ev-inline-found`).count()) === 3, { what: 'three references resolved' });
 			const qb = o.page.locator(`${R} .ev-inline-ref[data-nimble-ref="Quarry Boss"]`);
 			await qb.locator('.ev-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
-			assert.match(await o.page.locator(`${PREVIEW} .ev-statblock .hp-badge`).innerText(), /44/);
+			await o.page.locator(`${PREVIEW} .ev-stat-block .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
+			assert.match(await o.page.locator(`${PREVIEW} .ev-stat-block .hp-badge`).innerText(), /44/);
 			await parkMouse(o);
 			await qb.locator('.nimble-inline-add-btn').click();
 			await o.waitFor(async () => (await creatures(o)).some(c => /^Quarry Boss/.test(c.label) && c.max === 44), { what: 'Quarry Boss in the fight' });
 			// Clicking the name is a quick look at its block.
 			await o.page.locator(`${R} .ev-inline-ref[data-nimble-ref="Ash Hound"] .ev-inline-name`).click();
-			await o.page.locator(`${Q} .ev-statblock .monster-name`, { hasText: 'Ash Hound' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${Q} .ev-stat-block .monster-name`, { hasText: 'Ash Hound' }).waitFor({ timeout: 5000 });
 			await o.page.keyboard.press('Escape');
 			await o.page.locator(Q).waitFor({ state: 'detached' });
 
@@ -694,7 +694,7 @@ function register(test, h) {
 			assert.equal(await p.locator('.ev-cq-mons .ev-inline-ref.ev-inline-found').count(), 2, 'the monsters as references');
 			// Use: + on a monster adds it to the fight; hover shows its block.
 			await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin"] .ev-inline-name').hover();
-			await o.page.locator(`${PREVIEW} .ev-statblock .monster-name`, { hasText: 'Goblin' }).waitFor({ timeout: 5000 });
+			await o.page.locator(`${PREVIEW} .ev-stat-block .monster-name`, { hasText: 'Goblin' }).waitFor({ timeout: 5000 });
 			await parkMouse(o);
 			await p.locator('.ev-cq-mons .ev-inline-ref[data-nimble-ref="Goblin"] .nimble-inline-add-btn').click();
 			await o.waitFor(async () => (await creatures(o)).some(c => /^Goblin(-\d+)?$/.test(c.label)), { what: 'a goblin in the fight' });
@@ -1060,7 +1060,7 @@ function register(test, h) {
 			await o.openFile(MAP, 'preview');
 			const M = `${R} .ev-map`;
 			await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
-			const pin = o.page.locator(`${M} .ev-map-pin`).filter({ hasText: 'Tobren' }).locator('.ev-map-pin-inner');
+			const pin = o.page.locator(`${M} .ev-map-marker`).filter({ hasText: 'Tobren' }).locator('.ev-map-marker-inner');
 			await pin.waitFor({ state: 'visible', timeout: 10000 });
 			await pin.click();
 			await o.waitFor(async () => /Tobren Kask/.test(await o.page.locator('.modal-container .modal').innerText().catch(() => '')), { what: 'the pin\'s quick look' });
@@ -1145,7 +1145,7 @@ function register(test, h) {
 			await o.openFile(MAP, 'preview');
 			const M = `${R} .ev-map`;
 			await o.waitFor(() => o.page.evaluate((M) => { const img = document.querySelector(`${M} img`); return !!img && img.naturalWidth > 0; }, M), { what: 'the map image' });
-			const pin = (label) => o.page.locator(`${M} .ev-map-pin`).filter({ hasText: label }).locator('.ev-map-pin-inner');
+			const pin = (label) => o.page.locator(`${M} .ev-map-marker`).filter({ hasText: label }).locator('.ev-map-marker-inner');
 			await pin('The gate').waitFor({ state: 'visible', timeout: 10000 });
 			await pin('The gate').click();
 			await o.page.locator(Q).waitFor();

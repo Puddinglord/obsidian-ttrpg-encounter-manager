@@ -29,7 +29,7 @@
 	color: var(--text-faint);
 }
 .ev-hover-preview .hover-preview-body { padding: 0.5rem; }
-.ev-hover-preview .ev-statblock { margin: 0; }
+.ev-hover-preview .ev-stat-block { margin: 0; }
 
 .ev-popover {
 	position: fixed;

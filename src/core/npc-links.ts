@@ -11,7 +11,7 @@ import type { NpcInfo } from './campaigns';
 import { Campaign, linkPill, NoteRef } from './campaign-model';
 
 /** Where mentions must never be linked. */
-const SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, .frontmatter, .metadata-container, .ev-inline-ref, .ev-statblock, .ev-map, .ev-box-head, .encounter-chip, .ev-npc-mention, .internal-embed';
+const SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, .frontmatter, .metadata-container, .ev-inline-ref, .ev-stat-block, .ev-map, .ev-box-head, .encounter-chip, .ev-npc-mention, .internal-embed';
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

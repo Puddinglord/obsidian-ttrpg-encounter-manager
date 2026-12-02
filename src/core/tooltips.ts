@@ -5,7 +5,8 @@
 import { setTooltip } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
 
-const OURS = '[class*="nimble-"], [class*="campaign-"], [class*="bxe-"], [class*="encounter-"], [class*="bestiary-"], [class*="builder-"], [class*="hp-pad"]';
+/** Our UI: a class of ours anywhere up the tree (shared classes are `ev-…`, Nimble's own `nimble-…`). */
+const OURS = '[class^="ev-"], [class*=" ev-"], [class*="nimble-"], [class*="campaign-"], [class*="bxe-"], [class*="encounter-"], [class*="bestiary-"], [class*="builder-"], [class*="hp-pad"]';
 
 function convert(el: Element): void {
 	if (!el.instanceOf(HTMLElement)) return;

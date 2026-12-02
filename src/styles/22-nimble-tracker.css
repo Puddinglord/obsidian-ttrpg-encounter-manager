@@ -92,7 +92,7 @@
 .nimble-encounter-tracker .nimble-card-menu-h { font: 600 12.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
 .nimble-encounter-tracker .nimble-card-act { position: relative; padding: 8px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
 .nimble-encounter-tracker .nimble-card-act strong { font: italic 700 15px/20px var(--ev-font-display); color: var(--ev-text); }
-.nimble-encounter-tracker .nimble-card-act .ev-dice { font: 700 14px/20px var(--ev-font-num); color: var(--ev-text); }
+.nimble-encounter-tracker .nimble-card-act .ev-dice-roll { font: 700 14px/20px var(--ev-font-num); color: var(--ev-text); }
 .nimble-encounter-tracker .nimble-card-act.is-pick { box-shadow: inset 0 0 0 2px var(--ev-text); }
 .nimble-encounter-tracker .nimble-card-act.is-used { opacity: 0.55; }
 .nimble-encounter-tracker .nimble-card-act[role="button"] { cursor: pointer; }

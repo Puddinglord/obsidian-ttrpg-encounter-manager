@@ -168,7 +168,7 @@ export class Dnd5eTrackerView extends ItemView {
 			const sum = box.createEl('summary');
 			sum.createSpan({ cls: 'ev-fold-label', text: 'Defeated' });
 			sum.createSpan({ cls: 'ev-fold-count dnd5e-tracker-fold-count', text: String(defeated.length) });
-			const dl = box.createDiv({ cls: 'dnd5e-tracker-list ev-list is-defeated' });
+			const dl = box.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-defeated' });
 			for (const c of defeated) this.renderRow(dl, c, { mark: 'out', compact: true });
 		}
 
@@ -236,7 +236,7 @@ export class Dnd5eTrackerView extends ItemView {
 		if (heroes.length) {
 			const h = body.createDiv({ cls: 'dnd5e-setup-h' });
 			h.createSpan({ cls: 'dnd5e-setup-h-title', text: 'Party' });
-			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list dnd5e-setup-list' });
+			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list dnd5e-setup-list' });
 			for (const c of heroes) this.renderSetupRow(list, [c]);
 		}
 		if (monsters.length) {
@@ -244,7 +244,7 @@ export class Dnd5eTrackerView extends ItemView {
 			h.createSpan({ cls: 'dnd5e-setup-h-title', text: 'Monsters' });
 			const roll = pill(h, { tag: 'button', icon: evIcon('dice'), text: 'Roll all', cls: 'dnd5e-roll-all', attr: { 'aria-label': 'Roll initiative' } });
 			roll.onclick = () => this.change(x => rollInitiative(x));
-			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list dnd5e-setup-list' });
+			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list dnd5e-setup-list' });
 			// Identical monsters on one roll: one row, "×3".
 			const seen = new Set<string>();
 			for (const c of monsters) {
@@ -300,14 +300,14 @@ export class Dnd5eTrackerView extends ItemView {
 		const nxt = upNext(f);
 
 		flowSection(body, 'Still to act', { small: `${toAct.length} this round` });
-		const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list is-to-act' });
+		const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-to-act' });
 		if (toAct.length) for (const e of toAct) this.renderRow(list, e.c, { mark: e.members.some(m => m.id === nxt?.id) ? 'next' : 'todo', members: e.members });
 		else list.createDiv({ cls: 'ev-list-empty dnd5e-round-next', text: `Round ${f.round + 1} next` });
 		this.sortable(list, toAct.map(e => e.members));
 
 		if (done.length) {
 			flowSection(body, 'Acted this round', { small: String(done.length), acted: true });
-			const al = body.createDiv({ cls: 'dnd5e-tracker-list ev-list is-acted-list' });
+			const al = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-acted-list' });
 			for (const e of done) this.renderRow(al, e.c, { mark: 'acted', acted: true, members: e.members });
 			this.sortable(al, done.map(e => e.members));
 		}

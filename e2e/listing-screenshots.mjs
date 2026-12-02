@@ -185,7 +185,7 @@ const shots = [
 		await resetTracker();
 		await layout();
 		await open(`${C}/Monsters/Mercury Ooze.md`);
-		await scrollTo(`${R} .ev-statblock`, phone ? 0.08 : 0.04);
+		await scrollTo(`${R} .ev-stat-block`, phone ? 0.08 : 0.04);
 		if (!phone) await page.mouse.move(5, 795);
 		const frames = join(OUT, 'dice-frames');
 		mkdirSync(frames, { recursive: true });

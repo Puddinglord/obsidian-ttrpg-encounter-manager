@@ -132,7 +132,7 @@ test('import: a bundle brings a monster, an NPC with its card, a place and a map
 		assert.ok(await exists(o, 'iv-crypt.png'), 'the picture in the vault');
 		// The map draws, with both pins.
 		await o.openFile(map, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-pin`).count()) === 2, { what: 'both pins on the map' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-marker`).count()) === 2, { what: 'both pins on the map' });
 
 		// Again: everything is already imported; nothing to tick.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
@@ -445,7 +445,7 @@ test('import: a Nimble Nexus link is fetched only on a click, and its monster la
 		await o.waitFor(() => exists(o, hag), { what: 'the monster note' });
 		assert.match(await read(o, hag), /imported: Nimble Nexus\nimportId: "nexus:monster:7q1demo0mirehag000000000000"[\s\S]*```nimble\nname: Mire Hag\n/);
 		await o.openFile(hag, 'preview');
-		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${R} .ev-statblock`).innerText().catch(() => '')), { what: 'the stat block drawn' });
+		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${R} .ev-stat-block`).innerText().catch(() => '')), { what: 'the stat block drawn' });
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
@@ -483,7 +483,7 @@ test('import: a Watabou dungeon chosen as a file becomes a map with a pin on eac
 		assert.match(text, /image: \[\[The Sunken Crypt\.svg\]\]\ngrid: 8x16\npins:\n- 50, 18\.8 \| 1 \| \[\[The Sunken Crypt#1\]\] \| area\n- 50, 75 \| 2 \| \[\[The Sunken Crypt#2\]\] \| area/);
 		assert.match(text, /### 1\n\nA cracked altar, still warm\./);
 		await o.openFile(map, 'preview');
-		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-pin`).count()) === 2, { what: 'both pins on the drawn map' });
+		await o.waitFor(async () => (await o.page.locator(`${R} .ev-map-marker`).count()) === 2, { what: 'both pins on the drawn map' });
 		assert.ok(await o.page.locator(`${R} .ev-map img`).evaluate(img => img.complete && img.naturalWidth > 0), 'the drawn map loads');
 	} finally {
 		await o.eval(async (app, plugin, C) => {
@@ -549,7 +549,7 @@ test('import: a Nimble stat block pasted as text, as the book prints it, becomes
 		await o.page.locator(`${M} textarea`).fill(text);
 		await o.waitFor(async () => /Nimble stat block \(text\)[\s\S]*A monster/.test(await o.page.locator(`${M} .ev-import-frame`).innerText().catch(() => '')), { what: 'the text read' });
 		// The preview is the stat block itself, drawn by the bestiary's renderer.
-		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${M} .ev-import-paper .ev-statblock`).innerText().catch(() => '')), { what: 'the stat block previewed' });
+		await o.waitFor(async () => /Mire Hag[\s\S]*Claw/.test(await o.page.locator(`${M} .ev-import-paper .ev-stat-block`).innerText().catch(() => '')), { what: 'the stat block previewed' });
 		await importAndClose(o, M);
 		const note = `${C}/Monsters/Mire Hag.md`;
 		await o.waitFor(() => exists(o, note), { what: 'the monster note' });

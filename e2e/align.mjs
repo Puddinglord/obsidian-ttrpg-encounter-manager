@@ -39,7 +39,7 @@ export const PILL_SELECTORS = [
 	// Builders and dialogs (design pass): the game dialog's buttons, the roll dialog, Add several, the encounter builder and its
 	// balance, the party editor's buttons, the map's toolbar, pin labels and tokens, the Edit pencil, the roll toast's tag.
 	'.ev-dialog-btn', '.rd-mode-btn', '.xb-chip', '.xb-hero', '.xb-aims.is-compact .xb-aim', '.xb-strength-btn', '.balance-targets > button', '.ev-party-btn',
-	'.ev-map-btn', '.ev-map-pin-label', '.ev-roll-tag', '.eb-verdict', '.eb-check-tag',
+	'.ev-map-btn', '.ev-map-marker-label', '.ev-roll-tag', '.eb-verdict', '.eb-check-tag',
 	// The compendiums (design pass): a card's kind, facts, tags and level boxes; Omnisearch's and the slash menu's
 	// squares; the browser's keys, sort buttons, art level chip, group headings and a card's folding rows.
 	'.nimble-cmp-kind', '.nimble-cmp-fact', '.nimble-cmp-tag', '.ev-cmp-draft', '.nimble-cmp-count', '.nimble-cmp-level-badge', '.nimble-cmp-summary',
@@ -68,7 +68,7 @@ export const PILL_SELECTORS = [
 	'.ns-feat-name', '.ns-rc-foot', '.ns-icon-btn', '.dnd5e-sheet-x', '.dnd5e-equip', '.dnd5e-item-more', '.dnd5e-npc-ab-s', '.ns-meter-extra',
 	// Rolls and dice in rules text, DC pills in tables, the condition picker's durations, the 5e tracker's initiative (not
 	// its gem: the number sits on the gem's shape).
-	'.dnd5e-roll', '.ev-dice', '.ev-dc', '.ev-segmented > button', '.dnd5e-init:not(.dnd5e-gem)',
+	'.dnd5e-roll', '.ev-dice-roll', '.ev-dc', '.ev-segmented > button', '.dnd5e-init:not(.dnd5e-gem)',
 	// The HP keypad's keys, modes, toggles and buttons; the trackers' card icons and Back; key steppers in dialogs.
 	'.hp-pad-keys > button', '.hp-pad-mode', '.hp-pad-toggles > button', '.hp-pad-close', '.hp-pad-cancel', '.hp-pad-apply',
 	'.ev-card-icon', '.ev-foot-back', '.ev-keys > button', '.xb-key', '.xb-eye', '.rd-step-btn',
@@ -101,8 +101,8 @@ export const NOT_PILLS = [
 	'.ev-box-title',
 	// Checkboxes and marks: a quest objective's box, the tracker's turn mark.
 	'.ev-cq-box', '.ev-mark',
-	// A map pin: its icon sits in the pin's round head, not its box's middle (its label is .ev-map-pin-label).
-	'.ev-map-pin-icon',
+	// A map pin: its icon sits in the pin's round head, not its box's middle (its label is .ev-map-marker-label).
+	'.ev-map-marker-icon',
 	// Obsidian's own buttons in its own rows (a modal's, a setting's): its look and its centring.
 	'.modal-button-container > button', '.setting-item-control > button',
 ];

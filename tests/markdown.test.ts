@@ -48,7 +48,7 @@ describe('appendRichText', () => {
 		const seen: string[] = [];
 		appendRichText(el, 'Bite 2d6 + 3 piercing, then d4, **1d8 fire**, not 2d6x or v1d6', { onDice: (_e, x) => seen.push(x) });
 		expect(seen).toEqual(['2d6+3', 'd4', '1d8']);
-		expect(el.querySelector('strong .ev-dice')?.textContent).toBe('1d8');
+		expect(el.querySelector('strong .ev-dice-roll')?.textContent).toBe('1d8');
 	});
 
 	it('does not swallow a second dice term as a modifier', () => {

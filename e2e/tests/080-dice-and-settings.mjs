@@ -8,7 +8,7 @@ import { ARTIFACTS, R, T, PARTY, resetEncounter, creatures, notices, card, typeH
 test('clicking dice rolls them into a notice and the roll log', async (o) => {
 	await resetEncounter(o);
 	await o.openFile('Bestiary/Goblin Boss.md');
-	const dice = o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: '1d6+2' });
+	const dice = o.page.locator(`${R} .ev-dice-roll.is-clickable`, { hasText: '1d6+2' });
 	assert.equal(await dice.count(), 1);
 	await dice.click();
 	await o.page.waitForTimeout(200);
@@ -32,7 +32,7 @@ test('nimble attack rolls: 1 misses, max crits and explodes, saves stay plain', 
 			window.__realRandom = window.__realRandom || Math.random;
 			Math.random = () => queue.length ? (queue.shift() - 1) / 6 + 1e-9 : window.__realRandom();
 		}, faces);
-		await o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: text }).first().click();
+		await o.page.locator(`${R} .ev-dice-roll.is-clickable`, { hasText: text }).first().click();
 		await o.page.evaluate(() => { Math.random = window.__realRandom; });
 		return (await o.eval((app, plugin) => plugin.settings.rollLog[0]));
 	};
@@ -52,7 +52,7 @@ test('nimble attack rolls: 1 misses, max crits and explodes, saves stay plain', 
 		window.__realRandom = window.__realRandom || Math.random;
 		Math.random = () => 0; // every die rolls 1
 	});
-	await o.page.locator(`${R} .ev-dice.is-clickable`, { hasText: '10d6' }).click();
+	await o.page.locator(`${R} .ev-dice-roll.is-clickable`, { hasText: '10d6' }).click();
 	await o.page.evaluate(() => { Math.random = window.__realRandom; });
 	r = await o.eval((app, plugin) => plugin.settings.rollLog[0]);
 	assert.equal(r.outcome, undefined);
@@ -147,12 +147,12 @@ test('compact style and dice toggle apply to open notes', async (o) => {
 	await o.openFile('Bestiary/Goblin.md');
 	await o.eval(async (app, plugin) => { plugin.settings.statblockStyle = 'compact'; plugin.settings.clickableDice = false; plugin.rerenderNotes(); });
 	await o.page.waitForTimeout(400);
-	assert.equal(await o.page.locator(`${R} .ev-statblock.is-compact`).count(), 1);
-	assert.equal(await o.page.locator(`${R} .ev-dice.is-clickable`).count(), 0);
+	assert.equal(await o.page.locator(`${R} .ev-stat-block.is-compact`).count(), 1);
+	assert.equal(await o.page.locator(`${R} .ev-dice-roll.is-clickable`).count(), 0);
 	await o.eval(async (app, plugin) => { plugin.settings.statblockStyle = 'book'; plugin.settings.clickableDice = true; plugin.rerenderNotes(); });
 	await o.page.waitForTimeout(400);
-	assert.equal(await o.page.locator(`${R} .ev-statblock.is-compact`).count(), 0);
-	assert.ok(await o.page.locator(`${R} .ev-dice.is-clickable`).count() > 0);
+	assert.equal(await o.page.locator(`${R} .ev-stat-block.is-compact`).count(), 0);
+	assert.ok(await o.page.locator(`${R} .ev-dice-roll.is-clickable`).count() > 0);
 });
 
 test('settings tab: party editor, toggles and attribution', async (o) => {

@@ -59,7 +59,7 @@ body.is-tablet .modal.ev-entity-builder:not(.is-phone-layout) { height: min(740p
 .ev-entity-builder .eb-check { flex: 0 0 auto; padding: 0.9rem 1rem 0.8rem; border-bottom: 1px solid var(--ev-paper-edge); display: flex; flex-direction: column; gap: 0.55rem; }
 .ev-entity-builder .eb-check.is-empty { display: none; }
 .ev-entity-builder .eb-preview { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1rem 1rem; }
-.ev-entity-builder .eb-preview .ev-statblock { margin: 0; }
+.ev-entity-builder .eb-preview .ev-stat-block { margin: 0; }
 
 /* Level check */
 .ev-entity-builder .eb-check-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
