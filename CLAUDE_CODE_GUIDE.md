@@ -6,10 +6,10 @@ An Obsidian plugin (TypeScript, bundled with esbuild) that renders Nimble TTRPG 
 
 ## Project structure
 
-Three layers, enforced by `npm run lint` (eslint `no-restricted-imports`, see eslint.config.mjs):
+Three layers, enforced by `npm run lint` (eslint `no-restricted-imports`, see eslint.config.mjs). The same lint fails on any import loop between our modules (`scripts/check-imports.mjs`; `--stats` lists the most imported):
 
 - **`src/core/`** is shared by every game system. It never imports a system or the app layer. When it needs something system-specific it asks the plugin: `plugin.system(path)` returns the note's campaign's `GameSystem` (src/systems/contract.ts).
-- **`src/systems/<id>/`** is one game system (today only `nimble`). It may import core and the contract, never another system or the app layer. A change inside one system can only break another through core or the contract.
+- **`src/systems/<id>/`** is one game system (today `nimble` and `dnd5e`; each folder's AGENTS.md maps its files). It may import core and the contract, never another system or the app layer. A change inside one system can only break another through core or the contract.
 - **`src/app/`** and `main.ts` wire it together (settings page, Omnisearch, maps with encounter tokens, the list of shipped systems). They may import anything.
 
 Core modules take the plugin type with `import type EmberVaultPlugin from '../../main'` (type only). New system-specific behaviour that core needs becomes a member of `GameSystem`, written from the real call site.
@@ -123,6 +123,7 @@ Rules that keep this healthy:
 
 - Core's `types.ts`, `encounter-def.ts`, `map-def.ts`, `markdown.ts`, `dice.ts`, `html-text.ts`, `import/bundle.ts`, `import/importer.ts`, `import/plan.ts`, `import/sources.ts`, `import/facts.ts`, `import/mapping.ts`, `import/maps.ts`, `import/creature.ts`, `import/convert.ts`, `import/quiet.ts`, `import/wrapped.ts`, the registry, and Nimble's `types.ts`, `rules.ts`, `parser.ts`, `bestiary.ts`, `attack-roll.ts`, `roll-def.ts`, `resource-def.ts`, `content.ts`, `creature-notes.ts`, `builder-math.ts`, `entity-monster.ts`, `entity-homebrew.ts`, `entity-content.ts`, `homebrew-def.ts` must not import `obsidian`, so unit tests run in plain Node.
 - Rules live in `rules.ts` and are unit-tested; views never re-implement them.
+- Anything both games' trackers do the same way (conditions, temp HP, asking before replacing a fight, chips, reordering) lives in `src/core/tracker/`, and the games call it. A rule that changes there changes for both, and `tests/tracker-shared.test.ts` checks both.
 - Never put note text into `innerHTML`. Use `appendRichText()` or `createEl({ text })`. A stat block pasted from somewhere else must not be able to run script.
 - Views don't mutate encounter data directly. Call `nimble().encounters.*` (or 5e's `dnd5e().fights.change`); it saves and fires `changed`, and every open tracker re-renders.
 

@@ -31,6 +31,11 @@ src/systems/
 
 `npm run lint` enforces the layers: core can't import a system or `src/app`, and no system can import another system. **A change inside one system can only break another through core or the contract.** If core needs something game-specific, add a member to `GameSystem` (written from the real call site), implement it in every system, and call it through `plugin.system(path)`.
 
+Two more things keep it from tangling:
+
+- **No import loops.** `npm run lint` fails when modules import each other in a circle (`scripts/check-imports.mjs` prints the loop). Move what both sides need into a module of its own, or hand it over at load, as Nimble's `register.ts` hands its runtime its views.
+- **One game's fix is usually both games' fix.** The trackers, sheets, slash menus, encounter blocks and compendiums of the two games do the same jobs. Before fixing one, look at the other's: if it has the same code, move it into core (`src/core/tracker/` is where the trackers' shared rules, chips and questions live) and fix it once. `tests/tracker-shared.test.ts` runs the same checks on both fights.
+
 ## Commands
 
 ```bash
