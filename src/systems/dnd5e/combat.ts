@@ -80,10 +80,10 @@ export function newFight(name = 'Encounter', edition: Dnd5eEdition = '2024'): Fi
 export const isRunning = (f: Fight5e) => f.round > 0;
 
 /** The fight, for the question asked before something replaces it: null when nothing would be lost
- *  (no one in it, or not started and no one hurt). */
+ *  (no one in it, or not started, no initiative rolled and no one hurt). */
 export function heldFight5e(f: Fight5e): HeldFight | null {
 	if (!f.combatants.length) return null;
-	if (!isRunning(f) && !f.combatants.some(c => c.hp < c.maxHp)) return null;
+	if (!isRunning(f) && !f.combatants.some(c => c.hp < c.maxHp || c.init !== undefined)) return null;
 	return { name: f.name, combatants: f.combatants.length, round: f.round, started: isRunning(f) };
 }
 

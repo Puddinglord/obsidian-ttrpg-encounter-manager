@@ -31,6 +31,10 @@ describe('replacing a fight', () => {
 		expect(heldFight5e(f)).toBeNull();
 		applyHp(f, f.combatants[0].id, { kind: 'damage', amount: 3 });
 		expect(heldFight5e(f)).toMatchObject({ name: 'Ambush', combatants: 2, started: false });
+		const g = newFight('Rolled');
+		addMonster(g, goblin, 1);
+		g.combatants[0].init = 14;
+		expect(heldFight5e(g)).toMatchObject({ name: 'Rolled' });
 	});
 
 	it('5e: a started fight is held', () => {

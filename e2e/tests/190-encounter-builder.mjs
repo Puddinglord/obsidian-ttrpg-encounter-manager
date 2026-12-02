@@ -215,6 +215,8 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 		await run();
 		await p.waitForSelector(B, { state: 'detached' });
 		await o.waitFor(async () => o.eval((app, plugin) => plugin.runtime('dnd5e').fights.fight.name === 'Toll fight'), { what: 'the fight running' });
+		// Not started and no one hurt: nothing to lose, so running again doesn't ask. Hurt someone, and it does.
+		await o.eval((app, plugin) => { const rt = plugin.runtime('dnd5e'); const c = rt.fights.fight.combatants.find(x => x.side !== 'hero'); rt.fights.change(f => { f.combatants.find(x => x.id === c.id).hp -= 3; }); });
 		await run();
 		await p.locator('.modal', { hasText: 'Replace "Toll fight"?' }).waitFor({ timeout: 3000 });
 		await p.locator('.modal button', { hasText: 'Cancel' }).last().click();
