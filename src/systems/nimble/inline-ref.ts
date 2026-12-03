@@ -11,7 +11,7 @@ import { bundledCompendium } from './compendium-data';
 import { parseCompendiumRef, resolveCompendiumRef } from './compendium-ref';
 import { formatLevel, monsterRole } from './rules';
 import type { HoverContent } from '../../core/hover-preview';
-import { npcRefPill, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterCard, npcRefPill, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
 import { parseRef, resolveRef } from '../../core/inline-ref-def';
 import { nimble } from './runtime';
 import { evIcon } from '../../core/icons';
@@ -154,15 +154,14 @@ export function refreshInlineRefs(plugin: EmberVaultPlugin, root?: ParentNode): 
 /** A monster's stat block (or lore card for players), for the preview card. */
 export function monsterHover(plugin: EmberVaultPlugin, entry: MonsterIndexEntry, anchor?: HTMLElement): HoverContent {
 	const viewPath = anchor?.closest<HTMLElement>('[data-source-path]')?.dataset.sourcePath || undefined;
-	return {
+	return monsterCard({
 		name: entry.name,
-		label: `${entry.name} stat block`,
-		open: () => nimble().openMonster(entry, viewPath ?? ''),
+		page: () => nimble().openMonster(entry, viewPath ?? ''),
 		render: (body) => nimble().renderStatblock(body, entry.monster, entry.filePath, 'hover', undefined, {
 			actions: nimble().monsterActions(entry, { viewPath }),
 			lore: plugin.hideStats(entry.filePath, viewPath),
 		}),
-	};
+	});
 }
 
 /** A compendium entry (spell, item, feature, class page…) or a condition, as its card. Dice roll, conditions open, links go to the card modal. */

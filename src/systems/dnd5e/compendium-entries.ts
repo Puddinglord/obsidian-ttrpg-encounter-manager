@@ -116,6 +116,11 @@ const FEAT_TYPE: Record<string, string> = { origin: 'Origin', general: 'General'
 
 const firstLine = (s: string | undefined, n = 200) => (s ?? '').toLowerCase().slice(0, n);
 
+/** A monster's id in the compendium ("monster:goblin"), to show it there. */
+export function monsterEntryId5e(e: Dnd5eEntry): string {
+	return `monster:${e.monster.bundledId ?? `${e.filePath}#${e.name}`}`;
+}
+
 function monsterEntry(e: Dnd5eEntry, lore: boolean): Entry5e {
 	const m = e.monster;
 	const cr = crValue(m.cr);
@@ -145,7 +150,7 @@ function monsterEntry(e: Dnd5eEntry, lore: boolean): Entry5e {
 	if (e.pack) flags.push('pack');
 	if (swarm) flags.push('swarm');
 	return {
-		id: `monster:${m.bundledId ?? `${e.filePath}#${e.name}`}`,
+		id: monsterEntryId5e(e),
 		kind: 'monster', segments: ['monsters'], name: e.name,
 		detail: lore ? [m.size, m.type].filter(Boolean).join(' ') : [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' ')].filter(Boolean).join(' · '),
 		badge: lore ? undefined : cr !== undefined ? crLabel(cr) : m.cr,

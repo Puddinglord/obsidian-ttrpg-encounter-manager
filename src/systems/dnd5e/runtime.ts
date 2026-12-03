@@ -6,7 +6,8 @@ import { watchIndexes } from '../../core/index-watch';
 import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
-import { npcRefPill, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterCard, npcRefPill, openMonsterPage, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterEntryId5e } from './compendium-entries';
 import { parseRef, resolveRef, type RefResolved } from '../../core/inline-ref-def';
 import { pill } from '../../core/pill';
 import { copyMonsterNote } from '../../core/copy-to-vault';
@@ -256,14 +257,27 @@ export class Dnd5eRuntime {
 		return this.edition(this.fights.fight.sourcePath ?? this.plugin.campaigns?.active?.home.path);
 	}
 
+	/** A monster's stat block as the hover card (core's monsterCard: its Open goes to the monster's page). */
 	hover(entry: Dnd5eEntry, sourcePath: string): HoverContent {
 		const lore = this.plugin.hideStats(entry.filePath, sourcePath || undefined);
-		return {
+		return monsterCard({
 			name: entry.name,
-			label: `${entry.name} stat block`,
-			open: () => this.quickLook(entry, sourcePath),
+			page: () => this.openPage(entry, sourcePath),
 			render: (body) => { this.render(body, entry.monster, { sourcePath, variant: 'hover', lore, actions: lore ? [] : this.actions(entry, sourcePath) }); },
-		};
+		});
+	}
+
+	/** A monster's page: its note, else its entry in the 5e compendium (the note's edition). */
+	openPage(entry: Dnd5eEntry, sourcePath = '', newTab = false): void {
+		openMonsterPage(this.plugin, {
+			note: entry.bundled ? undefined : entry.filePath, sourcePath, newTab,
+			compendium: () => {
+				void this.openCompendium({ tab: 'monsters', path: sourcePath || undefined }).then(() => {
+					const view = this.plugin.app.workspace.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0]?.view;
+					if (view instanceof Dnd5eCompendiumView) view.select(monsterEntryId5e(entry));
+				});
+			},
+		});
 	}
 
 	quickLook(entry: Dnd5eEntry, sourcePath: string): Modal {
@@ -352,7 +366,7 @@ export class Dnd5eRuntime {
 		const { el, name: link } = refPill({ system: 'dnd5e', cls: 'dnd5e-ref', badge: lore ? undefined : { text: entry.monster.cr, title: `CR ${entry.monster.cr}` }, name: entry.name, ref });
 		wireRef(plugin, link, {
 			look: () => { this.quickLook(entry, sourcePath); },
-			page: entry.filePath ? () => { void plugin.app.workspace.openLinkText(entry.filePath, sourcePath, true); } : undefined,
+			page: () => this.openPage(entry, sourcePath, true),
 			hover: () => this.hover(entry, sourcePath),
 		});
 		return el;

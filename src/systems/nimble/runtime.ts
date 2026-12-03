@@ -8,6 +8,7 @@ import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFil
 import type EmberVaultPlugin from '../../../main';
 import { safeName } from '../../core/campaign-model';
 import { copyMonsterNote } from '../../core/copy-to-vault';
+import { openMonsterPage } from '../../core/inline-refs';
 import { creatureNote } from '../../core/campaign-templates';
 import { markTerm, showTerm, termContext } from '../../core/rule-term-ui';
 import { RuleTerm, RuleTerms, ruleTerms } from '../../core/rule-terms';
@@ -290,9 +291,13 @@ export class NimbleRuntime {
 
 	/** Open a monster wherever it lives: its note, or the compendium for the books' and content packs'. */
 	openMonster(entry: MonsterIndexEntry, sourcePath = '', newLeaf = false): void {
-		if (entry.pack && !entry.filePath) void this.openCompendium().then(view => view?.select(monsterEntryId(entry)));
-		else if (entry.bundled || !entry.filePath) void this.openBestiary(entry.monster.bundledId);
-		else void this.app.workspace.openLinkText(entry.filePath, sourcePath, newLeaf);
+		openMonsterPage(this.plugin, {
+			note: entry.bundled ? undefined : entry.filePath, sourcePath, newTab: newLeaf,
+			compendium: () => {
+				if (entry.pack) void this.openCompendium().then(view => view?.select(monsterEntryId(entry)));
+				else void this.openBestiary(entry.monster.bundledId);
+			},
+		});
 	}
 
 	/** A monster as an editable note of your own, in the campaign's monster folder (the note's, else the active one's; else Bestiary), opened. */

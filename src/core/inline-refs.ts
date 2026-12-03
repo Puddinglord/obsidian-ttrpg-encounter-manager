@@ -130,6 +130,17 @@ export function refreshRefPills(plugin: EmberVaultPlugin, root: ParentNode | und
 	}));
 }
 
+/** Open a monster's page, in every game: its note when it's the vault's, else its entry in the game's compendium. */
+export function openMonsterPage(plugin: EmberVaultPlugin, o: { note?: string; sourcePath?: string; newTab?: boolean; compendium(): void }): void {
+	if (o.note) void plugin.app.workspace.openLinkText(o.note, o.sourcePath ?? '', o.newTab);
+	else o.compendium();
+}
+
+/** A monster's stat block as the hover card, in every game: the card's Open (on touch) goes to its page. */
+export function monsterCard(o: { name: string; page(): void; render(body: HTMLElement): void }): HoverContent {
+	return { name: o.name, label: `${o.name} stat block`, open: () => o.page(), render: (body) => o.render(body) };
+}
+
 export interface InlineRefProvider {
 	/** "nimble", "dnd5e". */
 	readonly id: string;
