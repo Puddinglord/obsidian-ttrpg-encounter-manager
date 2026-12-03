@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-03
+
 ### Added
 
 - 5e campaigns have the palette's **Search the compendium…**, **Add monster to encounter…**, **Add the party to the encounter**, **Start combat**, **Next turn** and **End combat**, and `/add` on its own opens the monster picker, as in Nimble. See the [5e guide](docs/5e.md#the-5e-combat-tracker).
