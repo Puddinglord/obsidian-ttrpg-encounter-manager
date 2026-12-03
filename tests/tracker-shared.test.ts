@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { gainTempHp } from '../src/core/tracker/hp';
-import { dropCondition, findCondition, patchCondition, putCondition } from '../src/core/tracker/conditions';
+import { conditionLabel, dropCondition, findCondition, patchCondition, putCondition } from '../src/core/tracker/conditions';
+import { sidesText } from '../src/core/tracker/flow';
 import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
-import { addCondition, addMonster, applyHp, heldFight5e, newFight, removeCondition, start } from '../src/systems/dnd5e/combat';
+import { addCondition, addMonster, addParty5e, applyHp, heldFight5e, newFight, remove, removeCondition, start } from '../src/systems/dnd5e/combat';
+import { numberedLabel } from '../src/core/tracker/labels';
+import { tokenTitle } from '../src/core/tracker/tokens';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
+import type { PartyMember } from '../src/core/types';
+import { heroesMissing, partyAddedText } from '../src/core/tracker/party';
+import { EncounterStore } from '../src/systems/nimble/encounters';
+import { DEFAULT_SETTINGS, NimbleStatblocksSettings } from '../src/systems/nimble/types';
 
 describe('temp HP, every game', () => {
 	it('keeps the larger; 0 clears', () => {
@@ -87,5 +94,87 @@ describe('both fight models follow the same rules', () => {
 		removeCondition(f, id, 'POISONED');
 		expect(f.combatants[0].conditions).toEqual([]);
 		expect(f.log.at(-1)?.text).toBe('Ogre is no longer Poisoned');
+	});
+});
+
+describe('a condition\'s name, every game', () => {
+	it('shows a value, not a 0', () => {
+		expect(conditionLabel({ name: 'Bleeding', value: 2 })).toBe('Bleeding 2');
+		expect(conditionLabel({ name: 'Exhaustion', value: 0 })).toBe('Exhaustion');
+		expect(conditionLabel({ name: 'Prone' })).toBe('Prone');
+		expect(sidesText(4, 1)).toBe('4 heroes, 1 monster');
+		expect(sidesText(0, 3)).toBe('3 monsters');
+	});
+});
+
+describe('a map token\'s tooltip, every game', () => {
+	it('HP, temp HP and conditions with their values', () => {
+		expect(tokenTitle('Goblin 2', { hp: 4, maxHp: 7 }, [])).toBe('Goblin 2: 4/7 HP');
+		expect(tokenTitle('Ana', { hp: 12, maxHp: 20, tempHp: 3 }, [{ name: 'Prone' }, { name: 'Bleeding', value: 2 }])).toBe('Ana: 12/20 HP +3 · Prone, Bleeding 2');
+	});
+});
+
+describe('another of the same monster, every game', () => {
+	const goblin = { name: 'Goblin', hp: 7, ac: 15, cr: '1/4', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 } } as unknown as Dnd5eMonster;
+
+	it('never reuses a number while its namesakes are listed: one past the highest', () => {
+		expect(numberedLabel([], 'Goblin', { sep: '-' })).toBe('Goblin-1');
+		expect(numberedLabel(['Goblin-1', 'Goblin-3'], 'Goblin', { sep: '-' })).toBe('Goblin-4');
+		expect(numberedLabel(['Goblin Boss-1', 'goblin-2', 'Goblin-x'], 'Goblin', { sep: '-' })).toBe('Goblin-3');
+		expect(numberedLabel([], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin');
+		expect(numberedLabel(['Goblin'], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin 2');
+		expect(numberedLabel(['Goblin 2', 'Goblin Boss'], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin 3');
+	});
+
+	it('5e: removing one doesn\'t hand its number to the next', () => {
+		const f = newFight('Cave');
+		const [a, b, c] = addMonster(f, goblin, 3);
+		expect([a.label, b.label, c.label]).toEqual(['Goblin', 'Goblin 2', 'Goblin 3']);
+		remove(f, b.id);
+		expect(addMonster(f, goblin, 1)[0].label).toBe('Goblin 4');
+		remove(f, a.id);
+		expect(addMonster(f, goblin, 1)[0].label).toBe('Goblin 5');
+	});
+
+	it('Nimble: the same, with its hyphen', () => {
+		const settings: NimbleStatblocksSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+		const store = new EncounterStore(() => settings, async () => {});
+		const nGoblin = { name: 'Goblin', hp: 12, armor: 'none' as const, movement: '6' };
+		const [, two] = store.add(nGoblin, undefined, 3);
+		store.remove(store.active!.id, two.id);
+		expect(store.add(nGoblin)[0].label).toBe('Goblin-4');
+	});
+});
+
+describe('Add the party, every game', () => {
+	const ana = { id: 'h-ana', name: 'Ana', maxHp: 20, level: 3, defense: 14 } as PartyMember;
+	const bo = { id: 'h-bo', name: 'Bo', maxHp: 18, level: 3, defense: 12 } as PartyMember;
+
+	it('matches heroes by their id, and by name only for a hero saved without one', () => {
+		expect(heroesMissing([ana, bo], [{ heroId: 'h-ana', name: 'Ana' }])).toEqual([bo]);
+		// Renamed in the party since: still the same hero.
+		expect(heroesMissing([{ ...ana, name: 'Ana the Bold' }, bo], [{ heroId: 'h-ana', name: 'Ana' }])).toEqual([bo]);
+		// An older save with no id: by name, in any case.
+		expect(heroesMissing([ana, bo], [{ name: 'ana' }])).toEqual([bo]);
+		expect(partyAddedText(1)).toBe('Added 1 hero');
+		expect(partyAddedText(0)).toBe('The whole party is already here');
+	});
+
+	it('5e: a renamed hero isn\'t added twice', () => {
+		const f = newFight('Road');
+		expect(addParty5e(f, [ana, bo])).toBe(2);
+		expect(f.combatants.map(c => c.heroId)).toEqual(['h-ana', 'h-bo']);
+		expect(addParty5e(f, [{ ...ana, name: 'Ana the Bold' }, bo])).toBe(0);
+		expect(f.combatants).toHaveLength(2);
+	});
+
+	it('Nimble: a renamed hero isn\'t added twice', () => {
+		const settings: NimbleStatblocksSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+		const store = new EncounterStore(() => settings, async () => {});
+		settings.party = [ana, bo];
+		expect(store.addParty()).toBe(2);
+		settings.party = [{ ...ana, name: 'Ana the Bold' }, bo];
+		expect(store.addParty()).toBe(0);
+		expect(store.active?.creatures).toHaveLength(2);
 	});
 });

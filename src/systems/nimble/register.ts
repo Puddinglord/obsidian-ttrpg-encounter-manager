@@ -9,8 +9,7 @@ import { byName } from '../../core/name-layers';
 import { blockError } from '../../core/block-error';
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { showEffectPrompts } from '../../core/tracker/effect-prompts';
-import type { EffectPrompt } from '../../core/tracker/effects';
+import { watchEffectPrompts } from '../../core/tracker/effect-prompts';
 import { addEditButton, registerBuilders } from './builder-register';
 import { registerCharacterFeatures } from './character-register';
 import { watchArt } from './compendium-art';
@@ -51,10 +50,10 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 	plugin.registerEvent(plugin.events.on('settings-saving', () => invalidateCompendium()));
 	plugin.registerEvent(nb.encounters.on('changed', () => plugin.events.trigger('combat-changed')));
 	// A side's turn starting, or a turn marked done: what conditions ask (damage, saves, reminders), once, whichever tracker or command did it.
-	plugin.registerEvent(nb.encounters.on('effects', (encId: string, prompts: EffectPrompt[]) => {
+	watchEffectPrompts(plugin, nb.encounters, (encId) => {
 		const store = nb.encounters;
 		const who = (id: string) => store.creature(encId, id);
-		showEffectPrompts(plugin, prompts, {
+		return {
 			system: 'nimble',
 			words: { save: 'save' },
 			label: (id) => { const c = who(id); const enc = store.find(encId); return c ? (enc ? shownLabel(c, enc.creatures) : c.label) : '?'; },
@@ -62,8 +61,8 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 			damage: (id, amount) => store.applyHp(encId, id, { kind: 'damage', amount }).events.join('; ') || undefined,
 			endCondition: (id, name) => store.removeCondition(encId, id, name),
 			log: (text) => { const enc = store.find(encId); if (enc) store.log(enc, text); },
-		});
-	}));
+		};
+	});
 	registerNimbleCommands(plugin, nb);
 	plugin.registerView(ENCOUNTER_VIEW_TYPE, (leaf) => new EncounterTrackerView(leaf, plugin));
 	plugin.registerView(COMPENDIUM_VIEW_TYPE, (leaf) => new CompendiumView(leaf, plugin));

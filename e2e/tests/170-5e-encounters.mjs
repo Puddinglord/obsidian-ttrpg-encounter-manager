@@ -520,3 +520,48 @@ test('encounter settings: the 5e tracker menu opens 5e\'s own settings; heroes l
 		}, C);
 	}
 });
+
+test('5e tracker: Add the party never adds a renamed hero twice; in a campaign you play in it shows the player\'s note, and comes back', async (o) => {
+	const C = 'Campaigns/Party Coast';
+	const T = '.workspace-leaf-content[data-type="nimble-dnd5e-tracker"]';
+	try {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
+			await plugin.campaigns.createCampaign({ name: 'Party Coast', level: 3, heroes: 2, starter: false, system: '5e', edition: '2024' });
+			await app.vault.create(`${C}/Fight.md`, '```nimble-encounter\nname: Dock fight\nmonsters:\n- `5e:Goblin Warrior`\n```\n');
+		}, C);
+		await o.waitFor(async () => (await o.eval((app, plugin, p) => plugin.system(p).id, `${C}/Fight.md`)) === 'dnd5e', { what: '5e campaign' });
+		await o.openFile(`${C}/Fight.md`, 'preview');
+		await o.eval((app, plugin) => { plugin.settings.party = [{ id: 'h-ilse', name: 'Ilse', level: 3, maxHp: 24, defense: 16 }, { id: 'h-bo', name: 'Bo', level: 3, maxHp: 20, defense: 14 }]; });
+		await o.page.locator('.workspace-leaf.mod-active .markdown-reading-view .dnd5e-encounter button', { hasText: 'Run' }).click();
+		await o.page.locator(T).waitFor({ timeout: 5000 });
+		await o.page.locator(`${T} button[aria-label="Add the party"]`).click();
+		await o.waitFor(async () => (await o.page.locator(`${T} .dnd5e-combatant`).count()) === 3, { what: 'the party and a goblin' });
+		assert.deepEqual(await o.eval((app, plugin) => plugin.runtime('dnd5e').fights.fight.combatants.filter(c => c.side === 'hero').map(c => c.heroId)), ['h-ilse', 'h-bo']);
+
+		// Ilse renamed in the party: Add the party again adds no one (it used to add her a second time).
+		await o.eval((app, plugin) => { plugin.settings.party[0].name = 'Ilse Varn'; });
+		await o.page.locator(`${T} button[aria-label="Add the party"]`).click();
+		await o.page.waitForTimeout(200);
+		assert.equal(await o.page.locator(`${T} .dnd5e-combatant`).count(), 3, 'no second Ilse');
+		assert.equal(await o.eval((app, plugin) => plugin.runtime('dnd5e').fights.fight.combatants.length), 3);
+
+		// Playing in the campaign: the tracker says so instead of showing the GM's fight, and Switch to GM view brings it back.
+		await o.eval(async (app, plugin) => { await plugin.campaigns.setRole(plugin.campaigns.active, 'player'); });
+		const note = o.page.locator(`${T} .tracker-player-note`);
+		await o.waitFor(async () => (await note.count()) === 1, { what: 'the player\'s note in the 5e tracker' });
+		assert.match(await note.innerText(), /You're playing in Party Coast[\s\S]*campaigns you run/);
+		assert.equal(await o.page.locator(`${T} .dnd5e-combatant`).count(), 0, 'no fight shown to a player');
+		await note.locator('button', { hasText: 'Switch to GM view' }).click();
+		await o.waitFor(async () => (await o.page.locator(`${T} .dnd5e-combatant`).count()) === 3, { what: 'the fight back for the GM' });
+		assert.equal(await note.count(), 0);
+	} finally {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			plugin.settings.party = [];
+			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
+			if (plugin.settings.activeCampaign) await plugin.campaigns.setActive(null);
+		}, C);
+	}
+});

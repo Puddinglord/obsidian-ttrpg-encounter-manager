@@ -185,7 +185,7 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 		await p.locator(`${B} .ev-cmpx-row.is-card`).first().locator('.ev-cmpx-row-btn').click();
 		await p.locator(`${B} .xb-peek .dnd5e-statblock`).waitFor();
 		await p.locator(`${B} .xb-peek-back`).click();
-		assert.match(await p.locator(`${B} .xb-total`).innerText(), /^300 XP · 75 each · 4 heroes, level 3$/);
+		assert.match(await p.locator(`${B} .xb-total`).innerText(), /^300 XP · 75 each · 4 level-3 heroes$/);
 		await step('Tune');
 		await p.locator(`${B} .xb-suggest .xb-aim[data-aim="Moderate"]`).click();
 		assert.ok(await p.locator(`${B} .xb-idea`).count() > 0);

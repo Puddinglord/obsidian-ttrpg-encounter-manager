@@ -6,7 +6,10 @@
 import { gainTempHp, HpCommand, parseHpCommand } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import { emptyResult, EffectBearer, mergeResults, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
-import type { AppliedCondition, ConditionTiming, TurnBoundary } from '../../core/types';
+import type { AppliedCondition, ConditionTiming, PartyMember, TurnBoundary } from '../../core/types';
+import { heroesMissing } from '../../core/tracker/party';
+import { appendLogLine, conditionOffLine, conditionOnLine, FightLogLine, joinLine } from '../../core/tracker/log';
+import { numberedLabel } from '../../core/tracker/labels';
 import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
 import { initiativeOf, saveOf } from './rules';
@@ -46,9 +49,11 @@ export interface Combatant5e {
 	/** Holding concentration on a spell: damage calls for a Constitution save, dropping to 0 ends it. */
 	concentrating?: boolean;
 	note?: string;
+	/** A hero: the party member they came from (PartyMember.id), so a renamed hero is still the same one. Missing in older saves. */
+	heroId?: string;
 }
 
-export interface FightLogEntry { round: number; text: string; time: number }
+export type FightLogEntry = FightLogLine;
 
 export interface Fight5e {
 	id: string;
@@ -87,9 +92,9 @@ export function heldFight5e(f: Fight5e): HeldFight | null {
 	return { name: f.name, combatants: f.combatants.length, round: f.round, started: isRunning(f) };
 }
 
-function log(f: Fight5e, text: string): void {
-	f.log.push({ round: f.round, text, time: Date.now() });
-	if (f.log.length > 200) f.log.splice(0, f.log.length - 200);
+/** A line in the fight's log (kept oldest first, the last 200: core/tracker/log.ts). */
+export function logFight(f: Fight5e, text: string): void {
+	appendLogLine(f.log, { round: f.round, text, time: Date.now() });
 }
 
 const d20 = (rng: Rng) => 1 + Math.floor(rng() * 20);
@@ -110,11 +115,9 @@ export function legendaryResistances(m: Dnd5eMonster): number | undefined {
 	return n ? Number(n[1]) : 3;
 }
 
-/** The next free label for a name: "Goblin", then "Goblin 2", "Goblin 3"… (the first stays as it is). */
+/** The next label for a name: "Goblin", then "Goblin 2", "Goblin 3"… one past the highest, as in every game (core/tracker/labels.ts). */
 export function nextLabel(f: Fight5e, name: string): string {
-	const taken = new Set(f.combatants.map(c => c.label.toLowerCase()));
-	if (!taken.has(name.toLowerCase())) return name;
-	for (let i = 2; ; i++) if (!taken.has(`${name} ${i}`.toLowerCase())) return `${name} ${i}`;
+	return numberedLabel(f.combatants.map(c => c.label), name, { sep: ' ', bare: true });
 }
 
 /** Add `count` of a monster. Mid-fight, each rolls initiative straight away. */
@@ -143,14 +146,22 @@ export function addMonster(f: Fight5e, m: Dnd5eMonster, count = 1, opts: { sourc
 		const list = order(f);
 		for (const c of added) if (cur && list.indexOf(c) < list.indexOf(cur)) f.acted.push(c.id);
 	}
-	if (isRunning(f)) log(f, `${added.map(c => c.label).join(', ')} join${added.length === 1 ? 's' : ''} the fight`);
+	if (isRunning(f)) logFight(f, joinLine(added.map(c => c.label)));
 	return added;
 }
 
 export function addHero(f: Fight5e, h: { name: string; maxHp: number; ac?: number; initBonus?: number; heroId?: string }): Combatant5e {
-	const c: Combatant5e = { id: h.heroId ?? uid(), label: nextLabel(f, h.name), name: h.name, side: 'hero', initBonus: h.initBonus ?? 0, hp: h.maxHp, maxHp: h.maxHp, tempHp: 0, ac: h.ac, conditions: [] };
+	const c: Combatant5e = { id: uid(), label: nextLabel(f, h.name), name: h.name, side: 'hero', initBonus: h.initBonus ?? 0, hp: h.maxHp, maxHp: h.maxHp, tempHp: 0, ac: h.ac, conditions: [] };
+	if (h.heroId) c.heroId = h.heroId;
 	f.combatants.push(c);
 	return c;
+}
+
+/** Every hero of the party not in the fight yet (matched by the party member's id: core/tracker/party.ts). How many joined. */
+export function addParty5e(f: Fight5e, party: readonly PartyMember[]): number {
+	const missing = heroesMissing(party, f.combatants.filter(c => c.side === 'hero'));
+	for (const h of missing) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense, heroId: h.id });
+	return missing.length;
 }
 
 /** Turn order: highest initiative first; ties go to the order the GM dragged them into, then the higher bonus,
@@ -191,7 +202,7 @@ export function moveCombatant(f: Fight5e, id: string, toIndex: number, among: (c
 	if (init === undefined) delete c.init; else c.init = init;
 	let n = 0;
 	for (const x of all) if (x.init === init) x.tiebreak = ++n;
-	log(f, above ? `${c.label} moves after ${above.label}` : `${c.label} moves to the top`);
+	logFight(f, above ? `${c.label} moves after ${above.label}` : `${c.label} moves to the top`);
 	return true;
 }
 
@@ -275,7 +286,7 @@ export function startCombat(f: Fight5e, rng: Rng = Math.random, rolls: StartRoll
 	delete f.undo;
 	const first = order(f).find(takesTurns);
 	f.turnId = first?.id;
-	log(f, 'Combat starts');
+	logFight(f, 'Combat starts');
 	if (!first) return emptyResult();
 	startTurn(f, first);
 	return { who: first, ...boundary(f, first.id, 'start') };
@@ -286,7 +297,7 @@ export function boundary(f: Fight5e, id: string, when: TurnBoundary): TurnEventR
 	const r = runTurnBoundary(f.combatants, c => !takesTurns(c), { combatantId: id, when, round: f.round });
 	const ended = new Map<string, string[]>();
 	for (const e of r.expired) ended.set(e.bearerId, [...(ended.get(e.bearerId) ?? []), e.condition.name]);
-	for (const [cid, names] of ended) log(f, `${find(f, cid)?.label ?? '?'}: ${names.join(', ')} ended`);
+	for (const [cid, names] of ended) logFight(f, `${find(f, cid)?.label ?? '?'}: ${names.join(', ')} ended`);
 	return r;
 }
 
@@ -316,7 +327,7 @@ export function nextTurn(f: Fight5e): TurnStep5e {
 	if (cur) acted.add(cur.id);
 	// The first in the order still to act (a creature killed on its own turn simply drops out); none: a new round.
 	let nxt = list.find(c => !acted.has(c.id));
-	if (!nxt) { f.round++; acted.clear(); log(f, `Round ${f.round}`); nxt = list[0]; }
+	if (!nxt) { f.round++; acted.clear(); logFight(f, `Round ${f.round}`); nxt = list[0]; }
 	f.acted = [...acted];
 	f.turnId = nxt.id;
 	startTurn(f, nxt);
@@ -338,7 +349,7 @@ export function activate(f: Fight5e, id: string): TurnStep5e {
 	f.acted = [...acted];
 	f.turnId = id;
 	startTurn(f, c);
-	log(f, `${c.label} acts now`);
+	logFight(f, `${c.label} acts now`);
 	const result = boundary(f, id, 'start');
 	f.undo = { turnId: id, round: f.round, result, prev };
 	return { who: c, ...result };
@@ -381,7 +392,7 @@ export function previous(f: Fight5e): Combatant5e | undefined {
 }
 
 export function end(f: Fight5e): void {
-	log(f, 'Combat ends');
+	logFight(f, 'Combat ends');
 	f.round = 0;
 	f.turnId = undefined;
 	delete f.acted;
@@ -464,7 +475,7 @@ export function applyHp(f: Fight5e, id: string, change: HpChange): string | unde
 			text = `${c.label} HP set to ${c.hp}`;
 			break;
 	}
-	log(f, text);
+	logFight(f, text);
 	return text;
 }
 
@@ -488,7 +499,7 @@ export function deathSave(f: Fight5e, id: string, result: DeathSave): string | u
 		s.failure = Math.min(3, s.failure + (result === 'nat1' ? 2 : 1));
 		if (s.failure >= 3) { c.dead = true; text = `${c.label} dies`; } else text = `${c.label}: death save failure (${s.failure})`;
 	}
-	log(f, text);
+	logFight(f, text);
 	return text;
 }
 
@@ -512,7 +523,7 @@ export function setConcentration(f: Fight5e, id: string, on: boolean): void {
 	const c = find(f, id);
 	if (!c || !!c.concentrating === on) return;
 	c.concentrating = on || undefined;
-	log(f, `${c.label} ${on ? 'is concentrating' : 'stops concentrating'}`);
+	logFight(f, `${c.label} ${on ? 'is concentrating' : 'stops concentrating'}`);
 }
 
 /** Spend a Legendary Resistance (or give one back with -1). */
@@ -521,7 +532,7 @@ export function useResistance(f: Fight5e, id: string, delta = 1): void {
 	if (!c?.resistances) return;
 	const was = c.resistances.used;
 	c.resistances.used = Math.max(0, Math.min(c.resistances.max, was + delta));
-	if (c.resistances.used > was) log(f, `${c.label} uses a Legendary Resistance`);
+	if (c.resistances.used > was) logFight(f, `${c.label} uses a Legendary Resistance`);
 }
 
 /** How a combatant's HP reads at a glance: Bloodied at half or less (the 2024 term), down at 0. */
@@ -554,7 +565,7 @@ export function addCondition(f: Fight5e, id: string, name: string, o: { rounds?:
 	if (!c) return;
 	const { applied, added } = putCondition(c.conditions, name, o, turnContext(f, id, o.sourceId));
 	if (!added) return;
-	log(f, `${c.label} is ${name}${o.value ? ` ${o.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`);
+	logFight(f, conditionOnLine(c.label, name, o.value, applied.rounds));
 }
 
 /** Whose turn it is and who caused it, for the effects engine. */
@@ -594,7 +605,7 @@ export function effectDamage(f: Fight5e, id: string, amount: number, damageType?
 	const has = (list?: string[]) => !!t && !!list?.some(x => x.toLowerCase().split(/[^a-z]+/).includes(t));
 	if (has(c.monster?.immunities)) {
 		const text = `${c.label} is immune to ${damageType ?? ''} damage`;
-		log(f, text);
+		logFight(f, text);
 		return text;
 	}
 	const mod = has(c.monster?.resistances) ? 'resisted' : has(c.monster?.vulnerabilities) ? 'vulnerable' : undefined;
@@ -613,7 +624,7 @@ export function removeCondition(f: Fight5e, id: string, name: string): void {
 	const was = c && findCondition(c.conditions, name);
 	if (!c || !was) return;
 	c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
-	log(f, `${c.label} is no longer ${was.name}`);
+	logFight(f, conditionOffLine(c.label, was.name));
 }
 
 /** Read whatever the store saved (an older version, a hand edit): never throws, drops what it can't use. */

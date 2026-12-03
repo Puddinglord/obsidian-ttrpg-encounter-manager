@@ -7,6 +7,11 @@ import { applyTiming, ApplyContext, EffectBearer, turnEvent, TurnEventResult, Tu
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+/** A condition's name as every tracker shows and logs it, with its value when it has one: "Bleeding 2", "Exhaustion 3", "Prone". */
+export function conditionLabel(c: Pick<AppliedCondition, 'name' | 'value'>): string {
+	return c.value !== undefined && c.value !== 0 ? `${c.name} ${c.value}` : c.name;
+}
+
 /** A condition on the list by name, in any case. */
 export function findCondition(list: readonly AppliedCondition[], name: string): AppliedCondition | undefined {
 	return list.find(x => same(x.name, name));

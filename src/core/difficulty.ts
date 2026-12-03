@@ -43,6 +43,9 @@ export function rateRow(row: HTMLElement, r: FightRating | null, what: string): 
 	line.prepend(foeRating(line, r, what));
 }
 
+/** Why a monster adds nothing to the rating, in the game's measure: "no level, not counted", "no CR, not counted". */
+export const notCounted = (measure: string): string => `no ${measure}, not counted`;
+
 export interface FightStatus {
 	/** Monsters in the fight and still up. */
 	count: number;

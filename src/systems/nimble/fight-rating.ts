@@ -3,10 +3,10 @@
 // beaten in an earlier fight don't make the next one look harder.
 
 import type EmberVaultPlugin from '../../../main';
-import type { FightStatus } from '../../core/difficulty';
-import { partyLevels } from '../../core/party-levels';
+import { FightStatus, notCounted } from '../../core/difficulty';
+import { partyEntered, partyLevels, partyLine } from '../../core/party-levels';
 import { FightGroup, fightGroups } from './encounters';
-import { EncounterRating, levelValue, monsterRole, partyPhrase, rateEncounter } from './rules';
+import { EncounterRating, levelValue, monsterRole, rateEncounter } from './rules';
 import { nimble } from './runtime';
 import type { NimbleMonster } from './types';
 
@@ -28,10 +28,9 @@ export function foeAlone(plugin: EmberVaultPlugin, monster: NimbleMonster, count
 	return { rating: rateEncounter([{ monster, count }], partyLevels(plugin)), what: `${count} × ${monster.name} for ${partyText(plugin)}` };
 }
 
-/** Who fights are rated against: "4 heroes, level 2". */
+/** Who fights are rated against: "4 heroes, level 2" (core's partyLine, as 5e says it). */
 export function partyText(plugin: EmberVaultPlugin): string {
-	const entered = plugin.settings.party.length > 0;
-	return `${partyPhrase(partyLevels(plugin), entered)}${entered ? '' : ' (no party set)'}`;
+	return partyLine(partyLevels(plugin), partyEntered(plugin));
 }
 
 /** The Add dialog's line: the fight, and the fight with the selected monster. `close` puts the dialog away
@@ -42,7 +41,7 @@ export function fightStatus(plugin: EmberVaultPlugin, close: () => void, add?: {
 	return {
 		count: groups.reduce((n, g) => n + g.count, 0),
 		now: rateEncounter(groups, levels),
-		then: add ? { count: add.count, name: add.name, rating: rateEncounter([...groups, add], levels), note: counts(add.monster) ? undefined : 'no level, not counted' } : undefined,
+		then: add ? { count: add.count, name: add.name, rating: rateEncounter([...groups, add], levels), note: counts(add.monster) ? undefined : notCounted('level') } : undefined,
 		party: partyText(plugin),
 		openParty: () => { close(); plugin.openParty(); },
 	};

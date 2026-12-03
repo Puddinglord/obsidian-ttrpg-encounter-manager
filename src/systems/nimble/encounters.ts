@@ -13,21 +13,15 @@ import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } fr
 import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
+import { heroesMissing } from '../../core/tracker/party';
+import { conditionOffLine, conditionOnLine, joinLine, prependLogLine } from '../../core/tracker/log';
+import { numberedLabel } from '../../core/tracker/labels';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
 
-const LOG_LIMIT = 200;
-
-/** Next free "<name>-N" label, so removing Goblin-1 never yields two Goblin-3s. */
+/** The next "<name>-N" label (core/tracker/labels.ts): one past the highest, so removing Goblin-1 never yields two Goblin-3s. */
 export function nextLabel(existing: string[], name: string): string {
-	const prefix = `${name}-`;
-	let max = 0;
-	for (const label of existing) {
-		if (!label.startsWith(prefix)) continue;
-		const n = Number(label.slice(prefix.length));
-		if (Number.isInteger(n) && n > max) max = n;
-	}
-	return `${name}-${max + 1}`;
+	return numberedLabel(existing, name, { sep: '-' });
 }
 
 /**
@@ -335,7 +329,7 @@ export class EncounterStore extends Events {
 				enc.creatures.push(c);
 				added.push(c);
 			}
-			if (enc.phase && enc.phase !== 'setup') this.log(enc, `${added.map(c => shownLabel(c, enc.creatures)).join(', ')} join${added.length === 1 ? 's' : ''} the fight`, false);
+			if (enc.phase && enc.phase !== 'setup') this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
 		}
 		this.commit();
 		return added;
@@ -370,12 +364,11 @@ export class EncounterStore extends Events {
 
 	/** Adds every party member who isn't already in the encounter. */
 	addParty(encId?: string): number {
-		let n = 0;
-		for (const m of this.s.party) {
-			const enc = encId ? this.find(encId) : this.ensureActive();
-			if (enc && !enc.creatures.some(c => c.heroId === m.id)) { this.addHero(m, encId); n++; }
-		}
-		return n;
+		const enc = encId ? this.find(encId) : this.ensureActive();
+		if (!enc) return 0;
+		const missing = heroesMissing(this.s.party, enc.creatures.filter(isHero).map(c => ({ heroId: c.heroId, name: c.monster.name })));
+		for (const m of missing) this.addHero(m, enc.id);
+		return missing.length;
 	}
 
 	/** Load a prepared encounter: a new tracker encounter (multi mode) or a fresh active one (single mode). */
@@ -625,7 +618,7 @@ export class EncounterStore extends Events {
 		const src = opts.sourceId ? enc.creatures.find(x => x.id === opts.sourceId) : undefined;
 		// Nimble's sides have no one current turn, so nothing is skipped: "1 round" ends when its turn is marked done.
 		const { applied } = putCondition(c.conditions, name, opts, { bearerId: c.id, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
-		this.log(enc, `${shownLabel(c, enc.creatures)} is ${name}${opts.value !== undefined ? ` ${opts.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`, false);
+		this.log(enc, conditionOnLine(shownLabel(c, enc.creatures), name, opts.value, applied.rounds), false);
 		this.commit();
 	}
 
@@ -635,7 +628,7 @@ export class EncounterStore extends Events {
 		const was = c && findCondition(c.conditions, name);
 		if (!enc || !c || !was) return;
 		c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
-		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${was.name}`, false);
+		this.log(enc, conditionOffLine(shownLabel(c, enc.creatures), was.name), false);
 		this.commit();
 	}
 
@@ -1045,7 +1038,7 @@ export class EncounterStore extends Events {
 	// Log and summary
 
 	log(enc: Encounter, text: string, save = true): void {
-		enc.log = [{ round: enc.round ?? 1, text, time: Date.now() }, ...(enc.log || [])].slice(0, LOG_LIMIT);
+		enc.log = prependLogLine(enc.log, { round: enc.round ?? 1, text, time: Date.now() });
 		if (save) this.commit();
 	}
 
