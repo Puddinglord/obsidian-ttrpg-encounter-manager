@@ -6,7 +6,7 @@
 
 import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, View, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { safeName } from '../../core/campaign-model';
+import { joinPath, safeName, sectionFor } from '../../core/campaign-model';
 import { copyMonsterNote } from '../../core/copy-to-vault';
 import { creatureNote } from '../../core/campaign-templates';
 import { markTerm, showTerm, termContext } from '../../core/rule-term-ui';
@@ -257,13 +257,16 @@ export class NimbleRuntime {
 		return this.creatureNotes().get(name.trim().toLowerCase()) ?? null;
 	}
 
-	/** Open your notes on a creature, making them (in the campaign's Bestiary folder) the first time. */
+	/**
+	 * Open your notes on a creature, making them the first time: in the folder the campaign already
+	 * keeps monsters in (a Bestiary or Monsters section), else its Bestiary; outside a campaign, Bestiary.
+	 */
 	async openCreatureNote(name: string): Promise<void> {
 		let file = this.creatureNote(name);
 		if (!file) {
 			const c = this.campaigns.active;
-			const folder = normalizePath(c ? `${c.folder}/Bestiary` : 'Bestiary');
-			if (!this.app.vault.getFolderByPath(folder)) await this.app.vault.createFolder(folder).catch(() => undefined);
+			const folder = normalizePath(c ? sectionFor(c, 'monster') ?? joinPath(c.folder, 'Bestiary') : 'Bestiary');
+			await this.campaigns.ensureFolder(folder);
 			file = await this.app.vault.create(this.campaigns.available(`${folder}/${safeName(name)}.md`), creatureNote(name));
 		}
 		await this.app.workspace.getLeaf(false).openFile(file);
@@ -297,11 +300,8 @@ export class NimbleRuntime {
 
 	/** A monster as an editable note of your own, in the campaign's monster folder (the note's, else the active one's; else Bestiary), opened. */
 	async copyMonsterToVault(monster: NimbleMonster, sourcePath = ''): Promise<TFile> {
-		const fm = ['---', 'nimble: monster', `level: "${monster.level ?? ''}"`, `role: ${monster.role ?? 'regular'}`];
-		if (monster.group) fm.push(`group: "${monster.group.replace(/"/g, '\'')}"`);
-		if (monster.source) fm.push(`source: "${monster.source}"`);
-		fm.push('---', '');
-		return copyMonsterNote(this.plugin, { name: monster.name, sourcePath, body: `${fm.join('\n')}# ${monster.name}\n\n\`\`\`nimble\n${toStatblockSource(monster)}\n\`\`\`\n` });
+		const props = { level: monster.level, role: monster.role ?? 'regular', group: monster.group, source: monster.source };
+		return copyMonsterNote(this.plugin, { name: monster.name, sourcePath, props, lang: 'nimble', block: toStatblockSource(monster) });
 	}
 
 	getEncounterView(): EncounterTrackerView | null {

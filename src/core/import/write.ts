@@ -8,8 +8,8 @@
 import { normalizePath, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { fence } from '../builder/frame';
-import { campaignFolderFor, type Campaign } from '../campaign-model';
-import { blockLang, fencedBlocks, safeFileName } from '../content/blocks';
+import { campaignFolderFor, safeName, type Campaign } from '../campaign-model';
+import { blockLang, fencedBlocks } from '../content/blocks';
 import { contentFolderFor } from '../content/new-entry';
 import { mapBlockSource, MapPin, PIN_KINDS, PinKind } from '../map-def';
 import { NPC_CARD_BLOCK } from '../npc-card-def';
@@ -93,16 +93,6 @@ export function replaceImportedBlock(content: string, lang: string, name: string
 	if (!b) return null;
 	const end = b.line + (b.body ? b.body.split('\n').length : 0) + 1;
 	return [...lines.slice(0, b.line), ...fenced.split('\n'), ...lines.slice(end + 1)].join('\n');
-}
-
-async function ensureFolder(plugin: EmberVaultPlugin, folder: string): Promise<void> {
-	const app = plugin.app;
-	if (!folder || app.vault.getFolderByPath(folder)) return;
-	const parts = folder.split('/');
-	for (let i = 1; i <= parts.length; i++) {
-		const p = parts.slice(0, i).join('/');
-		if (!app.vault.getFolderByPath(p)) await app.vault.createFolder(p);
-	}
 }
 
 /** Base64 to bytes. */
@@ -225,8 +215,8 @@ async function writeContent(plugin: EmberVaultPlugin, bundle: CheckedBundle, ite
 	const front = Object.entries(props).map(([k, v]) => `${k}: ${typeof v === 'string' ? yamlValue(v) : JSON.stringify(v)}`).join('\n');
 	// A monster note, as Copy to vault writes one: the bestiary, the panel and links read it as a monster.
 	const folder = monster ? normalizePath(homeFolder(c, 'Monsters', 'Bestiary')) : contentFolderFor(plugin, game.id, r.kind);
-	await ensureFolder(plugin, folder);
-	const path = plugin.campaigns.available(normalizePath(`${folder}/${safeFileName(r.name)}.md`));
+	await plugin.campaigns.ensureFolder(folder);
+	const path = plugin.campaigns.available(normalizePath(`${folder}/${safeName(r.name)}.md`));
 	return app.vault.create(path, `---\n${front}\n---\n\n${fenced}\n${original}`);
 }
 
@@ -241,7 +231,7 @@ const SECTION: Record<string, [string, string]> = { npc: ['NPCs', 'NPCs'], locat
 async function writeNote(plugin: EmberVaultPlugin, bundle: CheckedBundle, r: CheckedRecord, c: Campaign | undefined): Promise<TFile> {
 	const [sub, vaultFolder] = SECTION[r.kind] ?? SECTION.note;
 	const folder = normalizePath(homeFolder(c, sub, vaultFolder));
-	await ensureFolder(plugin, folder);
+	await plugin.campaigns.ensureFolder(folder);
 	const file = await plugin.campaigns.createStarter(folder, r.kind === 'note' ? 'note' : r.kind as 'npc' | 'location' | 'quest', r.name);
 	return wholeNote(plugin, file, () => fillNote(plugin, bundle, r, file));
 }
@@ -291,7 +281,7 @@ const headingText = (s: string) => s.replace(/[#|[\]^\\]/g, '').replace(/\s+/g, 
 async function writeMap(plugin: EmberVaultPlugin, bundle: CheckedBundle, r: CheckedRecord, files: ReadonlyMap<string, BundleFile | Uint8Array>, roomNotes: boolean, c: Campaign | undefined): Promise<TFile> {
 	const v = r.value!;
 	const folder = normalizePath(homeFolder(c, 'Maps', 'Maps'));
-	await ensureFolder(plugin, folder);
+	await plugin.campaigns.ensureFolder(folder);
 	// The picture read before anything is made, so one that can't be leaves nothing behind.
 	const imageName = isObj(v.image) ? str(v.image.file) : undefined;
 	const found = imageName ? files.get(imageName.replace(/^.*[\\/]/, '').toLowerCase()) ?? files.get(imageName.toLowerCase()) : undefined;
@@ -312,7 +302,7 @@ async function fillMap(plugin: EmberVaultPlugin, bundle: CheckedBundle, r: Check
 	let imageLink = '';
 	if (imageName && bytes) {
 		const path = await app.fileManager.getAvailablePathForAttachment(imageName.replace(/^.*[\\/]/, ''), file.path);
-		await ensureFolder(plugin, path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+		await plugin.campaigns.ensureFolder(path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 		const img = await app.vault.createBinary(path, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
 		imageLink = app.metadataCache.fileToLinktext(img, file.path, false);
 	}
@@ -327,7 +317,7 @@ async function fillMap(plugin: EmberVaultPlugin, bundle: CheckedBundle, r: Check
 		else if (p.text && roomNotes) {
 			// A location note for the room, its text in the note, the pin linking to it.
 			const lfolder = normalizePath(homeFolder(c, 'Locations', 'Locations'));
-			await ensureFolder(plugin, lfolder);
+			await plugin.campaigns.ensureFolder(lfolder);
 			const room = await plugin.campaigns.createStarter(lfolder, 'location', `${r.name} ${headingText(p.label) || 'room'}`);
 			await app.vault.process(room, text => `${text.replace(/\s*$/, '')}\n\n${p.text!.trim()}\n`);
 			await app.fileManager.processFrontMatter(room, (fm: Record<string, unknown>) => { Object.assign(fm, importFields(r, bundle)); });

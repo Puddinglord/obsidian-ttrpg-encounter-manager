@@ -390,10 +390,7 @@ export class Dnd5eRuntime {
 	/** A book monster as a note of your own: in the campaign's Monsters folder (else Bestiary), ready to change. */
 	async copyToVault(m: Dnd5eMonster, sourcePath = ''): Promise<TFile> {
 		const { bundledId: _id, ...mine } = m;
-		const fm = ['---', 'nimble: monster', `cr: "${m.cr}"`];
-		if (m.source) fm.push(`source: "${m.source}"`);
-		fm.push('---', '');
-		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, body: `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n` });
+		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, props: { cr: m.cr, source: m.source }, lang: '5e', block: toStatblockSource5e(mine) });
 	}
 }
 

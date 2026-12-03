@@ -9,6 +9,7 @@
 import { kindPlural, PackEntry, PackNote } from './packs';
 import { checkEntry, KindSpec, starterEntry } from './spec';
 import { readYaml, toYaml } from '../yaml-lite';
+import { safeName } from '../campaign-model';
 
 /** The pack the content folder's notes make, for every game: its tag, its `packs:` name. */
 export const HOMEBREW = 'Homebrew';
@@ -126,11 +127,6 @@ export function starterBody(kind: KindSpec, name: string): string {
 	return toYaml(starterEntry(kind, name));
 }
 
-/** Characters a file name can't hold, gone. */
-export function safeFileName(name: string): string {
-	return name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Untitled';
-}
-
 /** "Class" → "Classes", "Class option" → "Class options": a kind's folder. */
 export function kindFolder(kind: KindSpec): string {
 	const p = kindPlural(kind.label);
@@ -139,5 +135,5 @@ export function kindFolder(kind: KindSpec): string {
 
 /** Where a new entry's note goes: <content folder>/<game>/<the kind's plural>/<name>.md. */
 export function contentNotePath(folder: string, blocks: Pick<BlockSpec, 'folder'>, kind: KindSpec, name: string): string {
-	return `${folder}/${blocks.folder}/${kindFolder(kind)}/${safeFileName(name)}.md`;
+	return `${folder}/${blocks.folder}/${kindFolder(kind)}/${safeName(name)}.md`;
 }

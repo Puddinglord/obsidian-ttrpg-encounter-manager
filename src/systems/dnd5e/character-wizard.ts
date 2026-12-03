@@ -9,6 +9,7 @@
 import { Notice, TFile } from 'obsidian';
 import type { NewCharacterRequest } from '../contract';
 import { openBuilder, registerKind } from '../../core/builder/frame';
+import { characterFolder } from '../../core/campaign-model';
 import { EntitySchema, FieldDef, schemaKind } from '../../core/builder/schema';
 import { Frontmatter, readSheet5e, SKILLS, STANDARD_ARRAY } from './character';
 import {
@@ -243,10 +244,9 @@ export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft
 		missing: d => characterMissing(settle(d)),
 		output: d => {
 			settle(d);
-			const c = rt.plugin.campaigns.active;
 			return {
 				lang: SHEET_LANG, body: '', name: d.name.trim(), frontmatter: {}, properties: characterFm(d), after: '## Notes',
-				folder: d.folder ?? (c ? `${c.folder}/Party` : ''),
+				folder: d.folder ?? characterFolder(rt.plugin.campaigns.active),
 			};
 		},
 	};
