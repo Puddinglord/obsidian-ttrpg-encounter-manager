@@ -7,7 +7,7 @@ import { ItemView, Menu, setIcon, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { CharacterSheetRenderer } from './character-sheet';
 import { NewCharacterModal } from './character-wizard';
-import { fmTrue } from '../../core/campaign-model';
+import { fmTrue, noteKind } from '../../core/campaign-model';
 
 export const CHARACTER_VIEW_TYPE = 'nimble-character';
 
@@ -15,8 +15,7 @@ function isMine(plugin: EmberVaultPlugin, f: TFile): boolean {
 	return fmTrue(plugin.app.metadataCache.getFileCache(f)?.frontmatter?.mine);
 }
 
-const isCharacter = (plugin: EmberVaultPlugin, path: string) =>
-	String(plugin.app.metadataCache.getCache(path)?.frontmatter?.nimble ?? '').toLowerCase().trim() === 'character';
+const isCharacter = (plugin: EmberVaultPlugin, path: string) => noteKind(plugin.app.metadataCache.getCache(path)?.frontmatter ?? {}) === 'character';
 
 /** Character notes in the vault, yours first, then the active campaign's, then by name. */
 export function characterNotes(plugin: EmberVaultPlugin): TFile[] {
@@ -25,7 +24,7 @@ export function characterNotes(plugin: EmberVaultPlugin): TFile[] {
 	const inActive = (f: TFile) => !!active && f.path.startsWith(`${active}/`);
 	const mine = (f: TFile) => isMine(plugin, f);
 	return app.vault.getMarkdownFiles()
-		.filter(f => String(app.metadataCache.getFileCache(f)?.frontmatter?.nimble ?? '').toLowerCase().trim() === 'character')
+		.filter(f => isCharacter(plugin, f.path))
 		.sort((a, b) => Number(mine(b) && inActive(b)) - Number(mine(a) && inActive(a)) || Number(mine(b)) - Number(mine(a))
 			|| Number(inActive(b)) - Number(inActive(a)) || a.basename.localeCompare(b.basename));
 }

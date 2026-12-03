@@ -14,6 +14,7 @@
 
 import { markSheetPage, unmarkSheetPage } from '../../core/sheet-page';
 import { editFrontmatter } from '../../core/edit-frontmatter';
+import { noteKind } from '../../core/campaign-model';
 import { App, Component, MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { Compendium, CompendiumHit, CompendiumKind, nameKey, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
@@ -132,8 +133,7 @@ function conditionIcon(name: string): string | undefined {
 
 /** Character notes the sheet can show: `nimble: character` in the frontmatter. */
 export function isCharacterNote(plugin: EmberVaultPlugin, file: TFile): boolean {
-	const fm = plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-	return String(fm?.nimble ?? '').toLowerCase().trim() === 'character';
+	return noteKind(plugin.app.metadataCache.getFileCache(file)?.frontmatter ?? {}) === 'character';
 }
 
 export interface SheetOptions {

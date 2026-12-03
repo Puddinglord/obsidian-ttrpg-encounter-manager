@@ -7,6 +7,8 @@ import { buildCampaigns, characterFolder, noteTitle, safeName, sectionFor } from
 import { contentNotePath } from '../src/core/content/blocks';
 import { copiedMonsterBody, monsterFileName } from '../src/core/copy-to-vault';
 import { parseYamlLite } from '../src/core/yaml-lite';
+import { characterBase5e, newCharacterFm } from '../src/systems/dnd5e/character';
+import { importDdbCharacter } from '../src/systems/dnd5e/import-ddb';
 
 const n = (path: string, fm: Record<string, unknown> = {}) => ({ path, fm });
 
@@ -75,6 +77,21 @@ describe('a copied monster\'s note', () => {
 	it('leaves out empty properties, and quotes words YAML would read as something else', () => {
 		expect(copiedMonsterBody({ name: 'Goblin', lang: '5e', block: 'name: Goblin', props: { cr: '1/4', source: undefined, group: '' } })).toBe('---\nnimble: monster\ncr: "1/4"\n---\n# Goblin\n\n```5e\nname: Goblin\n```\n');
 		expect(copiedMonsterBody({ name: 'X', lang: '5e', block: '', props: { role: 'yes' } })).toContain('role: "yes"');
+	});
+});
+
+describe('a 5e character note\'s first properties, however it is made', () => {
+	it('kind, game, rules and the sheet-note class; mine only when it is yours', () => {
+		expect(characterBase5e('2014')).toEqual({ nimble: 'character', system: '5e', edition: '2014', cssclasses: ['nimble-sheet-note'] });
+		expect(characterBase5e('2024', true).mine).toBe(true);
+	});
+
+	it('the wizard\'s and the D&D Beyond import\'s notes start with them', () => {
+		const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+		const made = newCharacterFm({ name: 'Ada', className: 'Fighter', level: 1, species: 'Human', background: 'Soldier', scores, mine: true, edition: '2024' });
+		expect(Object.entries(made).slice(0, 5)).toEqual(Object.entries(characterBase5e('2024', true)));
+		const ddb = importDdbCharacter({ name: 'Bo', classes: [], stats: [] }, { edition: '2014' });
+		expect(Object.entries(ddb.frontmatter).slice(0, 4)).toEqual(Object.entries(characterBase5e('2014')));
 	});
 });
 

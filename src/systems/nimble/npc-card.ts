@@ -6,7 +6,7 @@
 
 import type EmberVaultPlugin from '../../../main';
 import { pill } from '../../core/pill';
-import { fmText } from '../../core/campaign-model';
+import { noteTitle } from '../../core/campaign-model';
 import { evIcon } from '../../core/icons';
 import type { NoteCardContext } from '../../core/note-kinds';
 import { armorGlyph, heartGlyph } from './book-glyphs';
@@ -20,7 +20,7 @@ export function drawNpcNimble(plugin: EmberVaultPlugin, el: HTMLElement, ctx: No
 	if (ctx.player) return;
 	const ref = statblockName(ctx.fm.statblock);
 	const base = ref ? nimble().index.get(ref, ctx.path) : undefined;
-	const name = fmText(ctx.fm.title).trim() || ctx.path.replace(/^.*\//, '').replace(/\.md$/i, '');
+	const name = noteTitle(ctx.path, ctx.fm);
 	const monster = npcMonster(name, ctx.fm, base?.monster);
 	if (!ref && !monster) return;
 	const row = el.createDiv({ cls: 'nimble-npc-stats' });

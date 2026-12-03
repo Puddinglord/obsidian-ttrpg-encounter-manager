@@ -462,15 +462,24 @@ export function setItem(fm: Frontmatter, index: number, change: { equipped?: boo
 	fm.inventory = inv.filter(i => i.qty > 0).map(i => ({ name: i.name, ...(i.qty !== 1 ? { qty: i.qty } : {}), ...(i.equipped ? { equipped: true } : {}) }));
 }
 
+/**
+ * The properties every 5e character note starts with, however it's made (the wizard, a D&D Beyond
+ * import, a party member typed in by hand): its kind, game and rules, and the sheet-note class that
+ * keeps Obsidian's property list out of the way of the sheet, as on Nimble character notes.
+ */
+export function characterBase5e(edition: Dnd5eEdition, mine?: boolean): Frontmatter {
+	const fm: Frontmatter = { nimble: 'character', system: '5e', edition, cssclasses: ['nimble-sheet-note'] };
+	if (mine) fm.mine = true;
+	return fm;
+}
+
 /** A new character's frontmatter. HP at level 1 is the hit die's maximum plus Con; later levels add the average. */
 export function newCharacterFm(o: { name: string; className: string; level: number; species: string; background: string; scores: Record<AbilityKey, number>; mine: boolean; edition: Dnd5eEdition }): Frontmatter {
 	const cls = compendium5e(o.edition).classes.find(c => same(c.name, o.className));
 	const die = cls?.hitDie ?? 8;
 	const con = abilityMod(o.scores.con);
 	const hp = Math.max(1, die + con + (o.level - 1) * Math.max(1, Math.floor(die / 2) + 1 + con));
-	// The sheet-note class keeps Obsidian's property list out of the way of the sheet, as on Nimble character notes.
-	const fm: Frontmatter = { nimble: 'character', system: '5e', edition: o.edition, cssclasses: ['nimble-sheet-note'] };
-	if (o.mine) fm.mine = true;
+	const fm = characterBase5e(o.edition, o.mine);
 	Object.assign(fm, { class: o.className, level: o.level, [o.edition === '2014' ? 'race' : 'species']: o.species, background: o.background });
 	for (const a of ABILITIES) fm[a] = o.scores[a];
 	Object.assign(fm, { hp, hp_max: hp, skills: [], spells: [], inventory: [], gold: 0 });

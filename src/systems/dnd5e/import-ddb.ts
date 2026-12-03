@@ -26,7 +26,7 @@
 //   feats[].definition.name
 // Source ids 145 and up are the 2024 books (145 PHB 2024, 148 the 2024 free rules).
 
-import { SKILLS, type Frontmatter } from './character';
+import { characterBase5e, SKILLS, type Frontmatter } from './character';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, type AbilityKey } from './types';
 import { abilityMod } from './rules';
@@ -303,8 +303,7 @@ export function importDdbCharacter(input: unknown, opts: DdbImportOptions = {}):
 	const temp = Math.max(0, Math.floor(num(c.temporaryHitPoints) ?? 0));
 	if (override <= 0 && !(num(c.baseHitPoints) ?? 0)) notes.push('D&D Beyond didn’t give base hit points; check `hp_max` on the note.');
 
-	const fm: Frontmatter = { nimble: 'character', system: '5e', edition, cssclasses: ['nimble-sheet-note'] };
-	if (opts.mine) fm.mine = true;
+	const fm: Frontmatter = characterBase5e(edition, opts.mine);
 	if (first) fm.class = first.name;
 	else notes.push('No class found. Fill in `class` on the note.');
 	if (first?.subclass) fm.subclass = first.subclass;
