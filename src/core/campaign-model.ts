@@ -419,6 +419,19 @@ export function homeFolderFor(c: Campaign, kind: NoteKind, from: string): string
 	return fallback ? joinPath(c.folder, fallback) : from;
 }
 
+/**
+ * Where a new note goes that belongs to a campaign's `sub` folder (Monsters, Homebrew, Maps…): in a GM's
+ * campaign, the folder it already has for that kind of note (a renamed "Bestiary" for monsters), else
+ * `<campaign>/<sub>`; in no campaign (or one you play in), the vault-level `vaultFolder`. The builders,
+ * Import and Copy to vault all file notes this way.
+ */
+export function campaignFolderFor(c: Campaign | undefined, sub: string, vaultFolder: string): string {
+	if (!c || c.role === 'player') return vaultFolder;
+	const kind = defaultKindFor(sub);
+	if (HOME_SECTION[kind]) return homeFolderFor(c, kind, c.folder);
+	return joinPath(c.folder, sub);
+}
+
 /** Folders that hold files rather than notes; their + adds files from disk. */
 export function isFileFolder(s: Pick<Section, 'name' | 'notes' | 'files'>): boolean {
 	if (s.notes.length) return false;

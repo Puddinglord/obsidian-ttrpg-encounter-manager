@@ -132,7 +132,7 @@ function monsterBadge(e: MonsterIndexEntry) {
 /** /spell fire, /feature lay on hands: the compendium's search, inline; the last row opens the full dialog. */
 function compendiumItems(plugin: EmberVaultPlugin, arg: string, picker: Picker, icon: string, path?: string): SlashItem[] {
 	const lore = plugin.hideStats('', path);
-	const res = searchCompendium(compendiumEntries(plugin, lore), arg, { segment: picker.segment, only: e => !!entryReference(e), lore, limit: 30 });
+	const res = searchCompendium(compendiumEntries(plugin, lore, path), arg, { segment: picker.segment, only: e => !!entryReference(e), lore, limit: 30 });
 	const items: SlashItem[] = res.entries.map(e => ({
 		icon: e.monster ? 'skull' : e.npc ? 'user-round' : icon,
 		title: e.name,
@@ -156,7 +156,7 @@ function monsterItems(plugin: EmberVaultPlugin, q: string, mode: 'ref' | 'statbl
 	const picker = PICKERS[mode === 'ref' ? 'monster' : 'statblock'];
 	// Typed filters ("type:goblin level:3") go through the compendium's search.
 	const found = TYPED_FILTER.test(q)
-		? searchCompendium(compendiumEntries(plugin, lore), q, { segment: 'adversaries', only: e => !!e.monster, lore, limit: 30 }).entries.map(x => x.monster!)
+		? searchCompendium(compendiumEntries(plugin, lore, path), q, { segment: 'adversaries', only: e => !!e.monster, lore, limit: 30 }).entries.map(x => x.monster!)
 		: findMonsters(q, path);
 	return [...found.map(e => monsterRow(mode, {
 		title: e.name,

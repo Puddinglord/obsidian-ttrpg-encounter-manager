@@ -8,6 +8,7 @@
 // numbers; whatever the GM types is kept. The first step holds everything a
 // quick build needs, and Create works from any step.
 
+import { campaignFolderFor } from '../campaign-model';
 import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml, TFile } from 'obsidian';
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
@@ -547,10 +548,9 @@ function typing(e: KeyboardEvent): boolean {
 	return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
 }
 
-/** Where new homebrew goes: the active GM campaign's folder for it, else a vault-level one. */
+/** Where new homebrew goes: the active GM campaign's folder for it (core/campaign-model.ts campaignFolderFor), else a vault-level one. */
 export function homeFolder(plugin: EmberVaultPlugin, campaignSub: string, vaultFolder: string): string {
-	const c = plugin.campaigns?.active;
-	return c && c.role !== 'player' ? normalizePath(`${c.folder}/${campaignSub}`) : vaultFolder;
+	return normalizePath(campaignFolderFor(plugin.campaigns?.active, campaignSub, vaultFolder));
 }
 
 /** Open the builder for a kind of the note's system (or `o.system`). Null when that system can't build it. */

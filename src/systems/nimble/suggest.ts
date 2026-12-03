@@ -56,7 +56,7 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 	 */
 	getSuggestions(ctx: EditorSuggestContext): Entry[] {
 		const lore = this.plugin.hideStats('', ctx.file?.path);
-		const all = compendiumEntries(this.plugin, lore);
+		const all = compendiumEntries(this.plugin, lore, ctx.file?.path);
 		const typed = ctx.query.trim();
 		const kinded = typed.match(/^([a-z]+):(.*)$/i);
 		const kind = kinded && (REF_KINDS as string[]).includes(kinded[1].toLowerCase()) ? kinded[1].toLowerCase() : null;

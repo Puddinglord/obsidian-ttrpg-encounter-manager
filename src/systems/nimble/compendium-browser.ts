@@ -41,14 +41,16 @@ let cache: { key: string; entries: Entry[] } | null = null;
 export function invalidateCompendium(): void { cache = null; }
 
 /** Every compendium entry for the current side of the table. */
-export function compendiumEntries(plugin: EmberVaultPlugin, lore = plugin.hideStats()): Entry[] {
+/** The compendium's entries, as the note at `from` sees them (its campaign's monsters; with none, the active campaign's). */
+export function compendiumEntries(plugin: EmberVaultPlugin, lore = plugin.hideStats(), from?: string): Entry[] {
 	const noted = lore ? new Set(nimble().creatureNotes().keys()) : new Set<string>();
 	const conditions = nimble().getAllConditions();
-	const key = [lore, nimble().index.size, plugin.campaigns.npcs.length, conditions.length, plugin.settings.compendiumDrafts, contentVersion(), plugin.campaigns.active?.folder ?? '', [...noted].sort().join('|')].join('#');
+	const seenFrom = (from && plugin.campaigns.of(from)?.folder) ?? '';
+	const key = [lore, nimble().index.size, plugin.campaigns.npcs.length, conditions.length, plugin.settings.compendiumDrafts, contentVersion(), plugin.campaigns.active?.folder ?? '', seenFrom, [...noted].sort().join('|')].join('#');
 	if (cache?.key === key) return cache.entries;
 	const campaignNames = new Map(plugin.campaigns.campaigns.map(c => [c.folder, c.name]));
 	const entries = buildEntries({
-		monsters: nimble().index.all(), npcs: plugin.campaigns.npcs, compendium: bundledCompendium(), conditions, lore, noted, campaignNames,
+		monsters: nimble().index.all(from), npcs: plugin.campaigns.npcs, compendium: bundledCompendium(), conditions, lore, noted, campaignNames,
 	});
 	cache = { key, entries };
 	return entries;

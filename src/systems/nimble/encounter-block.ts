@@ -84,7 +84,7 @@ function nimbleBlockGame(plugin: EmberVaultPlugin): EncounterBlockGame {
 		},
 		// In the bestiary or the player's notes: a lore card on hover.
 		foeRef: (name, path) => nimble().index.get(name, path) ? createInlineRef(plugin, name, path) : null,
-		battleEdit: () => nimbleBattleEdit(),
+		battleEdit: (path) => nimbleBattleEdit(path),
 	};
 }
 

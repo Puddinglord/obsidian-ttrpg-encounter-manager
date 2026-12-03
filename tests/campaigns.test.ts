@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { campaignHome, npcNote, sceneNote } from '../src/core/campaign-templates';
-import { adjacentScene, buildCampaigns, campaignOf, canMoveInto, chapterOf, defaultKindFor, homeFolderFor, isFileFolder, linkPill, nextOrder, questOrder, questsIn, questState, safeName } from '../src/core/campaign-model';
+import { adjacentScene, buildCampaigns, campaignFolderFor, campaignOf, canMoveInto, chapterOf, defaultKindFor, homeFolderFor, isFileFolder, linkPill, nextOrder, questOrder, questsIn, questState, safeName } from '../src/core/campaign-model';
 
 const n = (path: string, fm: Record<string, unknown> = {}) => ({ path, fm });
 
@@ -476,5 +476,20 @@ describe('a campaign\'s game system', () => {
 		const home = campaignHome('A', 1, 4, '5e', '2024');
 		expect(home).toContain('system: 5e');
 		expect(home).toContain('edition: 2024');
+	});
+});
+
+describe('where the builders, Import and Copy to vault file a note', () => {
+	it('a monster goes to the folder the campaign already keeps monsters in, else Monsters; no campaign, the vault folder', () => {
+		const [withBestiary] = buildCampaigns([n('Campaigns/A/A.md', { nimble: 'campaign' }), n('Campaigns/A/Bestiary/Ogre.md', { nimble: 'monster' })]);
+		const [plain] = buildCampaigns([n('Campaigns/B/B.md', { nimble: 'campaign' })]);
+		expect(campaignFolderFor(withBestiary, 'Monsters', 'Bestiary')).toBe('Campaigns/A/Bestiary');
+		expect(campaignFolderFor(plain, 'Monsters', 'Bestiary')).toBe('Campaigns/B/Monsters');
+		expect(campaignFolderFor(undefined, 'Monsters', 'Bestiary')).toBe('Bestiary');
+	});
+	it('a kind with no home section is the campaign\'s sub-folder; a campaign you play in uses the vault folder', () => {
+		const [c] = buildCampaigns([n('Campaigns/B/B.md', { nimble: 'campaign' })]);
+		expect(campaignFolderFor(c, 'Homebrew', 'Homebrew')).toBe('Campaigns/B/Homebrew');
+		expect(campaignFolderFor({ ...c, role: 'player' }, 'Homebrew', 'Homebrew')).toBe('Homebrew');
 	});
 });

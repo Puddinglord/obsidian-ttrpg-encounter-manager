@@ -8,7 +8,7 @@
 import { normalizePath, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { fence } from '../builder/frame';
-import type { Campaign } from '../campaign-model';
+import { campaignFolderFor, type Campaign } from '../campaign-model';
 import { blockLang, fencedBlocks, safeFileName } from '../content/blocks';
 import { contentFolderFor } from '../content/new-entry';
 import { mapBlockSource, MapPin, PIN_KINDS, PinKind } from '../map-def';
@@ -35,10 +35,7 @@ export function importedBlock(text: string): string | undefined {
 const targetFolder = (c: Campaign | undefined): string | undefined => (c && c.role !== 'player' ? c.folder : undefined);
 
 /** Where a kind of note goes: the campaign's folder for it, else a vault-level one (as the builders' homeFolder). */
-const homeFolder = (c: Campaign | undefined, sub: string, vaultFolder: string): string => {
-	const f = targetFolder(c);
-	return f ? `${f}/${sub}` : vaultFolder;
-};
+const homeFolder = campaignFolderFor;
 
 /**
  * What the vault already has that an import could match. Campaigns don't share monsters, NPCs, places or maps, so
