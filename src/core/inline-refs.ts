@@ -6,7 +6,9 @@
 import { syntaxTree } from '@codemirror/language';
 import { RangeSetBuilder } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from '@codemirror/view';
-import { editorInfoField, editorLivePreviewField, setIcon } from 'obsidian';
+import { editorInfoField, editorLivePreviewField, setIcon, type TFile } from 'obsidian';
+import type EmberVaultPlugin from '../../main';
+import type { HoverContent } from './hover-preview';
 import { gameIcon } from './icons';
 import { applyLook } from './look';
 
@@ -24,6 +26,11 @@ export interface RefPillOptions {
 	nameAttr?: Record<string, string>;
 	/** A reference that names nothing: dashed, the name in grey and a "?" after it. */
 	unknown?: { title: string; label?: string };
+	/**
+	 * The reference it draws, kept on the pill so `refreshRefPills` can draw it again: `key` is
+	 * the game's data attribute (`nimbleRef` → `data-nimble-ref`), `text` what followed the prefix.
+	 */
+	ref?: { key: string; text: string; sourcePath: string };
 }
 
 /**
@@ -36,6 +43,10 @@ export interface RefPillOptions {
 export function refPill(o: RefPillOptions): { el: HTMLElement; name: HTMLElement } {
 	const el = createSpan({ cls: ['ev-inline-ref', ...(o.cls ?? '').split(' ').filter(Boolean)] });
 	applyLook(el, o.system);
+	if (o.ref) {
+		el.dataset[o.ref.key] = o.ref.text;
+		el.dataset.sourcePath = o.ref.sourcePath;
+	}
 	if (o.unknown) {
 		el.addClass('ev-inline-unresolved');
 		const name = el.createSpan({ text: o.name, cls: 'ev-inline-name unresolved' });
@@ -51,6 +62,72 @@ export function refPill(o: RefPillOptions): { el: HTMLElement; name: HTMLElement
 	if (o.badge) el.createSpan({ cls: 'ev-inline-level', text: o.badge.text, attr: o.badge.title ? { title: o.badge.title } : {} });
 	const name = el.createEl('a', { text: o.name, cls: 'ev-inline-name', attr: { href: '#', role: 'link', ...o.nameAttr } });
 	return { el, name };
+}
+
+/** The "?" of a monster reference that names nothing yet: still indexing, or not found. */
+export function unknownMonster(indexed: boolean): { title: string; label: string } {
+	return { title: indexed ? 'Not found' : 'Indexing…', label: 'Unknown monster' };
+}
+
+/** What a reference's name does, in every game. */
+export interface RefActions {
+	/** A click: its quick look (a monster's stat block, a note, a compendium card). */
+	look(): void;
+	/** Cmd/Ctrl-click: its page (the note, else its entry in the compendium). Without one, a click is a click. */
+	page?(): void;
+	/** Its card after a short hover. Its `open` (the card's Open on touch) should go to the same page. */
+	hover?(anchor: HTMLElement): HoverContent | undefined;
+}
+
+/** Wire a pill's name: a click opens the quick look, Cmd/Ctrl-click the page, hovering shows the card. */
+export function wireRef(plugin: EmberVaultPlugin, name: HTMLElement, a: RefActions): void {
+	name.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		plugin.hover.hide();
+		if ((e.metaKey || e.ctrlKey) && a.page) a.page();
+		else a.look();
+	});
+	if (a.hover) plugin.hover.attach(name, (anchor) => a.hover!(anchor));
+}
+
+/**
+ * An NPC in a fight (an encounter block's line), in every game: [level or CR | their name],
+ * their stat block with their own numbers on hover, their note in the game's quick look on
+ * click, the note in a tab on Cmd/Ctrl-click. Not redrawn by `refreshRefPills`: its block redraws it.
+ */
+export function npcRefPill(plugin: EmberVaultPlugin, o: {
+	pill: Omit<RefPillOptions, 'nameAttr' | 'unknown' | 'ref'>;
+	/** The NPC's note. */
+	filePath: string;
+	look(file: TFile): void;
+	hover(anchor: HTMLElement): HoverContent | undefined;
+}): HTMLElement {
+	const { el, name } = refPill({ ...o.pill, nameAttr: { 'aria-label': `NPC: ${o.pill.name}` } });
+	const file = () => plugin.app.vault.getFileByPath(o.filePath);
+	wireRef(plugin, name, {
+		look: () => { const f = file(); if (f) o.look(f); },
+		page: () => { const f = file(); if (f) void plugin.app.workspace.getLeaf('tab').openFile(f); },
+		hover: (anchor) => o.hover(anchor),
+	});
+	return el;
+}
+
+/**
+ * Draw a game's reference pills on screen again (in `root`, else in every window with a
+ * leaf), e.g. after its index changed: every pill drawn with `ref.key` set to `key`.
+ * Live Preview's own widgets redraw themselves; pills the post-processor drew inside a
+ * box, callout or embed in Live Preview don't, so those are redrawn here.
+ */
+export function refreshRefPills(plugin: EmberVaultPlugin, root: ParentNode | undefined, key: string, create: (ref: string, sourcePath: string) => HTMLElement): void {
+	const attr = `data-${key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
+	const roots = new Set<ParentNode>(root ? [root] : [activeDocument]);
+	if (!root) plugin.app.workspace.iterateAllLeaves((leaf) => { roots.add(leaf.view.containerEl.doc); });
+	roots.forEach(r => r.querySelectorAll<HTMLElement>(`.ev-inline-ref[${attr}]`).forEach((el) => {
+		if (el.dataset.nimbleCm) return;
+		if (plugin.hover.isAnchoredIn(el)) plugin.hover.hide();
+		el.replaceWith(create(el.dataset[key] || '', el.dataset.sourcePath || ''));
+	}));
 }
 
 export interface InlineRefProvider {
