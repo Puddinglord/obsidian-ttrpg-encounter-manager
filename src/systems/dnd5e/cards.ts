@@ -13,6 +13,7 @@ import { wireWikiLinks } from '../../core/wiki-links';
 import { compendium5e, Hit5e, OriginChoices5e } from './compendium';
 import { ABILITIES, ABILITY_NAME } from './types';
 import { applyLook } from '../../core/look';
+import { wireDice } from '../../core/dice-click';
 import { classScroll } from './scroll';
 
 export interface Card5eOptions {
@@ -29,14 +30,8 @@ export interface Card5eOptions {
  * inline markdown and clickable dice.
  */
 export function renderText5e(parent: HTMLElement, text: string, label: string, o: Card5eOptions): void {
-	const onDice = o.onRoll ? (d: HTMLElement, expression: string) => {
-		d.addClass('is-clickable');
-		d.setAttr('role', 'button');
-		d.setAttr('tabindex', '0');
-		const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); o.onRoll!(expression, label); };
-		d.addEventListener('click', go);
-		d.addEventListener('keydown', (e) => { if ((e).key === 'Enter') go(e); });
-	} : undefined;
+	const roll = o.onRoll;
+	const onDice = roll ? (d: HTMLElement, expression: string) => wireDice(d, expression, () => roll(expression, label)) : undefined;
 	const rich = (el: HTMLElement, t: string, opts: RichTextOptions) => {
 		if (o.terms) appendWithTerms(el, t, o.terms, opts);
 		else appendRichText(el, t, opts);

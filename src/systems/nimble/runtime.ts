@@ -22,7 +22,8 @@ import BESTIARY from './data/bestiary.json';
 import { EncounterStore, fightGroups, shownLabel } from './encounters';
 import { MonsterIndex } from './monster-index';
 import { toStatblockSource } from './parser';
-import { DiceKind, renderStatblock, RenderOptions, StatblockAction } from './render';
+import { renderStatblock, RenderOptions, StatblockAction } from './render';
+import { diceHandler } from '../../core/dice-click';
 import { monsterRole, rateEncounter, shiftMonster } from './rules';
 import type { EncounterTrackerView } from './tracker-view';
 import { COMPENDIUM_VIEW_TYPE, ENCOUNTER_VIEW_TYPE } from './view-types';
@@ -30,6 +31,7 @@ import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } 
 import { ratingNote } from '../../core/difficulty';
 import { partyLevels } from '../../core/party-levels';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 
 let runtime: NimbleRuntime | null = null;
 
@@ -133,7 +135,7 @@ export class NimbleRuntime {
 			lore,
 			compact: this.settings.statblockStyle === 'compact',
 			onAdd,
-			onDice: this.settings.clickableDice ? (el, expr, label, kind) => this.wireDice(el, expr, label, kind) : undefined,
+			onDice: diceHandler(this.plugin),
 			keywords: this.conditionKeywords(),
 			onKeyword: (el, word) => this.markWord(el, word, sourcePath),
 			fieldKeywords: this.terms().pattern(false),
@@ -224,21 +226,6 @@ export class NimbleRuntime {
 		return actions;
 	}
 
-	private wireDice(el: HTMLElement, expression: string, label: string, kind: DiceKind): void {
-		el.addClass('is-clickable');
-		el.setAttr('role', 'button');
-		el.setAttr('tabindex', '0');
-		el.setAttr('aria-label', `Roll ${expression}`);
-		el.setAttr('title', `Roll ${expression}`);
-		const roll = (e: Event) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.plugin.rollDice(expression, label, kind);
-		};
-		el.addEventListener('click', roll);
-		el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') roll(e); });
-	}
-
 	/** Your notes on creatures, by lower-case creature name (notes with `nimble: creature`; the active campaign's win). */
 	creatureNotes(): Map<string, TFile> {
 		const active = this.settings.activeCampaign;
@@ -280,15 +267,8 @@ export class NimbleRuntime {
 
 	/** Open (or reveal) the Compendium tab, optionally on a tab and search. */
 	async openCompendium(segment?: Segment, query?: string): Promise<CompendiumView | null> {
-		let leaf: WorkspaceLeaf | null = this.app.workspace.getLeavesOfType(COMPENDIUM_VIEW_TYPE)[0] ?? null;
-		if (!leaf) {
-			leaf = this.app.workspace.getLeaf('tab');
-			await leaf.setViewState({ type: COMPENDIUM_VIEW_TYPE, active: true });
-		}
-		await this.app.workspace.revealLeaf(leaf);
-		const view = this.views.compendium(leaf.view);
-		if (view && (segment || query !== undefined)) view.search(segment, query);
-		return view;
+		const leaf = await openCompendiumTab(this.plugin, COMPENDIUM_VIEW_TYPE, { segment, query });
+		return this.views.compendium(leaf.view);
 	}
 
 	/** Open a monster wherever it lives: its note, or the compendium for the books' and content packs'. */

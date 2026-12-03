@@ -5,7 +5,8 @@
 
 import { Component, MarkdownRenderer, Platform, Plugin, setIcon, TFile } from 'obsidian';
 import { isPhone, isTouch } from './touch';
-import { pill } from './pill';
+import { renderActionBar } from './action-bar';
+import { notePageText } from './note-quick-look';
 import { evIcon } from './icons';
 import { applyLook } from './look';
 
@@ -127,12 +128,9 @@ export class HoverPreview {
 		this.cleanup = () => component.unload();
 		void this.plugin.app.vault.cachedRead(file).then((text) => {
 			if (!this.el || !content.isConnected) return;
-			const md = text.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
-			void MarkdownRenderer.render(this.plugin.app, md || '*Empty note*', content, file.path, component);
+			void MarkdownRenderer.render(this.plugin.app, notePageText(text), content, file.path, component);
 		});
-		const actions = card.createDiv({ cls: 'statblock-actions' });
-		const open = pill(actions, { tag: 'button', cls: 'statblock-action mod-cta', icon: 'file-symlink', text: 'Open note' });
-		open.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.hide(); void this.plugin.app.workspace.openLinkText(file.path, sourcePath, e.metaKey || e.ctrlKey); });
+		renderActionBar(card, [{ label: 'Open note', icon: 'file-symlink', cls: 'mod-cta', onClick: (e) => { this.hide(); void this.plugin.app.workspace.openLinkText(file.path, sourcePath, e.metaKey || e.ctrlKey); } }]);
 		this.finish(anchor);
 	}
 

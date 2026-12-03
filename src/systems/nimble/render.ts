@@ -16,17 +16,10 @@ import { NIMBLE_STORE_URL } from './bestiary';
 export type { DiceKind } from '../../core/dice-attack';
 import type { DiceKind } from '../../core/dice-attack';
 import { pill } from '../../core/pill';
-export type DiceHandler = (el: HTMLElement, expression: string, label: string, kind: DiceKind) => void;
+import type { DiceHandler } from '../../core/dice-click';
 
-export interface StatblockAction {
-	label: string;
-	icon?: string;
-	title?: string;
-	cls?: string;
-	onClick: (ev: MouseEvent) => void;
-	/** A chevron beside the button that opens more choices. */
-	menu?: (ev: MouseEvent) => void;
-}
+export type { StatblockAction } from '../../core/action-bar';
+import { renderActionBar, StatblockAction } from '../../core/action-bar';
 
 export interface RenderOptions {
 	app: App;
@@ -118,22 +111,6 @@ export function renderStatblock(container: HTMLElement, monster: NimbleMonster, 
 	}
 	renderActionBar(block, opts.actions);
 	return block;
-}
-
-/** The buttons under a stat block or a lore card (Add, Bestiary, Open notes…), with an optional ▾ menu each. */
-function renderActionBar(block: HTMLElement, actions: StatblockAction[] | undefined): void {
-	if (!actions?.length) return;
-	const bar = block.createDiv({ cls: 'statblock-actions' });
-	for (const a of actions) {
-		const host = a.menu ? bar.createDiv({ cls: `statblock-split ${a.cls || ''}` }) : bar;
-		const b = pill(host, { tag: 'button', cls: `statblock-action ${a.cls || ''}`, icon: a.icon, text: a.label, attr: { 'aria-label': a.title || a.label } });
-		b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); a.onClick(ev); });
-		if (a.menu) {
-			const more = host.createEl('button', { cls: `statblock-action statblock-action-more ${a.cls || ''}`, attr: { 'aria-label': `More ways to ${a.label.toLowerCase()}` } });
-			setIcon(more, 'chevron-down');
-			more.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); a.menu!(ev); });
-		}
-	}
 }
 
 /** The player's view of a monster: a lore card with no stats. */

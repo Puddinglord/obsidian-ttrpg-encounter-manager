@@ -28,7 +28,8 @@ import {
 } from '../../core/compendium/browser';
 import type { StatblockAction } from './render';
 import { nimble } from './runtime';
-import { pill } from '../../core/pill';
+import { renderActionBar } from '../../core/action-bar';
+import { notePageText } from '../../core/note-quick-look';
 import { HOMEBREW } from '../../core/content/blocks';
 import { damageIcon, evIcon } from '../../core/icons';
 
@@ -113,8 +114,7 @@ export function renderEntryDetail(el: HTMLElement, e: Entry, ctx: DetailContext)
 		if (file instanceof TFile) {
 			void plugin.app.vault.cachedRead(file).then((text) => {
 				if (!body.isConnected) return;
-				const md = text.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
-				void MarkdownRenderer.render(plugin.app, md || '*Empty note*', body, file.path, ctx.component);
+				void MarkdownRenderer.render(plugin.app, notePageText(text), body, file.path, ctx.component);
 			});
 		}
 	} else if (e.rule) {
@@ -127,14 +127,7 @@ export function renderEntryDetail(el: HTMLElement, e: Entry, ctx: DetailContext)
 		} : undefined));
 	}
 	addArtSlot(plugin, card, e);
-	const actions = ctx.actions?.(e) ?? [];
-	if (actions.length) {
-		const row = card.createDiv({ cls: 'statblock-actions' });
-		for (const a of actions) {
-			const b = pill(row, { tag: 'button', cls: `statblock-action${a.cta ? ' mod-cta' : ''}`, icon: a.icon, text: a.label });
-			b.addEventListener('click', (ev) => { ev.preventDefault(); a.run(); });
-		}
-	}
+	renderActionBar(card, (ctx.actions?.(e) ?? []).map(a => ({ label: a.label, icon: a.icon, cls: a.cta ? 'mod-cta' : undefined, onClick: () => a.run() })));
 }
 
 /** A page's kind over its name: the icon and the word. */

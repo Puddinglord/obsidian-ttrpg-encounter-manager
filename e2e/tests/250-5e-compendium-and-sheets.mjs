@@ -160,6 +160,13 @@ test('compendium history: Back and Forward go between entries, and a reloaded ta
 			await app.workspace.getLeavesOfType('nimble-bestiary')[0].setViewState({ type: 'nimble-bestiary', state: { segment: 'adversaries', query: '', sorts: [], selected: gmg } });
 		}, gmg);
 		await o.waitFor(async () => (await place('nimble-bestiary')).row === gmg, { timeout: 3000, what: 'an old saved state restored' });
+		// Opening it again (Open compendium, a monster's Compendium button) shows it where it was.
+		await o.page.locator(`${NV} .ev-cmpx-input`).fill('krogg');
+		await o.waitFor(async () => (await place('nimble-bestiary')).query === 'krogg', { what: 'krogg typed' });
+		await o.eval((app, plugin) => plugin.runtime('nimble').openCompendium());
+		await o.page.waitForTimeout(300);
+		assert.equal((await place('nimble-bestiary')).query, 'krogg', 'opening the open tab keeps its search');
+		assert.equal(await o.eval((app) => app.workspace.getLeavesOfType('nimble-bestiary').length), 1, 'no second tab');
 		await o.eval((app) => app.workspace.detachLeavesOfType('nimble-bestiary'));
 
 		// 5e: the same, and the edition comes back with the place.
@@ -196,6 +203,15 @@ test('compendium history: Back and Forward go between entries, and a reloaded ta
 		const back = await place(T5);
 		assert.deepEqual([back.activeEdition, back.segment, back.query], ['2014 rules', 'spells', 'fire']);
 		assert.match(await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card-line`).innerText(), /3rd-level evocation/);
+		// Opening it again, as Nimble's does: the campaign's edition (2024), on the tab and search it was on.
+		await o.eval((app, plugin) => plugin.runtime('dnd5e').openCompendium());
+		await o.waitFor(async () => (await place(T5)).activeEdition === '2024 rules', { timeout: 3000, what: 'the campaign\'s edition' });
+		const again = await place(T5);
+		assert.deepEqual([again.segment, again.query], ['spells', 'fire'], 'opening the open tab keeps its place');
+		// Asked for a tab and a search, it goes there.
+		await o.eval((app, plugin) => plugin.runtime('dnd5e').openCompendium({ tab: 'monsters', query: 'goblin' }));
+		await o.waitFor(async () => { const p = await place(T5); return p.segment === 'monsters' && p.query === 'goblin'; }, { timeout: 3000, what: 'Monsters, searching goblin' });
+		assert.equal(await o.eval((app, _p, T5) => app.workspace.getLeavesOfType(T5).length, T5), 1, 'no second tab');
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());

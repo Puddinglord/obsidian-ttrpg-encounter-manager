@@ -20,6 +20,7 @@ import { renderArtSlot } from './compendium-art';
 import { hitArtKey } from './compendium-entries';
 import { renderClassScroll } from './class-scroll';
 import { nimble } from './runtime';
+import { diceHandler } from '../../core/dice-click';
 
 export interface CardOptions {
 	/** Roll a dice expression found in the text. */
@@ -458,17 +459,14 @@ export function renderCard(parent: HTMLElement, target: CardTarget, o: CardOptio
 }
 
 /**
- * Card options wired to the plugin: dice roll (labelled with `label`), condition
+ * Card options wired to the plugin: dice roll (labelled with `label`) when Clickable dice is on, condition
  * names open their rules. Pass `onOpenHit` to make class/spell names links.
  */
 export function pluginCardOptions(plugin: EmberVaultPlugin, label: string, onOpenHit?: (hit: CompendiumHit) => void): CardOptions {
+	// "Clickable dice" off: the dice stay text, as in stat blocks.
+	const dice = diceHandler(plugin);
 	return {
-		onDice: (el, expr) => {
-			el.addClass('is-clickable');
-			el.setAttr('role', 'button');
-			el.setAttr('title', `Roll ${expr}`);
-			el.addEventListener('click', (e) => { e.stopPropagation(); plugin.rollDice(expr, label); });
-		},
+		onDice: dice && ((el, expr) => dice(el, expr, label, 'effect')),
 		keywords: nimble().conditionKeywords(),
 		onKeyword: (el, word) => nimble().markWord(el, word),
 		onOpenHit,

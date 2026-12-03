@@ -7,10 +7,9 @@ import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
-import { pill } from '../../core/pill';
 import { copyMonsterNote } from '../../core/copy-to-vault';
 import { fighterFor, type Fighter, type FighterGame } from '../../core/fighters';
-import { openNoteQuickLook } from '../../core/note-quick-look';
+import { openNoteQuickLook, quickLookHead } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
 import { asEdition, Dnd5eEdition } from './editions';
 import { Dnd5eIndex } from './monster-index';
@@ -41,8 +40,10 @@ import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-vi
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
 import { sheetBlock } from '../../core/sheet-frame';
 import { applyLook } from '../../core/look';
+import { diceRoller } from '../../core/dice-click';
 import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
 import { ratingNote } from '../../core/difficulty';
@@ -209,10 +210,7 @@ export class Dnd5eRuntime {
 
 	/** Show the 5e compendium in a tab, set to the note's (else the active campaign's) edition. */
 	async openCompendium(o: { tab?: Tab; query?: string; path?: string } = {}): Promise<void> {
-		const ws = this.plugin.app.workspace;
-		const leaf = ws.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0] ?? ws.getLeaf('tab');
-		await leaf.setViewState({ type: DND5E_COMPENDIUM_VIEW, active: true });
-		await ws.revealLeaf(leaf);
+		const leaf = await openCompendiumTab(this.plugin, DND5E_COMPENDIUM_VIEW);
 		if (leaf.view instanceof Dnd5eCompendiumView) leaf.view.show({ edition: this.edition(o.path ?? this.plugin.campaigns.active?.home.path), tab: o.tab, query: o.query });
 	}
 
@@ -227,7 +225,7 @@ export class Dnd5eRuntime {
 			app: this.plugin.app,
 			edition: o.edition ?? this.edition(o.sourcePath),
 			terms: termContext(this.plugin, o.sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		});
 	}
 
@@ -316,7 +314,7 @@ export class Dnd5eRuntime {
 	cardOptions(sourcePath: string): Card5eOptions {
 		return {
 			app: this.plugin.app, sourcePath, terms: termContext(this.plugin, sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		};
 	}
 
@@ -419,15 +417,11 @@ class Dnd5eQuickLook extends Modal {
 		this.modalEl.addClass('ev-record-modal', 'dnd5e-quick-look');
 		applyLook(this.modalEl, 'dnd5e');
 		const lore = this.rt.plugin.hideStats(this.entry.filePath, this.sourcePath || undefined);
-		const head = this.contentEl.createDiv({ cls: 'record-head' });
-		const titles = head.createDiv({ cls: 'record-titles' });
-		titles.createDiv({ cls: 'record-title', text: this.entry.name });
-		if (!lore) titles.createDiv({ cls: 'record-sub', text: `CR ${this.entry.monster.cr}` });
-		const bar = head.createDiv({ cls: 'record-actions' });
-		for (const a of lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())) {
-			const b = pill(bar, { tag: 'button', cls: `record-btn ${a.cls ?? ''}`.trim(), icon: a.icon ? gameIcon(a.icon) : undefined, text: a.label });
-			b.onclick = (e) => a.onClick(e);
-		}
+		quickLookHead(this.rt.plugin.app, this.contentEl, {
+			title: this.entry.name,
+			sub: lore ? undefined : `CR ${this.entry.monster.cr}`,
+			actions: (lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())).map(a => ({ ...a, icon: a.icon ? gameIcon(a.icon) : undefined })),
+		});
 		this.rt.render(this.contentEl.createDiv({ cls: 'record-body' }), this.entry.monster, { sourcePath: this.sourcePath, variant: 'block', lore });
 	}
 

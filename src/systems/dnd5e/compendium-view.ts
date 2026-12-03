@@ -14,7 +14,7 @@ import { contentVersion5e, Hit5e, KIND5E } from './compendium';
 import { buildEntries5e, Entry5e, entryPills5e, entryReference5e, QUERY_5E, Segment5e, SEGMENTS_5E } from './compendium-entries';
 import { asEdition, Dnd5eEdition } from './editions';
 import type { Dnd5eRuntime } from './runtime';
-import { pill } from '../../core/pill';
+import { renderActionBar, StatblockAction } from '../../core/action-bar';
 import { evIcon } from '../../core/icons';
 import { HOMEBREW, IMPORTED } from '../../core/content/blocks';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
@@ -61,13 +61,6 @@ export function noteOf5e(h: Hit5e): string | undefined {
 
 /** The 5e compendium for core's browser, for one edition. */
 export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: () => string): CompendiumSource<Entry5e, Segment5e, object> {
-	const buttons = (el: HTMLElement, list: { label: string; icon: string; run: () => void }[]) => {
-		const row = el.createDiv({ cls: 'statblock-actions' });
-		for (const a of list) {
-			const b = pill(row, { tag: 'button', cls: 'statblock-action', icon: a.icon, text: a.label });
-			b.addEventListener('click', (ev) => { ev.preventDefault(); a.run(); });
-		}
-	};
 	return {
 		system: 'dnd5e',
 		query: QUERY_5E,
@@ -104,19 +97,19 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 		renderDetail(el, e) {
 			const at = path();
 			const ref = entryReference5e(e);
-			const refs = [
-				{ label: 'Copy reference', icon: 'copy', run: () => copyReference(ref, e.name) },
-				{ label: 'Insert in note', icon: 'at-sign', run: () => insertReference(rt.plugin.app, ref, e.name) },
+			const refs: StatblockAction[] = [
+				{ label: 'Copy reference', icon: 'copy', title: `Copy ${ref} to paste into any note`, onClick: () => copyReference(ref, e.name) },
+				{ label: 'Insert in note', icon: 'at-sign', title: `Insert ${ref} into the note you were editing (copies it when no note is open)`, onClick: () => insertReference(rt.plugin.app, ref, e.name) },
 			];
 			if (e.monster) {
-				const actions = [...rt.actions(e.monster, at), ...refs.map(r => ({ label: r.label, icon: r.icon, onClick: r.run }))];
+				const actions = [...rt.actions(e.monster, at), ...refs];
 				rt.render(el, e.monster.monster, { sourcePath: at, variant: 'block', edition: edition(), actions, lore: rt.plugin.hideStats(e.monster.filePath, at || undefined) });
 				return;
 			}
 			renderCard5e(el.createDiv({ cls: 'dnd5e-cmp-page' }), e.hit!, rt.cardOptions(at));
 			// Yours: the note it's written in, to change it.
 			const note = noteOf5e(e.hit!);
-			buttons(el, [...(note ? [{ label: 'Open note', icon: 'file-symlink', run: () => void rt.plugin.app.workspace.openLinkText(note, '', 'tab') }] : []), ...refs]);
+			renderActionBar(el, [...(note ? [{ label: 'Open note', icon: 'file-symlink', onClick: () => void rt.plugin.app.workspace.openLinkText(note, '', 'tab') }] : []), ...refs]);
 		},
 	};
 }
@@ -154,9 +147,9 @@ export class Dnd5eCompendiumView extends CompendiumTabView<Entry5e, Segment5e, o
 		return true;
 	}
 
-	/** Show an edition and a tab, with a search typed in. */
+	/** Show an edition (where the tab was: its search and place kept), and a tab with a search typed in when asked. */
 	show(o: { edition?: Dnd5eEdition; tab?: Tab; query?: string }): void {
-		if (o.edition && o.edition !== this.edition) { this.edition = o.edition; this.build(); }
+		if (o.edition && o.edition !== this.edition) { this.edition = o.edition; this.rebuildInPlace(); }
 		if (o.tab || o.query !== undefined) this.search(o.tab, o.query);
 	}
 

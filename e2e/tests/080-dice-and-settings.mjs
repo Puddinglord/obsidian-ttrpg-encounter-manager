@@ -155,6 +155,40 @@ test('compact style and dice toggle apply to open notes', async (o) => {
 	assert.ok(await o.page.locator(`${R} .ev-dice-roll.is-clickable`).count() > 0);
 });
 
+test('dice toggle: Nimble cards and homebrew blocks only roll with Clickable dice on, by mouse or keyboard', async (o) => {
+	const path = 'Dice Toggle Spell.md';
+	await o.eval(async (app, _p, path) => {
+		await app.vault.create(path, '# Ember Lash\n\n```nimble-spell\nname: Ember Lash\nschool: Fire\ntier: 1\ntext: Deals 2d6 fire damage.\n```\n');
+		await app.workspace.getLeaf(false).openFile(app.vault.getFileByPath(path));
+	}, path);
+	const block = `${R} .block-language-nimble-spell`;
+	const dice = o.page.locator(`${block} .ev-dice-roll`, { hasText: '2d6' }).first();
+	try {
+		await o.eval((app, plugin) => { plugin.settings.rollLog = []; });
+		await dice.waitFor();
+		assert.equal(await dice.getAttribute('role'), 'button');
+		assert.equal(await dice.getAttribute('tabindex'), '0');
+		await dice.focus();
+		await o.page.keyboard.press('Enter');
+		await o.page.waitForTimeout(200);
+		assert.equal((await o.eval((app, plugin) => plugin.settings.rollLog)).length, 1, 'Enter rolls a card\'s dice');
+
+		await o.eval(async (app, plugin) => { plugin.settings.clickableDice = false; plugin.settings.rollLog = []; plugin.rerenderNotes(); });
+		await o.page.waitForTimeout(400);
+		assert.equal(await o.page.locator(`${block} .is-clickable, ${block} [role="button"][aria-label^="Roll"]`).count(), 0, 'no clickable dice with the setting off');
+		await o.page.locator(block).getByText('2d6').first().click();
+		await o.page.waitForTimeout(200);
+		assert.equal((await o.eval((app, plugin) => plugin.settings.rollLog)).length, 0, 'a click on the dice rolls nothing');
+	} finally {
+		await o.eval(async (app, plugin, path) => {
+			plugin.settings.clickableDice = true;
+			plugin.settings.rollLog = [];
+			const f = app.vault.getFileByPath(path);
+			if (f) await app.vault.delete(f);
+		}, path);
+	}
+});
+
 test('settings tab: party editor, toggles and attribution', async (o) => {
 	await resetEncounter(o, { party: PARTY });
 	await o.eval((app) => { app.setting.open(); app.setting.openTabById('nimble-gm'); });

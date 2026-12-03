@@ -37,6 +37,7 @@ import { nimble } from './runtime';
 
 export { ENCOUNTER_VIEW_TYPE } from './view-types';
 import { ENCOUNTER_VIEW_TYPE } from './view-types';
+import { diceHandler } from '../../core/dice-click';
 
 export function hpClass(current: number, max: number): string {
 	const ratio = max > 0 ? current / max : 0;
@@ -867,14 +868,9 @@ export class EncounterTrackerView extends TrackerView {
 
 	/** Rules text with clickable dice and condition names. */
 	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: () => void): void {
+		const dice = diceHandler(this.plugin, onRoll);
 		appendRichText(el, text, {
-			onDice: this.plugin.settings.clickableDice ? (span, expr) => {
-				span.addClass('is-clickable');
-				span.setAttr('role', 'button');
-				span.setAttr('tabindex', '0');
-				span.setAttr('title', `Roll ${expr}`);
-				span.onclick = (e) => { e.stopPropagation(); this.plugin.rollDice(expr, label, kind); onRoll?.(); };
-			} : undefined,
+			onDice: dice && ((span, expr) => dice(span, expr, label, kind)),
 			keywords: nimble().conditionKeywords(),
 			onKeyword: (span, word) => nimble().markWord(span, word),
 		});
