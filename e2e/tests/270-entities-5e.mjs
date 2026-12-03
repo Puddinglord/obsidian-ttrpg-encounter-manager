@@ -73,7 +73,7 @@ function register(test, h) {
 			app.workspace.detachLeavesOfType('nimble-dnd5e-compendium');
 			for (const p of paths) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			await plugin.campaigns.setActive(null);
 		}, paths);
 	}

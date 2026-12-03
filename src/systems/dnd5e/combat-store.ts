@@ -1,4 +1,4 @@
-// The current 5e fight, saved in the plugin's data (settings.systemData.dnd5e).
+// The current 5e fight, saved in the plugin's data (settings.dnd5eFight, see settings.ts).
 // Views never change the fight directly: they call change(), which saves and
 // fires 'changed' so every open tracker redraws.
 
@@ -16,14 +16,16 @@ export class FightStore extends Events {
 		super();
 	}
 
-	private get data(): Record<string, unknown> {
-		const s = this.plugin.settings;
-		s.systemData ??= {};
-		return (s.systemData.dnd5e ??= {});
+	private get saved(): Fight5e | null {
+		return this.plugin.settings.dnd5eFight;
+	}
+
+	private set saved(fight: Fight5e | null) {
+		this.plugin.settings.dnd5eFight = fight;
 	}
 
 	get fight(): Fight5e {
-		const saved = this.data.fight;
+		const saved = this.saved;
 		// Re-read when the saved fight was replaced or removed under us (settings reloaded after a sync).
 		if (!this.cached || (saved !== this.source && saved !== this.cached)) {
 			this.cached = normalizeFight(saved) ?? newFight();
@@ -35,7 +37,7 @@ export class FightStore extends Events {
 	/** Change the fight, save it, and redraw every tracker. */
 	change<T>(fn: (f: Fight5e) => T): T {
 		const result = fn(this.fight);
-		this.data.fight = this.source = this.fight;
+		this.saved = this.source = this.fight;
 		void this.plugin.saveSettings();
 		this.trigger('changed');
 		this.plugin.events.trigger('combat-changed');
@@ -44,13 +46,12 @@ export class FightStore extends Events {
 
 	/** The saved fight, for putting away with its campaign (core/campaigns.ts). */
 	take(): unknown {
-		return this.data.fight;
+		return this.saved ?? undefined;
 	}
 
 	/** Swap in another campaign's saved fight (undefined: a fresh one), and redraw. */
 	put(saved: unknown): void {
-		if (saved === undefined) delete this.data.fight;
-		else this.data.fight = saved;
+		this.saved = normalizeFight(saved);
 		this.cached = null;
 		this.source = undefined;
 		this.trigger('changed');
@@ -62,7 +63,7 @@ export class FightStore extends Events {
 		// Saved and cached together, so a fight re-read from disk can't come back in its place.
 		const fight = { ...newFight(name, edition), sourcePath };
 		this.cached = fight;
-		this.data.fight = this.source = fight;
+		this.saved = this.source = fight;
 		return this.change(f => f);
 	}
 

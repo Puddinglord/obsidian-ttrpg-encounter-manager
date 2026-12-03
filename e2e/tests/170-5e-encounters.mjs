@@ -280,7 +280,7 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 		await o.page.screenshot({ path: join(ARTIFACTS, 'dnd5e-tracker-fight.png') });
 
 		// The fight is saved with the plugin's data, and Open encounter tracker shows it in a 5e campaign.
-		assert.equal(await o.eval((app, plugin) => plugin.settings.systemData?.dnd5e?.fight?.combatants?.length), 6);
+		assert.equal(await o.eval((app, plugin) => plugin.settings.dnd5eFight?.combatants?.length), 6);
 		await o.eval(async (app) => { app.workspace.detachLeavesOfType('nimble-dnd5e-tracker'); app.commands.executeCommandById('nimble-gm:open-tracker'); });
 		await o.page.locator(T).waitFor({ timeout: 5000 });
 		assert.equal(await o.page.locator(`${T} .dnd5e-combatant.is-turn`).count(), 1);
@@ -289,7 +289,7 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);
@@ -347,7 +347,7 @@ test('5e encounter blocks say what they couldn\'t find: Run names it, Add with n
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			plugin.runtime('dnd5e').fights.reset('', '2024');
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);
@@ -468,7 +468,7 @@ test('5e encounters: timed conditions run out, damage effects prompt at the star
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			plugin.settings.customConditions = plugin.settings.customConditions.filter(c => c.name !== 'Seared');
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);
@@ -502,7 +502,7 @@ test('encounter settings: the 5e tracker menu opens 5e\'s own settings; heroes l
 		assert.match(await dlg.locator('.modal-title').innerText(), /5e encounter settings/);
 		const heroes = dlg.locator('.setting-item', { hasText: 'Roll heroes\' initiative when combat starts' });
 		await heroes.locator('.checkbox-container').click();
-		await o.waitFor(() => o.eval((app, plugin) => plugin.settings.systemData?.dnd5e?.options?.rollHeroes === false), { what: 'setting saved' });
+		await o.waitFor(() => o.eval((app, plugin) => plugin.settings.dnd5eRollHeroes === false), { what: 'setting saved' });
 		await o.page.keyboard.press('Escape');
 
 		await o.page.locator(`${T} button`, { hasText: 'Start combat' }).click();
@@ -513,7 +513,7 @@ test('encounter settings: the 5e tracker menu opens 5e\'s own settings; heroes l
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
-			if (plugin.settings.systemData?.dnd5e?.options) delete plugin.settings.systemData.dnd5e.options;
+			plugin.settings.dnd5eRollMonsters = plugin.settings.dnd5eRollHeroes = true;
 			plugin.settings.party = [];
 			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
 			if (plugin.settings.activeCampaign) await plugin.campaigns.setActive(null);

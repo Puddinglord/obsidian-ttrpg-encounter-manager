@@ -52,7 +52,7 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 		const npc = await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			await plugin.campaigns.createCampaign({ name: 'Kinds Coast', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
 			let camp;
 			for (let i = 0; i < 50 && !(camp = plugin.campaigns.campaigns.find(c => c.folder === C && c.system)); i++) await new Promise(r => setTimeout(r, 100));
@@ -87,9 +87,9 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 		await o.waitFor(async () => (await row.count()) === 1, { what: 'Marta in the tracker' });
 		assert.match(await row.locator('.dnd5e-combatant-name').innerText(), /^Marta Hale$/);
 		// Before the fight her row is about Initiative; her HP (29, after the hit in her note) and AC are in the fight, and on her card once it starts.
-		const marta = await o.eval((app, plugin) => { const c = plugin.settings.systemData.dnd5e.fight.combatants[0]; return [c.hp, c.maxHp, c.ac]; });
+		const marta = await o.eval((app, plugin) => { const c = plugin.settings.dnd5eFight.combatants[0]; return [c.hp, c.maxHp, c.ac]; });
 		assert.deepEqual(marta, [29, 30, 15]);
-		assert.ok((await o.eval((app, plugin) => plugin.settings.systemData.dnd5e.fight.combatants[0].monster.actions.length)) > 0);
+		assert.ok((await o.eval((app, plugin) => plugin.settings.dnd5eFight.combatants[0].monster.actions.length)) > 0);
 
 		// A story NPC (no stats yet): one quiet line; Type them in writes a starting set into the note.
 		const story = await o.eval(async (app, plugin, C) => {
@@ -124,7 +124,7 @@ test('note kinds: a 5e NPC gets AC, HP, CR and a stat block, shows them on its c
 			plugin.systems.resolve('5e').noteKinds.location = window.__e2eLocation;
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);

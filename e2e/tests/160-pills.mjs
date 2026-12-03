@@ -304,7 +304,7 @@ test('pills: 5e references, stat block, compendium, tracker and character sheet 
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			app.workspace.detachLeavesOfType('nimble-dnd5e-compendium');
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);

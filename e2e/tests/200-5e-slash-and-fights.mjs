@@ -13,7 +13,7 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			await plugin.campaigns.createCampaign({ name: 'Slash Coast', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
 			await app.vault.create(`${C}/Prep.md`, '# Prep\n\n');
 		}, C);
@@ -90,7 +90,7 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);
@@ -130,7 +130,7 @@ test('fights follow the campaign: each campaign keeps its own, and the tracker s
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			await plugin.campaigns.setActive(null);
 			for (const c of [A, B]) { const f = app.vault.getAbstractFileByPath(c); if (f) await app.vault.delete(f, true); }
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 		}, [A, B]);
 	}
 });

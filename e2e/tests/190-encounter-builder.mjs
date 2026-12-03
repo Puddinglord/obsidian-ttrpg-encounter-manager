@@ -161,7 +161,7 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
 			plugin.settings.party = [];
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			await plugin.campaigns.createCampaign({ name: 'Builder Reach', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
 			await app.vault.create(NOTE, '# Scene\n\n```nimble-encounter\nname: Old bridge\nmonsters:\n- 2 Goblin Warrior\n```\n');
 		}, [C, NOTE]);
@@ -226,7 +226,7 @@ test('encounter builder, 5e: XP by the edition, suggestions from kin, Run it now
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
-			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			plugin.settings.dnd5eFight = null;
 			await plugin.campaigns.setActive(null);
 		}, C);
 	}
