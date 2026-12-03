@@ -36,11 +36,8 @@ import { ABILITY_NAME, ABILITIES } from './types';
 import { DAMAGE_TYPES } from './builder-model';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry } from './types';
-import type { Entry5e } from './compendium-entries';
-import { pickMonster5e } from './compendium-modal';
+import { pickMonsterToAdd5e } from './actions';
 import { formatMod } from './rules';
-import { rateRow, renderFightStatus } from '../../core/difficulty';
-import { fightStatus5e, foeAlone5e } from './fight-rating';
 import { applyLook } from '../../core/look';
 import { makeSortable } from '../../core/tracker/sortable';
 
@@ -864,20 +861,6 @@ export class Dnd5eTrackerView extends ItemView {
 
 	/** Add monsters from the compendium: "3 goblin" for three, Cmd/Ctrl+Enter to add and keep going. */
 	private pickMonster(): void {
-		const add = (e: Entry5e, n: number) => this.change(f => addMonster(f, e.monster!.monster, n, { sourceFile: e.monster!.filePath || undefined }));
-		const modal = pickMonster5e(this.rt, {
-			title: 'Add to the fight', pickLabel: 'Add and close', path: this.fight.sourcePath, edition: this.fight.edition, counts: true,
-			placeholder: 'Search monsters… try 3 goblin, type:undead cr:1-4',
-			pick: (e, n) => void this.rt.addToFight(e.monster!, n),
-			keep: { label: 'Add and keep open', run: (e, n) => add(e, n) },
-			decorate: (e, row, n) => {
-				const alone = e.monster ? foeAlone5e(this.rt, e.monster.monster, this.rt.fightEdition(), n) : null;
-				if (alone) rateRow(row, alone.rating, alone.what);
-			},
-			status: {
-				draw: (el, e, n) => renderFightStatus(el, fightStatus5e(this.rt, () => modal.close(), e?.monster ? { name: e.name, monster: e.monster.monster, count: n } : undefined)),
-				watch: (redraw) => [this.rt.fights.on('changed', redraw), this.rt.plugin.events.on('party-changed', redraw)],
-			},
-		});
+		pickMonsterToAdd5e(this.rt);
 	}
 }

@@ -22,6 +22,7 @@ import { toStatblockSource5e } from './parser';
 import { rateEncounter5e, xpOf } from './rules';
 import { dnd5e, Dnd5eRuntime } from './runtime';
 import { searchMonsters5e } from './suggest';
+import { pickMonsterToAdd5e } from './actions';
 import type { Dnd5eEntry } from './types';
 
 /** A compendium command: which kinds it searches, and the compendium tab "Search the compendium…" opens. */
@@ -55,7 +56,7 @@ export function dnd5eSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		kind('rule', 'scale', 'Rule reference', ['rules'], '/rule grappling'),
 		{ name: 'compendium', aliases: ['ref', 'lookup', 'cmp'], icon: 'library', desc: 'Reference anything in the compendium', hint: '/compendium shield', items: (arg, q) => anyItems(dnd5e(), arg, q.path) },
 		{ name: 'fought', aliases: ['battle', 'fight-notes', 'encounter'], icon: 'swords', desc: 'Battle notes: who we fought', hint: '/fought 4 goblin, bugbear', side: 'player', items: (arg, q) => foughtItems(dnd5e(), arg, q.path) },
-		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', items: (arg, q) => addItems(dnd5e(), arg, q.path) },
+		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); pickMonsterToAdd5e(dnd5e()); }, items: (arg, q) => addItems(dnd5e(), arg, q.path) },
 		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg, q) => encounterItems(dnd5e(), arg, q.path) },
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock ogre', items: (arg, q) => monsterItems(dnd5e(), arg, 'statblock', q.path) },
 		{ name: 'roll', aliases: ['r', 'dice'], icon: 'dices', desc: 'Roll and write the result', hint: '/roll 1d20+5', items: (arg) => rollItems(plugin, arg) },

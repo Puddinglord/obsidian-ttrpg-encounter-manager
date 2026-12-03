@@ -75,6 +75,20 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		await o.waitFor(async () => (await o.page.locator(`${T} .dnd5e-combatant`).count()) === 2, { what: 'two ogres' });
 		assert.doesNotMatch(await o.eval((app, plugin, p) => app.vault.cachedRead(app.vault.getAbstractFileByPath(p)), note), /\/add/);
 
+		// /add with nothing after it: the monster picker, as in Nimble.
+		await o.openFile(note, 'source');
+		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lineCount() - 1, ch: ed.getLine(ed.lineCount() - 1).length }); ed.focus(); });
+		await o.page.keyboard.press('Enter');
+		await type('/add');
+		await o.waitFor(async () => (await titles())[0] === '/add', { what: '/add' });
+		await o.page.keyboard.press('Enter');
+		const PICK = '.modal.dnd5e-cmpx-modal';
+		await o.page.locator(PICK).waitFor({ timeout: 3000 });
+		assert.match(await o.page.locator(`${PICK} .modal-title`).innerText(), /Add to the fight/);
+		await o.page.keyboard.press('Escape');
+		await o.waitFor(async () => (await o.page.locator(PICK).count()) === 0, { what: 'the picker to close' });
+		assert.doesNotMatch(await o.eval((app) => app.workspace.activeEditor.editor.getValue()), /\/add/);
+
 		// /party-table says AC in a 5e campaign.
 		await o.eval(async (app, plugin) => { plugin.settings.party = [{ id: 'h1', name: 'Ilse', level: 3, maxHp: 24, defense: 16 }]; });
 		await o.openFile(note, 'source');
