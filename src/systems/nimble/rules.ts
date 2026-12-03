@@ -185,9 +185,8 @@ export function tickConditions(conditions: AppliedCondition[], round: number): {
 	return { kept: self.conditions, expired: r.expired.map(e => e.condition.name) };
 }
 
-export function conditionLabel(c: AppliedCondition): string {
-	return c.value !== undefined ? `${c.name} ${c.value}` : c.name;
-}
+/** Core's, the same in every game: "Bleeding 2". */
+export { conditionLabel } from '../../core/tracker/conditions';
 
 // ----------------------------------------------------------------------------
 // Initiative and encounter difficulty (GM Guide: Combat Encounter Guidelines)

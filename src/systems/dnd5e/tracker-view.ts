@@ -10,21 +10,20 @@
 
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
-import { ItemView, Menu, Notice, setIcon, WorkspaceLeaf } from 'obsidian';
+import { Menu, Notice, setIcon, WorkspaceLeaf } from 'obsidian';
 import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { onLongPress } from '../../core/touch';
 import { confirmClearFight } from '../../core/tracker/replace';
-import { chipRemoveButton, ConditionChipClasses, renderConditionChip, triggerMarkIcon } from '../../core/tracker/condition-chip';
-import { holdRedraws } from '../../core/hold-redraws';
+import { chipRemoveButton, ConditionChipClasses, renderConditionChip, renderRowCondition } from '../../core/tracker/condition-chip';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
 import { isSheetMember, type AppliedCondition, type PartyMember } from '../../core/types';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
-import { triggerMark } from '../../core/tracker/effects';
-import { cardActions, flowFold, flowKeys, flowSection, MarkState, renderFightLog, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { cardActions, flowFold, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { TrackerView } from '../../core/tracker/view';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
@@ -111,45 +110,36 @@ function renderTaper(parent: HTMLElement): void {
 /** 5e's class names for core's condition chip. */
 const DND5E_CHIP: ConditionChipClasses = { chip: 'dnd5e-condition', mark: 'dnd5e-condition-mark', name: 'dnd5e-condition-name', rounds: 'dnd5e-condition-rounds', roundsIcon: 'dnd5e-condition-rounds-icon', remove: 'dnd5e-condition-x' };
 
-export class Dnd5eTrackerView extends ItemView {
+export class Dnd5eTrackerView extends TrackerView {
 	/** Folded sections stay as they were across redraws. */
 	private defeatedOpen = false;
 	private logOpen = false;
 	/** The legendary-action strip, put away until the turn changes ("Not now"). */
 	private momentDismissed = '';
-	private primaryRun: (() => void) | null = null;
 
 	constructor(leaf: WorkspaceLeaf, private rt: Dnd5eRuntime) {
-		super(leaf);
+		super(leaf, rt.plugin, { system: 'dnd5e', cls: 'dnd5e-tracker' });
 	}
 
 	getViewType(): string { return DND5E_TRACKER_VIEW; }
 	getDisplayText(): string { return '5e combat'; }
 	getIcon(): string { return 'swords'; }
 
-	async onOpen(): Promise<void> {
-		// The fight redraws the tracker, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.containerEl, () => this.render());
-		this.registerEvent(this.rt.fights.on('changed', changed));
-		flowKeys(this.contentEl, {
-			select: (row) => { const id = row.dataset.flowRow; if (id && isRunning(this.fight)) this.turn(f => activate(f, id)); },
-			done: () => this.primaryRun?.(),
+	protected watch(changed: () => void) {
+		return [this.rt.fights.on('changed', changed)];
+	}
+
+	protected keys() {
+		return {
+			select: (row: HTMLElement) => { const id = row.dataset.flowRow; if (id && isRunning(this.fight)) this.turn(f => activate(f, id)); },
 			undo: () => { if (isRunning(this.fight)) this.change(x => previous(x)); },
-		});
-		this.render();
+		};
 	}
 
 	private get fight(): Fight5e { return this.rt.fights.fight; }
 	private change<T>(fn: (f: Fight5e) => T): T { return this.rt.fights.change(fn); }
 
-	render(): void {
-		const root = this.contentEl;
-		const scroll = root.scrollTop;
-		const focused = (root.doc.activeElement as HTMLElement | null)?.dataset?.flowRow;
-		root.empty();
-		root.addClass('dnd5e-tracker', 'ev-tracker');
-		applyLook(root, 'dnd5e');
-		this.primaryRun = null;
+	protected draw(root: HTMLElement): void {
 		const f = this.fight;
 		const running = isRunning(f);
 		const cur = current(f);
@@ -170,8 +160,6 @@ export class Dnd5eTrackerView extends ItemView {
 		// The fight keeps its log oldest first.
 		renderFightLog(body, [...f.log].reverse(), { label: 'Log', max: 20, cls: 'dnd5e-tracker-log', countCls: 'dnd5e-tracker-fold-count', open: this.logOpen, toggle: (open) => { this.logOpen = open; } });
 		this.renderFoot(root, f, cur);
-		root.scrollTop = scroll;
-		if (focused) root.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 	}
 
 	// ------------------------------------------------------------------------
@@ -180,12 +168,7 @@ export class Dnd5eTrackerView extends ItemView {
 	private renderHead(root: HTMLElement, f: Fight5e): void {
 		const head = root.createDiv({ cls: 'dnd5e-tracker-head ev-tracker-head' });
 		head.createEl('h3', { cls: 'dnd5e-tracker-title encounter-title', text: f.name });
-		const btn = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => {
-			const b = head.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label } });
-			setIcon(b, icon);
-			b.onclick = run;
-			return b;
-		};
+		const btn = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => { headButton(head, icon, label, cls).onclick = run; };
 		if (f.sourcePath) btn('file-symlink', 'Open the note this fight came from', 'dnd5e-tracker-source', (e) => void this.app.workspace.openLinkText(f.sourcePath ?? '', '', e.metaKey || e.ctrlKey));
 		btn(evIcon('plus'), 'Add monster', 'dnd5e-tracker-add', () => this.pickMonster());
 		btn(evIcon('users'), 'Add the party', 'dnd5e-tracker-party', () => this.addParty());
@@ -201,10 +184,7 @@ export class Dnd5eTrackerView extends ItemView {
 			return;
 		}
 		const active = order(f).filter(isActiveRow);
-		const monsters = active.filter(c => c.side === 'monster').length;
-		const heroes = active.filter(c => c.side === 'hero').length;
-		const parts = [heroes ? `${heroes} hero${heroes === 1 ? '' : 'es'}` : '', monsters ? `${monsters} monster${monsters === 1 ? '' : 's'}` : ''].filter(Boolean);
-		const t = renderTicker(body, { round: 'Setting up', turn: parts.join(', '), cls: 'dnd5e-tracker-status x5-tick' });
+		const t = renderTicker(body, { round: 'Setting up', turn: sidesText(active.filter(c => c.side === 'hero').length, active.filter(c => c.side === 'monster').length), cls: 'dnd5e-tracker-status x5-tick' });
 		t.querySelector('.ev-ticker-round')?.addClass('dnd5e-tracker-round');
 	}
 
@@ -442,10 +422,7 @@ export class Dnd5eTrackerView extends ItemView {
 	}
 
 	private bar(parent: HTMLElement, c: Combatant5e): void {
-		const bar = parent.createDiv({ cls: `ev-bar dnd5e-hp-bar${c.hp <= 0 ? ' is-zero' : c.hp <= c.maxHp / 2 ? ' is-low' : ''}`, attr: { 'aria-hidden': 'true' } });
-		const scale = Math.max(1, c.maxHp, c.hp + c.tempHp);
-		bar.createEl('i', { cls: 'dnd5e-hp-fill' }).setCssStyles({ width: `${(100 * Math.max(0, c.hp)) / scale}%` });
-		if (c.tempHp) bar.createEl('i', { cls: 'dnd5e-hp-temp' }).setCssStyles({ width: `${(100 * c.tempHp) / scale}%` });
+		renderHpBar(parent, c, { bar: 'dnd5e-hp-bar', fill: 'dnd5e-hp-fill', temp: 'dnd5e-hp-temp' });
 	}
 
 	/** After another creature's turn, a legendary monster may act: one quiet strip, one tap per action, never in the way of Next. */
@@ -545,11 +522,7 @@ export class Dnd5eTrackerView extends ItemView {
 		if (!o.compact) selectableRow(row, c.id, `${group ? plural(c.name) : c.label}: make active`, () => this.turn(x => activate(x, c.id)));
 		onLongPress(row, (e) => this.rowMenu(e, c));
 		if (!o.compact) setIcon(row.createDiv({ cls: 'ev-sort-handle ev-row-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
-		row.addEventListener('keydown', (e) => {
-			if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-			e.preventDefault();
-			this.moveBy(c, e.key === 'ArrowUp' ? -1 : 1, true);
-		});
+		moveKeys(row, (by) => this.moveBy(c, by, true));
 
 		turnMark(row, o.mark, { cls: 'dnd5e-mark' });
 		this.renderInit(row, c, members);
@@ -568,12 +541,7 @@ export class Dnd5eTrackerView extends ItemView {
 		}
 		if (!group) {
 			if (c.concentrating) sub.createSpan({ text: 'Concentrating' });
-			for (const x of c.conditions) {
-				const mark = triggerMark(x);
-				const s = sub.createSpan({ cls: mark ? 'is-acts' : '' });
-				if (mark) setIcon(s.createSpan({ cls: 'dnd5e-row-cond-icon', attr: { 'aria-hidden': 'true' } }), triggerMarkIcon(mark));
-				s.createSpan({ text: `${x.name}${x.value ? ` ${x.value}` : ''}${x.rounds !== undefined ? ` · ${x.rounds} rd` : ''}` });
-			}
+			for (const x of c.conditions) renderRowCondition(sub, x, { item: '', icon: 'dnd5e-row-cond-icon' });
 		}
 		if (!sub.childElementCount) sub.remove();
 
@@ -605,7 +573,7 @@ export class Dnd5eTrackerView extends ItemView {
 	}
 
 	/** Move a combatant up or down the turn order by one place (the row menu, Alt+↑/↓). */
-	private moveBy(c: Combatant5e, by: number, refocus = false): void {
+	private moveBy(c: Combatant5e, by: -1 | 1, refocus = false): void {
 		// One row up or down: a group (one initiative) moves as one, and is passed as one.
 		const f = this.fight;
 		const unit = groupOf(f, c.id).filter(isActiveRow);
@@ -624,7 +592,7 @@ export class Dnd5eTrackerView extends ItemView {
 				moveCombatant(x, unit[k].id, rows.findIndex(m => m.id === unit[k - 1].id) + 1, isActiveRow);
 			}
 		});
-		if (refocus) this.contentEl.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(c.id)}"]`)?.focus();
+		if (refocus) this.refocusRow(c.id);
 	}
 
 	/** The rows in the turn order (not the defeated): what Move up/down count in. */
@@ -726,7 +694,6 @@ export class Dnd5eTrackerView extends ItemView {
 	private renderCondition(parent: HTMLElement, c: Combatant5e, x: AppliedCondition): void {
 		renderConditionChip(parent, x, {
 			cls: DND5E_CHIP,
-			label: `${x.name}${x.value ? ` ${x.value}` : ''}`,
 			open: (chip) => openConditionDetails(chip, this.conditionOptions(c), x),
 			remove: () => this.change(f => removeCondition(f, c.id, x.name)),
 		});

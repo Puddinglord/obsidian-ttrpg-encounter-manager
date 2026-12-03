@@ -187,6 +187,38 @@ export function selectableRow(row: HTMLElement, id: string, label: string, selec
 	});
 }
 
+/** Alt+↑/↓ on a row moves it one place up or down the order (the row menu's Move up and Move down). */
+export function moveKeys(row: HTMLElement, move: (by: -1 | 1) => void): void {
+	row.addEventListener('keydown', (e) => {
+		if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+		e.preventDefault();
+		move(e.key === 'ArrowUp' ? -1 : 1);
+	});
+}
+
+/** One of the icon buttons in the tracker's head (Add monster, Add the party, the fight's menu). */
+export function headButton(parent: HTMLElement, icon: string, label: string, cls: string): HTMLButtonElement {
+	const b = parent.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label } });
+	setIcon(b, icon);
+	return b;
+}
+
+/** Who's in a fight before it starts, for the ticker: "4 heroes, 3 monsters". */
+export function sidesText(heroes: number, monsters: number): string {
+	const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+	return [heroes ? count(heroes, 'hero', 'heroes') : '', monsters ? count(monsters, 'monster', 'monsters') : ''].filter(Boolean).join(', ');
+}
+
+/** The thin HP bar on a card or a row: HP, then temp HP beyond it; low at half, zero at 0. The game's class names. */
+export function renderHpBar(parent: HTMLElement, hp: { hp: number; maxHp: number; tempHp?: number }, cls: { bar: string; fill: string; temp: string }): HTMLElement {
+	const bar = parent.createDiv({ cls: `ev-bar ${cls.bar}${hp.hp <= 0 ? ' is-zero' : hp.maxHp > 0 && hp.hp <= hp.maxHp / 2 ? ' is-low' : ''}`, attr: { 'aria-hidden': 'true' } });
+	const temp = hp.tempHp ?? 0;
+	const scale = Math.max(1, hp.maxHp, hp.hp + temp);
+	bar.createEl('i', { cls: cls.fill }).setCssStyles({ width: `${(100 * Math.max(0, hp.hp)) / scale}%` });
+	if (temp) bar.createEl('i', { cls: cls.temp }).setCssStyles({ width: `${(100 * temp) / scale}%` });
+	return bar;
+}
+
 /**
  * A fold under the queue ("Defeated · 2", "Combat log · 14"): a <details> that remembers whether it was
  * open through `open` and `toggle`. Returns the details; put the content in it.
