@@ -3,7 +3,7 @@
 
 import type EmberVaultPlugin from '../../../main';
 import type { CombatTokens } from '../../core/tracker/tokens';
-import { initials } from '../../core/tracker/tokens';
+import { initials, tokenTitle } from '../../core/tracker/tokens';
 import { isDown, isHero, isMinionGroup, shownLabel } from './encounters';
 import { attachMonsterHover } from './inline-ref';
 import { monsterRole } from './rules';
@@ -12,7 +12,7 @@ import type { EncounterCreature } from './types';
 
 function title(c: EncounterCreature, name: string): string {
 	if (isMinionGroup(c)) return `${name}: ${c.alive}/${c.count} standing`;
-	return `${name}: ${c.currentHp}/${c.maxHp} HP${c.conditions.length ? ` · ${c.conditions.map(x => x.name).join(', ')}` : ''}`;
+	return tokenTitle(name, { hp: c.currentHp, maxHp: c.maxHp, tempHp: c.tempHp }, c.conditions);
 }
 
 export function nimbleTokens(plugin: EmberVaultPlugin): CombatTokens | null {

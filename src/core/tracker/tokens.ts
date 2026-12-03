@@ -3,6 +3,9 @@
 // the map draws them, lets you drag them on, and remembers where they stand.
 // Pure: no Obsidian imports.
 
+import type { AppliedCondition } from '../types';
+import { conditionLabel } from './conditions';
+
 export interface CombatToken {
 	/** Stable through the fight (positions are saved by it). */
 	id: string;
@@ -24,6 +27,11 @@ export interface CombatTokens {
 	/** The fight's name, over the tray. */
 	name: string;
 	tokens: CombatToken[];
+}
+
+/** A token's tooltip, the same in every game: "Goblin 2: 4/7 HP +3 · Prone, Bleeding 2". */
+export function tokenTitle(label: string, hp: { hp: number; maxHp: number; tempHp?: number }, conditions: readonly Pick<AppliedCondition, 'name' | 'value'>[]): string {
+	return `${label}: ${hp.hp}/${hp.maxHp} HP${hp.tempHp ? ` +${hp.tempHp}` : ''}${conditions.length ? ` · ${conditions.map(conditionLabel).join(', ')}` : ''}`;
 }
 
 /** "Goblin Warrior 2" → "GW2". */

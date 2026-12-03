@@ -6,6 +6,7 @@ import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
 import { addCondition, addMonster, addParty5e, applyHp, heldFight5e, newFight, remove, removeCondition, start } from '../src/systems/dnd5e/combat';
 import { numberedLabel } from '../src/core/tracker/labels';
+import { tokenTitle } from '../src/core/tracker/tokens';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 import type { PartyMember } from '../src/core/types';
 import { heroesMissing, partyAddedText } from '../src/core/tracker/party';
@@ -103,6 +104,13 @@ describe('a condition\'s name, every game', () => {
 		expect(conditionLabel({ name: 'Prone' })).toBe('Prone');
 		expect(sidesText(4, 1)).toBe('4 heroes, 1 monster');
 		expect(sidesText(0, 3)).toBe('3 monsters');
+	});
+});
+
+describe('a map token\'s tooltip, every game', () => {
+	it('HP, temp HP and conditions with their values', () => {
+		expect(tokenTitle('Goblin 2', { hp: 4, maxHp: 7 }, [])).toBe('Goblin 2: 4/7 HP');
+		expect(tokenTitle('Ana', { hp: 12, maxHp: 20, tempHp: 3 }, [{ name: 'Prone' }, { name: 'Bleeding', value: 2 }])).toBe('Ana: 12/20 HP +3 · Prone, Bleeding 2');
 	});
 });
 
