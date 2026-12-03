@@ -21,15 +21,14 @@ import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
 import { isSheetMember, type AppliedCondition, type PartyMember } from '../../core/types';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
-import { showEffectPrompts } from '../../core/tracker/effect-prompts';
 import { cardActions, flowFold, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { TrackerView } from '../../core/tracker/view';
 import { partyAddedText } from '../../core/tracker/party';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
-	actedIds, activate, addCondition, addMonster, addParty5e, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, effectDamage, end, Fight5e, groupOf,
-	hpState, isDefeated, isRunning, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative, saveBonus5e,
+	actedIds, activate, addCondition, addMonster, addParty5e, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, end, Fight5e, groupOf,
+	hpState, isDefeated, isRunning, logFight, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative,
 	setConcentration, setDeathSaves5e, setInitiative, startCombat, TurnStep5e, updateCondition, upNext, useLegendary, useResistance,
 } from './combat';
 import { ABILITY_NAME, ABILITIES } from './types';
@@ -446,7 +445,7 @@ export class Dnd5eTrackerView extends TrackerView {
 			const label = a.name.replace(/\s*\(costs?\s+\d+\s+actions?\)/i, '');
 			const b = acts.createEl('button', { cls: 'ev-moment-btn', text: label, attr: { title: a.desc } });
 			b.disabled = cost > left;
-			b.onclick = () => this.change(x => { useLegendary(x, boss.id, cost); x.log.push({ round: x.round, text: `${boss.label}: ${label}`, time: Date.now() }); });
+			b.onclick = () => this.change(x => { useLegendary(x, boss.id, cost); logFight(x, `${boss.label}: ${label}`); });
 		}
 		const x = m.createEl('button', { cls: 'clickable-icon ev-moment-x', attr: { 'aria-label': 'Not now' } });
 		setIcon(x, evIcon('x'));
@@ -476,23 +475,9 @@ export class Dnd5eTrackerView extends TrackerView {
 		this.primaryRun = next;
 	}
 
-	/** A turn changes: run it, then ask what conditions call for (damage, saves; reminders as notices). */
+	/** A turn changes: the store runs it, and what conditions call for (damage, saves; reminders as notices) is asked from its event. */
 	private turn(step: (f: Fight5e) => TurnStep5e): void {
-		const r = this.change(step);
-		if (r.prompts.length) showEffectPrompts(this.rt.plugin, r.prompts, this.effectHandlers());
-	}
-
-	/** How the prompts reach this fight: damage by 5e's HP rules and the stat block's resistances, a monster's saves. */
-	private effectHandlers() {
-		return {
-			system: 'dnd5e',
-			words: { save: 'save' },
-			label: (id: string) => this.fight.combatants.find(c => c.id === id)?.label ?? '?',
-			damage: (id: string, amount: number, type?: string) => this.change(f => effectDamage(f, id, amount, type)),
-			saveBonus: (id: string, ability?: string) => saveBonus5e(this.fight, id, ability),
-			endCondition: (id: string, name: string) => this.change(f => removeCondition(f, id, name)),
-			log: (text: string) => this.change(f => { f.log.push({ round: f.round, text, time: Date.now() }); }),
-		};
+		this.rt.fights.turn(step);
 	}
 
 	private renderEmpty(root: HTMLElement): void {

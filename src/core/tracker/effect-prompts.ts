@@ -5,7 +5,7 @@
 // dice (3D dice and the roll log). The game applies the damage by its own HP
 // rules and knows the save bonus, through the handlers.
 
-import { App, Modal, Notice, setIcon } from 'obsidian';
+import { App, Events, Modal, Notice, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { applyLook } from '../look';
 import { pill } from '../pill';
@@ -38,6 +38,14 @@ export function showEffectPrompts(plugin: EmberVaultPlugin, prompts: readonly Ef
 	const m = new EffectPromptModal(plugin.app, plugin, asks, h);
 	m.open();
 	return m;
+}
+
+/**
+ * Show what conditions ask whenever a game's fight store says so (its 'effects' event: the fight's id and the
+ * prompts), so they come up once however the turn changed: a tracker's button or keys, a command, another pane.
+ */
+export function watchEffectPrompts(plugin: EmberVaultPlugin, store: Events, handlers: (fightId: string) => EffectHandlers): void {
+	plugin.registerEvent(store.on('effects', (fightId: string, prompts: EffectPrompt[]) => { showEffectPrompts(plugin, prompts, handlers(fightId)); }));
 }
 
 const signed = (n: number) => (n < 0 ? `-${Math.abs(n)}` : `+${n}`);

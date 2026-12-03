@@ -20,7 +20,8 @@ import { Render5eOptions, renderStatblock5e, Statblock5eAction } from './render'
 import { termContext } from '../../core/rule-term-ui';
 import type { Dnd5eEntry, Dnd5eMonster } from './types';
 import { Dnd5eRefSuggest } from './suggest';
-import { FightStore } from './combat-store';
+import { effectHandlers5e, FightStore } from './combat-store';
+import { watchEffectPrompts } from '../../core/tracker/effect-prompts';
 import { DND5E_TRACKER_VIEW, Dnd5eTrackerView } from './tracker-view';
 import { Dnd5eEncounterBlock } from './encounter-block';
 import type { EncounterDef } from '../../core/encounter-def';
@@ -168,6 +169,8 @@ export class Dnd5eRuntime {
 		plugin.inlineRefs.add(this.refProvider());
 		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this));
 		plugin.registerView(DND5E_TRACKER_VIEW, (leaf) => new Dnd5eTrackerView(leaf, this));
+		// A turn changing, from any tracker or command: what conditions ask, once.
+		watchEffectPrompts(plugin, this.fights, (fightId) => effectHandlers5e(this.fights, fightId));
 		plugin.registerView(DND5E_COMPENDIUM_VIEW, (leaf) => new Dnd5eCompendiumView(leaf, this));
 
 		// Content packs the active campaign uses go on top of the SRD (a note still beats them).

@@ -14,10 +14,9 @@ import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
 import { heroesMissing } from '../../core/tracker/party';
+import { prependLogLine } from '../../core/tracker/log';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
-
-const LOG_LIMIT = 200;
 
 /** Next free "<name>-N" label, so removing Goblin-1 never yields two Goblin-3s. */
 export function nextLabel(existing: string[], name: string): string {
@@ -1045,7 +1044,7 @@ export class EncounterStore extends Events {
 	// Log and summary
 
 	log(enc: Encounter, text: string, save = true): void {
-		enc.log = [{ round: enc.round ?? 1, text, time: Date.now() }, ...(enc.log || [])].slice(0, LOG_LIMIT);
+		enc.log = prependLogLine(enc.log, { round: enc.round ?? 1, text, time: Date.now() });
 		if (save) this.commit();
 	}
 
