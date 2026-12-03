@@ -17,6 +17,7 @@ import { Menu, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import {
 	addItem, addListEntry, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, longRest, readSheet5e, removeListEntry, setDeathSaves, setExhaustion, setHitDiceLeft, setItem, Sheet5e, SheetItem, SheetSkill, shortRest, useSlot,
 } from './character';
+import { damageTaken } from './combat';
 import { Hit5e, Spell5e } from './compendium';
 import { conditionsFor } from './conditions';
 import { asEdition } from './editions';
@@ -260,9 +261,9 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 		insp.onclick = (e) => { e.preventDefault(); this.edit(fm => { if (s.inspiration) delete fm.inspiration; else fm.inspiration = true; }); };
 	}
 
-	/** The shared HP keypad: damage (temp HP first; vulnerable doubles, resisted halves), heal, set, temp HP. */
+	/** The shared HP keypad: damage (temp HP first; vulnerable doubles, resisted halves, as the tracker's), heal, set, temp HP. */
 	private openHpPad(anchor: HTMLElement, s: Sheet5e): void {
-		const amount = (cmd: HpCommand): number => cmd.kind !== 'damage' ? cmd.amount : cmd.type === 'vulnerable' ? cmd.amount * 2 : cmd.type === 'resisted' ? Math.floor(cmd.amount / 2) : cmd.amount;
+		const amount = (cmd: HpCommand): number => cmd.kind === 'damage' ? damageTaken(cmd) : cmd.amount;
 		const change = (cmd: HpCommand) => ({ kind: cmd.kind, amount: amount(cmd) });
 		openHpPad(anchor, {
 			id: `sheet-${this.path}`, label: s.name,

@@ -18,6 +18,7 @@ import type { NoteCardContext } from '../../core/note-kinds';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { openHpPad, HP_PAD_MODES } from '../../core/tracker/hp-pad';
 import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
+import { damageTaken } from './combat';
 import { npcActions5e, npcSenses5e, npcSheet5e, NpcSheet5e, npcSkills5e, setHpNow, statblockName } from './npc';
 import { abilityMod, formatMod, initiativeOf, pbForCr } from './rules';
 import type { Dnd5eRuntime } from './runtime';
@@ -184,12 +185,12 @@ class NpcStats5e {
 				mods: { vulnerable: 'Vulnerable ×2', resisted: 'Resisted ½' },
 				preview: (mode, v, _c, mod) => {
 					if (mode !== 'set' && v <= 0) return '';
-					const n = mode === 'damage' ? (mod === 'vulnerable' ? v * 2 : mod === 'resisted' ? Math.floor(v / 2) : v) : v;
+					const n = mode === 'damage' ? damageTaken({ kind: 'damage', amount: v, type: mod }) : v;
 					const after = mode === 'set' ? n : mode === 'heal' ? s.hpNow + n : s.hpNow - n;
 					return `→ ${Math.max(0, Math.min(m.hp, after))}/${m.hp}`;
 				},
 				apply: (cmd) => this.edit(fm => {
-					const n = cmd.kind === 'damage' ? (cmd.type === 'vulnerable' ? cmd.amount * 2 : cmd.type === 'resisted' ? Math.floor(cmd.amount / 2) : cmd.amount) : cmd.amount;
+					const n = cmd.kind === 'damage' ? damageTaken(cmd) : cmd.amount;
 					setHpNow(fm, s, cmd.kind === 'set' ? n : cmd.kind === 'heal' ? s.hpNow + n : cmd.kind === 'damage' ? s.hpNow - n : s.hpNow);
 				}),
 			}),
