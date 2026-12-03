@@ -487,12 +487,26 @@ export function normalizeRole(value: string): MonsterRole | null {
 
 const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
 
-/** The ```nimble block a new Monster note starts with (New → Monster), to fill in. */
-export function starterStatblock(name: string): string {
-	return [
-		'```nimble', `name: ${oneLine(name) || 'Monster'}`, 'level: 1', 'size: Medium', 'type: Humanoid', 'hp: 21', 'armor: none', 'movement: 6', 'saves: STR+',
-		'abilities:', '- Trait: What makes it dangerous.', 'attacks:', '- **Strike.** 1d8+2.', '```',
-	].join('\n');
+/** What a starter stat block is for: an ordinary monster, a legendary one (solo), or a minion. */
+export type StarterRole = 'regular' | 'legendary' | 'minion';
+
+/**
+ * A ```nimble block to fill in: what a new Monster note starts with (New → Monster, `monsterStarter`), the Insert
+ * monster template commands and the /legendary and /minion slash commands. One for each role, named `name`.
+ */
+export function starterStatblock(name: string, role: StarterRole = 'regular'): string {
+	const head = ['```nimble', `name: ${oneLine(name) || 'Monster'}`];
+	const body = role === 'legendary' ? [
+		'level: 3', 'role: legendary', 'size: Large', 'type: Beast', 'hp: 40/hero', 'armor: none', 'movement: 6', 'saves: STR+',
+		'actionText: After each hero\'s turn, choose one:', 'attacks:', '- **Rend.** Move 8. 2d6+5.', '- **Roar.** (Reach 6, AoE) DC 12 WIL save or Frightened 1 round.',
+		'bloodied: Its damage dice become d8s.', 'lastStand: Regains 10 HP per hero and moves after every hero\'s turn.',
+	] : role === 'minion' ? [
+		'role: minion', 'size: Small', 'attacks:', '- **Stab.** 1d6 (follows minion rules).',
+	] : [
+		'level: 1', 'size: Medium', 'type: Humanoid', 'hp: 21', 'armor: none', 'movement: 6', 'saves: STR+',
+		'abilities:', '- Trait: What makes it dangerous.', 'attacks:', '- **Strike.** 1d8+2.',
+	];
+	return [...head, ...body, '```'].join('\n');
 }
 
 export function toStatblockSource(m: NimbleMonster): string {

@@ -23,7 +23,7 @@ import { AddSeveralModal } from './count-modal';
 import { openAddMonsterPicker } from './compendium-pickers';
 import { registerHomebrewBlocks } from './homebrew-block';
 import { nimbleRefProvider } from './inline-ref';
-import { readStatblock } from './parser';
+import { readStatblock, starterStatblock } from './parser';
 import { registerFightBlock, saveFight } from './saved-fight';
 import { shownLabel } from './encounters';
 import { renderStatblockIssues } from './statblock-issues';
@@ -151,41 +151,6 @@ function renameSourceFile(plugin: EmberVaultPlugin, oldPath: string, newPath: st
 	if (changed) void plugin.saveSettings();
 }
 
-const MONSTER_TEMPLATE = `\`\`\`nimble
-name: Monster
-level: 1
-size: Medium
-type: Beast
-hp: 21
-armor: none
-movement: 6
-saves: STR+
-abilities:
-- Keen Senses: Advantage on Perception checks.
-attacks:
-- **Bite.** 1d8+2.
-\`\`\`
-`;
-
-const LEGENDARY_TEMPLATE = `\`\`\`nimble
-name: Legendary Monster
-level: 3
-role: legendary
-size: Large
-type: Owlbear
-hp: 40/hero
-armor: none
-movement: 6
-saves: STR+
-actionText: After each hero's turn, choose one:
-attacks:
-- **Beak.** Move 8. Attack for 2d6 damage.
-- **Rend & Tear.** Attack for 2d6+5 damage.
-bloodied: Gains Savage Screech: (1 use, Reach 12, AoE) 2d6 psychic damage. DC 11 WIL save or Frightened 1 round.
-lastStand: Regains 10 HP per hero and rolls d10s instead of d6s.
-\`\`\`
-`;
-
 const ENCOUNTER_TEMPLATE = `\`\`\`nimble-encounter
 name: Goblin ambush
 party: true
@@ -243,8 +208,8 @@ function registerNimbleCommands(plugin: EmberVaultPlugin, nb: NimbleRuntime): vo
 			new Notice('Encounter summary copied');
 		}),
 	});
-	plugin.addCommand({ id: 'insert-template', name: 'Insert monster template', editorCallback: (editor) => editor.replaceSelection(MONSTER_TEMPLATE) });
-	plugin.addCommand({ id: 'insert-legendary-template', name: 'Insert legendary monster template', editorCallback: (editor) => editor.replaceSelection(LEGENDARY_TEMPLATE) });
+	plugin.addCommand({ id: 'insert-template', name: 'Insert monster template', editorCallback: (editor) => editor.replaceSelection(`${starterStatblock('Monster')}\n`) });
+	plugin.addCommand({ id: 'insert-legendary-template', name: 'Insert legendary monster template', editorCallback: (editor) => editor.replaceSelection(`${starterStatblock('Legendary Monster', 'legendary')}\n`) });
 	plugin.addCommand({ id: 'insert-encounter-template', name: 'Insert encounter block', editorCallback: (editor) => editor.replaceSelection(ENCOUNTER_TEMPLATE) });
 	plugin.addCommand({ id: 'insert-reference', name: 'Insert monster reference', editorCallback: (editor) => editor.replaceSelection('`nimble:') });
 }
