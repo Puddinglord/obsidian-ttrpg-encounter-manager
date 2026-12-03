@@ -7,7 +7,8 @@ import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
 import { pill } from '../../core/pill';
-import { fmText, homeFolderFor } from '../../core/campaign-model';
+import { homeFolderFor } from '../../core/campaign-model';
+import { fighterFor, type FighterGame } from '../../core/fighters';
 import type { NpcInfo } from '../../core/campaigns';
 import { openNoteQuickLook } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
@@ -87,24 +88,15 @@ export class Dnd5eRuntime {
 	 * and the HP its note says are left.
 	 */
 	fighter(m: { name: string; written?: string }, from?: string): Fighter5e | undefined {
-		const link = m.written?.startsWith('[[') ? m.written : undefined;
-		const monster = (): Fighter5e | undefined => {
-			const e = this.get(m.name, from);
-			return e ? { entry: e } : undefined;
-		};
-		const npc = (): Fighter5e | undefined => {
-			const n = this.plugin.campaigns.npcNamed(link ?? m.name, from);
-			if (!n) return undefined;
-			const fm = this.plugin.campaigns.npcProps(n);
-			const ref = statblockName(fm.statblock);
-			// The block it uses, found the way its card finds it: from the NPC's own note.
-			const base = ref ? this.get(ref, n.path) : undefined;
-			const name = fmText(fm.title).trim() || n.name;
-			const s = npcSheet5e(name, fm, base ? { name: ref, monster: base.monster } : undefined);
-			return s ? { entry: { name, filePath: n.path, monster: s.monster }, npc: n, hpNow: s.hpNow } : undefined;
-		};
-		return link ? npc() ?? monster() : monster() ?? npc();
+		return fighterFor(this.plugin.campaigns, this.fighters, m, from);
 	}
+
+	/** 5e's part of core's fighter lookup (core/fighters.ts): its index, its `statblock:` names, npcSheet5e. */
+	private readonly fighters: FighterGame<Dnd5eMonster> = {
+		monster: (name, from) => this.get(name, from),
+		statblock: statblockName,
+		npc: (name, props, base, ref) => npcSheet5e(name, props, base ? { name: ref, monster: base.monster } : undefined),
+	};
 
 	/** An NPC in a fight: [CR | their name], their numbers on hover, their note in a quick look on click (Cmd/Ctrl-click: the page). */
 	createNpcRef(f: Fighter5e, sourcePath: string): HTMLElement {
