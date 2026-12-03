@@ -11,10 +11,8 @@ import { emptyBundle, BundleEntry, ImportBundle } from '../../core/import/bundle
 import type { Importer } from '../../core/import/importer';
 import { inputJson } from '../../core/import/importer';
 import { htmlToText } from '../../core/html-text';
-import { isObj, objs, cap } from '../../core/values';
+import { isObj, objs, cap, type Obj, str } from '../../core/values';
 
-type Obj = Record<string, unknown>;
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined);
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && /^\s*[+-]?\d+(\.\d+)?\s*$/.test(v) ? Number(v) : undefined);
 
 /** 0.25 → "1/4". */

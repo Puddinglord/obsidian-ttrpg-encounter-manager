@@ -16,7 +16,8 @@ import { NoteSheet, SheetFrameOptions, SheetMemory, sheetBlock } from '../../cor
 import { noteKind } from '../../core/campaign-model';
 import { App, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { Compendium, CompendiumHit, CompendiumKind, nameKey, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
+import { Compendium, CompendiumHit, CompendiumKind, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { heroCompendium } from './compendium-data';
 import { renderHitBody, renderRulesText, renderSource } from './compendium-card';
 import {

@@ -4,7 +4,7 @@
 // for typed filters ("school:fire", "tier:cantrip").
 
 import type EmberVaultPlugin from '../../../main';
-import { addingRows, compendiumFilters, monsterRow as coreMonsterRow, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
+import { addingRows, compendiumFilters, entryRow as coreEntryRow, monsterRow as coreMonsterRow, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
 import { CompendiumHit, KIND_LABEL } from './compendium';
 import { compendiumEntries } from './compendium-browser';
 import { CompendiumCardModal, compendiumGlyph, CONDITION_GLYPH } from './compendium-card';
@@ -21,8 +21,8 @@ import { describeMonster, MONSTER_TEXTS } from './suggest';
 import type { MonsterIndexEntry } from './types';
 
 export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
-	// Players look monsters up; they don't add them to fights.
-	const player = plugin.playerView();
+	// Players look monsters up; they don't add them to fights. Omnisearch is the active campaign's, as in 5e.
+	const player = plugin.playerView(plugin.campaigns.active?.home.path);
 	const add = (e: MonsterIndexEntry, count: number) => void nimble().addToEncounter(e.monster, e.filePath || undefined, count);
 
 	/** A monster: core's row (core/omnisearch-source.ts) in Nimble's look. */
@@ -58,7 +58,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		},
 	});
 
-	/** An entry of the compendium's search (with filters): monsters, NPCs, spells, rules… */
+	/** An entry of the compendium's search (with filters): monsters, NPCs, spells, rules… core's row in Nimble's look. */
 	const entryRow = (e: Entry): OmnisearchRow => {
 		const look: OmnisearchRow['look'] = { kind: 'entry', title: e.name, meta: e.detail, tag: ENTRY_KIND_LABEL[e.kind] };
 		if (e.monster && !plugin.hideStats(e.monster.filePath)) {
@@ -69,7 +69,8 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 			look.iconClass = [`cmp-${e.hit.kind}`];
 			look.icon = compendiumGlyph(e.hit);
 		} else look.icon = e.monster ? evIcon('paw-print') : e.npc ? evIcon('user') : e.condition ? CONDITION_GLYPH : evIcon('scales');
-		return { look, names: [e.name], order: 4, open: () => openEntry(plugin, e) };
+		const monster = e.monster;
+		return coreEntryRow({ name: e.name, look, open: () => openEntry(plugin, e), monster: monster && { player, add: () => add(monster, 1) } });
 	};
 
 	return {

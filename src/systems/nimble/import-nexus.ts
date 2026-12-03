@@ -11,14 +11,12 @@
 import { emptyBundle, BundleEntry, ImportBundle } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { inputJson } from '../../core/import/importer';
-import { isObj, num, objs } from '../../core/values';
+import { isObj, num, type Obj, objs, str } from '../../core/values';
 
 export const NEXUS = 'Nimble Nexus';
 export const NEXUS_SITE = 'https://nimble.nexus';
 export const NEXUS_LICENSE = 'Community content from Nimble Nexus, published under the Nimble 3rd Party Creator License. Each entry belongs to its creator.';
 
-type Obj = Record<string, unknown>;
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined);
 
 /** 0.5 → "1/2"; "1/4" stays; 3 → "3". */
 function levelText(v: unknown): string | undefined {

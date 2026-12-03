@@ -3,7 +3,7 @@
 
 import type EmberVaultPlugin from '../../../main';
 import {
-	BuilderOptions, EntityBuilder, kindAvailable as coreAvailable, KindFactory, openBuilder as coreOpen, registerKind as coreRegister,
+	BuilderOptions, EntityBuilder, kindAvailable as coreAvailable, KindFactory, KindSlash, openBuilder as coreOpen, registerKind as coreRegister,
 } from '../../core/builder/frame';
 
 export * from '../../core/builder/frame';
@@ -11,10 +11,11 @@ export * from '../../core/builder/frame';
 /** What Nimble's builder makes. */
 export type EntityKind = 'monster' | 'spell' | 'item';
 
-const LABEL: Record<EntityKind, { label: string; icon: string }> = {
-	monster: { label: 'Monster', icon: 'skull' },
-	spell: { label: 'Spell', icon: 'wand-2' },
-	item: { label: 'Item', icon: 'backpack' },
+/** Each kind as the builder and its `/new-<kind>` show it (/template, /homebrew-spell… are older names, kept). */
+const LABEL: Record<EntityKind, { label: string; icon: string; slash: KindSlash }> = {
+	monster: { label: 'Monster', icon: 'skull', slash: { aliases: ['template'], desc: 'Build a monster here, with the GM Guide\'s numbers' } },
+	spell: { label: 'Spell', icon: 'wand-2', slash: { aliases: ['homebrew-spell'], desc: 'Build a homebrew spell here' } },
+	item: { label: 'Item', icon: 'backpack', slash: { aliases: ['homebrew-item'], desc: 'Build a homebrew item here' } },
 };
 
 export function registerKind(kind: EntityKind, f: KindFactory): void {

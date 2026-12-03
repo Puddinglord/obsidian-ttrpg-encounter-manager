@@ -8,13 +8,13 @@ import { openImport } from '../../core/import/dialog';
 import { setIcon, WorkspaceLeaf } from 'obsidian';
 import { CompendiumBrowser, CompendiumSource } from '../../core/compendium/browser';
 import { CompendiumTabView, TabBrowserOptions } from '../../core/compendium/view';
-import { copyReference, insertReference } from '../../core/compendium/refs';
+import { copyReference, insertReference, refActions } from '../../core/compendium/refs';
 import { renderCard5e } from './cards';
 import { contentKey5e, Hit5e, KIND5E } from './compendium';
 import { buildEntries5e, Entry5e, entryPills5e, entryReference5e, QUERY_5E, Segment5e, SEGMENTS_5E } from './compendium-entries';
 import { asEdition, Dnd5eEdition } from './editions';
 import type { Dnd5eRuntime } from './runtime';
-import { renderActionBar, StatblockAction } from '../../core/action-bar';
+import { renderActionBar } from '../../core/action-bar';
 import { evIcon } from '../../core/icons';
 import { HOMEBREW, IMPORTED } from '../../core/content/blocks';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
@@ -97,10 +97,7 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 		renderDetail(el, e) {
 			const at = path();
 			const ref = entryReference5e(e);
-			const refs: StatblockAction[] = [
-				{ label: 'Copy reference', icon: 'copy', title: `Copy ${ref} to paste into any note`, onClick: () => copyReference(ref, e.name) },
-				{ label: 'Insert in note', icon: 'at-sign', title: `Insert ${ref} into the note you were editing (copies it when no note is open)`, onClick: () => insertReference(rt.plugin.app, ref, e.name) },
-			];
+			const refs = refActions(rt.plugin.app, ref, e.name);
 			if (e.monster) {
 				const actions = [...rt.actions(e.monster, at), ...refs];
 				rt.render(el, e.monster.monster, { sourcePath: at, variant: 'block', edition: edition(), actions, lore: rt.plugin.hideStats(e.monster.filePath, at || undefined) });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addingRows, monsterRow } from '../src/core/omnisearch-source';
+import { addingRows, entryRow, monsterRow } from '../src/core/omnisearch-source';
 import { parseOmnisearch } from '../src/core/omnisearch-def';
 
 type M = { name: string; type: string };
@@ -67,5 +67,37 @@ describe('addingRows', () => {
 
 	it('nothing for players', () => {
 		expect(rows('3 goblin', true)).toBeUndefined();
+	});
+});
+
+describe('entryRow (a typed filter\'s results, "level:3")', () => {
+	const entry = (monster?: { player: boolean }) => {
+		const log: string[] = [];
+		const r = entryRow({
+			name: 'Goblin', look: { kind: 'whatever', title: 'Goblin', tag: 'Monster' },
+			open: () => { log.push('open'); },
+			monster: monster && { player: monster.player, add: () => { log.push('add'); } },
+		});
+		return { r, log };
+	};
+
+	it('a monster: Enter opens it, Cmd/Ctrl+Enter adds one, ranked with the monsters', () => {
+		const { r, log } = entry({ player: false });
+		expect(r.look.kind).toBe('entry');
+		expect(r.names).toEqual(['Goblin']);
+		expect(r.order).toBe(0);
+		r.open();
+		r.alt!();
+		expect(log).toEqual(['open', 'add']);
+	});
+
+	it('players only look', () => {
+		expect(entry({ player: true }).r.alt).toBeUndefined();
+	});
+
+	it('anything else opens, ranked with the compendium', () => {
+		const { r } = entry();
+		expect(r.alt).toBeUndefined();
+		expect(r.order).toBe(4);
 	});
 });

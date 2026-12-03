@@ -21,7 +21,7 @@ import { battleEdit5e, runEncounter5e } from './encounter-block';
 import { toStatblockSource5e } from './parser';
 import { rateEncounter5e, xpOf } from './rules';
 import { dnd5e, Dnd5eRuntime } from './runtime';
-import { searchMonsters5e } from './suggest';
+import { describeMonster5e, searchMonsters5e } from './suggest';
 import { pickMonsterToAdd5e } from './actions';
 import type { Dnd5eEntry } from './types';
 
@@ -91,8 +91,7 @@ function findMonster(rt: Dnd5eRuntime, name: string, path: string | undefined): 
 }
 
 function describe(e: Dnd5eEntry, lore: boolean): string {
-	if (lore) return e.monster.type ?? '';
-	return [`CR ${e.monster.cr}`, e.monster.type, e.bundled ? e.monster.source : e.filePath].filter(Boolean).join(' · ');
+	return lore ? e.monster.type ?? '' : describeMonster5e(e);
 }
 
 const badge = (e: Dnd5eEntry) => ({ text: e.bundled ? 'SRD' : 'note', cls: 'is-muted' });

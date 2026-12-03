@@ -1,4 +1,5 @@
 import { text as str } from '../../core/values';
+import { nameKey } from '../../core/compendium/query';
 // The player compendium: classes, ancestries, backgrounds, items, spells and
 // boons transcribed from the Nimble books (src/data/compendium.json, built by
 // scripts/compendium/merge.py; schema in scripts/compendium/EXTRACTION-BRIEF.md).
@@ -249,10 +250,6 @@ export interface ResolvedFeature extends Feature {
 	draft?: boolean;
 }
 
-/** Lookup key: case, punctuation, curly quotes and spacing don't matter ("Short Sword" = "shortsword"). */
-export function nameKey(name: string): string {
-	return String(name ?? '').toLowerCase().replace(/[’‘`]/g, '\'').replace(/[^a-z0-9]+/g, '');
-}
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]).filter(x => !!x && typeof x === 'object') : []);
 /** A feature's data fields: what it does when its words don't say (level-plan.ts and the sheet read them first). */

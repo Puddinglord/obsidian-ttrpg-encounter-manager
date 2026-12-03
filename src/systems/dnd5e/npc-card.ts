@@ -22,7 +22,7 @@ import { VitalsMemory } from '../../core/vitals/meter';
 import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { damageTaken } from './combat';
 import { npcActions5e, npcSenses5e, npcSheet5e, NpcSheet5e, npcSkills5e, setHpNow, statblockName } from './npc';
-import { abilityMod, formatMod, initiativeOf, pbForCr } from './rules';
+import { abilityMod, d20, formatMod, initiativeOf, pbForCr } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import { acShield, corners, damageButton, profMark } from './sheet-parts';
 import { renderText5e } from './cards';
@@ -30,7 +30,6 @@ import { ABILITIES, ABILITY_NAME } from './types';
 import { pickMonster5e } from './compendium-modal';
 
 const SHORT = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' } as const;
-const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
 /** Folded blocks and opened actions, per note, kept across redraws. */
 const foldedOf = new Map<string, boolean>();
 const openedOf = new Map<string, Set<string>>();

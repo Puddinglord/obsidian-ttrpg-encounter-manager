@@ -7,7 +7,7 @@
 // (class-panel.ts) draws it.
 
 import type { CharacterSheet, Resource, SheetFeature } from './character-def';
-import { nameKey } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { heldFaces, ruleOf } from './resource-def';
 
 export interface RuleText { name: string; text: string }

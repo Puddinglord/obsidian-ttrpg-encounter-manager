@@ -7,7 +7,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { caseless, mergeLists, onTop, putBy, putByName } from '../src/core/content/merge';
 import { contentTag, HOMEBREW, IMPORTED } from '../src/core/content/blocks';
-import { Compendium, CompendiumData, nameKey } from '../src/systems/nimble/compendium';
+import { Compendium, CompendiumData } from '../src/systems/nimble/compendium';
+import { nameKey } from '../src/core/compendium/query';
 import { contentNimble, mergeNimbleData, onTop as onTopNimble } from '../src/systems/nimble/content';
 import NIMBLE_BOOKS from '../src/systems/nimble/data/compendium.json';
 import { allHits, compendium5e, setContentLayer5e, setSpellLibrary5e, Spell5e, spellsFor5e } from '../src/systems/dnd5e/compendium';

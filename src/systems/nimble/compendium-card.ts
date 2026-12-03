@@ -11,8 +11,9 @@ import { applyLook } from '../../core/look';
 import type EmberVaultPlugin from '../../../main';
 import {
 	Ancestry, Background, Boon, ClassEntry, ClassOption, CompendiumHit, CompendiumKind, Feature, Item, KIND_LABEL, LevelFeatures,
-	nameKey, OptionGroup, Spell, Subclass, tierLabel, weaponDamage,
+	OptionGroup, Spell, Subclass, tierLabel, weaponDamage,
 } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { bundledCompendium, fullCompendium } from './compendium-data';
 import { resolveCompendiumRef } from './compendium-ref';
 import { appendRichText } from '../../core/markdown';

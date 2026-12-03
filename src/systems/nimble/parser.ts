@@ -1,6 +1,7 @@
 // Stat block parsing. Pure functions, no Obsidian imports.
 
 import { ArmorType, MonsterRole, NimbleAbility, NimbleAttack, NimbleMonster } from './types';
+import { editDistance } from '../../core/compendium/query';
 
 const DEFAULT_HP = 10;
 
@@ -274,28 +275,15 @@ export function readStatblock(content: string): StatblockReading {
 /** The closest field name to a misspelling, if one is close enough to be what they meant. */
 function suggest(key: string): string | undefined {
 	if (!key) return undefined;
+	// Typos as the compendium's search counts them (core's editDistance: a swapped pair of letters is one).
+	const limit = key.length <= 4 ? 1 : key.length <= 7 ? 2 : 3;
 	let best: string | undefined;
 	let bestD = Infinity;
 	for (const name of FIELD_NAMES) {
-		const d = editDistance(key, fieldKey(name));
+		const d = editDistance(key, fieldKey(name), limit);
 		if (d < bestD) { bestD = d; best = name; }
 	}
-	const limit = key.length <= 4 ? 1 : key.length <= 7 ? 2 : 3;
 	return bestD <= limit ? best : undefined;
-}
-
-function editDistance(a: string, b: string): number {
-	const row = Array.from({ length: b.length + 1 }, (_, j) => j);
-	for (let i = 1; i <= a.length; i++) {
-		let prev = row[0];
-		row[0] = i;
-		for (let j = 1; j <= b.length; j++) {
-			const cur = row[j];
-			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-			prev = cur;
-		}
-	}
-	return row[b.length];
 }
 
 /** "**Paw 3d6": bold that opens and never closes shows its stars instead of bold. */

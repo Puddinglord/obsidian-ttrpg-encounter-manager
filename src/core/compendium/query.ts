@@ -172,10 +172,14 @@ export interface Suggestion {
 // ----------------------------------------------------------------------------
 // The parts that don't depend on a game's words
 
-/** Lower-case letters and digits only: "Lay on Hands" → "layonhands". */
+/** A name as every game compares names: lower-case letters and digits only, so case, punctuation, curly quotes
+ *  and spacing don't matter ("Lay on Hands" → "layonhands", "Short Sword" = "shortsword"). */
 export function nameKey(name: string): string {
 	return String(name ?? '').toLowerCase().replace(/[’‘`]/g, '\'').replace(/[^a-z0-9]+/g, '');
 }
+
+/** Two names that are the same name (`nameKey`). */
+export const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
 
 /** Split on spaces, keeping quoted phrases (and key:"quoted values") whole. */
 export function tokenize(input: string): Token[] {

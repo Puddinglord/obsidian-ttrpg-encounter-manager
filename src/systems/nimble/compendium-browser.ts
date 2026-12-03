@@ -86,7 +86,7 @@ export interface DetailContext {
 	/** Extra buttons under a monster's stat block (the tab's +2, Insert reference). */
 	monsterActions?: (e: Entry) => StatblockAction[];
 	/** Buttons under any other entry. */
-	actions?: (e: Entry) => { label: string; icon: string; run: () => void; cta?: boolean }[];
+	actions?: (e: Entry) => StatblockAction[];
 	/** Follow a link inside a card (a feature's class). */
 	open?: (e: Entry) => void;
 	variant?: 'inline' | 'hover';
@@ -127,7 +127,7 @@ export function renderEntryDetail(el: HTMLElement, e: Entry, ctx: DetailContext)
 		} : undefined));
 	}
 	addArtSlot(plugin, card, e);
-	renderActionBar(card, (ctx.actions?.(e) ?? []).map(a => ({ label: a.label, icon: a.icon, cls: a.cta ? 'mod-cta' : undefined, onClick: () => a.run() })));
+	renderActionBar(card, ctx.actions?.(e) ?? []);
 }
 
 /** A page's kind over its name: the icon and the word. */

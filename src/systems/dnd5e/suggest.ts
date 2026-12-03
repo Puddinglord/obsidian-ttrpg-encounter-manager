@@ -11,6 +11,15 @@ import { Hit5e, KIND5E, kindFromWord } from './compendium';
 export const MONSTER_TEXTS_5E: NameTexts<Dnd5eEntry> = { names: e => [e.name], others: e => [e.monster.type ?? ''] };
 
 /**
+ * A monster's line under its name, wherever 5e lists one (autocomplete, the slash menu, Omnisearch): its CR, size
+ * and type, and where it's from: its SRD source, or the note it's written in (`yours` says that in fewer words).
+ */
+export function describeMonster5e(e: Dnd5eEntry, o: { yours?: string } = {}): string {
+	const m = e.monster;
+	return [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' '), e.bundled ? m.source : o.yours ?? e.filePath].filter(Boolean).join(' · ');
+}
+
+/**
  * The monsters the note can see (its edition's), ranked as every monster search is
  * (core/name-search.ts): the exact name, then names starting with it, a word,
  * anywhere, then typos; type after names.
@@ -51,7 +60,7 @@ export class Dnd5eRefSuggest extends RefSuggest<Pick> {
 	protected describe(p: Pick): { name: string; note: string } {
 		if ('hit' in p) return { name: p.hit.name, note: `${KIND5E[p.hit.kind].label} · ${p.hit.detail}` };
 		const e = p.monster;
-		return { name: e.name, note: [`CR ${e.monster.cr}`, e.monster.type, e.bundled ? e.monster.source : e.filePath].filter(Boolean).join(' · ') };
+		return { name: e.name, note: describeMonster5e(e) };
 	}
 
 	/** A monster by its name; anything else with its kind, so it can't be taken for a monster. */

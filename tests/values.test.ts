@@ -23,6 +23,8 @@ describe('values', () => {
 		expect(str('   ')).toBeUndefined();
 		expect(str(3)).toBe('3');
 		expect(str(0)).toBe('0');
+		expect(str(NaN)).toBeUndefined();
+		expect(str(Infinity)).toBeUndefined();
 		expect(str(true)).toBeUndefined();
 		expect(str(null)).toBeUndefined();
 	});

@@ -15,6 +15,7 @@ import { uid } from '../../core/types';
 import { initiativeOf, saveOf } from './rules';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, ABILITY_NAME, type Dnd5eMonster } from './types';
+import { escapeRegExp } from '../../core/values';
 
 export type Rng = () => number;
 
@@ -657,6 +658,6 @@ export function previewHp(f: Fight5e, id: string, change: HpChange): string {
 	const said = applyHp(copy, id, change);
 	const c = find(copy, id);
 	if (!c || !said) return '';
-	const what = said.replace(new RegExp(`^${c.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`), '');
+	const what = said.replace(new RegExp(`^${escapeRegExp(c.label)}\\s*`), '');
 	return `→ ${c.hp}/${c.maxHp}${c.tempHp ? ` +${c.tempHp}` : ''} · ${what}`;
 }

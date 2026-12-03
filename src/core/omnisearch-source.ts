@@ -127,6 +127,26 @@ export function monsterRow(o: {
 }
 
 /**
+ * A row of the compendium's search with typed filters ("level:3", "school:fire"), the same in every game: Enter
+ * opens it (a monster's quick look, an entry's card), and on a monster Cmd/Ctrl+Enter adds one to the fight and
+ * keeps searching (not for players), as on a monster's own row. `look` is how the game draws the entry.
+ */
+export function entryRow(o: {
+	name: string;
+	look: OmnisearchLook;
+	open(): Modal | void;
+	/** The entry is a monster: whether a player is looking, and adding one. */
+	monster?: { player: boolean; add(): void };
+}): OmnisearchRow {
+	const m = o.monster;
+	return {
+		look: { ...o.look, kind: 'entry' }, names: [o.name], order: m ? 0 : 4,
+		open: () => o.open(),
+		alt: m && !m.player ? () => m.add() : undefined,
+	};
+}
+
+/**
  * "3 goblin": the monsters whose names match what was typed, else the five closest typos, as rows that
  * add that many (`row(monster, count)`). Nothing for players: they don't add monsters to fights.
  */

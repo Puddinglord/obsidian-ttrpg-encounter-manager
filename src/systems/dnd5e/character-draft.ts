@@ -17,9 +17,9 @@ export { optionGroupOf };
 import type { Dnd5eEdition } from './editions';
 import { abilityMod } from './rules';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
+import { sameName as same } from '../../core/compendium/query';
 
 export const ABILITY_OF: Record<string, AbilityKey> = { STR: 'str', DEX: 'dex', CON: 'con', INT: 'int', WIS: 'wis', CHA: 'cha' };
-const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
 // ----------------------------------------------------------------------------

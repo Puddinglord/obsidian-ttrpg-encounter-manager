@@ -7,14 +7,14 @@
 
 import type EmberVaultPlugin from '../../../main';
 import { rankNames } from '../../core/name-search';
-import { addingRows, compendiumFilters, monsterRow as coreMonsterRow, OmnisearchLook, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
+import { addingRows, compendiumFilters, entryRow as coreEntryRow, monsterRow as coreMonsterRow, OmnisearchLook, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
 import { Hit5e, KIND5E } from './compendium';
 import { Entry5e, KIND_LABEL_5E, QUERY_5E } from './compendium-entries';
 import { source5e } from './compendium-view';
 import { fightRating5e, foeAlone5e } from './fight-rating';
 import { dnd5e } from './runtime';
 import { searchCompendium5e } from './actions';
-import { MONSTER_TEXTS_5E } from './suggest';
+import { describeMonster5e, MONSTER_TEXTS_5E } from './suggest';
 import type { Dnd5eEntry } from './types';
 
 export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
@@ -28,7 +28,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		return {
 			kind, iconClass: ['ev-spot-level'], badge: badge ?? m.cr, title: entry.name, tag: 'Adversary',
 			alone: player() ? undefined : foeAlone5e(rt, m, edition()) ?? undefined,
-			meta: [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' '), entry.bundled ? m.source : 'your note'].filter(Boolean).join(' · '),
+			meta: describeMonster5e(entry, { yours: 'your note' }),
 		};
 	};
 	const hitLook = (hit: Hit5e, kind: string): OmnisearchLook => ({ kind, iconClass: [`cmp-${hit.kind}`], icon: KIND5E[hit.kind].glyph, title: hit.name, meta: hit.detail, tag: KIND5E[hit.kind].label });
@@ -44,16 +44,15 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 	});
 	const card = (hit: Hit5e) => rt.openCard(hit, path() ?? '');
 
-	/** An entry of the compendium's search (with filters). */
+	/** An entry of the compendium's search (with filters): core's row in 5e's look. */
 	const entryRow = (e: Entry5e): OmnisearchRow => {
 		const look = e.monster ? monsterLook(e.monster, 'entry', e.badge ?? '–') : hitLook(e.hit!, 'entry');
 		const monster = e.monster;
-		return {
-			look: { ...look, title: e.name, meta: e.detail, tag: KIND_LABEL_5E(e.kind) },
-			names: [e.name], order: monster ? 0 : 4,
+		return coreEntryRow({
+			name: e.name, look: { ...look, title: e.name, meta: e.detail, tag: KIND_LABEL_5E(e.kind) },
 			open: () => (monster ? quickLook(monster) : card(e.hit!)),
-			alt: monster && !player() && !plugin.hideStats(monster.filePath) ? () => add(monster) : undefined,
-		};
+			monster: monster && { player: player(), add: () => add(monster) },
+		});
 	};
 	const entries = source5e(rt, edition, () => path() ?? '');
 

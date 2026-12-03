@@ -15,10 +15,10 @@ import { Class5e, ClassFeature5e, ClassResource5e, compendium5e, spellsFor5e, St
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 import { uniq, text as str, num, isObj } from '../../core/values';
+import { sameName as same } from '../../core/compendium/query';
 
 type Entry = Record<string, unknown>;
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
-const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).map(s => s.trim()).filter(Boolean) : typeof v === 'string' && v.trim() ? v.split(',').map(s => s.trim()).filter(Boolean) : []);
 const list = (v: unknown): Entry[] => (Array.isArray(v) ? v.filter((x): x is Entry => !!x && typeof x === 'object' && !Array.isArray(x)) : []);
 /** Text split on commas, for the fields people type as a list ("Chain Mail, Shield, 2 Javelin"). */
