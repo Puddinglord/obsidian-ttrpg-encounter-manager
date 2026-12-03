@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addItem, addListEntry, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, levelUp, longRest, newCharacterFm, pbForLevel, readSheet5e, removeListEntry, setExhaustion, setHitDiceLeft, setItem, shortRest, useSlot } from '../src/systems/dnd5e/character';
+import { addItem, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, levelUp, longRest, newCharacterFm, pbForLevel, readSheet5e, setExhaustion, setHitDiceLeft, setItem, shortRest, useSlot } from '../src/systems/dnd5e/character';
 import { compendium5e } from '../src/systems/dnd5e/compendium';
+import { dropConditionName, putConditionName } from '../src/core/condition-list';
 import { parseEquipment5e, parseItem5e } from '../src/systems/dnd5e/homebrew';
 
 describe('Add item on a 5e sheet', () => {
@@ -118,15 +119,15 @@ describe('changes to a 5e character note', () => {
 	it('conditions and Exhaustion: listed, removed, and a long rest takes one level of Exhaustion', () => {
 		const fm = wizard();
 		expect(readSheet5e(fm, '2024')).toMatchObject({ conditions: [], exhaustion: 0 });
-		addListEntry(fm, 'conditions', 'Poisoned');
-		addListEntry(fm, 'conditions', 'poisoned');
-		addListEntry(fm, 'conditions', 'Prone');
+		putConditionName(fm, 'Poisoned');
+		putConditionName(fm, 'poisoned');
+		putConditionName(fm, 'Prone');
 		setExhaustion(fm, 2);
 		expect(readSheet5e(fm, '2024')).toMatchObject({ conditions: ['Poisoned', 'Prone'], exhaustion: 2 });
 		// Hand-written "Exhaustion 2" in the list isn't a second copy of the track.
 		expect(readSheet5e({ ...fm, conditions: ['Exhaustion 2', 'Prone'] }, '2024').conditions).toEqual(['Prone']);
-		removeListEntry(fm, 'conditions', 'Poisoned');
-		removeListEntry(fm, 'conditions', 'Prone');
+		dropConditionName(fm, 'Poisoned');
+		dropConditionName(fm, 'Prone');
 		expect(fm.conditions).toBeUndefined();
 		setExhaustion(fm, 9);
 		expect(fm.exhaustion).toBe(6);

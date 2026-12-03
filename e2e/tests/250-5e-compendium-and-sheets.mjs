@@ -3,7 +3,7 @@
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from '../lib/suite.mjs';
-import { ARTIFACTS, R, cmpChips, cmpRow, cmpRows, clickMenu, openCompendiumTab, read } from '../lib/helpers.mjs';
+import { ARTIFACTS, R, cmpChips, cmpRow, cmpRows, openCompendiumTab, read } from '../lib/helpers.mjs';
 
 test('5e compendium: spells, items and classes for both editions, 5e:spell: references, autocomplete, Omnisearch', async (o) => {
 	const C = 'Campaigns/Sword Coast';
@@ -356,9 +356,9 @@ test('5e character sheets: New character makes a 2024 wizard; the sheet rolls, t
 		await o.waitFor(async () => (await fm()).hit_dice_used === 1, { what: 'a hit die spent' });
 		// A condition from the rules' list, and off again.
 		await o.page.locator(`${S} .dnd5e-sheet-condition-add`).click();
-		await clickMenu(o, 'Poisoned');
+		await o.page.locator('.condition-picker button.condition-option[aria-label="Poisoned"]').click();
 		await o.waitFor(async () => JSON.stringify((await fm()).conditions) === '["Poisoned"]', { what: 'Poisoned' });
-		await o.page.locator(`${S} .dnd5e-sheet-condition-x[aria-label="End Poisoned"]`).click();
+		await o.page.locator(`${S} .dnd5e-sheet-condition-x[aria-label="Remove Poisoned"]`).click();
 		await o.waitFor(async () => (await fm()).conditions === undefined, { what: 'Poisoned ends' });
 
 		// A quarterstaff becomes an attack; Magic Missile joins the spells.

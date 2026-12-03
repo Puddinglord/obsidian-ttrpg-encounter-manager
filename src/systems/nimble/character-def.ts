@@ -21,6 +21,7 @@ import { heroDamage } from './rules';
 import { fmTrue } from '../../core/campaign-model';
 import { dieAt, resourceRule, ResourceRule, ruleFromData, ruleOf } from './resource-def';
 import { escapeRegExp, isObj } from '../../core/values';
+import { dropConditionName, putConditionName } from '../../core/condition-list';
 
 export type Frontmatter = Record<string, unknown>;
 
@@ -957,9 +958,9 @@ export function setSave(fm: Frontmatter, which: 'adv' | 'dis', stat: StatKey | '
 	if (stat === undefined) delete fm[key]; else fm[key] = stat;
 }
 
+/** Put a condition on the hero (core's list, the same in every game). */
 export function addCondition(fm: Frontmatter, name: string): void {
-	const l = nameList(fm, 'conditions');
-	if (!l.some(v => text(v).toLowerCase() === name.toLowerCase())) l.push(name);
+	putConditionName(fm, name);
 }
 
 // ----------------------------------------------------------------------------
@@ -1000,9 +1001,9 @@ export function setQuarry(fm: Frontmatter, name: string): void {
 	else delete fm.quarry;
 }
 
+/** End a condition; `conditions:` goes with the last. */
 export function removeCondition(fm: Frontmatter, name: string): void {
-	const l = nameList(fm, 'conditions').filter(v => text(v).toLowerCase() !== name.toLowerCase());
-	if (l.length) fm.conditions = l; else delete fm.conditions;
+	dropConditionName(fm, name);
 }
 
 export function setCoins(fm: Frontmatter, coin: 'gp' | 'sp' | 'cp', value: number): void {

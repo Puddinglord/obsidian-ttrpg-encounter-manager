@@ -421,16 +421,15 @@ export function levelUp(fm: Frontmatter, s: Sheet5e, hpGain?: number): void {
 	fm.hp = s.hp + gain;
 }
 
-export function addListEntry(fm: Frontmatter, key: 'spells' | 'conditions', name: string): void {
+// Conditions are written with core's list (core/condition-list.ts), as in every game.
+export function addListEntry(fm: Frontmatter, key: 'spells', name: string): void {
 	const now = list(fm[key]);
 	if (!now.some(x => same(x, name))) fm[key] = [...now, name];
 }
 
-export function removeListEntry(fm: Frontmatter, key: 'spells' | 'conditions', name: string): void {
-	const left = list(fm[key]).filter(x => !same(x, name));
-	// An empty condition list goes away; spells: [] stays (new notes start with it).
-	if (key === 'conditions' && !left.length) delete fm.conditions;
-	else fm[key] = left;
+/** spells: [] stays when the last goes (new notes start with it). */
+export function removeListEntry(fm: Frontmatter, key: 'spells', name: string): void {
+	fm[key] = list(fm[key]).filter(x => !same(x, name));
 }
 
 /** Hit dice left, set from the sheet's pips (0 to level). */

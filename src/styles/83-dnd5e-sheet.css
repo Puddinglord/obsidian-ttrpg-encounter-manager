@@ -225,6 +225,7 @@ button.dnd5e-pm:not(.is-prof, .is-expert):hover::before { box-shadow: inset 0 0 
 	font: 500 13.5px/normal var(--ev-font-ui);
 }
 .dnd5e-sheet .dnd5e-sheet-condition.is-exhaustion { gap: 8px; padding-right: 9px; }
+.dnd5e-sheet .dnd5e-sheet-condition-name { --ev-pill-icon: 13px; --ev-pill-gap: 5px; }
 .dnd5e-sheet button.dnd5e-sheet-condition-x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 3px; color: var(--ev-text-2); }
 .dnd5e-sheet button.dnd5e-sheet-condition-x:hover { background: color-mix(in srgb, var(--ev-accent) 14%, transparent); color: var(--ev-accent-text); }
 .dnd5e-sheet .dnd5e-sheet-condition-x svg { width: 11px; height: 11px; }

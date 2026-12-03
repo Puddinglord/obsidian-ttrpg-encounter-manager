@@ -44,6 +44,7 @@ import { applyLook } from '../../core/look';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { cluster } from '../../core/cluster';
 import { pill } from '../../core/pill';
+import { renderSheetConditions } from '../../core/sheet-conditions';
 import { rollLabel, wireDice } from '../../core/dice-click';
 import { drawSvg } from '../../core/svg';
 import { ClassPanelHost, renderClassPanel } from './class-panel';
@@ -114,16 +115,6 @@ function step(parent: HTMLElement, icon: 'minus' | 'plus' | 'x', attr: Record<st
 	b.empty();
 	setIcon(b, evIcon(icon));
 	return b;
-}
-
-/** The icon a condition chip shows, for the ones that have one. */
-function conditionIcon(name: string): string | undefined {
-	const k = name.toLowerCase();
-	if (/^rag(e|ing)$/.test(k)) return evIcon('flame');
-	if (/^concentrat/.test(k)) return evIcon('concentration');
-	if (/^poison/.test(k)) return evIcon('poison');
-	if (/^dying$/.test(k)) return evIcon('heart-crack');
-	return undefined;
 }
 
 /** Character notes the sheet can show: `nimble: character` in the frontmatter. */
@@ -631,20 +622,16 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 
 	private renderConditions(row: HTMLElement): void {
 		const s = this.sheet;
-		row.toggleClass('has-conds', s.conditions.length > 0);
-		row.createSpan({ cls: 'ns-conds-label', text: 'Conditions' });
-		const conds = row.createDiv({ cls: 'ns-conds' });
-		for (const c of s.conditions) {
-			const tag = conds.createSpan({ cls: 'ns-cond' });
-			const name = pill(tag, { tag: 'button', cls: 'ns-cond-name', icon: conditionIcon(c), text: c });
-			name.addEventListener('click', () => nimble().showConditionInfo(name, c));
-			const x = tag.createEl('button', { cls: 'ns-cond-x', attr: { type: 'button', 'aria-label': `Remove ${c}` } });
-			setIcon(x, evIcon('x'));
-			x.addEventListener('click', () => void this.mutate(fm => removeCondition(fm, c)));
-		}
-		const add = pill(conds, { tag: 'button', cls: 'ns-cond-add', icon: evIcon('plus'), text: 'Add' });
-		add.setAttr('aria-label', 'Add a condition');
-		add.addEventListener('click', () => this.openConditionPicker());
+		renderSheetConditions(row, {
+			system: 'nimble',
+			who: s.name,
+			names: s.conditions,
+			defs: () => nimble().getAllConditions(),
+			cls: { label: 'ns-conds-label', list: 'ns-conds', chip: 'ns-cond', name: 'ns-cond-name', x: 'ns-cond-x', add: 'ns-cond-add' },
+			name: (el, c) => el.addEventListener('click', () => nimble().showConditionInfo(el, c)),
+			add: (c) => void this.mutate(fm => addCondition(fm, c)),
+			remove: (c) => void this.mutate(fm => removeCondition(fm, c)),
+		});
 	}
 
 	/** Roll `n` dice of a held pool and set them aside. */
@@ -657,34 +644,6 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 			const room = now?.max !== undefined ? Math.max(0, now.max - held.length) : r.kept.length;
 			setRolled(fm, res.name, [...held, ...r.kept.slice(0, room)]);
 		});
-	}
-
-	private openConditionPicker(): void {
-		const s = this.sheet;
-		dialog(this.app, `Conditions for ${s.name}`, (el, close) => {
-			el.addClass('condition-picker');
-			const search = el.createEl('input', { type: 'search', cls: 'condition-search', attr: { placeholder: `Condition for ${s.name}…` } });
-			const grid = el.createDiv({ cls: 'condition-grid' });
-			const draw = () => {
-				grid.empty();
-				const q = search.value.trim().toLowerCase();
-				for (const cond of nimble().getAllConditions().filter(x => !x.auto && (!q || x.name.toLowerCase().includes(q)))) {
-					const has = s.conditions.some(x => x.toLowerCase() === cond.name.toLowerCase());
-					const b = grid.createEl('button', { cls: `condition-option${has ? ' is-applied' : ''}`, text: cond.name, attr: { title: cond.description, 'aria-pressed': String(has) } });
-					b.addEventListener('click', () => { close(); void this.mutate(fm => (has ? removeCondition(fm, cond.name) : addCondition(fm, cond.name))); });
-				}
-			};
-			search.addEventListener('input', draw);
-			search.addEventListener('keydown', (e) => {
-				if (e.key !== 'Enter' || !search.value.trim()) return;
-				e.preventDefault(); // not also a click on the button focus goes back to
-				const first = grid.querySelector<HTMLButtonElement>('button');
-				if (first) first.click();
-				else { close(); void this.mutate(fm => addCondition(fm, search.value.trim())); }
-			});
-			draw();
-			if (!isTouch()) window.setTimeout(() => search.focus(), 0);
-		}, 'ns-condition-dialog');
 	}
 
 	/** A small number editor. */

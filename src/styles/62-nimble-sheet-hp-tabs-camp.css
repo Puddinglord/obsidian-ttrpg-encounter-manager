@@ -312,9 +312,8 @@
 .ev-sheet .ns-rest-icon { display: inline-flex; }
 .ev-sheet .ns-rest-icon svg { width: 16px; height: 16px; }
 
-/* Dialogs opened from the sheet: rests, conditions, coins, languages, numbers */
+/* Dialogs opened from the sheet: rests, coins, languages, numbers */
 .nimble-sheet-dialog.ns-small-dialog { width: min(420px, 94vw); }
-.nimble-sheet-dialog.ns-condition-dialog { width: min(520px, 94vw); }
 .nimble-sheet-dialog .popover-body, .nimble-sheet-dialog .ns-dialog-body { color: var(--text-muted); line-height: 1.45; }
 .nimble-sheet-dialog .ns-dialog-note { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.6rem; }
 .nimble-sheet-dialog .popover-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }

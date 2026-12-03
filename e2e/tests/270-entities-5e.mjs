@@ -759,7 +759,7 @@ function register(test, h) {
 			await waitFm(o, pc, fm => fm.hp === fm0.hp_max - 5, 'HP down 5');
 			// A condition from the 2024 list.
 			await SH('.dnd5e-sheet-condition-add').click();
-			await clickMenu(o, 'Prone');
+			await o.page.locator('.condition-picker button.condition-option[aria-label="Prone"]').click();
 			await waitFm(o, pc, fm => JSON.stringify(fm.conditions) === '["Prone"]', 'Prone');
 			// Short rest: a hit die heals, and Second Wind comes back (one use per short rest in 2024).
 			await SH('.dnd5e-sheet-actions button').filter({ hasText: 'Short rest' }).click();

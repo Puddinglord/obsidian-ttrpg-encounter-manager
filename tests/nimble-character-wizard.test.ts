@@ -155,6 +155,24 @@ interface WizardState {
 
 interface Written { path?: string; body?: string; fm?: Frontmatter }
 
+/**
+ * A note written in one go, split back into what the golden file hashes: the body under the properties (which the
+ * old wizard created first) and the properties (which it then wrote with processFrontMatter). The properties come
+ * from the test stub's stringifyYaml (a key per line, the value bare or as JSON), read back the same way; a bare
+ * value that reads as JSON reads as JSON, so a string like "12" would come back a number and fail, never pass.
+ */
+function splitNote(text: string): { body: string; fm?: Frontmatter } {
+	const m = /^---\n([\s\S]*?)---\n/.exec(text);
+	if (!m) return { body: text };
+	const fm: Frontmatter = {};
+	for (const line of m[1].split('\n').filter(Boolean)) {
+		const i = line.indexOf(': ');
+		const v = line.slice(i + 2);
+		try { fm[line.slice(0, i)] = JSON.parse(v) as Frontmatter[string]; } catch { fm[line.slice(0, i)] = v; }
+	}
+	return { body: text.slice(m[0].length), fm };
+}
+
 /** A plugin with just enough vault for the wizards to write a note, and to level a sheet up. */
 function fakePlugin(out: Written): EmberVaultPlugin {
 	return {
@@ -162,7 +180,7 @@ function fakePlugin(out: Written): EmberVaultPlugin {
 			vault: {
 				getFolderByPath: () => ({}),
 				createFolder: async () => undefined,
-				create: async (path: string, body: string) => { out.path = path; out.body = body; return { path, basename: path.split('/').pop()!.replace(/\.md$/, '') }; },
+				create: async (path: string, text: string) => { out.path = path; Object.assign(out, splitNote(text)); return { path, basename: path.split('/').pop()!.replace(/\.md$/, '') }; },
 			},
 			fileManager: { processFrontMatter: async (_f: unknown, fn: (fm: Frontmatter) => void) => { const fm: Frontmatter = {}; fn(fm); out.fm = fm; } },
 			workspace: { getLeaf: () => ({ openFile: async () => undefined }), getActiveFile: () => null },
