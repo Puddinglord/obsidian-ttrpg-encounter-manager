@@ -36,7 +36,8 @@ import { actionCost, EdgeRollResult, ExtraDice } from './roll-def';
 import { parseDice } from '../../core/dice';
 import { heldFaces, ruleOf, startsOn } from './resource-def';
 import { dieShape, inkOn } from '../../core/die-shape';
-import { iconStep, renderActionDots, renderMeter, renderWoundChain, VitalsMemory } from './vitals-ui';
+import { iconStep, renderActionDots, renderWoundChain, VitalsMemory } from './vitals-ui';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { applyLook } from '../../core/look';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { cluster } from '../../core/cluster';
@@ -324,13 +325,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		if (st.editing) {
 			this.renderDetailEditor(titles);
 		} else {
-			const name = titles.createDiv({ cls: 'ns-name', text: s.name });
-			if (this.opts.inPanel) {
-				name.addClass('is-link');
-				name.setAttr('role', 'link');
-				name.setAttr('tabindex', '0');
-				name.addEventListener('click', (e) => void this.app.workspace.openLinkText(this.file.path, '', e.metaKey || e.ctrlKey));
-			}
+			this.linkToNote(titles.createDiv({ cls: 'ns-name', text: s.name }));
 			// "Level 2" stays on one line when the line wraps.
 			const line = titles.createDiv({ cls: 'ns-line' });
 			const kind = [s.ancestry, s.className].filter(Boolean).join(' · ');
@@ -490,25 +485,18 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		const label = box.createSpan({ cls: 'ns-hpw-label' });
 		drawSvg(label, HEART, 24, 24, 'ns-heart');
 		label.createSpan({ text: 'Hit points' });
-		renderMeter(box, {
-			key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: s.hp, max: s.hpMax, extra: s.tempHp, extraLabel: `${s.tempHp} temp`,
-			state: s.dying ? (s.dead ? 'Dead' : 'Dying') : undefined,
-			bar: 'ns-hp', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${s.hp} of ${s.hpMax}${s.tempHp ? `, ${s.tempHp} temp` : ''}. Damage, heal or temp HP`,
-			minusOff: s.dead, plusOff: s.hp >= s.hpMax,
-			icons: { minus: evIcon('minus'), plus: evIcon('plus'), calc: evIcon('keypad') }, twoTone: true,
+		renderHpMeter(box, {
+			hp: s.hp, max: s.hpMax, temp: s.tempHp, state: s.dying ? (s.dead ? 'Dead' : 'Dying') : undefined,
+			// − still takes damage at 0 HP: it's a Wound.
+			bar: 'ns-hp', minusOff: s.dead, twoTone: true,
 			onCalc: (a) => this.openHpPad(a),
 			// Damage from − works like the calculator: temp HP first, Wounds at 0.
-			taps: {
-				floor: -(s.hp + s.tempHp), soak: s.tempHp,
-				commit: (delta) => {
-					if (!delta) { this.render(); return; }
-					void this.mutate((fm, now) => {
-						if (delta > 0) { heal(fm, now, delta); return; }
-						const said = applyDamage(fm, now, -delta, false).filter(e => !/absorbed/.test(e));
-						if (said.length) new Notice(`${now.name} ${said.join('; ')}`);
-					});
-				},
-			},
+			change: (delta) => void this.mutate((fm, now) => {
+				if (delta > 0) { heal(fm, now, delta); return; }
+				const said = applyDamage(fm, now, -delta, false).filter(e => !/absorbed/.test(e));
+				if (said.length) new Notice(`${now.name} ${said.join('; ')}`);
+			}),
+			redraw: () => this.render(),
 		}, this.vitals);
 		const foot = box.createSpan({ cls: 'ns-hpw-foot' });
 		setIcon(foot.createSpan({ cls: 'ns-hpw-temp-icon' }), evIcon('first-aid'));

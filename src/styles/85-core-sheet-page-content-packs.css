@@ -4,6 +4,8 @@ body .workspace-leaf-content .ev-sheet-page:not(.ev-show-props) .metadata-contai
 .ev-sheet-page .inline-title { display: none; }
 /* Every game's sheet (core/sheet-frame.ts) holds its height while it redraws, so the page doesn't jump. */
 .ev-sheet-frame { min-height: var(--ev-held-height, 0); overflow-anchor: none; }
+/* Shown in a panel or another note, the hero's name opens their note. */
+.ev-sheet-frame .ev-sheet-note-link { cursor: pointer; }
 
 /* Content packs (src/core/content): Import content, and the list in settings */
 .ev-import-content .ev-import-lead { margin-top: 0; color: var(--text-muted); }

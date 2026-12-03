@@ -17,7 +17,8 @@ import { fmText } from '../../core/campaign-model';
 import type { NoteCardContext } from '../../core/note-kinds';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { openHpPad, HP_PAD_MODES } from '../../core/tracker/hp-pad';
-import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
+import { VitalsMemory } from '../../core/vitals/meter';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { damageTaken } from './combat';
 import { npcActions5e, npcSenses5e, npcSheet5e, NpcSheet5e, npcSkills5e, setHpNow, statblockName } from './npc';
 import { abilityMod, formatMod, initiativeOf, pbForCr } from './rules';
@@ -174,11 +175,8 @@ class NpcStats5e {
 		const hp = vit.createDiv({ cls: 'dnd5e-npc-hp' });
 		const mem = vitalsOf.get(this.ctx.path) ?? new VitalsMemory();
 		vitalsOf.set(this.ctx.path, mem);
-		const meter = renderMeter(hp, {
-			key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: s.hpNow, max: m.hp,
-			bar: 'dnd5e-npc-hp-bar', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${s.hpNow} of ${m.hp}. Damage, heal or set`,
-			minusOff: s.hpNow === 0, plusOff: s.hpNow >= m.hp,
-			icons: { minus: evIcon('minus'), plus: evIcon('plus'), calc: evIcon('keypad') },
+		const meter = renderHpMeter(hp, {
+			hp: s.hpNow, max: m.hp, bar: 'dnd5e-npc-hp-bar',
 			onCalc: (a) => openHpPad(a, {
 				id: `npc-${this.ctx.path}`, label: this.name, sub: `${s.hpNow}/${m.hp} HP · AC ${m.ac}`, crit: false,
 				modes: { damage: HP_PAD_MODES.damage, heal: HP_PAD_MODES.heal, set: HP_PAD_MODES.set },
@@ -194,7 +192,8 @@ class NpcStats5e {
 					setHpNow(fm, s, cmd.kind === 'set' ? n : cmd.kind === 'heal' ? s.hpNow + n : cmd.kind === 'damage' ? s.hpNow - n : s.hpNow);
 				}),
 			}),
-			taps: { floor: -s.hpNow, commit: (delta) => { if (!delta) { this.render(); return; } this.edit(fm => setHpNow(fm, s, s.hpNow + delta)); } },
+			change: (delta) => this.edit(fm => setHpNow(fm, s, s.hpNow + delta)),
+			redraw: () => this.render(),
 		}, mem);
 		meter.toggleClass('is-low', s.hpNow > 0 && s.hpNow <= m.hp / 2);
 		const label = meter.querySelector<HTMLElement>('.ns-meter-label span:last-child');

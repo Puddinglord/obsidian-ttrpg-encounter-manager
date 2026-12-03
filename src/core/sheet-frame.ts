@@ -116,6 +116,17 @@ export abstract class NoteSheet<S extends SheetUi = SheetUi> extends Component {
 		});
 		return b;
 	}
+
+	/** In a panel (or another note), the hero's name opens their note; Cmd/Ctrl opens it in a new tab. */
+	protected linkToNote(el: HTMLElement): void {
+		if (!this.opts.inPanel) return;
+		el.addClass('is-link', 'ev-sheet-note-link');
+		el.setAttr('role', 'link');
+		el.setAttr('tabindex', '0');
+		const open = (e: MouseEvent | KeyboardEvent) => { e.preventDefault(); void this.app.workspace.openLinkText(this.file.path, '', e.metaKey || e.ctrlKey); };
+		el.addEventListener('click', open);
+		el.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(e); });
+	}
 }
 
 /**

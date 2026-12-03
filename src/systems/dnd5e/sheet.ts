@@ -39,7 +39,8 @@ import { evIcon } from '../../core/icons';
 import { fillPortrait, resolvePortrait } from '../../core/portrait';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
-import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
+import { VitalsMemory } from '../../core/vitals/meter';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { NoteSheet, SheetFrameOptions, SheetMemory } from '../../core/sheet-frame';
 import { onLongPress } from '../../core/touch';
 
@@ -121,7 +122,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 		fillPortrait(pic, resolvePortrait(this.app, this.fm, this.path), s.name, 'dnd5e-portrait-initial');
 
 		const id = banner.createDiv({ cls: 'dnd5e-id' });
-		id.createDiv({ cls: 'dnd5e-sheet-name', text: s.name });
+		this.linkToNote(id.createDiv({ cls: 'dnd5e-sheet-name', text: s.name }));
 		// "Level 5 Elf Wizard (Evoker)": each name opens its compendium card.
 		const sub = id.createDiv({ cls: 'dnd5e-sheet-sub' });
 		sub.appendText(`Level ${s.level}`);
@@ -195,22 +196,12 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 		const hp = band.createDiv({ cls: 'dnd5e-band-hp' });
 		const dead = s.deathSaves.failure >= 3;
 		const stable = s.hp === 0 && !dead && s.deathSaves.success >= 3;
-		const meter = renderMeter(hp, {
-			key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: s.hp, max: s.hpMax,
-			extra: s.tempHp, extraLabel: `${s.tempHp} temp`,
-			state: s.hp > 0 ? undefined : dead ? 'Dead' : stable ? 'Stable' : 'Dying',
-			bar: 'dnd5e-sheet-hp', minus: 'Take 1 damage', plus: 'Heal 1',
-			calc: `Hit points ${s.hp} of ${s.hpMax}${s.tempHp ? `, ${s.tempHp} temp` : ''}. Damage, heal or temp HP`,
-			minusOff: s.hp === 0 && !s.tempHp, plusOff: s.hp >= s.hpMax,
-			icons: { minus: evIcon('minus'), plus: evIcon('plus'), calc: evIcon('keypad') },
+		const meter = renderHpMeter(hp, {
+			hp: s.hp, max: s.hpMax, temp: s.tempHp, state: s.hp > 0 ? undefined : dead ? 'Dead' : stable ? 'Stable' : 'Dying',
+			bar: 'dnd5e-sheet-hp',
 			onCalc: (a) => this.openHpPad(a, s),
-			taps: {
-				floor: -(s.hp + s.tempHp), soak: s.tempHp,
-				commit: (delta) => {
-					if (!delta) { this.render(); return; }
-					this.edit((fm, now) => changeHp(fm, now, delta > 0 ? { kind: 'heal', amount: delta } : { kind: 'damage', amount: -delta }));
-				},
-			},
+			change: (delta) => this.edit((fm, now) => changeHp(fm, now, delta > 0 ? { kind: 'heal', amount: delta } : { kind: 'damage', amount: -delta })),
+			redraw: () => this.render(),
 		}, this.vitals);
 		const pct = s.hpMax ? s.hp / s.hpMax : 0;
 		meter.toggleClass('is-low', pct > 0 && pct <= 0.5);
