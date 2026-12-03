@@ -28,6 +28,7 @@ import { nimble } from './runtime';
 import { nimbleTokens } from './map-tokens';
 import { openCharacterView } from './character-register';
 import { nimbleOmnisearch } from './omnisearch';
+import { nimbleActions } from './actions';
 import { ENCOUNTER_VIEW_TYPE } from './tracker-view';
 import { NPC_FIELDS_NIMBLE } from './npc';
 import { drawNpcNimble } from './npc-card';
@@ -101,6 +102,7 @@ export const nimbleSystem: GameSystem = {
 	encounterGuide: nimbleEncounterGuide,
 	slashCommands: nimbleSlashCommands,
 	omnisearch: nimbleOmnisearch,
+	actions: nimbleActions,
 	vocabulary: { defense: 'DEF' },
 	content: {
 		kinds: KINDS_NIMBLE, blocks: NIMBLE_BLOCKS, card: drawNimbleContent, writeEntry: writeEntryNimble,

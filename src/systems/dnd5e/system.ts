@@ -17,6 +17,7 @@ import { createCharacterNote5e } from './new-character';
 import { openNewCharacter5e } from './character-wizard';
 import { dnd5eSlashCommands } from './slash';
 import { dnd5eOmnisearch } from './omnisearch';
+import { dnd5eActions } from './actions';
 import { BLOCKS_5E, KINDS_5E } from './content';
 import { draw5eContent } from './content-blocks';
 import { ddbImporter, fantasyStatblocksImporter } from './importers';
@@ -50,6 +51,7 @@ export const dnd5eSystem: GameSystem = {
 	importers: [ddbImporter, fantasyStatblocksImporter, toolsImporter, open5eImporter, text5eImporter],
 	slashCommands: dnd5eSlashCommands,
 	omnisearch: dnd5eOmnisearch,
+	actions: () => dnd5eActions(dnd5e()),
 	settingsSections: settingsSections5e,
 	ruleTerms: (_plugin, path) => ruleTerms(ruleTerms5e(dnd5e().edition(path))),
 	ruleTermPage(_plugin, term, path) {

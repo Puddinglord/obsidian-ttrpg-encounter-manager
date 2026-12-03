@@ -23,6 +23,7 @@ import type { SettingsSection } from '../core/settings-ui';
 import type { CombatTokens } from '../core/tracker/tokens';
 import type { TrackerPlace } from '../core/tracker/follow';
 import type { OmnisearchSource } from '../core/omnisearch-source';
+import type { GameActions } from '../core/game-commands';
 import type { RuleTerm, RuleTerms } from '../core/rule-terms';
 import type { EncounterGuide } from '../core/encounter-builder/guide';
 
@@ -114,6 +115,12 @@ export interface GameSystem {
 	 * filters with chips, and the "Search the compendium" row. Asked each time Omnisearch opens.
 	 */
 	omnisearch?(plugin: EmberVaultPlugin): OmnisearchSource;
+	/**
+	 * What the palette's game commands do in its campaigns (core/game-commands.ts): search the compendium,
+	 * add a monster or the party, and its fight's steps. Registered once in core with the same ids for every
+	 * game; a member it leaves out isn't offered. Asked each time a command is checked.
+	 */
+	actions?(plugin: EmberVaultPlugin): GameActions;
 	/** The system's words for things core shows: the party table's defense column ("DEF", "AC"). */
 	readonly vocabulary?: { readonly defense?: string };
 	/**

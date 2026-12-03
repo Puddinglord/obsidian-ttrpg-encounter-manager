@@ -22,21 +22,20 @@ import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
 import { isSheetMember, type AppliedCondition, type PartyMember } from '../../core/types';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
-import { showEffectPrompts } from '../../core/tracker/effect-prompts';
 import { triggerMark } from '../../core/tracker/effects';
 import { cardActions, flowFold, flowKeys, flowSection, MarkState, renderFightLog, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
-	actedIds, activate, addCondition, addHero, addMonster, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, effectDamage, end, Fight5e, groupOf,
-	hpState, isDefeated, isRunning, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative, saveBonus5e,
+	actedIds, activate, addCondition, addMonster, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, end, Fight5e, groupOf,
+	hpState, isDefeated, isRunning, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative,
 	setConcentration, setDeathSaves5e, setInitiative, startCombat, TurnStep5e, updateCondition, upNext, useLegendary, useResistance,
 } from './combat';
 import { ABILITY_NAME, ABILITIES } from './types';
 import { DAMAGE_TYPES } from './builder-model';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry } from './types';
-import { pickMonsterToAdd5e } from './actions';
+import { addParty5e, pickMonsterToAdd5e, runTurn5e } from './actions';
 import { formatMod } from './rules';
 import { applyLook } from '../../core/look';
 import { makeSortable } from '../../core/tracker/sortable';
@@ -497,21 +496,7 @@ export class Dnd5eTrackerView extends ItemView {
 
 	/** A turn changes: run it, then ask what conditions call for (damage, saves; reminders as notices). */
 	private turn(step: (f: Fight5e) => TurnStep5e): void {
-		const r = this.change(step);
-		if (r.prompts.length) showEffectPrompts(this.rt.plugin, r.prompts, this.effectHandlers());
-	}
-
-	/** How the prompts reach this fight: damage by 5e's HP rules and the stat block's resistances, a monster's saves. */
-	private effectHandlers() {
-		return {
-			system: 'dnd5e',
-			words: { save: 'save' },
-			label: (id: string) => this.fight.combatants.find(c => c.id === id)?.label ?? '?',
-			damage: (id: string, amount: number, type?: string) => this.change(f => effectDamage(f, id, amount, type)),
-			saveBonus: (id: string, ability?: string) => saveBonus5e(this.fight, id, ability),
-			endCondition: (id: string, name: string) => this.change(f => removeCondition(f, id, name)),
-			log: (text: string) => this.change(f => { f.log.push({ round: f.round, text, time: Date.now() }); }),
-		};
+		runTurn5e(this.rt, step);
 	}
 
 	private renderEmpty(root: HTMLElement): void {
@@ -831,11 +816,8 @@ export class Dnd5eTrackerView extends ItemView {
 
 	/** Every hero in the party, with their HP and AC (Defense in the party editor). */
 	private addParty(): void {
-		const party = this.rt.plugin.settings.party;
-		if (!party.length) { this.rt.plugin.openParty(); return; }
-		this.change(f => {
-			for (const h of party) if (!f.combatants.some(c => c.side === 'hero' && c.name === h.name)) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
-		});
+		if (!this.rt.plugin.settings.party.length) { this.rt.plugin.openParty(); return; }
+		addParty5e(this.rt);
 	}
 
 	private fightMenu(e: MouseEvent): void {

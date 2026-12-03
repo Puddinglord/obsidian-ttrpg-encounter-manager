@@ -89,6 +89,39 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		await o.waitFor(async () => (await o.page.locator(PICK).count()) === 0, { what: 'the picker to close' });
 		assert.doesNotMatch(await o.eval((app) => app.workspace.activeEditor.editor.getValue()), /\/add/);
 
+		// The palette's game commands, the same ids as Nimble's, act on the 5e fight: start, next turn, end.
+		const can = (id) => o.eval((app, _p, id) => app.commands.findCommand(`nimble-gm:${id}`)?.checkCallback?.(true) ?? null, id);
+		const fight = () => o.eval((app, plugin) => { const f = plugin.runtime('dnd5e').fights.fight; return { round: f.round, turn: f.turnId ?? null, n: f.combatants.length }; });
+		assert.equal(await can('start-combat'), true, 'a fight to start');
+		assert.equal(await can('next-turn'), false, 'no turns before it starts');
+		assert.equal(await can('end-combat'), false, 'nothing to end');
+		assert.equal(await can('next-round'), false, 'Nimble\'s rounds aren\'t 5e\'s');
+		assert.equal(await can('resume-combat'), false);
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:start-combat'));
+		await o.waitFor(async () => (await fight()).round === 1, { what: 'combat started from the palette' });
+		const first = (await fight()).turn;
+		assert.ok(first, 'someone is up');
+		assert.equal(await can('start-combat'), false, 'already started');
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:next-turn'));
+		await o.waitFor(async () => (await fight()).turn !== first, { what: 'the next turn' });
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:end-combat'));
+		await o.waitFor(async () => (await fight()).round === 0, { what: 'combat ended from the palette' });
+		// Add monster opens 5e's picker; Search the compendium, 5e's dialog; Add the party with no party, the party editor.
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:add-monster'));
+		await o.page.locator(`${PICK} .modal-title`, { hasText: 'Add to the fight' }).waitFor({ timeout: 3000 });
+		await o.page.keyboard.press('Escape');
+		await o.waitFor(async () => (await o.page.locator(PICK).count()) === 0, { what: 'the picker to close' });
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:search-compendium'));
+		await o.page.locator(`${PICK} .modal-title`, { hasText: 'Compendium' }).waitFor({ timeout: 3000 });
+		await o.page.keyboard.press('Escape');
+		await o.waitFor(async () => (await o.page.locator(PICK).count()) === 0, { what: 'the dialog to close' });
+		const before = (await fight()).n;
+		await o.eval((app) => app.commands.executeCommandById('nimble-gm:add-party'));
+		await o.waitFor(async () => (await o.page.locator('.modal-container .modal').count()) === 1, { what: 'the party editor' });
+		assert.equal((await fight()).n, before, 'no heroes to add');
+		await o.page.keyboard.press('Escape');
+		await o.waitFor(async () => (await o.page.locator('.modal-container .modal').count()) === 0, { what: 'the party editor to close' });
+
 		// /party-table says AC in a 5e campaign.
 		await o.eval(async (app, plugin) => { plugin.settings.party = [{ id: 'h1', name: 'Ilse', level: 3, maxHp: 24, defense: 16 }]; });
 		await o.openFile(note, 'source');
