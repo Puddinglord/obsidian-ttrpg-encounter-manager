@@ -408,7 +408,9 @@ function register(test, h) {
 			await openPicker(o, `${F}/Monsters`);
 			await createFromPicker(o, 'Quarry Boss');
 			await o.waitFor(() => o.eval((app, plugin, M) => plugin.runtime('nimble').index.get('Quarry Boss', M)?.filePath === M, M), { what: 'the monster in the index' });
-			await o.page.locator(`${S} .ev-stat-block .monster-name`, { hasText: 'Quarry Boss' }).waitFor({ timeout: 5000 });
+			// The new note opens in whichever view its tab was in (an earlier test may leave one in reading view).
+			await o.waitFor(() => o.page.evaluate(() => [...document.querySelectorAll('.workspace-leaf.mod-active .ev-stat-block .monster-name')]
+				.some(e => e.textContent === 'Quarry Boss' && e.getClientRects().length > 0)), { timeout: 5000, what: 'the new stat block drawn' });
 			// Edit it by hand: the block re-renders and the index follows.
 			const starter = await read(o, M);
 			const body = '```nimble\nname: Quarry Boss\nlevel: 3\nsize: Medium\nhp: 40\narmor: medium\nattacks:\n- **Pick.** 2d6+3 piercing.\n```';
