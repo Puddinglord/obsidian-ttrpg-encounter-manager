@@ -12,7 +12,7 @@ import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml,
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
 import { confirmAction, isPhone, isTouch } from '../touch';
-import { fuzzyRank } from '../compendium/query';
+import { rankByName } from '../name-search';
 import { applyLook } from '../look';
 import { keepCurrentInView } from '../dialog';
 
@@ -936,7 +936,7 @@ export function suggestField<T>(parent: HTMLElement, o: TextOpts & {
 export function wordSuggestions(words: Map<string, number>, query: string, noun = 'monster'): Suggestion<string>[] {
 	const all = [...words.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([w, n]) => ({ item: w, label: w, meta: `${n} ${noun}${n === 1 ? '' : 's'}` }));
 	if (!query) return all;
-	return fuzzyRank(all, query.toLowerCase(), s => [s.label], 12).map(x => x.item);
+	return rankByName(all, query, s => [s.label], 12);
 }
 
 // ----------------------------------------------------------------------------
@@ -964,7 +964,7 @@ export function folderPill(parent: HTMLElement, o: { app: App; get: () => string
 		const commit = (v: string) => { if (committed) return; committed = true; o.set(v.trim().replace(/^\/+|\/+$/g, '') || '/'); draw(); };
 		const input = suggestField<string>(wrap, {
 			value: o.get(), code: true, label: 'Folder', placeholder: 'Folder path', onEmpty: true, onInput: () => { /* committed on Enter or leaving */ },
-			suggest: (q) => fuzzyRank(folders, q.toLowerCase(), f => [f, f.split('/').pop() ?? f], 40).map(x => ({ item: x.item, label: x.item })).concat(q ? [] : folders.slice(0, 40).map(f => ({ item: f, label: f }))).slice(0, 8),
+			suggest: (q) => rankByName(folders, q, f => [f, f.split('/').pop() ?? f], 40).map(f => ({ item: f, label: f })).concat(q ? [] : folders.slice(0, 40).map(f => ({ item: f, label: f }))).slice(0, 8),
 			onPick: (s) => commit(s.item),
 		});
 		input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.defaultPrevented) { e.preventDefault(); commit(input.value); } else if (e.key === 'Escape') { committed = true; draw(); } });

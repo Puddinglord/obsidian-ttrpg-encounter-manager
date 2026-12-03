@@ -8,7 +8,9 @@ import { MonsterIndexEntry } from './types';
 import { formatLevel, monsterRole } from './rules';
 import { compendiumEntries, entryReference } from './compendium-browser';
 import { Entry, ENTRY_KIND_LABEL } from './compendium-entries';
-import { fuzzyRank, search } from './compendium-query';
+import { search } from './compendium-query';
+import { NameTexts, rankByName } from '../../core/name-search';
+import { TYPED_FILTER } from '../../core/slash';
 import { REF_KINDS } from './compendium-ref';
 
 export function describeMonster(entry: MonsterIndexEntry): string {
@@ -47,7 +49,11 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 		};
 	}
 
-	/** Monsters and everything else in the compendium, through the compendium's search. `spell:fire` searches spells only. */
+	/**
+	 * Monsters and everything else in the compendium, ranked by name as every monster
+	 * search is (core/name-search.ts). `spell:fire` searches spells only; typed
+	 * filters (`level:3`) and an empty query go through the compendium's search.
+	 */
 	getSuggestions(ctx: EditorSuggestContext): Entry[] {
 		const lore = this.plugin.hideStats('', ctx.file?.path);
 		const all = compendiumEntries(this.plugin, lore);
@@ -56,7 +62,8 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 		const kind = kinded && (REF_KINDS as string[]).includes(kinded[1].toLowerCase()) ? kinded[1].toLowerCase() : null;
 		const query = kind ? kinded![2] : typed;
 		const only = (e: Entry) => !e.npc && !!entryReference(e) && (!kind || e.kind === kind);
-		return search(all, query, { segment: 'all', only, lore, limit: 50 }).entries;
+		if (!query.trim() || TYPED_FILTER.test(query)) return search(all, query, { segment: 'all', only, lore, limit: 50 }).entries;
+		return rankByName(all.filter(only), query, ENTRY_TEXTS, 50);
 	}
 
 	renderSuggestion(e: Entry, el: HTMLElement): void {
@@ -81,9 +88,18 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 	}
 }
 
-/** Bestiary entries for a search: names first (prefix, then word, then anywhere), then type and group; typos forgiven when nothing matches outright. */
+/** What a Nimble monster is found by: its name, then (ranked below names) its group and type. */
+export const MONSTER_TEXTS: NameTexts<MonsterIndexEntry> = { names: e => [e.name], others: e => [e.monster.group ?? '', e.monster.type ?? ''] };
+
+/** A compendium entry by name: a monster as above, anything else by its name, then its detail line. */
+const ENTRY_TEXTS: NameTexts<Entry> = { names: e => [e.name], others: e => (e.monster ? [e.monster.monster.group ?? '', e.monster.monster.type ?? ''] : [e.detail]) };
+
+/**
+ * Monsters for what was typed, ranked as every monster search is (core/name-search.ts):
+ * the exact name, then names starting with it, a word, anywhere, then typos; group and
+ * type after names. With nothing typed, A to Z. Pass what the note can see: `nimble().index.all(path)`.
+ */
 export function searchMonsters(all: MonsterIndexEntry[], query: string, limit = 60): MonsterIndexEntry[] {
-	const q = query.trim().toLowerCase();
-	if (!q) return [...all].sort((a, b) => a.name.localeCompare(b.name)).slice(0, limit);
-	return fuzzyRank(all, q, e => [e.name, e.monster.group ?? '', e.monster.type ?? ''], limit).map(x => x.item);
+	if (!query.trim()) return [...all].sort((a, b) => a.name.localeCompare(b.name)).slice(0, limit);
+	return rankByName(all, query, MONSTER_TEXTS, limit);
 }

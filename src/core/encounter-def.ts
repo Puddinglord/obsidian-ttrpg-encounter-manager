@@ -122,6 +122,25 @@ export function encounterBlockSource(def: EncounterDef): string {
 	return lines.join('\n');
 }
 
+/** The block as it goes into a note: the fence and its source. */
+export function encounterFence(def: EncounterDef): string {
+	return `\`\`\`nimble-encounter\n${encounterBlockSource(def)}\n\`\`\``;
+}
+
+/** The most monsters one "/add 12 goblin" or "12 goblin" adds at once. */
+export const MAX_COUNT = 50;
+
+/** A typed count, kept between 1 and MAX_COUNT. */
+export function clampCount(n: number): number {
+	return Math.max(1, Math.min(MAX_COUNT, Math.floor(n) || 1));
+}
+
+/** "12 goblin", "3x wolf", "3×wolf" → the count (1 when none is typed) and the rest. */
+export function splitCount(arg: string): { count: number; rest: string } {
+	const m = arg.match(/^(\d+)\s*[x×]?\s*(.*)$/i);
+	return m ? { count: clampCount(Number(m[1])), rest: m[2] } : { count: 1, rest: arg };
+}
+
 // ----------------------------------------------------------------------------
 // Finding a block's own lines in its note
 

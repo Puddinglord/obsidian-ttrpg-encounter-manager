@@ -5,9 +5,10 @@ import { BestiaryEntry, bestiaryEntries } from '../src/systems/nimble/bestiary';
 import { Compendium } from '../src/systems/nimble/compendium';
 import { artKey, buildEntries, Entry, entryPills, entrySnippet, hitArtKey, propertyName, priceGp } from '../src/systems/nimble/compendium-entries';
 import {
-	applySuggestion, editDistance, finishedFilters, fuzzyRank, nameMatch, parseQuery, parseRange, search, suggest, tokenize, valueMatches,
+	applySuggestion, editDistance, finishedFilters, nameMatch, parseQuery, parseRange, search, suggest, tokenize, valueMatches,
 } from '../src/systems/nimble/compendium-query';
 import type { MonsterIndexEntry } from '../src/systems/nimble/types';
+import { rankByName } from '../src/core/name-search';
 
 const monsters = bestiaryEntries(BESTIARY as unknown as BestiaryEntry[]);
 const comp = new Compendium(DATA);
@@ -283,8 +284,8 @@ describe('fuzzy names', () => {
 	});
 	it('keeps typo matches behind real ones, and only uses them when nothing matches outright', () => {
 		const names = ['Zombie', 'Zombie Lord', 'Bomber'];
-		expect(fuzzyRank(names, 'zombie', n => [n], 5).map(x => x.item)).toEqual(['Zombie', 'Zombie Lord']);
-		expect(fuzzyRank(names, 'zombieq', n => [n], 5).map(x => x.item)[0]).toBe('Zombie');
+		expect(rankByName(names, 'zombie', n => [n], 5)).toEqual(['Zombie', 'Zombie Lord']);
+		expect(rankByName(names, 'zombieq', n => [n], 5)[0]).toBe('Zombie');
 	});
 	it('finds a monster in the compendium with a stray letter', () => {
 		expect(find('zombieq', 'adversaries')[0]?.name).toMatch(/^Zombie/);

@@ -7,7 +7,7 @@
 //   is:minion  is:concentration  tag:light  in:spells  sort:-tier  sort:level,name
 
 import {
-	applySuggestion, createCompendiumQuery, editDistance, FacetDef, fuzzyRank, nameMatch, quoteValue, QuerySchema, SortDef as CoreSortDef, subsequenceScore, tokenAt, tokenize,
+	applySuggestion, createCompendiumQuery, editDistance, FacetDef, nameMatch, quoteValue, QuerySchema, SortDef as CoreSortDef, subsequenceScore, tokenAt, tokenize,
 } from '../../core/compendium/query';
 import type { Filter, ParsedQuery as CoreParsed, SearchOptions as CoreOptions, SearchResult as CoreResult, SortSpec, Suggestion, Token } from '../../core/compendium/query';
 import { Entry, Segment, SEGMENTS, ENTRY_KIND_LABEL } from './compendium-entries';
@@ -18,7 +18,7 @@ export type SortDef = CoreSortDef<Entry>;
 export type ParsedQuery = CoreParsed<Segment>;
 export type SearchOptions = CoreOptions<Entry, Segment>;
 export type SearchResult = CoreResult<Entry, Segment>;
-export { applySuggestion, editDistance, fuzzyRank, nameMatch, quoteValue, subsequenceScore, tokenAt, tokenize };
+export { applySuggestion, editDistance, nameMatch, quoteValue, subsequenceScore, tokenAt, tokenize };
 
 export const FACETS: FacetDef[] = [
 	{ key: 'type', label: 'Type', aliases: ['family', 'archetype', 'creature'], hint: 'Goblins, Undead…' },

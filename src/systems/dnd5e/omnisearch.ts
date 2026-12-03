@@ -6,13 +6,14 @@
 // "3 goblin" adds three.
 
 import type EmberVaultPlugin from '../../../main';
-import { fuzzyRank } from '../../core/compendium/query';
+import { rankNames } from '../../core/name-search';
 import { compendiumFilters, OmnisearchLook, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
 import { Hit5e, KIND5E } from './compendium';
 import { Entry5e, KIND_LABEL_5E, QUERY_5E } from './compendium-entries';
 import { source5e } from './compendium-view';
 import { fightRating5e, foeAlone5e } from './fight-rating';
 import { dnd5e } from './runtime';
+import { MONSTER_TEXTS_5E } from './suggest';
 import type { Dnd5eEntry } from './types';
 
 export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
@@ -61,9 +62,9 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		results(q) {
 			const at = path();
 			const ed = edition();
-			const monsters = fuzzyRank(rt.index.all(ed, at), q.text, e => [e.name, e.monster.type ?? ''], 10, true).map(x => x.item);
+			const monsters = rankNames(rt.index.all(ed, at), q.text, MONSTER_TEXTS_5E, 10, true).map(x => x.item);
 			// Spells, items, classes, rules…: the edition's compendium (its conditions are Omnisearch's own rows).
-			const hits = fuzzyRank(rt.hits(ed, at).filter(h => h.kind !== 'condition'), q.text, h => [h.name], 8, true).map(x => x.item);
+			const hits = rankNames(rt.hits(ed, at).filter(h => h.kind !== 'condition'), q.text, h => [h.name], 8, true).map(x => x.item);
 			return {
 				rows: [
 					...monsters.map(entry => monsterRow(entry, 1, false)),
@@ -74,7 +75,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		adding(q) {
 			if (player()) return undefined;
 			// "3 goblin" is about adding monsters: the names that match, else the closest typos.
-			const mons = fuzzyRank(rt.index.all(edition(), path()), q.text, e => [e.name, e.monster.type ?? ''], 20, true);
+			const mons = rankNames(rt.index.all(edition(), path()), q.text, MONSTER_TEXTS_5E, 20, true);
 			const named = mons.filter(x => !x.fuzzy).map(x => x.item);
 			return (named.length ? named : mons.map(x => x.item).slice(0, 5)).map(e => monsterRow(e, q.count, true));
 		},

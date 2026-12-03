@@ -6,5 +6,5 @@ import type { BattleEditOptions } from '../../core/battle-notes';
 import { searchMonsters } from './suggest';
 import { nimble } from './runtime';
 
-/** The battle notes dialog in Nimble's look, the bestiary's names suggested as you type a foe. */
-export const nimbleBattleEdit = (): BattleEditOptions => ({ system: 'nimble', suggest: (q) => searchMonsters(nimble().index.all(), q, 20).map(e => e.name) });
+/** The battle notes dialog in Nimble's look, the names of the monsters the note can see suggested as you type a foe. */
+export const nimbleBattleEdit = (path?: string): BattleEditOptions => ({ system: 'nimble', suggest: (q) => searchMonsters(nimble().index.all(path), q, 20).map(e => e.name) });

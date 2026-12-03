@@ -1,10 +1,22 @@
 // Autocomplete for `5e:` references: type `5e:gob` and pick a monster.
 
 import { App, Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo, TFile } from 'obsidian';
-import { rankByName } from '../../core/omnisearch-def';
+import { NameTexts, rankByName } from '../../core/name-search';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry } from './types';
 import { Hit5e, KIND5E, kindFromWord } from './compendium';
+
+/** What a 5e monster is found by: its name, then (ranked below names) its type. */
+export const MONSTER_TEXTS_5E: NameTexts<Dnd5eEntry> = { names: e => [e.name], others: e => [e.monster.type ?? ''] };
+
+/**
+ * The monsters the note can see (its edition's), ranked as every monster search is
+ * (core/name-search.ts): the exact name, then names starting with it, a word,
+ * anywhere, then typos; type after names.
+ */
+export function searchMonsters5e(rt: Dnd5eRuntime, query: string, path: string | undefined, limit = 30): Dnd5eEntry[] {
+	return rankByName(rt.index.all(rt.edition(path), path), query, MONSTER_TEXTS_5E, limit);
+}
 
 /** A monster, or a compendium entry (inserted as `5e:spell:Name`). */
 type Pick = { monster: Dnd5eEntry } | { hit: Hit5e };
@@ -31,7 +43,7 @@ export class Dnd5eRefSuggest extends EditorSuggest<Pick> {
 		const hits = this.rt.hits(edition, path).filter(h => !kind || h.kind === kind);
 		const fromHits = rankByName(hits, query, h => [h.name], 50).map((hit): Pick => ({ hit }));
 		if (kind) return fromHits;
-		const monsters = rankByName(this.rt.index.all(edition, path), query, e => [e.name, e.monster.type ?? ''], 50).map((monster): Pick => ({ monster }));
+		const monsters = searchMonsters5e(this.rt, query, path, 50).map((monster): Pick => ({ monster }));
 		return [...monsters, ...fromHits].slice(0, 50);
 	}
 
