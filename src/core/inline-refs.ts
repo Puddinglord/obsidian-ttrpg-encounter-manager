@@ -142,8 +142,10 @@ export function monsterCard(o: { name: string; page(): void; render(body: HTMLEl
 }
 
 export interface InlineRefProvider {
-	/** "nimble", "dnd5e". */
+	/** "nimble", "dnd5e": the game's id. */
 	readonly id: string;
+	/** What its references start with ("nimble:", "5e:"): Insert monster reference types it. */
+	readonly prefix?: string;
 	/** The reference in this inline code (`nimble:Goblin` → "Goblin"), or null when it isn't this provider's. */
 	parse(code: string): string | null;
 	/** The pill for a reference. */
@@ -181,6 +183,11 @@ export class InlineRefs {
 
 	refresh(root?: ParentNode): void {
 		for (const p of this.providers) p.refresh?.(root);
+	}
+
+	/** What a game's references start with ("5e:"), if it has them. */
+	prefix(system: string): string | undefined {
+		return this.providers.find(p => p.id === system)?.prefix;
 	}
 }
 

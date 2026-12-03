@@ -375,6 +375,7 @@ export class Dnd5eRuntime {
 	refProvider(): InlineRefProvider {
 		return {
 			id: 'dnd5e',
+			prefix: REF_PREFIX,
 			parse: parse5eRef,
 			create: (ref, sourcePath) => this.createRef(ref, sourcePath),
 			resolves: (ref, sourcePath) => !!this.resolveRef(ref, sourcePath),

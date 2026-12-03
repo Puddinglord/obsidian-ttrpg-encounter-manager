@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { GAME_COMMANDS, gameCommandStep, registerGameCommands, type GameActions } from '../src/core/game-commands';
 import type EmberVaultPlugin from '../main';
 
-type Cmd = { id: string; name: string; checkCallback: (checking: boolean) => boolean | void };
+type Cmd = { id: string; name: string; checkCallback: (checking: boolean) => boolean | void; editorCheckCallback?: (checking: boolean, editor: unknown, ctx: unknown) => boolean | void };
 
 /** A plugin whose active campaign's game has these actions. */
-function fake(actions: GameActions | undefined, o: { player?: boolean; party?: number } = {}) {
+function fake(actions: GameActions | undefined, o: { player?: boolean; party?: number; refs?: boolean } = {}) {
 	const commands: Cmd[] = [];
 	const log: string[] = [];
 	const plugin = {
 		playerView: () => !!o.player,
-		system: () => ({ actions: actions && (() => actions) }),
+		system: () => ({ id: 'dnd5e', actions: actions && (() => actions) }),
+		inlineRefs: { prefix: (id: string) => (id === 'dnd5e' && o.refs !== false ? '5e:' : undefined) },
 		settings: { party: Array.from({ length: o.party ?? 0 }, (_, i) => ({ name: `Hero ${i}` })) },
 		openParty: () => { log.push('party editor'); },
 		addCommand: (c: Cmd) => { commands.push(c); },
@@ -74,5 +75,15 @@ describe('game commands', () => {
 		some.cmd('add-party').checkCallback(false);
 		expect(added).toBe(1);
 		expect(some.log).toEqual([]);
+	});
+
+	it('Insert monster reference starts a reference in the note\'s game', () => {
+		let typed = '';
+		const editor = { replaceSelection: (t: string) => { typed += t; } };
+		const insert = fake(undefined).cmd('insert-reference');
+		expect(insert.editorCheckCallback!(true, editor, { file: { path: 'x.md' } })).toBe(true);
+		insert.editorCheckCallback!(false, editor, { file: { path: 'x.md' } });
+		expect(typed).toBe('`5e:');
+		expect(fake(undefined, { refs: false }).cmd('insert-reference').editorCheckCallback!(true, editor, {})).toBe(false);
 	});
 });

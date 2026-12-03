@@ -69,6 +69,16 @@ export function gameCommandStep(plugin: EmberVaultPlugin, c: GameCommand): Fight
 
 /** Register the game commands (once, at load). */
 export function registerGameCommands(plugin: EmberVaultPlugin): void {
+	// Starts a reference in the note's game (`nimble:`, `5e:`); its autocomplete takes over from there.
+	plugin.addCommand({
+		id: 'insert-reference', name: 'Insert monster reference',
+		editorCheckCallback: (checking, editor, ctx) => {
+			const prefix = plugin.inlineRefs.prefix(plugin.system(ctx.file?.path).id);
+			if (!prefix) return false;
+			if (!checking) editor.replaceSelection(`\`${prefix}`);
+			return true;
+		},
+	});
 	for (const c of GAME_COMMANDS) {
 		plugin.addCommand({
 			id: c.id, name: c.name, icon: c.icon,

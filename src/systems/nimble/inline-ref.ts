@@ -196,6 +196,7 @@ export function attachHitHover(plugin: EmberVaultPlugin, anchor: HTMLElement, ta
 export function nimbleRefProvider(plugin: EmberVaultPlugin): InlineRefProvider {
 	return {
 		id: 'nimble',
+		prefix: INLINE_PREFIX,
 		parse: parseInlineRef,
 		create: (ref, sourcePath) => createInlineRef(plugin, ref, sourcePath),
 		resolves: (ref, sourcePath) => !!resolveInlineRef(plugin, ref, sourcePath),
