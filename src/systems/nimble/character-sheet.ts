@@ -46,7 +46,7 @@ import { pill } from '../../core/pill';
 import { wireDice } from '../../core/dice-click';
 import { drawSvg } from '../../core/svg';
 import { ClassPanelHost, renderClassPanel } from './class-panel';
-import { LevelUpWizard } from './character-wizard';
+import { openLevelUp } from './character-wizard';
 import { plainMod, saveTriangle } from './sheet-marks';
 import { nimble } from './runtime';
 
@@ -360,7 +360,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 
 	private levelUp(): void {
 		if (this.sheet.level >= 20) return;
-		new LevelUpWizard(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp).open();
+		openLevelUp(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp, this.file.path);
 	}
 
 	private renderDetailEditor(parent: HTMLElement): void {
@@ -1199,7 +1199,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 			// Level up: where you'd get to.
 			const max = s.level >= 20;
 			const level = card('is-level', evIcon('arrow-up'), 'Level up',
-				() => new LevelUpWizard(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp).open(), max);
+				() => openLevelUp(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp, this.file.path), max);
 			const big = level.createDiv({ cls: 'ns-camp-levels' });
 			big.createSpan({ cls: 'ns-camp-level-from', text: String(s.level) });
 			setIcon(big.createSpan({ cls: 'ns-camp-level-arrow' }), evIcon('arrow-right'));

@@ -569,7 +569,7 @@ const nimble = [
 			for (let i = 0; i < 2; i++) await m.locator('[data-k="level-plus"]').click();
 			await c.wait(300);
 		},
-		states: dotSteps('.modal.nimble-newchar-modal', '.lu-dot'),
+		states: dotSteps('.modal.nimble-newchar-modal', '.eb-dot'),
 	},
 	{
 		name: 'level-up', mode: 'window', root: '.modal.nimble-levelup',
@@ -581,7 +581,7 @@ const nimble = [
 			await c.page.locator('.modal.nimble-levelup').waitFor({ timeout: 5000 });
 			await c.wait(400);
 		},
-		states: dotSteps('.modal.nimble-levelup', '.lu-dot'),
+		states: dotSteps('.modal.nimble-levelup', '.eb-dot'),
 	},
 	{
 		name: 'add-several', mode: 'window', root: '.modal.nimble-count-modal', phone: false, // reached from a hover card here

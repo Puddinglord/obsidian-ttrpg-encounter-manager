@@ -6,9 +6,9 @@ A Nimble character is an ordinary note. Its properties hold the numbers, a ```` 
 
 ## Making a character
 
-![New character on its Stats step: the Balanced array on a Hunter, DEX picked to swap, KEY under DEX and WIL, the ▲ and ▼ saves on the boxes](images/guide-new-character.png)
+![New character on its Stats step: the Balanced array on a Hunter, DEX picked to swap, KEY under DEX and WIL, the ▲ and ▼ saves on the boxes, and the hero as they’ll be beside them](images/guide-new-character.png)
 
-**New character** (command palette, or **Add your character** in a [player campaign](players.md)'s party) walks you through making a hero the way Core Rules 3.3 does, one screen at a time. Chips along the top jump between the screens, and nothing is written until you press **Create** on the last one.
+**New character** (command palette, or **Add your character** in a [player campaign](players.md)'s party) walks you through making a hero the way Core Rules 3.3 does, one screen at a time. Chips along the top jump between the screens, and your hero as they'll be sits beside them: stats, HP, Hit Dice, Armor, Speed, skills, features and spells (on a phone, behind the eye button). Nothing is written until you press **Create** on the last screen, or **Create now** from any of them.
 
 1. **Hero**: name, ancestry, class, background, level and player. The class shows its Hit Die, starting HP, key stats, saves, armor and weapons. Pick **Class gear** or **25 gp** a level to buy your own. An ancestry that can be Small or Medium asks which.
 2. **Stats**: pick Standard (2, 2, 0, −1), Balanced (2, 1, 1, 0) or Min-Max (3, 1, −1, −1). The numbers start where your class puts them: the highest on its two **KEY** stats, the lowest on its ▼ save. Tap a stat, then another, to swap their numbers. Your class's ▲ and ▼ saves are marked on the boxes, as on the sheet. If a key stat ends up below another stat, the dialog says so and **Class's placement** puts the numbers back. A background with a stat requirement ("0 or negative INT") warns you too.
@@ -110,9 +110,9 @@ Judgment Dice and Fury Dice are gone after a Safe Rest; they don't outlast a fig
 
 ## Levelling up
 
-![The level-up wizard on Hit points: roll the Hit Die with advantage or take the flat bonus, with the new max HP](images/guide-level-up.png)
+![The level-up wizard on Hit points: roll the Hit Die with advantage or take the flat bonus, with the new max HP, and the hero after the level beside it](images/guide-level-up.png)
 
-**Level up** (under **Camp**) opens the same kind of wizard: a screen for each decision, with chips along the top to jump between them. Everything you choose is kept as you move back and forth, and nothing is written to the note until you press **Reach level N** on the last screen.
+**Level up** (under **Camp**) opens the same kind of wizard: a screen for each decision, with chips along the top to jump between them. Beside them, the hero after this level: the new max HP, what's new at this level and any new spells. Everything you choose is kept as you move back and forth, and nothing is written to the note until you press **Reach level N** on the last screen (or **Finish now**). Close it after choosing something and it asks before dropping your choices.
 
 1. **Overview**: what the level brings, with the new features to read.
 2. **Hit points**: roll your Hit Die with advantage (both dice roll, the higher is kept), take the flat bonus (d12: +6), or type in what you rolled at the table. The new max HP shows as you choose. Your max Hit Dice go up by one.

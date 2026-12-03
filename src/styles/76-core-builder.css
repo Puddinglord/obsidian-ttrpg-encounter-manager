@@ -32,6 +32,12 @@ body.is-tablet .modal.ev-entity-builder:not(.is-phone-layout) { height: min(740p
 .ev-entity-builder .eb-kind-icon { display: inline-flex; }
 .ev-entity-builder .eb-kind-icon svg { width: 15px; height: 15px; }
 .ev-entity-builder:not(.is-phone-layout) .eb-chip:not(#nimble-pill), .ev-entity-builder .eb-chip.is-hidden:not(#nimble-pill) { display: none; } /* :not(#nimble-pill) outranks the shared pill rule */
+/* A wizard opened on purpose has a title instead of the kind bar: the title in the game's dialog type, a line under it. */
+.ev-entity-builder :is(.eb-kinds, .eb-title).is-gone { display: none; }
+.ev-entity-builder .eb-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.ev-entity-builder .eb-title-text { font: var(--ev-display-weight, 700) 21px/26px var(--ev-font-display, var(--font-interface)); font-variant: var(--ev-display-variant, normal); color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.ev-entity-builder.ev-sys-nimble .eb-title-text { font: italic 900 22px/27px var(--ev-font-name); letter-spacing: 0; }
+.ev-entity-builder.ev-sys-dnd5e .eb-title-text { font-size: 24px; line-height: 28px; letter-spacing: 0.02em; color: var(--ev-accent-text); }
 
 /* Step chips */
 :is(.ev-entity-builder, .ev-import) .eb-dots { display: flex; gap: 0.35rem; padding: 0.15rem 1.25rem 0.7rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ev-paper-edge); flex: 0 0 auto; }
@@ -41,6 +47,8 @@ body.is-tablet .modal.ev-entity-builder:not(.is-phone-layout) { height: min(740p
 :is(.ev-entity-builder, .ev-import) .eb-dot-icon svg { width: 13px; height: 13px; }
 :is(.ev-entity-builder, .ev-import) button.eb-dot.is-done { color: var(--text-normal); }
 :is(.ev-entity-builder, .ev-import) button.eb-dot.is-active { background: var(--eb-accent); border-color: var(--eb-accent); color: var(--eb-on-accent); }
+/* A step whose decision is made, for a kind that says so (stepDone): a tick in the game's "done" colour. */
+.ev-entity-builder button.eb-dot.is-ticked .eb-dot-icon { color: var(--ev-ok, var(--color-green)); }
 
 /* Body: the steps and the side panel */
 .ev-entity-builder .eb-body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); flex: 1 1 auto; min-height: 0; }
@@ -248,6 +256,9 @@ body.is-tablet .modal.ev-entity-builder:not(.is-phone-layout) { height: min(740p
 .ev-entity-builder .eb-review-label { font-size: var(--eb-text); color: var(--text-muted); }
 .ev-entity-builder .eb-review-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-entity-builder button.eb-review-edit { height: 1.75rem; padding: 0 0.6rem; font-size: 0.75rem; }
+
+/* The ending a kind draws when it's done (conclude): it has the dialog to itself. */
+.ev-entity-builder .eb-concluded { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
 /* Footer */
 .ev-entity-builder .eb-foot { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--ev-paper-edge); background: var(--background-primary); flex: 0 0 auto; }

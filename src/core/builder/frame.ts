@@ -73,6 +73,19 @@ export interface KindBuilder {
 	sideClosed?(): void;
 	/** The builder closed: let go of anything listening. */
 	destroy?(): void;
+	/** Classes for the dialog: a game's own look for this kind (Nimble's character wizard). */
+	cls?: string;
+	/**
+	 * A title, and a line under it, in place of the kind bar (a wizard opened on purpose: "Brakka reaches level 3",
+	 * "2 → 3 · Berserker"). Drawn again on every change.
+	 */
+	renderHead?(el: HTMLElement, ui: BuilderUI): void;
+	/** Is a step's decision made? Its chip gets a tick. Without it, the steps before the one on show count as done. */
+	stepDone?(step: string): boolean;
+	/** A step that has to be settled before going past it (a level up's hit points): Next waits, and a jump past it stops there. */
+	holds?(step: string): boolean;
+	/** The last step's button, when it isn't "<verb> <noun>" (a level up's "Reach level 3"). `icon` is a Lucide or our own name. */
+	finishLabel?(): { text: string; icon: string };
 }
 
 /** What a step can ask of the frame. */
@@ -93,6 +106,11 @@ export interface BuilderUI {
 	openSide(open: boolean): void;
 	/** Escape calls this instead of closing the builder, until the function it returns is called. */
 	onEscape(fn: () => void): () => void;
+	/**
+	 * Finished, but not closed: the dialog shows what `draw` puts in place of its steps (a level up's celebration),
+	 * and every way out closes it without asking. `close` closes it.
+	 */
+	conclude(draw: (el: HTMLElement, close: () => void) => void): void;
 }
 
 export interface BuilderOptions {
@@ -182,6 +200,11 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	/** Leaving on purpose (saved, or Discard chosen): close without asking. */
 	private leaving = false;
 	private asking = false;
+	/** The steps gave way to an ending (`conclude`). */
+	private concluded = false;
+	/** The kind's own classes on the dialog, to take off when another kind opens. */
+	private kindCls: string[] = [];
+	private titleBox!: HTMLElement;
 
 	/** The game system whose kinds this builder makes. */
 	readonly system: string;
@@ -202,6 +225,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 
 		const head = contentEl.createDiv({ cls: 'eb-head' });
 		this.kindBar = head.createDiv({ cls: 'eb-kinds', attr: { role: 'radiogroup' } });
+		this.titleBox = head.createDiv({ cls: 'eb-title is-gone' });
 		this.chip = head.createDiv({ cls: 'eb-chip', attr: { 'aria-live': 'polite' } });
 		this.dots = contentEl.createDiv({ cls: 'eb-dots', attr: { role: 'tablist' } });
 		this.stopDots?.();
@@ -312,6 +336,12 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.b = b;
 		if (!this.baselines.has(kind)) this.baselines.set(kind, made(b.output()));
 		this.modalEl.dataset.kind = kind;
+		this.modalEl.removeClasses(this.kindCls);
+		this.kindCls = (b.cls ?? '').split(/\s+/).filter(Boolean);
+		this.modalEl.addClasses(this.kindCls);
+		// A kind with a title of its own (a wizard) shows it in place of the kind bar.
+		this.kindBar.toggleClass('is-gone', !!b.renderHead);
+		this.titleBox.toggleClass('is-gone', !b.renderHead);
 		const side = b.side ?? { label: 'Preview', icon: 'eye' };
 		this.sheetTitle.setText(side.label);
 		if (this.previewBtn) { this.previewBtn.setAttr('aria-label', side.label); setIcon(this.previewBtn, gameIcon(side.icon)); }
@@ -343,7 +373,11 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	}
 
 	rebuild(): void {
+		if (this.concluded) return;
 		const current = this.steps[this.at]?.id;
+		// The control that had the cursor gets it back once the steps are drawn again (a class picked from its menu).
+		const had = activeDocument.activeElement;
+		const key = had?.instanceOf(HTMLElement) && this.panels[this.at]?.contains(had) ? controlKey(had) : null;
 		this.steps = this.b.steps();
 		this.at = Math.max(0, this.steps.findIndex(s => s.id === current));
 		this.updaters = [];
@@ -358,6 +392,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		});
 		this.placeTrack(false);
 		this.refresh();
+		if (key) this.panels[this.at]?.querySelector<HTMLElement>(key)?.focus({ preventScroll: true });
 	}
 
 	changed(): void {
@@ -370,7 +405,9 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	live(fn: () => void): void { this.updaters.push(fn); }
 
 	private refresh(): void {
+		if (this.concluded) return;
 		for (const fn of this.updaters) fn();
+		if (this.b.renderHead) { this.titleBox.empty(); this.b.renderHead(this.titleBox, this); }
 		this.checkEl.empty();
 		this.b.renderCheck(this.checkEl, this);
 		this.checkEl.toggleClass('is-empty', !this.checkEl.childElementCount);
@@ -387,8 +424,13 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	}
 
 	go(id: string, animate = true): void {
-		const i = this.steps.findIndex(s => s.id === id);
+		if (this.concluded) return;
+		let i = this.steps.findIndex(s => s.id === id);
 		if (i < 0) return;
+		// A step that has to be settled first (a level up's hit points) stops a jump past it.
+		const held = this.steps.findIndex((s, k) => k >= this.at && k < i && this.b.holds?.(s.id));
+		if (held >= 0) { i = held; this.shake(this.panels[held]); }
+		id = this.steps[i].id;
 		this.at = i;
 		this.placeTrack(animate);
 		if (this.b.onStep) { this.b.onStep(id, this.panels[i]); this.refresh(); this.previewEl.scrollTop = 0; } else this.renderChrome();
@@ -413,6 +455,14 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		}, 360);
 	}
 
+	private shake(panel: HTMLElement | undefined): void {
+		if (!panel) return;
+		panel.removeClass('is-shake');
+		void panel.offsetWidth; // restart the shake
+		panel.addClass('is-shake');
+		window.setTimeout(() => panel.removeClass('is-shake'), 450);
+	}
+
 	private stepBy(by: number): void {
 		const next = this.steps[this.at + by];
 		if (next) this.go(next.id);
@@ -430,8 +480,12 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	private renderChrome(): void {
 		this.dots.empty();
 		this.steps.forEach((st, i) => {
-			const d = this.dots.createEl('button', { cls: `eb-dot${i === this.at ? ' is-active' : ''}${i < this.at ? ' is-done' : ''}`, attr: { role: 'tab', 'aria-selected': String(i === this.at) } });
-			setIcon(d.createSpan({ cls: 'eb-dot-icon' }), gameIcon(st.icon));
+			const on = i === this.at;
+			// A kind that knows when a step's decision is made ticks it; else the steps passed count as done.
+			const done = this.b.stepDone ? this.b.stepDone(st.id) : i < this.at;
+			const ticked = !!this.b.stepDone && done && !on;
+			const d = this.dots.createEl('button', { cls: `eb-dot${on ? ' is-active' : ''}${done ? ' is-done' : ''}${ticked ? ' is-ticked' : ''}`, attr: { role: 'tab', 'aria-selected': String(on) } });
+			setIcon(d.createSpan({ cls: 'eb-dot-icon' }), gameIcon(ticked ? 'check' : st.icon));
 			d.createSpan({ cls: 'eb-dot-label eb-t', text: st.label });
 			d.addEventListener('click', () => this.go(st.id));
 		});
@@ -443,8 +497,9 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		const verb = this.b.verb?.() ?? (this.o.writeBack ? 'Save' : this.o.insert ? 'Insert' : this.o.apply ? 'Finish' : 'Create');
 		this.nextBtn.empty();
 		if (last) {
-			setIcon(this.nextBtn.createSpan(), gameIcon('check'));
-			this.nextBtn.createSpan({ cls: 'eb-t', text: `${verb} ${this.b.noun}` });
+			const label = this.b.finishLabel?.() ?? { text: `${verb} ${this.b.noun}`, icon: 'check' };
+			setIcon(this.nextBtn.createSpan(), gameIcon(label.icon));
+			this.nextBtn.createSpan({ cls: 'eb-t', text: label.text });
 		} else {
 			this.nextBtn.createSpan({ cls: 'eb-t', text: 'Next' });
 			setIcon(this.nextBtn.createSpan(), gameIcon('chevron-right'));
@@ -453,6 +508,8 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		this.createBtn.toggleClass('is-gone', last);
 		this.createBtn.empty();
 		this.createBtn.createSpan({ cls: 'eb-t', text: this.phone ? verb : `${verb} now` });
+		// A step to settle first: Next waits for it.
+		this.nextBtn.disabled = !last && !!this.b.holds?.(this.steps[this.at]?.id ?? '');
 	}
 
 	openSide(open: boolean): void {
@@ -466,6 +523,15 @@ export class EntityBuilder extends Modal implements BuilderUI {
 		return () => this.app.keymap.popScope(scope);
 	}
 
+	conclude(draw: (el: HTMLElement, close: () => void) => void): void {
+		this.concluded = true;
+		this.leaving = true;
+		this.stopDots?.();
+		this.contentEl.empty();
+		this.modalEl.addClass('is-concluded');
+		draw(this.contentEl.createDiv({ cls: 'eb-concluded' }), () => this.close());
+	}
+
 	private toggleSheet(open?: boolean): void {
 		const show = open ?? !this.sheet.hasClass('is-open');
 		if (!show && this.sheet.hasClass('is-open')) this.b.sideClosed?.();
@@ -477,7 +543,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	// Finishing
 
 	private async finish(): Promise<void> {
-		if (this.busy) return;
+		if (this.busy || this.concluded) return;
 		const why = this.b.missing();
 		if (why) {
 			new Notice(why);
@@ -486,8 +552,7 @@ export class EntityBuilder extends Modal implements BuilderUI {
 			this.go(this.steps[i].id);
 			const panel = this.panels[i];
 			panel?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
-			panel?.addClass('is-shake');
-			window.setTimeout(() => panel?.removeClass('is-shake'), 450);
+			this.shake(panel);
 			return;
 		}
 		this.busy = true;
@@ -549,7 +614,16 @@ export function fence(lang: string, body: string): string {
 
 function typing(e: KeyboardEvent): boolean {
 	const t = e.target as HTMLElement | null;
-	return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+	return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+}
+
+/** A selector that finds a control again after its step is drawn anew: by its data-field (the frame's fields) or data-k (a game's own). */
+function controlKey(el: HTMLElement): string | null {
+	for (const attr of ['data-field', 'data-k']) {
+		const v = el.getAttribute(attr);
+		if (v) return `[${attr}="${CSS.escape(v)}"]`;
+	}
+	return null;
 }
 
 /** Where new homebrew goes: the active GM campaign's folder for it (core/campaign-model.ts campaignFolderFor), else a vault-level one. */

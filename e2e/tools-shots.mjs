@@ -248,13 +248,13 @@ try {
 			await m.locator('input.lu-name-input').fill('Lyra Thornwood');
 			await m.locator('select[data-k="ancestry"]').selectOption('Elf');
 			await m.locator('select[data-k="class"]').selectOption('Hunter');
-			await m.locator('.lu-next').click();
+			await m.locator('.eb-next').click();
 			await page.waitForTimeout(500);
-			await m.locator('.lu-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
-			await m.locator('.lu-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
+			await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
+			await m.locator('.eb-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
 			await page.mouse.move(2, 2);
 			await page.waitForTimeout(400);
-			await shoot(`nimble-new-character${t}`, m);
+			await shoot(`nimble-new-character${t}`, m, 0);
 		}
 		if (wanted(`nimble-level-up${t}`)) {
 			await clean();
@@ -263,16 +263,16 @@ try {
 			await page.locator('.modal.ns-camp-dialog .ns-camp-card', { hasText: 'Level up' }).click();
 			const lv = page.locator('.modal.nimble-levelup');
 			await lv.waitFor();
-			await lv.locator('.lu-dot', { hasText: 'Hit points' }).click();
+			await lv.locator('.eb-dot', { hasText: 'Hit points' }).click();
 			await page.waitForTimeout(400);
 			await lv.locator('.lu-hp-option', { hasText: 'Take the flat bonus' }).click();
-			await lv.locator('.lu-dot', { hasText: 'Subclass' }).click();
+			await lv.locator('.eb-dot', { hasText: 'Subclass' }).click();
 			await page.waitForTimeout(500);
-			await lv.locator('.lu-panel.is-active .lu-sub-tab', { hasText: 'Red Mist' }).click();
-			await lv.locator('.lu-panel.is-active .lu-sub-band-choose').click();
+			await lv.locator('.eb-panel.is-active .lu-sub-tab', { hasText: 'Red Mist' }).click();
+			await lv.locator('.eb-panel.is-active .lu-sub-band-choose').click();
 			await page.mouse.move(2, 2);
 			await page.waitForTimeout(500);
-			await shoot(`nimble-level-up${t}`, lv);
+			await shoot(`nimble-level-up${t}`, lv, 0);
 		}
 
 		// Map tokens: the Old Quarter's encounter on its map.
@@ -397,9 +397,9 @@ try {
 			await m.waitFor();
 			await m.locator('input.lu-name-input').fill('Lyra Thornwood');
 			await m.locator('select[data-k="class"]').selectOption('Hunter');
-			await m.locator('.lu-next').click();
+			await m.locator('.eb-next').click();
 			await page.waitForTimeout(500);
-			await m.locator('.lu-panel.is-active .ev-seg button', { hasText: 'Min-Max' }).click();
+			await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Min-Max' }).click();
 			await page.waitForTimeout(400);
 			await shootPage(`nimble-new-character-phone${t}`);
 		}

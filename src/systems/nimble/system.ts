@@ -7,7 +7,7 @@ import { compendiumEntries } from './compendium-browser';
 import { openEntry } from './compendium-modal';
 import { NIMBLE_ATTRIBUTION, NIMBLE_STORE_URL, NIMBLE_SUPPORT_NOTICE } from './bestiary';
 import { createCharacterNote } from './character-modals';
-import { NewCharacterModal } from './character-wizard';
+import { openNewCharacter } from './character-wizard';
 import { openRecord } from './record-modal';
 import { nimbleEncounterBlock } from './encounter-block';
 import { nimbleEncounterGuide } from './encounter-guide';
@@ -56,7 +56,7 @@ export const nimbleSystem: GameSystem = {
 	attackRolls: (plugin) => (plugin.settings.nimbleAttackRolls ? 'exploding' : undefined),
 	characters: {
 		promptNew(plugin, r) {
-			new NewCharacterModal(plugin, r.folder, r.onCreated, { mine: r.mine, name: r.name ?? '', level: r.level }).open();
+			openNewCharacter(plugin, r.folder, r.onCreated, { mine: r.mine, name: r.name ?? '', level: r.level });
 		},
 		async createFromPartyMember(plugin, h, folder) {
 			const f = await createCharacterNote(plugin, { name: h.name, className: h.className ?? '', level: h.level, mine: false }, folder);
