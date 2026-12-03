@@ -925,6 +925,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		pickFromCompendium(this.plugin, {
 			kinds: ['feature', 'boon'],
 			title: `Add a feature to ${s.name}`,
+			path: this.file.path,
 			prefer: (h) => !!h.group && groups.has(nameKey(h.group)) && nameKey(h.className ?? '') === nameKey(s.className),
 			preferLabel: s.cls?.optionGroups?.[0]?.name ?? 'Your class',
 			isTaken: (h) => taken.has(nameKey(h.name)),
@@ -1294,6 +1295,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		pickFromCompendium(this.plugin, {
 			kinds,
 			title: spell ? `Add a spell to ${s.name}` : `Add to ${s.name}'s inventory`,
+			path: this.file.path,
 			prefer: spell ? (h) => schools.has(nameKey((h.entry as { school?: string }).school ?? '')) : undefined,
 			preferLabel: spell ? 'Your schools' : undefined,
 			isTaken: spell ? (h) => known.has(nameKey(h.name)) : undefined,

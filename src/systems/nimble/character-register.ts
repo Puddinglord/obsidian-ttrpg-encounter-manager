@@ -39,7 +39,7 @@ export function registerCharacterFeatures(plugin: EmberVaultPlugin): void {
 			const file = myCharacter(plugin);
 			if (!file) { new Notice('No character of yours yet: make one with "New character", or set mine: true on a character note.'); return; }
 			pickFromCompendium(plugin, {
-				kinds: ['item'], title: `Add to ${file.basename}'s inventory`, allowCustom: true,
+				kinds: ['item'], title: `Add to ${file.basename}'s inventory`, allowCustom: true, path: file.path,
 				onPick: (hit) => {
 					const it = bundledCompendium(file.path).item(hit.name);
 					void plugin.app.fileManager.processFrontMatter(file, (fm: Frontmatter) => addItem(fm, hit.name, 1, { equip: it?.category === 'shield' }))

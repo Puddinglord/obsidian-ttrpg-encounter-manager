@@ -75,6 +75,8 @@ export interface HitPick {
 	isTaken?: (hit: CompendiumHit) => boolean;
 	/** Offer "Add “what you typed”" when it isn't in the compendium. */
 	allowCustom?: boolean;
+	/** The note it's for (its campaign's content, and whether stats show). */
+	path?: string;
 }
 
 /** Pick a compendium entry (the character sheet's Add buttons). Cmd/Ctrl+Enter adds and keeps the dialog open. */
@@ -92,6 +94,7 @@ export function pickFromCompendium(plugin: EmberVaultPlugin, p: HitPick): void {
 		prefer: p.prefer ? { label: p.preferLabel ?? 'Suggested', test: (e) => !!e.hit && p.prefer!(e.hit) } : undefined,
 		isTaken: p.isTaken ? (e) => !!e.hit && p.isTaken!(e.hit) : undefined,
 		custom: p.allowCustom ? { label: (t) => `Add “${t}”`, run: (t) => p.onPick(custom(t)) } : undefined,
+		path: p.path,
 	});
 }
 

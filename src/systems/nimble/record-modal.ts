@@ -5,6 +5,7 @@
 // turn, actions, Wounds and statuses, kept live. "Open page" goes to the note
 // when you do want it.
 
+import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { App, Component, EventRef, Modal, Notice, setIcon, TFile } from 'obsidian';
 import { baseCreatureName } from './compendium-entries';
 import type EmberVaultPlugin from '../../../main';
@@ -191,20 +192,13 @@ class RecordModal extends Modal {
 				taps: { floor: -alive, commit: (d) => { if (d) store.setAlive(enc, c.id, alive + d); else this.renderStrip(c); } },
 			}, this.vitals);
 		} else if (c.maxHp > 0) {
-			const temp = c.tempHp ?? 0;
-			const hp = renderMeter(meters, {
-				key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: c.currentHp, max: c.maxHp, extra: temp, extraLabel: `${temp} temp`,
-				state: isDown(c) ? (isHero(c) ? 'Dead' : 'Down') : undefined,
-				bar: 'ns-hp', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${c.currentHp} of ${c.maxHp}${temp ? `, ${temp} temp` : ''}. Damage, heal, set or temp HP`,
-				minusOff: false, plusOff: c.currentHp >= c.maxHp, icons: METER_ICONS, twoTone: true,
+			// The sheet's own hit points (core's renderHpMeter); a creature in a fight can always take more.
+			const hp = renderHpMeter(meters, {
+				hp: c.currentHp, max: c.maxHp, temp: c.tempHp ?? 0, state: isDown(c) ? (isHero(c) ? 'Dead' : 'Down') : undefined,
+				bar: 'ns-hp', minusOff: false, twoTone: true,
 				onCalc: (a) => openHpCalculator(a, c, this.plugin.settings.autoArmor, hpCmd, { label: this.shown(c) }),
-				taps: {
-					floor: -(c.currentHp + temp), soak: temp,
-					commit: (d) => {
-						if (!d) { this.renderStrip(c); return; }
-						hpCmd(d < 0 ? { kind: 'damage', amount: -d, crit: false } : { kind: 'heal', amount: d });
-					},
-				},
+				change: (d) => hpCmd(d < 0 ? { kind: 'damage', amount: -d, crit: false } : { kind: 'heal', amount: d }),
+				redraw: () => this.renderStrip(c),
 			}, this.vitals);
 			if (isHero(c)) renderWoundPips(hp, { wounds: c.wounds ?? 0, max: c.maxWounds ?? 6, set: (n) => store.setWounds(enc, c.id, n) }, this.vitals);
 		}
