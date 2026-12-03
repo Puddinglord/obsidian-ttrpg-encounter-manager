@@ -1,7 +1,7 @@
 // The ```5e-sheet block: a 5e character sheet drawn from its note's
 // frontmatter (character.ts does the rules). Rolls go through the plugin's dice;
-// every change is a frontmatter edit, so the note stays the source of truth and
-// the sheet redraws when it changes.
+// every change is a frontmatter edit, so the note stays the source of truth, and
+// core's sheet frame (core/sheet-frame.ts) redraws it when the note changes.
 //
 // The layout is the design study's (prototypes/design-study, 70-5e-sheets), one
 // layout for 2014 and 2024: an oxblood banner (portrait in a gold medallion, the
@@ -13,8 +13,7 @@
 // groups them, spells by level with their slots, features that open to their
 // own words, and the inventory.
 
-import { editFrontmatter } from '../../core/edit-frontmatter';
-import { MarkdownPostProcessorContext, MarkdownRenderChild, Menu, Notice, setIcon, setTooltip, TFile } from 'obsidian';
+import { Menu, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import {
 	addItem, addListEntry, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, longRest, readSheet5e, removeListEntry, setDeathSaves, setExhaustion, setHitDiceLeft, setItem, Sheet5e, SheetItem, SheetSkill, shortRest, useSlot,
 } from './character';
@@ -40,9 +39,8 @@ import { resolvePortrait } from '../../core/portrait';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
 import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
-import { markSheetPage, unmarkSheetPage } from '../../core/sheet-page';
+import { NoteSheet, SheetFrameOptions, SheetMemory } from '../../core/sheet-frame';
 import { onLongPress } from '../../core/touch';
-import { holdRedraws } from '../../core/hold-redraws';
 
 export { SHEET_LANG } from './character';
 const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
@@ -53,63 +51,36 @@ const initials = (name: string) => name.trim().split(/\s+/).map(w => w[0] ?? '')
 const STAR = 'M8 0l1.9 5.6H16l-4.9 3.6 1.9 5.8L8 11.4 3 15l1.9-5.8L0 5.6h6.1z';
 
 type Tab = 'actions' | 'spells' | 'features' | 'inventory';
-/** Each note's open tab and whether its properties show, kept across redraws (and the block being drawn again). */
-const tabOf = new Map<string, Tab>();
-const propsShownOf = new Map<string, boolean>();
-/** Features opened to their text, per note. */
-const openFeatures = new Map<string, Set<string>>();
+interface SheetState5e {
+	tab: Tab;
+	propsShown: boolean;
+	/** Features opened to their text. */
+	open: Set<string>;
+}
+/** Each note's open tab, features and whether its properties show, kept across redraws, the block being drawn again and renames. */
+const STATE = new SheetMemory<SheetState5e>(() => ({ tab: 'actions', propsShown: false, open: new Set() }));
 
-export class Dnd5eSheet extends MarkdownRenderChild {
+export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 	private vitals = new VitalsMemory();
-	private view: HTMLElement | null = null;
 
-	/** The note's path; follows a rename, so edits keep reaching the note. */
-	private path: string;
-
-	constructor(private rt: Dnd5eRuntime, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
-		super(el);
-		this.path = ctx.sourcePath;
-	}
-
-	private get file(): TFile | null {
-		return this.rt.plugin.app.vault.getFileByPath(this.path);
+	constructor(private rt: Dnd5eRuntime, root: HTMLElement, file: TFile, opts: SheetFrameOptions = {}) {
+		super(rt.plugin.app, root, file, STATE, opts);
 	}
 
 	private get fm(): Frontmatter {
-		const f = this.file;
-		return (f ? this.rt.plugin.app.metadataCache.getFileCache(f)?.frontmatter : undefined) ?? {};
+		return this.frontmatter<Frontmatter>();
 	}
 
 	private sheet(): Sheet5e {
 		const fm = this.fm;
 		const edition = fm.edition !== undefined ? asEdition(fm.edition as string) : this.rt.edition(this.path);
-		return readSheet5e(fm, edition, this.file?.basename ?? 'Hero', this.rt.homebrew.library(this.path));
-	}
-
-	onload(): void {
-		// A change to the note redraws the sheet, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.containerEl, () => this.render());
-		this.registerEvent(this.rt.plugin.app.metadataCache.on('changed', (f) => { if (f.path === this.path) changed(); }));
-		this.registerEvent(this.rt.plugin.app.vault.on('rename', (f, old) => {
-			if (old !== this.path) return;
-			const shown = propsShownOf.get(old);
-			if (shown !== undefined) propsShownOf.set(f.path, shown);
-			this.path = f.path;
-			this.render();
-		}));
-		this.render();
-	}
-
-	onunload(): void {
-		unmarkSheetPage(this.containerEl, this.view);
+		return readSheet5e(fm, edition, this.file.basename, this.rt.homebrew.library(this.path));
 	}
 
 	/** Change the note's frontmatter; the 'changed' event redraws. */
 	private edit(fn: (fm: Frontmatter, s: Sheet5e) => void): void {
-		const f = this.file;
-		if (!f) return;
 		const s = this.sheet();
-		void editFrontmatter<Frontmatter>(this.rt.plugin.app, f, fm => fn(fm, s));
+		void this.editNote<Frontmatter>(fm => fn(fm, s));
 	}
 
 	private roll(expression: string, label: string): number | undefined {
@@ -124,13 +95,8 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 		return b;
 	}
 
-	/** The note's properties show or hide; the sheet is the page's title either way. */
-	private markPage(): void {
-		this.view = markSheetPage(this.containerEl, propsShownOf.get(this.path) ?? false) ?? this.view;
-	}
-
-	render(): void {
-		const el = this.containerEl;
+	protected draw(): void {
+		const el = this.root;
 		el.empty();
 		const s = this.sheet();
 		const sheet = el.createDiv({ cls: `dnd5e-sheet ed-${s.edition}` });
@@ -138,9 +104,6 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 		sheet.toggleClass('is-down', s.hp === 0);
 		// The sheet is the width container; the page inside it (paper, padding) follows its width.
 		const root = sheet.createDiv({ cls: 'dnd5e-sheet-page' });
-		this.markPage();
-		// A block is drawn before it's attached to the note; mark the page again once it is.
-		window.requestAnimationFrame(() => this.markPage());
 		const terms = termContext(this.rt.plugin, this.path);
 
 		this.renderBanner(root.createDiv({ cls: 'dnd5e-banner' }), s, terms);
@@ -192,11 +155,8 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 		act('Short rest', evIcon('moon'), () => this.shortRest(s), s.hitDiceLeft ? `Spend a hit die (${s.hitDiceLeft} left)` : 'No hit dice left');
 		act('Long rest', evIcon('bed'), () => { this.edit(longRest); new Notice(`${s.name} takes a long rest.`); }, 'Hit points, slots, uses and hit dice back');
 		if (s.level < 20) act('Level up', evIcon('arrow-up'), () => this.levelUp(s), `Level ${s.level + 1}`);
-		const shown = propsShownOf.get(this.path) ?? false;
-		const eye = acts.createEl('button', { cls: `dnd5e-props-btn${shown ? ' is-active' : ''}` });
-		setIcon(eye, evIcon(shown ? 'eye' : 'list'));
-		setTooltip(eye, shown ? 'Hide properties' : 'Show properties', { delay: 350 });
-		eye.onclick = (e) => { e.preventDefault(); propsShownOf.set(this.path, !shown); this.render(); };
+		// The note's properties (core's sheet frame; none when shown from another note).
+		this.propsButton(acts, 'dnd5e-props-btn');
 
 		// The numbers you look up most: AC on its shield, then gold plates.
 		const crest = banner.createDiv({ cls: 'dnd5e-crest' });
@@ -408,12 +368,12 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 			{ id: 'features', label: 'Features' },
 			{ id: 'inventory', label: 'Inventory' },
 		];
-		let current = tabOf.get(this.path) ?? 'actions';
+		let current = this.state.tab;
 		if (!tabs.some(t => t.id === current)) current = 'actions';
 		const bar = root.createDiv({ cls: 'dnd5e-tabs', attr: { role: 'tablist' } });
 		for (const t of tabs) {
 			const b = pill(bar, { tag: 'button', text: t.label, cls: `dnd5e-tab${t.id === current ? ' is-active' : ''}`, attr: { role: 'tab', 'aria-selected': String(t.id === current), 'data-tab': t.id } });
-			b.onclick = (e) => { e.preventDefault(); tabOf.set(this.path, t.id); this.render(); };
+			b.onclick = (e) => { e.preventDefault(); this.state.tab = t.id; this.render(); };
 		}
 		const panel = root.createDiv({ cls: `dnd5e-panel is-${current}`, attr: { role: 'tabpanel' } });
 		if (current === 'actions') this.renderActions(panel, s, terms);
@@ -568,8 +528,7 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 	private renderFeatures(panel: HTMLElement, s: Sheet5e): void {
 		if (!s.cls) panel.createDiv({ cls: 'dnd5e-sheet-empty', text: `No ${s.edition} class called "${s.className}": set class: in the note's properties.` });
 		const uses = new Map(resources5e(s).map(r => [r.name.toLowerCase(), r]));
-		const opened = openFeatures.get(this.path) ?? new Set<string>();
-		openFeatures.set(this.path, opened);
+		const opened = this.state.open;
 		const groups = new Map<string, typeof s.features>();
 		for (const f of s.features) groups.set(f.source, [...(groups.get(f.source) ?? []), f]);
 		const card = this.rt.cardOptions(this.path);
@@ -666,9 +625,7 @@ export class Dnd5eSheet extends MarkdownRenderChild {
 
 	/** The level-up wizard: hit points, a subclass when it's time, an increase or a feat, new spells. */
 	private levelUp(s: Sheet5e): void {
-		const file = this.file;
-		if (!file) return;
-		openLevelUp5e(this.rt, file, { ...this.fm }, s.edition, s.name);
+		openLevelUp5e(this.rt, this.file, { ...this.fm }, s.edition, s.name);
 	}
 
 	/** Add a spell or an item: the compendium, on its Spells tab (the class's own list first) or its items and equipment. */

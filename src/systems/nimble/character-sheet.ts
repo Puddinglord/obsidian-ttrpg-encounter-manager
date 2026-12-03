@@ -7,14 +7,13 @@
 // Actions, Features, Spells, Inventory and Notes. It wears Nimble's look
 // (.ev-sys-nimble) and Phosphor icons.
 //
-// Every change goes through app.fileManager.processFrontMatter, so the note
-// stays the source of truth; the sheet redraws when the note's metadata
+// Every change is a frontmatter edit, so the note stays the source of truth;
+// core's sheet frame (core/sheet-frame.ts) redraws it when the note's metadata
 // changes. Every roll goes through plugin.rollDice (3D dice, roll log).
 // Note text is only ever set with createEl/setText or appendRichText.
 
-import { markSheetPage, unmarkSheetPage } from '../../core/sheet-page';
-import { editFrontmatter } from '../../core/edit-frontmatter';
-import { App, Component, MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
+import { NoteSheet, SheetFrameOptions, SheetMemory, sheetBlock } from '../../core/sheet-frame';
+import { App, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { Compendium, CompendiumHit, CompendiumKind, nameKey, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
 import { heroCompendium } from './compendium-data';
@@ -27,7 +26,6 @@ import {
 } from './character-def';
 import { openHpCalculator } from './hp-pad';
 import { defendedDamage } from './encounters';
-import { closePopover } from '../../core/popover';
 import { confirmAction, isTouch, onLongPress } from '../../core/touch';
 import { resolvePortrait } from '../../core/portrait';
 import type { EncounterCreature } from './types';
@@ -48,7 +46,6 @@ import { ClassPanelHost, renderClassPanel } from './class-panel';
 import { LevelUpWizard } from './character-wizard';
 import { plainMod, saveTriangle } from './sheet-marks';
 import { nimble } from './runtime';
-import { holdRedraws } from '../../core/hold-redraws';
 
 export type SheetTab = 'actions' | 'features' | 'spells' | 'inventory' | 'notes';
 
@@ -83,13 +80,8 @@ interface SheetState {
 	picking?: { key: string; slot: number };
 }
 
-/** Per-note UI state, kept across redraws (a frontmatter change can re-create the block). */
-const STATE = new Map<string, SheetState>();
-function stateFor(path: string): SheetState {
-	let s = STATE.get(path);
-	if (!s) STATE.set(path, s = { tab: 'actions', editing: false, open: new Set(), propsShown: false });
-	return s;
-}
+/** Per-note UI state, kept across redraws (a frontmatter change can re-create the block) and renames. */
+const STATE = new SheetMemory<SheetState>(() => ({ tab: 'actions', editing: false, open: new Set(), propsShown: false }));
 
 const STAT_NAME: Record<StatKey, string> = { STR: 'Strength', DEX: 'Dexterity', INT: 'Intelligence', WIL: 'Will' };
 
@@ -136,57 +128,37 @@ export function isCharacterNote(plugin: EmberVaultPlugin, file: TFile): boolean 
 	return String(fm?.nimble ?? '').toLowerCase().trim() === 'character';
 }
 
-export interface SheetOptions {
-	/** Shown in the Character panel rather than inside the note: no Properties toggle, a link to the note. */
-	inPanel?: boolean;
-}
+/** Shown in the Character panel rather than inside the note (`inPanel`): no Properties toggle, a link to the note. */
+export type SheetOptions = SheetFrameOptions;
 
 /**
- * Draws the sheet for a note into `root` and keeps it current. Owned by a
- * Component (the code block's render child, or the panel), which unloads it.
+ * Draws the sheet for a note into `root` and keeps it current (core's sheet
+ * frame). Owned by a Component (the code block's, or the panel), which unloads it.
  */
-export class CharacterSheetRenderer extends Component {
+export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 	/** Bars and pips as last drawn (so changes animate), and − / + taps not applied yet. */
 	private vitals = new VitalsMemory();
 	private sheet!: CharacterSheet;
 	private fm: Frontmatter = {};
-	private state: SheetState;
 
-	constructor(private plugin: EmberVaultPlugin, private root: HTMLElement, private file: TFile, private opts: SheetOptions = {}) {
-		super();
-		this.state = stateFor(file.path);
+	constructor(private plugin: EmberVaultPlugin, root: HTMLElement, file: TFile, opts: SheetOptions = {}) {
+		super(plugin.app, root, file, STATE, opts);
 	}
 
-	private get app() { return this.plugin.app; }
 	/** The hero's content (heroCompendium): drafts stay in for a hero who plays a draft class. */
 	private get comp(): Compendium { return heroCompendium({ path: this.file.path, className: this.fm.class }); }
-
-	onload(): void {
-		this.render();
-		// A change to the note redraws the sheet, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.root, () => this.render());
-		this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (f.path === this.file.path) changed(); }));
-		this.registerEvent(this.app.vault.on('rename', (f, old) => {
-			if (old !== this.file.path || !(f instanceof TFile)) return;
-			STATE.set(f.path, this.state);
-			this.file = f;
-			this.render();
-		}));
-		this.register(() => closePopover());
-	}
 
 	// ------------------------------------------------------------------------
 	// Data
 
 	private read(): void {
-		const fm = this.app.metadataCache.getFileCache(this.file)?.frontmatter;
-		this.fm = fm ? { ...fm } : {};
+		this.fm = this.frontmatter<Frontmatter>();
 		this.sheet = readCharacter(this.fm, this.comp, this.file.basename);
 	}
 
 	/** Change the note's frontmatter. `fn` gets the frontmatter and the sheet read from it. */
 	async mutate(fn: (fm: Frontmatter, s: CharacterSheet) => void): Promise<void> {
-		await editFrontmatter<Frontmatter>(this.app, this.file, fm => fn(fm, readCharacter(fm, this.comp, this.file.basename)));
+		await this.editNote<Frontmatter>(fm => fn(fm, readCharacter(fm, this.comp, this.file.basename)));
 	}
 
 	/** Roll through the plugin (notice, roll log, 3D dice) with a clear label. */
@@ -286,67 +258,7 @@ export class CharacterSheetRenderer extends Component {
 	// ------------------------------------------------------------------------
 	// Layout
 
-	render(): void {
-		// Redrawing empties the sheet for a moment; the panel or note around it mustn't scroll because of that,
-		// and the field you're typing in (edit mode saves each field as you leave it) mustn't lose focus or text.
-		const keep = this.holdScroll();
-		const focus = this.holdFocus();
-		try {
-			this.draw();
-			// What each field was drawn with, so a redraw can tell text you've typed from what the note says.
-			this.root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach(f => { f.dataset.drawn = f.value; });
-		} finally {
-			keep();
-			focus();
-		}
-	}
-
-	/**
-	 * Keep the field you're in across a redraw: its focus, the caret, and anything
-	 * typed that isn't saved yet. Fields are found again by their place among the
-	 * sheet's fields (the layout doesn't change between redraws of the same mode).
-	 */
-	private holdFocus(): () => void {
-		const root = this.root;
-		type Field = HTMLInputElement | HTMLTextAreaElement;
-		const isField = (el: Element | null): el is Field => !!el && (el.instanceOf(HTMLInputElement) || el.instanceOf(HTMLTextAreaElement));
-		const active = root.ownerDocument.activeElement;
-		if (!isField(active) || !root.contains(active)) return () => undefined;
-		const fields = (): Field[] => [...root.querySelectorAll<Field>('input, textarea')];
-		const index = fields().indexOf(active);
-		const kind = active.getAttribute('type') ?? active.tagName;
-		const typed = active.value !== (active.dataset.drawn ?? active.value) ? active.value : null;
-		const caret = safeSelection(active);
-		return () => {
-			const next = fields()[index];
-			if (!next || (next.getAttribute('type') ?? next.tagName) !== kind) return;
-			if (typed !== null) next.value = typed;
-			next.focus({ preventScroll: true });
-			if (caret) {
-				try { next.setSelectionRange(caret[0], caret[1]); } catch { /* number inputs have no caret */ }
-			}
-		};
-	}
-
-	/**
-	 * Keep whatever scrolls around the sheet where it is across a redraw: the
-	 * sheet holds its height while it's rebuilt, then the scroll position goes back.
-	 */
-	private holdScroll(): () => void {
-		const root = this.root;
-		const scrollers: { el: HTMLElement; top: number }[] = [];
-		for (let el = root.parentElement; el; el = el.parentElement) {
-			if (el.scrollTop > 0) scrollers.push({ el, top: el.scrollTop });
-		}
-		const height = root.offsetHeight;
-		if (height) root.setCssProps({ '--ns-held-height': `${height}px` });
-		return () => {
-			root.setCssProps({ '--ns-held-height': '' });
-			for (const x of scrollers) if (x.el.scrollTop !== x.top) x.el.scrollTop = x.top;
-		};
-	}
-
-	private draw(): void {
+	protected draw(): void {
 		this.read();
 		const s = this.sheet;
 		const st = this.state;
@@ -359,10 +271,7 @@ export class CharacterSheetRenderer extends Component {
 		root.toggleClass('is-dead', s.dead);
 		root.toggleClass('in-panel', !!this.opts.inPanel);
 		root.toggleClass('is-touch', isTouch());
-		this.applyProps();
 		root.setCssProps({ '--ns-class-dice': this.plugin.settings.classDice.color, '--ns-class-dice-ink': inkOn(this.plugin.settings.classDice.color) });
-		// A block is drawn before it's attached to the note; apply again once it is.
-		window.requestAnimationFrame(() => this.applyProps());
 
 		// Who they are: portrait, name, Camp and Level up.
 		this.renderHeader(root.createDiv({ cls: 'ns-hero' }));
@@ -382,19 +291,6 @@ export class CharacterSheetRenderer extends Component {
 		this.renderConditions(root.createDiv({ cls: 'ns-conds-row' }));
 		if (this.comp.isEmpty) root.createDiv({ cls: 'ns-empty-note', text: 'The compendium is empty, so classes, items and spells show as plain names.' });
 		this.renderTabs(root);
-	}
-
-	/** The sheet is the page (core/sheet-page.ts, as 5e's): the note's title and Properties box step aside; the eye button shows them. */
-	private applyProps(): void {
-		if (this.opts.inPanel) return;
-		this.pageView = markSheetPage(this.root, this.state.propsShown) ?? this.pageView;
-	}
-
-	/** The note view this sheet marked as its page, to unmark when the sheet goes. */
-	private pageView: HTMLElement | null = null;
-
-	onunload(): void {
-		if (!this.opts.inPanel) unmarkSheetPage(this.root, this.pageView);
 	}
 
 	private iconButton(parent: HTMLElement, icon: string, label: string, onClick: (e: MouseEvent) => void, cls = ''): HTMLButtonElement {
@@ -458,12 +354,8 @@ export class CharacterSheetRenderer extends Component {
 			up.addEventListener('click', (e) => { e.stopPropagation(); this.levelUp(); });
 		}
 		const tools = actions.createDiv({ cls: 'ns-head-tools' });
-		if (!this.opts.inPanel) {
-			this.iconButton(tools, evIcon('list'), st.propsShown ? 'Hide properties' : 'Show properties', () => {
-				st.propsShown = !st.propsShown;
-				this.render();
-			}, st.propsShown ? 'is-active' : '');
-		}
+		// The note's properties (core's sheet frame; none in the panel).
+		this.propsButton(tools, 'ns-icon-btn clickable-icon');
 		this.iconButton(tools, evIcon(st.editing ? 'check' : 'edit'), st.editing ? 'Done editing' : 'Edit details and stats', () => {
 			st.editing = !st.editing;
 			this.render();
@@ -1458,38 +1350,7 @@ function isActionFeature(f: SheetFeature): boolean {
 // ----------------------------------------------------------------------------
 // The ```nimble-sheet block
 
-class SheetBlock extends MarkdownRenderChild {
-	constructor(private plugin: EmberVaultPlugin, el: HTMLElement, private source: string, private ctx: MarkdownPostProcessorContext) {
-		super(el);
-	}
-
-	onload(): void {
-		// `character: [[Other note]]` shows another note's sheet; otherwise the note's own.
-		const link = this.source.match(/^\s*(?:character|note)\s*:\s*(.+?)\s*$/im)?.[1]?.replace(/^"|"$/g, '').replace(/^\[\[|\]\]$/g, '').replace(/\|.*$/, '');
-		const file = link ? this.plugin.app.metadataCache.getFirstLinkpathDest(link, this.ctx.sourcePath) : this.plugin.app.vault.getFileByPath(this.ctx.sourcePath);
-		if (!file) {
-			const err = this.containerEl.createDiv({ cls: 'ev-error' });
-			err.createEl('strong', { text: 'Character sheet: ' });
-			err.appendText(link ? `no note called "${link}".` : 'save this note first.');
-			return;
-		}
-		const host = this.containerEl.createDiv();
-		this.addChild(new CharacterSheetRenderer(this.plugin, host, file, { inPanel: !!link }));
-	}
-}
-
+/** ```nimble-sheet: the note's own sheet, or `character: [[Other note]]`'s (core's sheet block). */
 export function registerSheetBlock(plugin: EmberVaultPlugin): void {
-	plugin.registerMarkdownCodeBlockProcessor('nimble-sheet', (source, el, ctx) => {
-		ctx.addChild(new SheetBlock(plugin, el, source, ctx));
-	});
+	sheetBlock(plugin, 'nimble-sheet', (host, file, opts) => new CharacterSheetRenderer(plugin, host, file, opts));
 }
-
-/** Where the caret is in a field, or null for fields without one (number inputs). */
-function safeSelection(el: HTMLInputElement | HTMLTextAreaElement): [number, number] | null {
-	try {
-		return el.selectionStart !== null && el.selectionEnd !== null ? [el.selectionStart, el.selectionEnd] : null;
-	} catch {
-		return null;
-	}
-}
-
