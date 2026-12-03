@@ -9,6 +9,7 @@
 
 import { setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
+import { characterFolder, joinPath, safeName } from '../../core/campaign-model';
 import { emptyBundle } from '../../core/import/bundle';
 import type { CustomReview, Importer, ImportInput } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
@@ -103,8 +104,8 @@ function ddbReview(rt: Dnd5eRuntime, character: Record<string, unknown>, ddb: Re
 	const content = new DdbContentChoice(rt, character, ddb.edition);
 	// A character already in the party (an import again, for what it gained): only its content, unless asked.
 	const c = rt.plugin.campaigns.active;
-	const party = c ? `${c.folder}/Party` : '';
-	const there = !!rt.plugin.app.vault.getFileByPath(`${party ? `${party}/` : ''}${ddb.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim()}.md`);
+	const party = characterFolder(c);
+	const there = !!rt.plugin.app.vault.getFileByPath(`${joinPath(party, safeName(ddb.name, 'New hero'))}.md`);
 	let makeNote = !there;
 	return {
 		action: 'Import',

@@ -11,7 +11,7 @@ import { DEFAULT_EDITION, EDITIONS } from './editions';
 import { dnd5e, registerDnd5e } from './runtime';
 import { isRunning } from './combat';
 import { dnd5eTokens } from './map-tokens';
-import { readSheet5e } from './character';
+import { characterBase5e, readSheet5e } from './character';
 import { asEdition } from './editions';
 import { createCharacterNote5e } from './new-character';
 import { openNewCharacter5e } from './character-wizard';
@@ -77,7 +77,7 @@ export const dnd5eSystem: GameSystem = {
 		async createFromPartyMember(plugin, h, folder) {
 			const rt = dnd5e();
 			const edition = rt.edition(folder);
-			const fm: Record<string, unknown> = { nimble: 'character', system: '5e', edition, cssclasses: ['nimble-sheet-note'], class: h.className ?? '', level: h.level, hp: h.maxHp, hp_max: h.maxHp };
+			const fm: Record<string, unknown> = { ...characterBase5e(edition), class: h.className ?? '', level: h.level, hp: h.maxHp, hp_max: h.maxHp };
 			if (h.defense !== undefined) fm.ac = h.defense;
 			return createCharacterNote5e(rt, fm, h.name, folder);
 		},

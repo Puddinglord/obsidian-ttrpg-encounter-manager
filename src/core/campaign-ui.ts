@@ -19,6 +19,7 @@ import { draggedPaths, startFileDrag } from './internals';
 import { handEnteredLeft, PartyMember } from './types';
 import { confirmAction, onLongPress } from './touch';
 import { openAsMarkdown } from './reading-mode';
+import { noteBasename } from './values';
 
 export { KIND_ICON };
 const SECTION_ICON: Record<string, string> = { Party: 'shield', NPCs: 'users-round', Locations: 'map-pin', Quests: 'flag', Sessions: 'calendar-days', Monsters: 'skull', Handouts: 'scroll-text', Assets: 'image', Maps: 'map' };
@@ -50,7 +51,7 @@ function iconBtn(parent: HTMLElement, icon: string, label: string, onClick: (e: 
 	return b;
 }
 
-const baseName = (path: string) => path.replace(/^.*\//, '').replace(/\.md$/i, '');
+const baseName = noteBasename;
 
 // ---------------------------------------------------------------------------
 // Rows

@@ -12,6 +12,7 @@ import { averageRoll, toStatblockSource5e } from './parser';
 import { abilityMod, crValue, formatMod, pbForCr, xpForCr } from './rules';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, ABILITY_NAME, AbilityKey, Dnd5eMonster, Feature5e } from './types';
+import { cap } from '../../core/values';
 
 export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'] as const;
 export const CREATURE_TYPES = ['Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon', 'Elemental', 'Fey', 'Fiend', 'Giant', 'Humanoid', 'Monstrosity', 'Ooze', 'Plant', 'Undead'] as const;
@@ -164,7 +165,6 @@ const score = (d: Monster5eDraft, a: AbilityKey) => d[a] ?? 10;
 const plus = (d: Monster5eDraft, n: number) => (n ? ` ${n > 0 ? '+' : d.edition === '2014' ? '-' : '−'} ${Math.abs(n)}` : '');
 export const modOf = (d: Monster5eDraft, a: AbilityKey) => abilityMod(score(d, a));
 export const pbOf = (d: Monster5eDraft) => pbForCr(d.cr);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const word = (d: Monster5eDraft, s: string) => (d.edition === '2014' ? s.toLowerCase() : cap(s));
 const named = (name: string, uses?: string) => (uses?.trim() && !/\([^)]*\)\s*$/.test(name) ? `${name} (${uses.trim()})` : name);
 

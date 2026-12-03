@@ -8,7 +8,7 @@
 // numbers; whatever the GM types is kept. The first step holds everything a
 // quick build needs, and Create works from any step.
 
-import { campaignFolderFor } from '../campaign-model';
+import { campaignFolderFor, safeName } from '../campaign-model';
 import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml, TFile } from 'obsidian';
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
@@ -522,8 +522,8 @@ export class EntityBuilder extends Modal implements BuilderUI {
 /** A new note holding a finished block, its properties over it. */
 export async function createBuiltNote(plugin: EmberVaultPlugin, out: Output, block: string): Promise<TFile> {
 	const folder = normalizePath(out.folder || '/');
-	if (folder !== '/' && !plugin.app.vault.getFolderByPath(folder)) await plugin.app.vault.createFolder(folder);
-	const safe = out.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Untitled';
+	await plugin.campaigns.ensureFolder(folder);
+	const safe = safeName(out.name);
 	const path = plugin.campaigns.available(`${folder === '/' ? '' : `${folder}/`}${safe}.md`);
 	const fm = Object.entries(out.frontmatter).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}`);
 	const props = out.properties ? `---\n${stringifyYaml(out.properties)}---\n\n` : fm.length ? `---\n${fm.join('\n')}\n---\n\n` : '';

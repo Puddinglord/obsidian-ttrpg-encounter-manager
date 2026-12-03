@@ -7,17 +7,12 @@
 import type EmberVaultPlugin from '../../../main';
 import type { EncounterDefMonster } from '../../core/encounter-def';
 import * as core from '../../core/fighters';
-import type { NpcInfo } from '../../core/campaigns';
 import { npcMonster, statblockName } from './npc';
 import { nimble } from './runtime';
-import type { MonsterIndexEntry, NimbleMonster } from './types';
+import type { NimbleMonster } from './types';
 
-export interface Fighter {
-	/** The monster (for an NPC: its note's path, its name, its numbers). */
-	entry: MonsterIndexEntry;
-	/** Set when the line is an NPC note. */
-	npc?: NpcInfo;
-}
+/** What a line fights with: core's Fighter, with Nimble's monsters (for an NPC: its note's path, its name, its numbers). */
+export type Fighter = core.Fighter<NimbleMonster>;
 
 /** Nimble's part of the lookup: its index, its `statblock:` names, its NPC-as-monster. */
 export const NIMBLE_FIGHTERS: core.FighterGame<NimbleMonster> = {

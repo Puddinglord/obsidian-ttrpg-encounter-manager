@@ -117,7 +117,7 @@ export async function saveFight(plugin: EmberVaultPlugin, enc: Encounter): Promi
 	const body = `${fm}\n\n\`\`\`${FIGHT_BLOCK}\n${JSON.stringify(snapshot)}\n\`\`\`\n\n${fightDigest(enc, now)}\n`;
 	try {
 		const folder = path.slice(0, path.lastIndexOf('/'));
-		if (folder && !app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
+		await plugin.campaigns.ensureFolder(folder);
 		const existing = app.vault.getFileByPath(path);
 		const file = existing ?? await app.vault.create(path, body);
 		if (existing) await app.vault.process(existing, () => body);

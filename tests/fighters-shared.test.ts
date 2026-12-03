@@ -109,11 +109,11 @@ describe('Copy to vault (both games): where the note goes and what it is called'
 		expect(monsterCopyFolder(undefined)).toBe('Bestiary');
 	});
 
-	it('drops characters no file system takes, and is "Monster" when nothing is left', () => {
+	it('names files the way every note is named (safeName: "-" for what no file system takes), "Monster" when nothing is left', () => {
 		expect(monsterFileName('Goblin')).toBe('Goblin');
 		expect(monsterFileName('Krogg, Goblin King')).toBe('Krogg, Goblin King');
-		expect(monsterFileName(' Ooze: Grey [Huge]? ')).toBe('Ooze Grey Huge');
-		expect(monsterFileName('#^|')).toBe('Monster');
+		expect(monsterFileName(' Ooze: Grey [Huge]? ')).toBe('Ooze- Grey -Huge--');
+		expect(monsterFileName('  ')).toBe('Monster');
 	});
 
 	it('takes the first free name: Name, Name 2, Name 3…', () => {

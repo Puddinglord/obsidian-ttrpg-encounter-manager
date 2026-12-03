@@ -9,6 +9,7 @@
 import { Events, normalizePath, TAbstractFile, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { blockLang, HOMEBREW, readContentNote } from './blocks';
+import { safeName } from '../campaign-model';
 import { KindsFor, LoadedPack, PackEntry, PackNote, packsEnabled, readPack } from './packs';
 import type { KindSpec } from './spec';
 
@@ -217,8 +218,8 @@ export class ContentStore extends Events {
 	/** Save a pack into the content folder (a new file; never over another). Returns its path. */
 	async save(text: string, pack: LoadedPack): Promise<string> {
 		const folder = this.folder();
-		if (!this.plugin.app.vault.getFolderByPath(folder)) await this.plugin.app.vault.createFolder(folder);
-		const safe = pack.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Content';
+		await this.plugin.campaigns.ensureFolder(folder);
+		const safe = safeName(pack.name, 'Content');
 		let path = `${folder}/${safe}.json`;
 		for (let i = 2; this.plugin.app.vault.getAbstractFileByPath(path); i++) path = `${folder}/${safe} ${i}.json`;
 		await this.plugin.app.vault.create(path, text);

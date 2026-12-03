@@ -15,6 +15,7 @@ import { contentNimble, KINDS_NIMBLE, mergeNimbleData } from './content';
 import { ClassEntry, ClassResource, Compendium, CompendiumData, Feature, LevelFeatures, nameKey, OptionGroup, STATS, Subclass } from './compendium';
 import { spellTierOf } from './character-def';
 import { boonOf, LevelPlan, levelPlans } from './level-plan';
+import { isObj } from '../../core/values';
 
 export type ContentKind = 'class' | 'subclass' | 'option' | 'ancestry' | 'background' | 'boon';
 export const CONTENT_KINDS: readonly ContentKind[] = ['class', 'subclass', 'option', 'ancestry', 'background', 'boon'];
@@ -40,7 +41,6 @@ export const HIT_DICE = [4, 6, 8, 10, 12] as const;
 /** The level the books' classes choose a subclass at. */
 export const SUBCLASS_LEVEL = 3;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const list = <T = Draft>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
 

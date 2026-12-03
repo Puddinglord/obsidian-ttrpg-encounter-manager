@@ -17,10 +17,10 @@ import { Compendium, nameKey, STATS } from './compendium';
 import { parseStatblock } from './parser';
 import { levelValue } from './rules';
 import type { ArmorType, NimbleMonster } from './types';
+import { str } from '../../core/values';
 
 const STAT = ['STR', 'DEX', 'INT', 'WIL'] as const;
 /** Text a person wrote (or a number), trimmed; undefined for anything else. */
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 const page = int({ min: 1, description: 'The page in the book it comes from, if any.' });
 
 /** A named piece of rules text: a feature, a trait, an action. */

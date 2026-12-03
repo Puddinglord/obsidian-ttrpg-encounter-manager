@@ -10,6 +10,7 @@ import { editorInfoField, editorLivePreviewField, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
 import type { NpcInfo } from './campaigns';
 import { notePill } from './npc-links';
+import { escapeRegExp as escape } from './values';
 
 /** The icon in front of a link: a person for NPCs, the kind's icon for other campaign notes. */
 class LinkIcon extends WidgetType {
@@ -31,7 +32,6 @@ const noteIcon = (icon: string, cls: string) => {
 	return w;
 };
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LINK = /\[\[([^\]|#^\n]+)(?:[#^][^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/g;
 
 /** Don't decorate inside code, frontmatter or other blocks. */

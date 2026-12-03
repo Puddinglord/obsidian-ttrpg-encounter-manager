@@ -13,7 +13,7 @@ import { pill } from '../../core/pill';
 import { cluster } from '../../core/cluster';
 import { evIcon } from '../../core/icons';
 import { applyLook } from '../../core/look';
-import { fmText } from '../../core/campaign-model';
+import { fmText, noteTitle } from '../../core/campaign-model';
 import type { NoteCardContext } from '../../core/note-kinds';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { openHpPad, HP_PAD_MODES } from '../../core/tracker/hp-pad';
@@ -47,7 +47,7 @@ class NpcStats5e {
 	private readonly terms: TermContext;
 
 	constructor(private rt: Dnd5eRuntime, private el: HTMLElement, private ctx: NoteCardContext) {
-		this.name = fmText(ctx.fm.title).trim() || ctx.path.replace(/^.*\//, '').replace(/\.md$/i, '');
+		this.name = noteTitle(ctx.path, ctx.fm);
 		this.terms = termContext(rt.plugin, ctx.path);
 	}
 

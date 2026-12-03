@@ -2,6 +2,7 @@
 // edits that bring a fight to a difficulty, and the notes' prompts. Pure: no Obsidian imports.
 
 import type { EncounterDef, EncounterDefMonster } from '../encounter-def';
+import { escapeRegExp as escape } from '../values';
 
 /** A fight's difficulty, as its game rates it. `share` is of whatever the game's meter measures (1 = the full budget). */
 export interface EncounterRating {
@@ -150,7 +151,6 @@ export function applyChanges(def: EncounterDef, changes: FoeChange[]): void {
 // ----------------------------------------------------------------------------
 // Notes: one text, with bold labels the prompts write ("**Terrain:** reeds")
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Where a label's text starts in the notes, or -1 when it isn't there yet. */
 export function labelAt(notes: string, label: string): number {

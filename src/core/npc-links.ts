@@ -9,11 +9,11 @@ import { App, MarkdownPostProcessorContext, setIcon, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
 import type { NpcInfo } from './campaigns';
 import { Campaign, linkPill, NoteRef } from './campaign-model';
+import { escapeRegExp as escape } from './values';
 
 /** Where mentions must never be linked. */
 const SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, .frontmatter, .metadata-container, .ev-inline-ref, .ev-stat-block, .ev-map, .ev-box-head, .encounter-chip, .ev-npc-mention, .internal-embed';
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The pill for a link to `dest`, from its properties (see linkPill). */
 export function notePill(app: App, dest: TFile | null): ReturnType<typeof linkPill> {

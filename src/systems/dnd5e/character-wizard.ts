@@ -9,6 +9,7 @@
 import { Notice, TFile } from 'obsidian';
 import type { NewCharacterRequest } from '../contract';
 import { openBuilder, registerKind } from '../../core/builder/frame';
+import { characterFolder } from '../../core/campaign-model';
 import { EntitySchema, FieldDef, schemaKind } from '../../core/builder/schema';
 import { Frontmatter, readSheet5e, SKILLS, STANDARD_ARRAY } from './character';
 import {
@@ -24,11 +25,11 @@ import type { Dnd5eRuntime } from './runtime';
 import { SHEET_LANG } from './character';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 import { abilityCards, equipmentGroups, groupChips, increaseCards, levelUpBrief, pointBudget, rollRow, sheetBrief, spellLevelLabel } from './wizard-ui';
+import { uniq } from '../../core/values';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const short = (a: AbilityKey) => a.toUpperCase();
 const titleCase = (a: string) => a.charAt(0).toUpperCase() + a.slice(1).toLowerCase();
-const uniq = <T>(xs: T[]) => [...new Set(xs)];
 /** "Fighting Style: Archery" → Archery, "Dragon Ancestor: Red - Fire Damage" → Red - Fire Damage. */
 const optionName = (v: string) => v.replace(/^[^:]+:\s*/, '');
 
@@ -243,10 +244,9 @@ export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft
 		missing: d => characterMissing(settle(d)),
 		output: d => {
 			settle(d);
-			const c = rt.plugin.campaigns.active;
 			return {
 				lang: SHEET_LANG, body: '', name: d.name.trim(), frontmatter: {}, properties: characterFm(d), after: '## Notes',
-				folder: d.folder ?? (c ? `${c.folder}/Party` : ''),
+				folder: d.folder ?? characterFolder(rt.plugin.campaigns.active),
 			};
 		},
 	};

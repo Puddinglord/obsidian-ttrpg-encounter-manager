@@ -396,13 +396,19 @@ export class CampaignStore extends Events {
 	// ------------------------------------------------------------------------
 	// Creating things
 
-	/** Make a folder (its parent is there) unless it already is. */
+	/**
+	 * Make a folder, and each missing folder on the way down to it, unless it's already there. The one
+	 * way the plugin makes folders for new notes (characters, copies, builders, imports, content, art).
+	 */
 	async ensureFolder(path: string): Promise<void> {
 		const p = normalizePath(path);
 		if (!p || p === '/') return;
-		const existing = this.app.vault.getAbstractFileByPath(p);
-		if (existing instanceof TFolder) return;
-		await this.app.vault.createFolder(p).catch(() => undefined);
+		if (this.app.vault.getAbstractFileByPath(p) instanceof TFolder) return;
+		let at = '';
+		for (const part of p.split('/')) {
+			at = at ? `${at}/${part}` : part;
+			if (!(this.app.vault.getAbstractFileByPath(at) instanceof TFolder)) await this.app.vault.createFolder(at).catch(() => undefined);
+		}
 	}
 
 	/**

@@ -20,12 +20,12 @@ import { toStatblockSource5e } from './parser';
 import { formatMod, xpForCr } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import { ABILITIES, ABILITY_NAME, AbilityKey, Dnd5eMonster } from './types';
+import { cap } from '../../core/values';
 
 export { fromItem5e, fromSpell5e, newItem5e, newSpell5e, toItem5e, toSpell5e };
 export type { Item5eDraft, Spell5eDraft };
 
 const opts = (xs: readonly string[]) => () => xs.map(x => ({ value: x, label: x }));
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const DICE = ['4', '6', '8', '10', '12', '20'];
 const dieOpts = (none?: string) => () => [...(none !== undefined ? [{ value: '', label: none }] : []), ...DICE.map(s => ({ value: s, label: `d${s}` }))];
 const abilityOpts = () => ABILITIES.map(a => ({ value: a, label: ABILITY_NAME[a] }));

@@ -6,6 +6,8 @@
 // rewrites the ones the caller says meant a renamed note. Everything else in the text, Obsidian's
 // own links included, is left byte for byte. Pure: no Obsidian imports (core/link-follow.ts wires it).
 
+import { noteBasename } from './values';
+
 export interface RewriteOptions {
 	/** Is this fence language one of ours ("nimble-map", "box")? Links inside other code blocks are left alone. */
 	fence: (lang: string) => boolean;
@@ -18,7 +20,7 @@ export interface RewriteOptions {
 
 /** "Locations/Lower Gate.md" → "Lower Gate". */
 export function linkBasename(path: string): string {
-	return path.replace(/^.*\//, '').replace(/\.md$/i, '');
+	return noteBasename(path);
 }
 
 /**

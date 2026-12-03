@@ -7,6 +7,7 @@
 // Pure: no Obsidian imports.
 
 import { checkEntry, KindSpec } from '../content/spec';
+import { isObj, str, num } from '../values';
 
 export const BUNDLE_FORMAT = 'ember-vault-bundle';
 export const BUNDLE_VERSION = 1;
@@ -140,8 +141,6 @@ export interface BundleGames {
 	resolve(system: string): { id: string; kinds: readonly KindSpec[]; editions?: readonly string[] } | undefined;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 /** A source as written, kept to its text fields. */
 export function readSource(v: unknown): BundleSource | undefined {
@@ -198,7 +197,6 @@ function checkNote(raw: unknown, i: number): CheckedRecord {
 	return { ...base, value: errors.length ? undefined : value, errors, warnings };
 }
 
-const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
 function checkMap(raw: unknown, i: number, files: ReadonlySet<string>): CheckedRecord {
 	const at = (name: string) => `map ${i + 1}${name ? ` (${name})` : ''}`;

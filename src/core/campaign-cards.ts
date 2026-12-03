@@ -10,7 +10,7 @@
 
 import { MarkdownPostProcessorContext, setIcon, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
-import { fmText, noteKind } from './campaign-model';
+import { fmText, noteKind, noteTitle } from './campaign-model';
 import {
 	fmList, inTaken, LEADS, linksIn, linkTarget, noteSections, findSection, questCard, questKind, questMoves, questStamp,
 	sessionCard, sessionHead, setTask,
@@ -46,8 +46,6 @@ export function drawCampaignCard(parent: HTMLElement, kind: CardKind, input: Car
 	wireWikiLinks(card, input.plugin.app, input.path);
 	return card;
 }
-
-const titleOf = (path: string, fm: Record<string, unknown>) => fmText(fm.title).trim() || path.replace(/^.*\//, '').replace(/\.md$/i, '');
 
 function head(card: HTMLElement, icon: EvIconName, kicker: string, title: string): HTMLElement {
 	const h = card.createDiv({ cls: 'ev-cq-head' });
@@ -118,7 +116,7 @@ function secret(card: HTMLElement, text: string): void {
 function drawQuest(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm, player } = x;
 	const chapter = plugin.campaigns.chapterOf(path);
-	const h = head(card, 'flag', [questKind(fm.type), chapter?.name].filter(Boolean).join(' · '), titleOf(path, fm));
+	const h = head(card, 'flag', [questKind(fm.type), chapter?.name].filter(Boolean).join(' · '), noteTitle(path, fm));
 	const stamp = questStamp(fmText(fm.status));
 	h.createSpan({ cls: `ev-cq-stamp is-${stamp.kind}`, text: stamp.text });
 
@@ -166,7 +164,7 @@ function drawLocation(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm, player } = x;
 	banner(card, plugin, fm, path);
 	const type = fmText(fm.type).trim();
-	head(card, 'castle', ['Location', type ? type[0].toUpperCase() + type.slice(1) : ''].filter(Boolean).join(' · '), titleOf(path, fm));
+	head(card, 'castle', ['Location', type ? type[0].toUpperCase() + type.slice(1) : ''].filter(Boolean).join(' · '), noteTitle(path, fm));
 	const facts = card.createDiv({ cls: 'ev-cq-facts' });
 	const region = fmText(fm.region).trim();
 	if (region) fact(facts, 'flag', 'Region', v => linkOrText(v, region));
@@ -327,7 +325,7 @@ function rose(at: SVGGElement): void {
 
 function drawSession(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm } = x;
-	const h = sessionHead(titleOf(path, fm), fmText(fm.date));
+	const h = sessionHead(noteTitle(path, fm), fmText(fm.date));
 	head(card, 'book', h.kicker, h.title);
 	const party = fmList(fm.party);
 	if (party.length) {

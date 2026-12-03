@@ -22,6 +22,7 @@ import { isStatblockField5e } from './parser';
 import { pbForCr, xpForCr } from './rules';
 import { ABILITIES, type AbilityKey, type Dnd5eMonster, type Feature5e } from './types';
 import { parseYamlLite } from '../../core/yaml-lite';
+import { isObj } from '../../core/values';
 
 export interface FsImport {
 	monster: Dnd5eMonster;
@@ -38,7 +39,6 @@ export interface FsImportOptions {
 }
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** One line of text: numbers as written, whitespace collapsed. */
 const line = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');

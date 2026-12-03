@@ -12,6 +12,7 @@ import type { Importer } from '../../core/import/importer';
 import { textImporter } from '../../core/import/text-importer';
 import { joinWrapped, pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock5e } from './parser';
+import { cap } from '../../core/values';
 
 const SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan';
 const ABIL = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
@@ -30,7 +31,6 @@ const num = (s: string | undefined): number | undefined => {
 	return m ? Number(m[0].replace(/[−–]/, '-').replace(/\s/g, '')) : undefined;
 };
 const list = (s: string) => s.split(/[;,]\s*/).map(x => x.trim()).filter(Boolean);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "Stealth +6, Perception +4" → { Stealth: 6, Perception: 4 }; "Dex +4" → { dex: 4 }. */
 function bonuses(s: string, abilities = false): Record<string, number> | undefined {

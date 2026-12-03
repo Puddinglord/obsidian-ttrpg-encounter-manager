@@ -9,8 +9,7 @@ import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
 import { pill } from '../../core/pill';
 import { copyMonsterNote } from '../../core/copy-to-vault';
-import { fighterFor, type FighterGame } from '../../core/fighters';
-import type { NpcInfo } from '../../core/campaigns';
+import { fighterFor, type Fighter, type FighterGame } from '../../core/fighters';
 import { openNoteQuickLook } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
 import { asEdition, Dnd5eEdition } from './editions';
@@ -54,12 +53,8 @@ export function parse5eRef(code: string): string | null {
 	return m ? m[1] : null;
 }
 
-/** What a line of an encounter block fights with: a monster, or an NPC note with stats (`npc`, with the HP it has left). */
-export interface Fighter5e {
-	entry: Dnd5eEntry;
-	npc?: NpcInfo;
-	hpNow?: number;
-}
+/** What a line of an encounter block fights with: core's Fighter, with 5e's monsters (an NPC note with stats has `npc` and the HP it has left). */
+export type Fighter5e = Fighter<Dnd5eMonster>;
 
 export class Dnd5eRuntime {
 	readonly index: Dnd5eIndex;
@@ -391,10 +386,7 @@ export class Dnd5eRuntime {
 	/** A book monster as a note of your own: in the campaign's Monsters folder (else Bestiary), ready to change. */
 	async copyToVault(m: Dnd5eMonster, sourcePath = ''): Promise<TFile> {
 		const { bundledId: _id, ...mine } = m;
-		const fm = ['---', 'nimble: monster', `cr: "${m.cr}"`];
-		if (m.source) fm.push(`source: "${m.source}"`);
-		fm.push('---', '');
-		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, body: `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n` });
+		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, props: { cr: m.cr, source: m.source }, lang: '5e', block: toStatblockSource5e(mine) });
 	}
 }
 
