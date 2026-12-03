@@ -11,12 +11,13 @@ import { CompendiumCardModal, compendiumGlyph, CONDITION_GLYPH } from './compend
 import { evIcon } from '../../core/icons';
 import { Entry, ENTRY_KIND_LABEL } from './compendium-entries';
 import { openCompendiumSearch, openEntry } from './compendium-modal';
-import { fuzzyRank, NIMBLE_QUERY, search } from './compendium-query';
+import { NIMBLE_QUERY, search } from './compendium-query';
+import { rankNames } from '../../core/name-search';
 import { fightRating, foeAlone } from './fight-rating';
 import { openRecord } from './record-modal';
 import { formatLevel, monsterRole } from './rules';
 import { nimble } from './runtime';
-import { describeMonster } from './suggest';
+import { describeMonster, MONSTER_TEXTS } from './suggest';
 import type { MonsterIndexEntry } from './types';
 
 export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
@@ -41,7 +42,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 				rating: adding ? fightRating(plugin, [{ monster: m, count }]) ?? undefined : undefined,
 			};
 		return {
-			look, names: [entry.name], others: [m.group ?? ''], order: 0,
+			look, names: [entry.name], others: [m.group ?? '', m.type ?? ''], order: 0,
 			open: () => (adding ? add(entry, count) : openRecord(plugin, { kind: 'monster', entry })),
 			// Add and keep searching, to build a fight in one go.
 			alt: player ? undefined : () => add(entry, count),
@@ -75,7 +76,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 	return {
 		results(q, input) {
 			// Typo matches ("zombieq") are kept: Omnisearch shows them only when nothing matches outright.
-			const mons = fuzzyRank(nimble().index.all(), q.text, e => [e.name, e.monster.group ?? ''], q.counted ? 20 : 8, true);
+			const mons = rankNames(nimble().index.all(), q.text, MONSTER_TEXTS, q.counted ? 20 : 8, true);
 			const rows = mons.map(x => monsterRow(x.item, q.count, false));
 			// Spells, items, class features…: the compendium's own search (typo-tolerant, typed filters).
 			const cmp = search(compendiumEntries(plugin), input.trim(), { segment: 'all', only: e => !!e.hit, limit: 8 });
@@ -87,7 +88,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		adding(q) {
 			if (player) return undefined;
 			// "3 goblin" is about adding monsters: the names that match, else the closest typos.
-			const mons = fuzzyRank(nimble().index.all(), q.text, e => [e.name, e.monster.group ?? ''], 20, true);
+			const mons = rankNames(nimble().index.all(), q.text, MONSTER_TEXTS, 20, true);
 			const named = mons.filter(x => !x.fuzzy).map(x => x.item);
 			return (named.length ? named : mons.map(x => x.item).slice(0, 5)).map(e => monsterRow(e, q.count, true));
 		},

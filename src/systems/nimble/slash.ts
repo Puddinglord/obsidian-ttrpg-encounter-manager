@@ -25,7 +25,7 @@ import { runEncounter } from './encounter-block';
 import { EntityKind, openBuilder } from './entity-builder';
 import { toStatblockSource } from './parser';
 import { formatLevel, rateEncounter } from './rules';
-import { describeMonster } from './suggest';
+import { describeMonster, searchMonsters as rankMonsters } from './suggest';
 import type { MonsterIndexEntry } from './types';
 import { nimble } from './runtime';
 
@@ -123,19 +123,9 @@ function rollItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 	];
 }
 
-/** Monsters the note at `path` can see (its campaign's, and the bestiary), best match first. */
-function searchMonsters(plugin: EmberVaultPlugin, q: string, path: string | undefined, limit = 30): MonsterIndexEntry[] {
-	const query = q.trim().toLowerCase();
-	const all = nimble().index.all(path);
-	if (!query) return all.slice(0, limit);
-	const words = query.split(/\s+/);
-	return all
-		.filter(e => words.every(w => e.name.toLowerCase().includes(w) || (e.monster.group || '').toLowerCase().includes(w)))
-		.sort((a, b) => {
-			const an = a.name.toLowerCase(), bn = b.name.toLowerCase();
-			return (an.startsWith(query) ? 0 : an.includes(query) ? 1 : 2) - (bn.startsWith(query) ? 0 : bn.includes(query) ? 1 : 2) || an.length - bn.length;
-		})
-		.slice(0, limit);
+/** Monsters the note at `path` can see (its campaign's, and the bestiary), best match first (core/name-search.ts). */
+function searchMonsters(_plugin: EmberVaultPlugin, q: string, path: string | undefined, limit = 30): MonsterIndexEntry[] {
+	return rankMonsters(nimble().index.all(path), q, limit);
 }
 
 /** A monster by its exact name, or the best match, among those the note at `path` can see. */

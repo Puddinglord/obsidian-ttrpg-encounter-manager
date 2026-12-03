@@ -23,6 +23,7 @@ import { battleEdit5e, runEncounter5e } from './encounter-block';
 import { toStatblockSource5e } from './parser';
 import { rateEncounter5e, xpOf } from './rules';
 import { dnd5e, Dnd5eRuntime } from './runtime';
+import { searchMonsters5e } from './suggest';
 import type { Dnd5eEntry } from './types';
 
 /** A compendium command: which kinds it searches, and the compendium tab "Search the compendium…" opens. */
@@ -91,7 +92,7 @@ function rollItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
 
 /** Monsters the note can see, by name or type. */
 function searchMonsters(rt: Dnd5eRuntime, q: string, path: string | undefined, limit = 30): Dnd5eEntry[] {
-	return rankByName(rt.index.all(rt.edition(path), path), q, e => [e.name, e.monster.type ?? ''], limit);
+	return searchMonsters5e(rt, q, path, limit);
 }
 
 /** A typed name: the monster of that name (either edition), else the best match. */
