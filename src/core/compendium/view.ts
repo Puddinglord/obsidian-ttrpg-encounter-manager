@@ -136,6 +136,13 @@ export abstract class CompendiumTabView<E extends CompendiumEntry, S extends str
 		this.browser.focus();
 	}
 
+	/** Draw the tab again where it was (its tab, search, sorts and entry), for a change of the game's own (5e's edition). */
+	protected rebuildInPlace(): void {
+		const snap = this.browser?.snapshot();
+		if (snap) this.pendingState = snap;
+		this.build();
+	}
+
 	/** Draw the tab again, keeping the tab it's on (and going where a restored state says). */
 	protected build(): void {
 		const root = this.contentEl;
@@ -161,4 +168,21 @@ export abstract class CompendiumTabView<E extends CompendiumEntry, S extends str
 		if (this.pendingState) { browser.restore(this.pendingState); this.pendingState = null; }
 		window.setTimeout(() => browser.focus(), 0);
 	}
+}
+
+/**
+ * Show a game's Compendium tab, the one way every game opens it: the open tab where it was (its place and
+ * search kept), else a new tab; on a tab and with a search only when they're asked for.
+ */
+export async function openCompendiumTab<S extends string>(plugin: EmberVaultPlugin, type: string, o: { segment?: S; query?: string } = {}): Promise<WorkspaceLeaf> {
+	const ws = plugin.app.workspace;
+	let leaf = ws.getLeavesOfType(type)[0];
+	if (!leaf) {
+		leaf = ws.getLeaf('tab');
+		await leaf.setViewState({ type, active: true });
+	}
+	await ws.revealLeaf(leaf);
+	const view = leaf.view;
+	if (view instanceof CompendiumTabView && (o.segment || o.query !== undefined)) (view as CompendiumTabView<CompendiumEntry, S>).search(o.segment, o.query);
+	return leaf;
 }

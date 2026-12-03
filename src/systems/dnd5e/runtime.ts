@@ -41,6 +41,7 @@ import { applyLook } from '../../core/look';
 import { diceRoller } from '../../core/dice-click';
 import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
 import { ratingNote } from '../../core/difficulty';
@@ -209,10 +210,7 @@ export class Dnd5eRuntime {
 
 	/** Show the 5e compendium in a tab, set to the note's (else the active campaign's) edition. */
 	async openCompendium(o: { tab?: Tab; query?: string; path?: string } = {}): Promise<void> {
-		const ws = this.plugin.app.workspace;
-		const leaf = ws.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0] ?? ws.getLeaf('tab');
-		await leaf.setViewState({ type: DND5E_COMPENDIUM_VIEW, active: true });
-		await ws.revealLeaf(leaf);
+		const leaf = await openCompendiumTab(this.plugin, DND5E_COMPENDIUM_VIEW);
 		if (leaf.view instanceof Dnd5eCompendiumView) leaf.view.show({ edition: this.edition(o.path ?? this.plugin.campaigns.active?.home.path), tab: o.tab, query: o.query });
 	}
 

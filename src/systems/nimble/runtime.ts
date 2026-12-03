@@ -31,6 +31,7 @@ import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } 
 import { ratingNote } from '../../core/difficulty';
 import { partyLevels } from '../../core/party-levels';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 
 let runtime: NimbleRuntime | null = null;
 
@@ -263,15 +264,8 @@ export class NimbleRuntime {
 
 	/** Open (or reveal) the Compendium tab, optionally on a tab and search. */
 	async openCompendium(segment?: Segment, query?: string): Promise<CompendiumView | null> {
-		let leaf: WorkspaceLeaf | null = this.app.workspace.getLeavesOfType(COMPENDIUM_VIEW_TYPE)[0] ?? null;
-		if (!leaf) {
-			leaf = this.app.workspace.getLeaf('tab');
-			await leaf.setViewState({ type: COMPENDIUM_VIEW_TYPE, active: true });
-		}
-		await this.app.workspace.revealLeaf(leaf);
-		const view = this.views.compendium(leaf.view);
-		if (view && (segment || query !== undefined)) view.search(segment, query);
-		return view;
+		const leaf = await openCompendiumTab(this.plugin, COMPENDIUM_VIEW_TYPE, { segment, query });
+		return this.views.compendium(leaf.view);
 	}
 
 	/** Open a monster wherever it lives: its note, or the compendium for the books' and content packs'. */

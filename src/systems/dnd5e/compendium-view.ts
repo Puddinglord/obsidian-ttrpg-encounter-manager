@@ -147,9 +147,9 @@ export class Dnd5eCompendiumView extends CompendiumTabView<Entry5e, Segment5e, o
 		return true;
 	}
 
-	/** Show an edition and a tab, with a search typed in. */
+	/** Show an edition (where the tab was: its search and place kept), and a tab with a search typed in when asked. */
 	show(o: { edition?: Dnd5eEdition; tab?: Tab; query?: string }): void {
-		if (o.edition && o.edition !== this.edition) { this.edition = o.edition; this.build(); }
+		if (o.edition && o.edition !== this.edition) { this.edition = o.edition; this.rebuildInPlace(); }
 		if (o.tab || o.query !== undefined) this.search(o.tab, o.query);
 	}
 
