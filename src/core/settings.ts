@@ -66,7 +66,10 @@ export interface EmberVaultSettings {
 	looseGames?: Record<string, unknown>;
 	/** Token positions on GM maps: map key → combatant id → percent position. */
 	mapTokens?: Record<string, Record<string, { x: number; y: number }>>;
-	/** Each other game system's own saved state, by system id (5e: its current fight). Each system reads its own defensively. */
+	/**
+	 * Up to 2.3, 5e's saved state (`dnd5e: { fight, options }`). Now every game declares its fields like Nimble does
+	 * (SettingsPart); 5e's migration reads this once and leaves it in place for an older release to find. Never reused.
+	 */
 	systemData?: Record<string, Record<string, unknown>>;
 	/** Where content packs (JSON) live; empty means Ember Vault/Content. */
 	contentFolder?: string;
@@ -76,6 +79,7 @@ export interface EmberVaultSettings {
 /** A game system's part of the settings: its fields' defaults, and how to read an older or damaged save. */
 export interface SettingsPart {
 	defaults: Record<string, unknown>;
+	/** `saved` is data.json as read (its `settingsVersion` is the one it was saved under); `s` is filled in and checked. */
 	migrate?(saved: Record<string, unknown>, s: EmberVaultSettings): void;
 }
 
@@ -103,7 +107,8 @@ export const CORE_DEFAULTS = {
 	styleTables: true,
 	activeCampaign: null as string | null,
 	campaigns: {} as Record<string, { party: PartyMember[]; last?: string }>,
-	settingsVersion: 2,
+	// 3: 5e's fight and options moved from systemData.dnd5e to its own fields (dnd5e/settings.ts).
+	settingsVersion: 3,
 };
 
 /**

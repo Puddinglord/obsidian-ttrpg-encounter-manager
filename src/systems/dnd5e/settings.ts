@@ -1,52 +1,58 @@
-// 5e's settings: kept with 5e's other data (settings.systemData.dnd5e.options), shown
-// on the settings page and from the tracker's Encounter settings… (settingsSections).
+// 5e's part of the plugin's settings: its fields (added to core's
+// EmberVaultSettings, so plugin.settings has them), their defaults, and how
+// an older or damaged save is read, the same way as Nimble's (nimble/settings.ts).
+// Pure: no Obsidian imports. The settings page's rows are in settings-ui.ts.
+//
+// Up to 2.3, 5e kept these under `systemData.dnd5e` ({ fight, options }). A save
+// from then is read into the fields below once; `systemData.dnd5e` is left as it
+// was, so going back to an older release still finds the fight and options it had.
 
-import type EmberVaultPlugin from '../../../main';
-import { SettingsSection, settingToggle } from '../../core/settings-ui';
-import type { StartRolls } from './combat';
+import type { EmberVaultSettings, SettingsPart } from '../../core/settings';
+import { type Fight5e, normalizeFight, type StartRolls } from './combat';
 
-export interface Options5e {
-	/** Start combat rolls initiative for monsters that have none. */
-	rollMonsters: boolean;
-	/** Start combat rolls initiative for heroes that have none (off: players say what they rolled). */
-	rollHeroes: boolean;
+declare module '../../core/settings' {
+	interface EmberVaultSettings {
+		/** The current 5e fight (the active campaign's; others are in `campaigns[folder].games.dnd5e`). Change it through dnd5e().fights. */
+		dnd5eFight: Fight5e | null;
+		/** Start combat rolls initiative for monsters that have none. */
+		dnd5eRollMonsters: boolean;
+		/** Start combat rolls initiative for heroes that have none (off: players say what they rolled). */
+		dnd5eRollHeroes: boolean;
+	}
 }
 
-const DEFAULTS: Options5e = { rollMonsters: true, rollHeroes: true };
+export const DND5E_DEFAULTS = {
+	dnd5eFight: null as Fight5e | null,
+	dnd5eRollMonsters: true,
+	dnd5eRollHeroes: true,
+};
 
-function store(plugin: EmberVaultPlugin): Partial<Options5e> {
-	const s = plugin.settings;
-	s.systemData ??= {};
-	const data = (s.systemData.dnd5e ??= {});
-	if (!data.options || typeof data.options !== 'object') data.options = {};
-	return data.options as Partial<Options5e>;
-}
+/** The settings version that moved 5e out of `systemData.dnd5e` (core/settings.ts CORE_DEFAULTS.settingsVersion). */
+const FIELDS_VERSION = 3;
 
-export function options5e(plugin: EmberVaultPlugin): Options5e {
-	const o = store(plugin);
-	return {
-		rollMonsters: typeof o.rollMonsters === 'boolean' ? o.rollMonsters : DEFAULTS.rollMonsters,
-		rollHeroes: typeof o.rollHeroes === 'boolean' ? o.rollHeroes : DEFAULTS.rollHeroes,
-	};
-}
+const record = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : undefined);
 
-export function startRolls5e(plugin: EmberVaultPlugin): StartRolls {
-	const o = options5e(plugin);
-	return { monsters: o.rollMonsters, heroes: o.rollHeroes };
-}
+export const DND5E_SETTINGS: SettingsPart = {
+	defaults: DND5E_DEFAULTS,
+	migrate(saved, s) {
+		// Saved before these fields existed (or by an older release since, which keeps systemData.dnd5e up to date and
+		// writes its own settings version): systemData.dnd5e holds the latest. Anything missing there meant no fight
+		// and the default, as the older release read it.
+		const version = typeof saved.settingsVersion === 'number' ? saved.settingsVersion : 0;
+		let from = { fight: saved.dnd5eFight, rollMonsters: saved.dnd5eRollMonsters, rollHeroes: saved.dnd5eRollHeroes };
+		if (version < FIELDS_VERSION) {
+			const old = record(record(saved.systemData)?.dnd5e) ?? {};
+			const options = record(old.options) ?? {};
+			from = { fight: old.fight, rollMonsters: options.rollMonsters, rollHeroes: options.rollHeroes };
+		}
+		const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+		s.dnd5eFight = normalizeFight(from.fight);
+		s.dnd5eRollMonsters = flag(from.rollMonsters, DND5E_DEFAULTS.dnd5eRollMonsters);
+		s.dnd5eRollHeroes = flag(from.rollHeroes, DND5E_DEFAULTS.dnd5eRollHeroes);
+	},
+};
 
-export function settingsSections5e(plugin: EmberVaultPlugin): SettingsSection[] {
-	const set = <K extends keyof Options5e>(k: K) => (v: Options5e[K]) => { store(plugin)[k] = v; };
-	return [{ heading: '5e encounters', topic: 'encounter', rows: [
-		{
-			name: 'Roll monsters\' initiative when combat starts',
-			desc: 'Monsters with no initiative get one when you press Start combat.',
-			render: settingToggle(plugin, () => options5e(plugin).rollMonsters, set('rollMonsters')),
-		},
-		{
-			name: 'Roll heroes\' initiative when combat starts',
-			desc: 'Off: type in what your players roll. Heroes with no initiative go last until you do.',
-			render: settingToggle(plugin, () => options5e(plugin).rollHeroes, set('rollHeroes')),
-		},
-	] }];
+/** What Start combat rolls for, from the settings. */
+export function startRolls5e(plugin: { settings: EmberVaultSettings }): StartRolls {
+	return { monsters: plugin.settings.dnd5eRollMonsters, heroes: plugin.settings.dnd5eRollHeroes };
 }

@@ -27,7 +27,8 @@ import { creatureOut5e } from './creature';
 import { NPC_FIELDS_5E } from './npc';
 import { drawNpc5e } from './npc-card';
 import { ruleTerms5e, termPage5e } from './rule-terms';
-import { settingsSections5e } from './settings';
+import { DND5E_SETTINGS } from './settings';
+import { settingsSections5e } from './settings-ui';
 import { ruleTerms } from '../../core/rule-terms';
 import { DND5E_TRACKER_VIEW } from './tracker-view';
 import { drawLocation5e, LOCATION_FIELDS_5E } from './location-card';
@@ -50,6 +51,7 @@ export const dnd5eSystem: GameSystem = {
 	importers: [ddbImporter, fantasyStatblocksImporter, toolsImporter, open5eImporter, text5eImporter],
 	slashCommands: dnd5eSlashCommands,
 	omnisearch: dnd5eOmnisearch,
+	settings: DND5E_SETTINGS,
 	settingsSections: settingsSections5e,
 	ruleTerms: (_plugin, path) => ruleTerms(ruleTerms5e(dnd5e().edition(path))),
 	ruleTermPage(_plugin, term, path) {
