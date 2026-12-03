@@ -1,9 +1,9 @@
-// The 5e compendium and 5e character sheets.
+// The 5e compendium (and both compendium tabs' history) and 5e character sheets.
 
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from '../lib/suite.mjs';
-import { ARTIFACTS, R, cmpChips, clickMenu, read } from '../lib/helpers.mjs';
+import { ARTIFACTS, R, cmpChips, cmpRow, cmpRows, clickMenu, openCompendiumTab, read } from '../lib/helpers.mjs';
 
 test('5e compendium: spells, items and classes for both editions, 5e:spell: references, autocomplete, Omnisearch', async (o) => {
 	const C = 'Campaigns/Sword Coast';
@@ -102,6 +102,105 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-compendium');
+			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
+			await plugin.campaigns.setActive(null);
+		}, C);
+	}
+});
+
+test('compendium history: Back and Forward go between entries, and a reloaded tab comes back to its place, in Nimble and 5e (with its edition)', async (o) => {
+	const C = 'Campaigns/Sword Coast';
+	/** Back or Forward in a tab, as the tab header's arrows do. */
+	const go = (type, dir) => o.eval(async (app, _p, [type, dir]) => {
+		const leaf = app.workspace.getLeavesOfType(type)[0];
+		app.workspace.setActiveLeaf(leaf, { focus: true });
+		if (leaf.history?.[dir]) await leaf.history[dir]();
+		else app.commands.executeCommandById(dir === 'back' ? 'app:go-back' : 'app:go-forward');
+	}, [type, dir]);
+	/** Where a tab is: its saved place, and the row and page it shows. */
+	const place = (type) => o.eval((app, _p, type) => {
+		const leaf = app.workspace.getLeavesOfType(type)[0];
+		const st = leaf?.view.getState() ?? {};
+		const root = leaf?.view.contentEl;
+		return {
+			selected: st.selected ?? null, query: st.query ?? '', segment: st.segment ?? '', edition: st.edition ?? null,
+			row: root?.querySelector('.ev-cmpx-row.is-selected')?.getAttribute('data-id') ?? null,
+			activeEdition: root?.querySelector('.dnd5e-cmp-editions .is-active')?.textContent ?? null,
+		};
+	}, type);
+	/** Close the tab and open it again from what the workspace saved, as a restart does. */
+	const reload = (type) => o.eval(async (app, _p, type) => {
+		const leaf = app.workspace.getLeavesOfType(type)[0];
+		const saved = leaf.getViewState();
+		await leaf.setViewState({ type: 'empty' });
+		await leaf.setViewState(saved);
+	}, type);
+	const idOf = (root, name) => cmpRow(o, name, root).getAttribute('data-id');
+	try {
+		// Nimble: two clicks are two steps back.
+		await o.eval(async (app, plugin) => { await plugin.campaigns.setActive(null); });
+		await openCompendiumTab(o);
+		const NV = '.workspace-leaf-content[data-type="nimble-bestiary"]';
+		await o.page.locator(`${NV} .ev-cmpx-input`).fill('krogg');
+		await o.waitFor(async () => (await cmpRows(o, NV).count()) === 2, { timeout: 3000, what: 'the two Kroggs' });
+		const [king, gmg] = [await idOf(NV, 'Krogg, Goblin King'), await idOf(NV, 'Krogg, Goblin King (GM Guide)')];
+		await cmpRow(o, 'Krogg, Goblin King (GM Guide)', NV).click();
+		await cmpRow(o, 'Krogg, Goblin King', NV).click();
+		await o.waitFor(async () => (await place('nimble-bestiary')).selected === king, { what: 'the King shown' });
+		await go('nimble-bestiary', 'back');
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === gmg, { timeout: 3000, what: 'Back to the GM Guide Krogg' });
+		assert.equal((await place('nimble-bestiary')).query, 'krogg', 'Back keeps the search');
+		await go('nimble-bestiary', 'forward');
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'Forward to the King' });
+		await reload('nimble-bestiary');
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'the reloaded Nimble tab on the King' });
+		assert.equal(await o.page.locator(`${NV} .ev-cmpx-detail .monster-name`).textContent(), 'Krogg, Goblin King');
+		// The state saved before the tab moved into core still restores.
+		await o.eval(async (app, _p, gmg) => {
+			await app.workspace.getLeavesOfType('nimble-bestiary')[0].setViewState({ type: 'nimble-bestiary', state: { segment: 'adversaries', query: '', sorts: [], selected: gmg } });
+		}, gmg);
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === gmg, { timeout: 3000, what: 'an old saved state restored' });
+		await o.eval((app) => app.workspace.detachLeavesOfType('nimble-bestiary'));
+
+		// 5e: the same, and the edition comes back with the place.
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
+			await plugin.campaigns.createCampaign({ name: 'Sword Coast', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
+		}, C);
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.system().id)) === 'dnd5e', { what: '5e campaign active' });
+		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:open-bestiary'); });
+		const V = '.workspace-leaf-content[data-type="nimble-dnd5e-compendium"]';
+		const T5 = 'nimble-dnd5e-compendium';
+		await o.page.locator(V).waitFor({ timeout: 5000 });
+		// An empty state (what the tab saved before it had a place) changes nothing.
+		await o.eval(async (app, _p, T5) => { await app.workspace.getLeavesOfType(T5)[0].setViewState({ type: T5, state: {} }); }, T5);
+		assert.equal((await place(T5)).activeEdition, '2024 rules');
+		await o.page.locator(`${V} .dnd5e-cmp-editions button`, { hasText: '2014' }).click();
+		await o.page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Spells' }).click();
+		await o.page.locator(`${V} .ev-cmpx-input`).fill('fire');
+		await o.waitFor(async () => (await cmpRow(o, 'Fireball', V).count()) === 1 && (await cmpRow(o, 'Fire Bolt', V).count()) === 1, { timeout: 3000, what: 'Fireball and Fire Bolt listed' });
+		const [fireball, bolt] = [await idOf(V, 'Fireball'), await idOf(V, 'Fire Bolt')];
+		await cmpRow(o, 'Fire Bolt', V).click();
+		await cmpRow(o, 'Fireball', V).click();
+		await o.waitFor(async () => (await place(T5)).selected === fireball, { what: 'Fireball shown' });
+		assert.equal((await place(T5)).edition, '2014', 'the edition is part of the place');
+		await go(T5, 'back');
+		await o.waitFor(async () => (await place(T5)).row === bolt, { timeout: 3000, what: 'Back to Fire Bolt' });
+		await go(T5, 'forward');
+		await o.waitFor(async () => (await place(T5)).row === fireball, { timeout: 3000, what: 'Forward to Fireball' });
+		await o.waitFor(async () => /3rd-level evocation/.test(await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card-line`).innerText().catch(() => '')), { what: '2014 Fireball' });
+		// Reloaded: the 2014 rules again (the campaign plays 2024), on Spells, on Fireball, with the search.
+		await reload(T5);
+		await o.waitFor(async () => (await place(T5)).row === fireball, { timeout: 3000, what: 'the reloaded 5e tab on Fireball' });
+		const back = await place(T5);
+		assert.deepEqual([back.activeEdition, back.segment, back.query], ['2014 rules', 'spells', 'fire']);
+		assert.match(await o.page.locator(`${V} .ev-cmpx-detail .dnd5e-card-line`).innerText(), /3rd-level evocation/);
+	} finally {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			app.workspace.detachLeavesOfType('nimble-dnd5e-compendium');
+			app.workspace.detachLeavesOfType('nimble-bestiary');
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
 		}, C);
