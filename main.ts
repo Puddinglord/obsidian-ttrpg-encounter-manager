@@ -49,6 +49,7 @@ import { openImport } from './src/core/import/dialog';
 import { fetchImport } from './src/core/import/fetch';
 import type { Importer } from './src/core/import/importer';
 import { registerContentBlocks } from './src/core/content/blocks-ui';
+import { registerGameCommands } from './src/core/game-commands';
 import type { GameSystem } from './src/systems/contract';
 import { createSystems } from './src/app/systems';
 import { resolveEdition } from './src/systems/registry';
@@ -276,6 +277,8 @@ export default class EmberVaultPlugin extends Plugin {
 		this.addCommand({ id: 'open-settings', name: 'Open settings', callback: () => this.openSettings() });
 		this.addCommand({ id: 'clear-roll-log', name: 'Clear roll log', callback: () => this.clearRollLog() });
 		this.addCommand({ id: 'dice-workshop', name: 'Open Dice Workshop', callback: () => this.openDiceWorkshop() });
+		// Search the compendium, Add monster, Add the party and the fight's steps: every game's, acting on the active campaign's.
+		registerGameCommands(this);
 
 		// Campaigns
 		const inCampaign = (fn: (c: NonNullable<CampaignStore['active']>) => void) => (checking: boolean) => {

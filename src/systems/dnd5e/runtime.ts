@@ -6,7 +6,9 @@ import { watchIndexes } from '../../core/index-watch';
 import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
-import { refPill, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterCard, npcRefPill, openMonsterPage, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterEntryId5e } from './compendium-entries';
+import { parseRef, resolveRef, type RefResolved } from '../../core/inline-ref-def';
 import { copyMonsterNote } from '../../core/copy-to-vault';
 import { fighterFor, type Fighter, type FighterGame } from '../../core/fighters';
 import { openNoteQuickLook, quickLookHead } from '../../core/note-quick-look';
@@ -52,9 +54,11 @@ import { fightRating5e } from './fight-rating';
 /** `5e:Goblin` → "Goblin". */
 export const REF_PREFIX = '5e:';
 export function parse5eRef(code: string): string | null {
-	const m = /^\s*5e:\s*(.+?)\s*$/i.exec(code);
-	return m ? m[1] : null;
+	return parseRef(code, REF_PREFIX, true);
 }
+
+/** Where a 5e pill keeps its reference (`data-dnd5e-ref`), for the provider's refresh. */
+const REF_KEY = 'dnd5eRef';
 
 /** What a line of an encounter block fights with: core's Fighter, with 5e's monsters (an NPC note with stats has `npc` and the HP it has left). */
 export type Fighter5e = Fighter<Dnd5eMonster>;
@@ -97,24 +101,14 @@ export class Dnd5eRuntime {
 		npc: (name, props, base, ref) => npcSheet5e(name, props, base ? { name: ref, monster: base.monster } : undefined),
 	};
 
-	/** An NPC in a fight: [CR | their name], their numbers on hover, their note in a quick look on click (Cmd/Ctrl-click: the page). */
+	/** An NPC in a fight: core's NPC pill with their CR, their numbers on hover, their note in a quick look. */
 	createNpcRef(f: Fighter5e, sourcePath: string): HTMLElement {
-		const { el, name } = refPill({
-			system: 'dnd5e', cls: 'dnd5e-ref is-npc', name: f.entry.name,
-			badge: { text: f.entry.monster.cr, title: `CR ${f.entry.monster.cr}` },
-			nameAttr: { 'aria-label': `NPC: ${f.entry.name}` },
+		return npcRefPill(this.plugin, {
+			pill: { system: 'dnd5e', cls: 'dnd5e-ref is-npc', name: f.entry.name, badge: { text: f.entry.monster.cr, title: `CR ${f.entry.monster.cr}` } },
+			filePath: f.entry.filePath,
+			look: (file) => { openNoteQuickLook(this.plugin.app, { file, sourcePath, subtitle: f.npc?.role, system: 'dnd5e' }); },
+			hover: () => this.hover(f.entry, sourcePath),
 		});
-		name.addEventListener('click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.plugin.hover.hide();
-			const file = this.plugin.app.vault.getFileByPath(f.entry.filePath);
-			if (!file) return;
-			if (e.metaKey || e.ctrlKey) { void this.plugin.app.workspace.getLeaf('tab').openFile(file); return; }
-			openNoteQuickLook(this.plugin.app, { file, sourcePath, subtitle: f.npc?.role, system: 'dnd5e' });
-		});
-		this.plugin.hover.attach(name, () => this.hover(f.entry, sourcePath));
-		return el;
 	}
 
 	register(): void {
@@ -165,7 +159,7 @@ export class Dnd5eRuntime {
 		registerImports5e(this);
 		sheetBlock(plugin, SHEET_LANG, (host, file, opts) => new Dnd5eSheet(this, host, file, opts));
 		plugin.inlineRefs.add(this.refProvider());
-		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this));
+		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this, REF_PREFIX));
 		plugin.registerView(DND5E_TRACKER_VIEW, (leaf) => new Dnd5eTrackerView(leaf, this));
 		// A turn changing, from any tracker or command: what conditions ask, once.
 		watchEffectPrompts(plugin, this.fights, (fightId) => effectHandlers5e(this.fights, fightId));
@@ -261,14 +255,27 @@ export class Dnd5eRuntime {
 		return this.edition(this.fights.fight.sourcePath ?? this.plugin.campaigns?.active?.home.path);
 	}
 
+	/** A monster's stat block as the hover card (core's monsterCard: its Open goes to the monster's page). */
 	hover(entry: Dnd5eEntry, sourcePath: string): HoverContent {
 		const lore = this.plugin.hideStats(entry.filePath, sourcePath || undefined);
-		return {
+		return monsterCard({
 			name: entry.name,
-			label: `${entry.name} stat block`,
-			open: () => this.quickLook(entry, sourcePath),
+			page: () => this.openPage(entry, sourcePath),
 			render: (body) => { this.render(body, entry.monster, { sourcePath, variant: 'hover', lore, actions: lore ? [] : this.actions(entry, sourcePath) }); },
-		};
+		});
+	}
+
+	/** A monster's page: its note, else its entry in the 5e compendium (the note's edition). */
+	openPage(entry: Dnd5eEntry, sourcePath = '', newTab = false): void {
+		openMonsterPage(this.plugin, {
+			note: entry.bundled ? undefined : entry.filePath, sourcePath, newTab,
+			compendium: () => {
+				void this.openCompendium({ tab: 'monsters', path: sourcePath || undefined }).then(() => {
+					const view = this.plugin.app.workspace.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0]?.view;
+					if (view instanceof Dnd5eCompendiumView) view.select(monsterEntryId5e(entry));
+				});
+			},
+		});
 	}
 
 	quickLook(entry: Dnd5eEntry, sourcePath: string): Modal {
@@ -289,15 +296,19 @@ export class Dnd5eRuntime {
 		return findIn(this.homebrew.hits(edition, sourcePath || undefined), edition, name, kind);
 	}
 
-	/** `spell:Fireball` → the spell; `Fireball` → a monster of that name, else anything in the compendium called that. */
-	resolveRef(ref: string, sourcePath: string): { monster: Dnd5eEntry } | { hit: Hit5e } | undefined {
+	/**
+	 * `spell:Fireball` → the spell; `Fireball` → a monster of that name, else (once the monsters
+	 * are indexed) anything in the compendium called that. Core's order (core/inline-ref-def.ts).
+	 */
+	resolveRef(ref: string, sourcePath: string): RefResolved<Dnd5eEntry, Hit5e> {
 		const m = /^\s*([a-z]+)\s*:\s*(.+)$/i.exec(ref);
 		const kind = m ? kindFromWord(m[1]) : undefined;
-		if (kind) { const hit = this.findHit(m![2], sourcePath, kind); return hit ? { hit } : undefined; }
-		const monster = this.get(ref, sourcePath);
-		if (monster) return { monster };
-		const hit = this.findHit(ref, sourcePath);
-		return hit ? { hit } : undefined;
+		return resolveRef<Dnd5eEntry, Hit5e>({
+			kinded: !!kind,
+			monster: () => this.get(ref, sourcePath),
+			hit: () => (kind ? this.findHit(m![2], sourcePath, kind) : this.findHit(ref, sourcePath)),
+			ready: this.index.ready,
+		});
 	}
 
 	/** A compendium entry's card, as hover content. */
@@ -337,51 +348,36 @@ export class Dnd5eRuntime {
 				icon: { name: KIND5E[hit.kind].icon, label },
 				name: hit.name,
 				nameAttr: { 'aria-label': `${label}: ${hit.name}` },
+				ref: { key: REF_KEY, text: name, sourcePath },
 			});
-			el.dataset.dnd5eRef = name;
-			el.dataset.sourcePath = sourcePath;
-			link.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.openCard(hit, sourcePath); });
-			this.plugin.hover.attach(link, () => this.hitHover(hit, sourcePath));
+			wireRef(this.plugin, link, { look: () => { this.openCard(hit, sourcePath); }, hover: () => this.hitHover(hit, sourcePath) });
 			return el;
 		}
-		return this.createMonsterRef(name, sourcePath);
+		return this.createMonsterRef(name, sourcePath, target?.monster);
 	}
 
-	private createMonsterRef(name: string, sourcePath: string): HTMLElement {
+	private createMonsterRef(name: string, sourcePath: string, entry: Dnd5eEntry | undefined): HTMLElement {
 		const plugin = this.plugin;
-		const entry = this.get(name, sourcePath);
-		const lore = !!entry && plugin.hideStats(entry.filePath, sourcePath || undefined);
-		const { el, name: link } = entry
-			? refPill({ system: 'dnd5e', cls: 'dnd5e-ref', badge: lore ? undefined : { text: entry.monster.cr, title: `CR ${entry.monster.cr}` }, name: entry.name })
-			: refPill({ system: 'dnd5e', cls: 'dnd5e-ref', name, unknown: { title: this.index.ready ? 'Not found' : 'Indexing…' } });
-		el.dataset.dnd5eRef = name;
-		el.dataset.sourcePath = sourcePath;
-		if (!entry) return el;
-		link.addEventListener('click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if ((e.metaKey || e.ctrlKey) && entry.filePath) { void plugin.app.workspace.openLinkText(entry.filePath, sourcePath, true); return; }
-			this.quickLook(entry, sourcePath);
+		const ref = { key: REF_KEY, text: name, sourcePath };
+		if (!entry) return refPill({ system: 'dnd5e', cls: 'dnd5e-ref', name, unknown: unknownMonster(this.index.ready), ref }).el;
+		const lore = plugin.hideStats(entry.filePath, sourcePath || undefined);
+		const { el, name: link } = refPill({ system: 'dnd5e', cls: 'dnd5e-ref', badge: lore ? undefined : { text: entry.monster.cr, title: `CR ${entry.monster.cr}` }, name: entry.name, ref });
+		wireRef(plugin, link, {
+			look: () => { this.quickLook(entry, sourcePath); },
+			page: () => this.openPage(entry, sourcePath, true),
+			hover: () => this.hover(entry, sourcePath),
 		});
-		plugin.hover.attach(link, () => this.hover(entry, sourcePath));
 		return el;
 	}
 
 	refProvider(): InlineRefProvider {
 		return {
 			id: 'dnd5e',
+			prefix: REF_PREFIX,
 			parse: parse5eRef,
 			create: (ref, sourcePath) => this.createRef(ref, sourcePath),
 			resolves: (ref, sourcePath) => !!this.resolveRef(ref, sourcePath),
-			refresh: (root) => {
-				const roots = new Set<ParentNode>(root ? [root] : [activeDocument]);
-				if (!root) this.plugin.app.workspace.iterateAllLeaves((leaf) => { roots.add(leaf.view.containerEl.doc); });
-				roots.forEach(r => r.querySelectorAll<HTMLElement>('.dnd5e-ref[data-dnd5e-ref]').forEach((el) => {
-					if (el.dataset.nimbleCm) return; // Live Preview redraws its own
-					if (this.plugin.hover.isAnchoredIn(el)) this.plugin.hover.hide();
-					el.replaceWith(this.createRef(el.dataset.dnd5eRef || '', el.dataset.sourcePath || ''));
-				}));
-			},
+			refresh: (root) => refreshRefPills(this.plugin, root, REF_KEY, (ref, sourcePath) => this.createRef(ref, sourcePath)),
 		};
 	}
 

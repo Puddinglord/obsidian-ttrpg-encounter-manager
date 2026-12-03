@@ -83,6 +83,18 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 		await o.page.keyboard.press('Enter');
 		await o.page.waitForTimeout(200);
 		assert.equal(await o.eval((app) => app.workspace.activeEditor.editor.getLine(0)), 'Cast `5e:spell:Magic Missile`');
+		// A bare name: monsters and the compendium in one ranking, so the spell spelled right beats a monster's near miss.
+		await o.eval((app) => {
+			const editor = app.workspace.activeEditor.editor;
+			editor.setValue('Cast \n');
+			editor.setCursor({ line: 0, ch: 5 });
+			editor.focus();
+		});
+		await o.page.keyboard.type('`5e:magic missile', { delay: 30 });
+		await o.waitFor(() => o.page.evaluate(() => document.querySelector('.suggestion-container .ev-suggestion-name')?.textContent === 'Magic Missile'), { timeout: 5000, what: 'Magic Missile first for a bare name' });
+		await o.page.keyboard.press('Enter');
+		await o.page.waitForTimeout(200);
+		assert.equal(await o.eval((app) => app.workspace.activeEditor.editor.getLine(0)), 'Cast `5e:spell:Magic Missile`');
 
 		// Omnisearch finds spells in a 5e campaign.
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:spotlight'); });
@@ -97,6 +109,13 @@ test('5e compendium: spells, items and classes for both editions, 5e:spell: refe
 		const evocation = await o.page.locator(`${SP} .spot-entry .ev-spot-name`).allInnerTexts();
 		assert.ok(!evocation.includes('Mage Hand'), `only evocation spells: ${evocation.slice(0, 8)}`);
 		assert.equal(await o.page.locator(`${SP} .suggestion-item.spot-lookup`).count(), 1, 'the lookup row');
+		// "Search the compendium for …" opens 5e's compendium dialog with the filter, as Nimble's does.
+		await o.page.locator(`${SP} .suggestion-item.spot-lookup`).click();
+		const DLG = '.modal.dnd5e-cmpx-modal';
+		await o.page.locator(DLG).waitFor({ timeout: 3000 });
+		await o.waitFor(async () => (await o.page.locator(`${DLG} .ev-cmpx-row-name`).allInnerTexts()).includes('Fireball'), { timeout: 3000, what: 'Fireball in the dialog' });
+		await o.page.keyboard.press('Escape');
+		await o.page.waitForTimeout(200);
 		await o.page.keyboard.press('Escape');
 	} finally {
 		await o.eval(async (app, plugin, C) => {

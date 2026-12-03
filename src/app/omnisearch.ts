@@ -221,7 +221,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 		const player = this.plugin.playerView();
 		const ids = player
 			? ['open-my-character', 'add-item-to-character', 'new-session', 'new-quest', 'new-npc', 'new-location', 'open-bestiary', 'continue-campaign', 'dice-workshop']
-			: ['next-round', 'start-combat', 'resume-combat', 'end-combat', 'add-monster', 'build-encounter', 'open-tracker', 'open-bestiary', 'new-scene', 'new-npc', 'edit-party', 'dice-workshop'];
+			: ['next-turn', 'next-round', 'start-combat', 'resume-combat', 'end-combat', 'add-monster', 'build-encounter', 'open-tracker', 'open-bestiary', 'new-scene', 'new-npc', 'edit-party', 'dice-workshop'];
 		const byId = new Map(this.commands('', 200).map(c => [c.kind === 'command' ? c.id.replace(/^.*:/, '') : '', c]));
 		const hints: Item[] = [
 			player

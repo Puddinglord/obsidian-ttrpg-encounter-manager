@@ -113,6 +113,10 @@ describe.each(SHIPPED_SYSTEMS.map(s => [s.id, s] as const))('game system %s', (_
 		expect(typeof system.campaignState?.take).toBe('function');
 		expect(typeof system.campaignState?.put).toBe('function');
 	});
+	it('answers the palette\'s game commands, if it has a tracker', () => {
+		// Without actions, Add monster, Add the party and the fight's steps aren't in the palette in its campaigns (core/game-commands.ts).
+		if (system.openTracker) expect(typeof system.actions).toBe('function');
+	});
 	it('takes content packs: each kind named once, each entry with a name, a published schema and an example pack', () => {
 		// Everything a game ships is data, and users can add every kind of it.
 		const kinds = system.content?.kinds ?? [];

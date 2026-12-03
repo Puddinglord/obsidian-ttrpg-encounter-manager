@@ -45,6 +45,13 @@ test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover c
 		await o.waitFor(async () => (await o.page.locator('.ev-hover-preview .dnd5e-statblock').count()) === 1, { what: 'hover card' });
 		assert.match(await o.page.locator('.ev-hover-preview .dnd5e-name').innerText(), /Goblin Warrior/i);
 		await o.page.keyboard.press('Escape');
+		// The card's Open (on touch) goes to the monster's page, as Nimble's does: an SRD monster's is its compendium entry.
+		await o.eval((app, plugin, note) => { const rt = plugin.runtime('dnd5e'); rt.hover(rt.get('Goblin Warrior', note), note).open(); }, note);
+		const CV = '.workspace-leaf-content[data-type="nimble-dnd5e-compendium"]';
+		await o.waitFor(async () => /Goblin Warrior/i.test(await o.page.locator(`${CV} .ev-cmpx-row.is-selected .ev-cmpx-row-name`).innerText().catch(() => '')), { what: 'Goblin Warrior shown in the 5e compendium' });
+		assert.equal(await o.page.locator('.modal.dnd5e-quick-look').count(), 0, 'no quick look');
+		await o.eval((app) => app.workspace.detachLeavesOfType('nimble-dnd5e-compendium'));
+		await o.openFile(note, 'preview');
 		await warrior.click();
 		const look = o.page.locator('.modal.dnd5e-quick-look');
 		await look.waitFor({ timeout: 3000 });

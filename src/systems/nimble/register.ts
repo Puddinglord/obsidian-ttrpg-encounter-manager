@@ -27,7 +27,6 @@ import { registerFightBlock, saveFight } from './saved-fight';
 import { shownLabel } from './encounters';
 import { renderStatblockIssues } from './statblock-issues';
 import { createNimbleRuntime, NimbleRuntime } from './runtime';
-import { openCompendiumSearch } from './compendium-modal';
 
 import { InlineRefSuggest } from './suggest';
 import { ENCOUNTER_VIEW_TYPE, EncounterTrackerView } from './tracker-view';
@@ -159,46 +158,22 @@ monsters:
 \`\`\`
 `;
 
-/** Nimble's own commands (the ids are kept, so hotkeys still work). */
+/**
+ * Nimble's own commands (the ids are kept, so hotkeys still work). Search the compendium, Add monster,
+ * Add the party and the fight's steps are every game's: core registers them (core/game-commands.ts)
+ * and they reach Nimble through its `actions` (actions.ts).
+ */
 function registerNimbleCommands(plugin: EmberVaultPlugin, nb: NimbleRuntime): void {
-	const gm = (fn: () => void) => (checking: boolean) => {
-		if (plugin.playerView()) return false;
-		if (!checking) fn();
-		return true;
-	};
-	plugin.addCommand({ id: 'search-compendium', name: 'Search the compendium…', icon: 'library', callback: () => openCompendiumSearch(plugin) });
-	plugin.addCommand({ id: 'add-monster', name: 'Add monster to encounter…', checkCallback: gm(() => nb.openAddMonsterModal()) });
 	const withActive = (fn: (encId: string) => void) => (checking: boolean) => {
 		const enc = nb.encounters.active;
 		if (!enc || plugin.playerView()) return false;
 		if (!checking) fn(enc.id);
 		return true;
 	};
-	plugin.addCommand({ id: 'next-round', name: 'Next round', checkCallback: withActive(id => nb.encounters.nextRound(id)) });
-	plugin.addCommand({ id: 'start-combat', name: 'Start combat (round 1, heroes first)', checkCallback: withActive(id => nb.encounters.start(id)) });
-	plugin.addCommand({ id: 'end-combat', name: 'End combat', checkCallback: withActive(id => { nb.encounters.end(id); }) });
-	plugin.addCommand({ id: 'resume-combat', name: 'Resume combat', checkCallback: (checking) => {
-		const enc = nb.encounters.active;
-		if (!enc?.paused) return false;
-		if (!checking) nb.encounters.resume(enc.id);
-		return true;
-	} });
 	plugin.addCommand({ id: 'save-fight', name: 'Save fight to a note', checkCallback: withActive(id => {
 		const enc = nb.encounters.find(id);
 		if (enc) void saveFight(plugin, enc).then(f => { if (f) { plugin.rerenderNotes(); new Notice(`Fight saved to ${f.basename}`); } });
 	}) });
-	plugin.addCommand({
-		id: 'add-party',
-		name: 'Add the party to the encounter',
-		checkCallback: (checking) => {
-			if (plugin.playerView()) return false;
-			if (checking) return true;
-			if (!plugin.settings.party.length) { new Notice('Set up your party in the plugin settings first.'); return true; }
-			const n = nb.encounters.addParty();
-			new Notice(n ? `Added ${n} hero${n === 1 ? '' : 'es'}` : 'The whole party is already in this encounter');
-			return true;
-		},
-	});
 	plugin.addCommand({
 		id: 'copy-summary',
 		name: 'Copy encounter summary',
@@ -210,5 +185,4 @@ function registerNimbleCommands(plugin: EmberVaultPlugin, nb: NimbleRuntime): vo
 	plugin.addCommand({ id: 'insert-template', name: 'Insert monster template', editorCallback: (editor) => editor.replaceSelection(`${starterStatblock('Monster')}\n`) });
 	plugin.addCommand({ id: 'insert-legendary-template', name: 'Insert legendary monster template', editorCallback: (editor) => editor.replaceSelection(`${starterStatblock('Legendary Monster', 'legendary')}\n`) });
 	plugin.addCommand({ id: 'insert-encounter-template', name: 'Insert encounter block', editorCallback: (editor) => editor.replaceSelection(ENCOUNTER_TEMPLATE) });
-	plugin.addCommand({ id: 'insert-reference', name: 'Insert monster reference', editorCallback: (editor) => editor.replaceSelection('`nimble:') });
 }

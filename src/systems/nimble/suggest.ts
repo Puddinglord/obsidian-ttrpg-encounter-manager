@@ -1,8 +1,6 @@
 // Autocomplete for `nimble:` references: monsters, spells, items, features…
 
-import {
-	App, Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo, TFile,
-} from 'obsidian';
+import { App, EditorSuggestContext } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { MonsterIndexEntry } from './types';
 import { formatLevel, monsterRole } from './rules';
@@ -12,6 +10,8 @@ import { search } from './compendium-query';
 import { NameTexts, rankByName } from '../../core/name-search';
 import { TYPED_FILTER } from '../../core/slash';
 import { REF_KINDS } from './compendium-ref';
+import { RefSuggest } from '../../core/ref-suggest';
+import { INLINE_PREFIX } from './inline-ref';
 
 export function describeMonster(entry: MonsterIndexEntry): string {
 	const m = entry.monster;
@@ -27,26 +27,10 @@ export function describeMonster(entry: MonsterIndexEntry): string {
 	return parts.join(' · ');
 }
 
-export class InlineRefSuggest extends EditorSuggest<Entry> {
+/** `nimble:` autocomplete: core's (core/ref-suggest.ts) with Nimble's monsters and compendium. */
+export class InlineRefSuggest extends RefSuggest<Entry> {
 	constructor(app: App, private plugin: EmberVaultPlugin) {
-		super(app);
-		this.limit = 50;
-		this.setInstructions([
-			{ command: '↑↓', purpose: 'to navigate' },
-			{ command: '↵', purpose: 'to insert' },
-			{ command: 'spell:', purpose: 'only spells (item:, feature:, class:…)' },
-		]);
-	}
-
-	onTrigger(cursor: EditorPosition, editor: Editor, _file: TFile | null): EditorSuggestTriggerInfo | null {
-		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
-		const m = before.match(/`nimble:([^`]*)$/);
-		if (!m) return null;
-		return {
-			start: { line: cursor.line, ch: cursor.ch - m[1].length },
-			end: cursor,
-			query: m[1],
-		};
+		super(app, INLINE_PREFIX, { kinds: 'only spells (item:, feature:, class:…)' });
 	}
 
 	/**
@@ -66,25 +50,13 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 		return rankByName(all.filter(only), query, ENTRY_TEXTS, 50);
 	}
 
-	renderSuggestion(e: Entry, el: HTMLElement): void {
-		el.addClass('ev-suggestion');
-		el.createDiv({ text: e.name, cls: 'ev-suggestion-name' });
+	protected describe(e: Entry): { name: string; note: string } {
 		const where = e.monster ? (e.monster.pack ?? (e.monster.bundled ? e.monster.monster.source || 'Bestiary' : e.monster.filePath)) : e.hit?.pack ?? ENTRY_KIND_LABEL[e.kind];
-		el.createDiv({ text: [e.detail, where].filter(Boolean).join(' · '), cls: 'ev-suggestion-note' });
+		return { name: e.name, note: [e.detail, where].filter(Boolean).join(' · ') };
 	}
 
-	selectSuggestion(e: Entry): void {
-		const ctx = this.context;
-		if (!ctx) return;
-		const { editor, start, end } = ctx;
-		const ref = (entryReference(e) ?? '').replace(/^`nimble:|`$/g, '');
-		if (!ref) return;
-		const after = editor.getLine(end.line).slice(end.ch);
-		// Consume any partial name typed after the cursor up to the closing backtick.
-		const tail = after.match(/^[^`\s]*`?/)?.[0] ?? '';
-		const closes = tail.endsWith('`');
-		editor.replaceRange(`${ref}\``, start, { line: end.line, ch: end.ch + (closes ? tail.length : 0) });
-		editor.setCursor({ line: start.line, ch: start.ch + ref.length + 1 });
+	protected refOf(e: Entry): string {
+		return (entryReference(e) ?? '').replace(/^`nimble:|`$/g, '');
 	}
 }
 
