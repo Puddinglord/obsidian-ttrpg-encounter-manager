@@ -126,6 +126,8 @@ export interface Encounter {
 	id: string;
 	name: string;
 	creatures: EncounterCreature[];
+	/** The highest number each monster name has been given in this fight (lowercase name → number), so one is never reused. */
+	labelsUsed?: Record<string, number>;
 	round?: number;
 	phase?: EncounterPhase;
 	/** Note this encounter was loaded from, if any. */

@@ -20,8 +20,8 @@ import { numberedLabel } from '../../core/tracker/labels';
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
 
 /** The next "<name>-N" label (core/tracker/labels.ts): one past the highest, so removing Goblin-1 never yields two Goblin-3s. */
-export function nextLabel(existing: string[], name: string): string {
-	return numberedLabel(existing, name, { sep: '-' });
+export function nextLabel(existing: string[], name: string, used?: Record<string, number>): string {
+	return numberedLabel(existing, name, { sep: '-' }, used);
 }
 
 /**
@@ -292,7 +292,7 @@ export class EncounterStore extends Events {
 			id: uid(),
 			side: 'monster',
 			monster: JSON.parse(JSON.stringify(monster)) as NimbleMonster,
-			label: nextLabel(enc.creatures.map(c => c.label), monster.name),
+			label: nextLabel(enc.creatures.map(c => c.label), monster.name, enc.labelsUsed ??= {}),
 			currentHp: hp,
 			maxHp: hp,
 			sourceFile,

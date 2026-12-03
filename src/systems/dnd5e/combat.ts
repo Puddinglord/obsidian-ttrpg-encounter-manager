@@ -69,6 +69,8 @@ export interface Fight5e {
 	acted?: string[];
 	log: FightLogEntry[];
 	sourcePath?: string;
+	/** The highest number each monster name has been given in this fight (lowercase name → number), so one is never reused. */
+	labelsUsed?: Record<string, number>;
 	/** What the last turn step did, so Back can put it back (one step): conditions, and who was up before. */
 	undo?: { turnId?: string; round: number; result: TurnEventResult; prev?: { turnId?: string; round: number; acted: string[] } };
 }
@@ -117,7 +119,7 @@ export function legendaryResistances(m: Dnd5eMonster): number | undefined {
 
 /** The next label for a name: "Goblin", then "Goblin 2", "Goblin 3"… one past the highest, as in every game (core/tracker/labels.ts). */
 export function nextLabel(f: Fight5e, name: string): string {
-	return numberedLabel(f.combatants.map(c => c.label), name, { sep: ' ', bare: true });
+	return numberedLabel(f.combatants.map(c => c.label), name, { sep: ' ', bare: true }, f.labelsUsed ??= {});
 }
 
 /** Add `count` of a monster. Mid-fight, each rolls initiative straight away. */
@@ -643,6 +645,9 @@ export function normalizeFight(raw: unknown): Fight5e | null {
 		log: Array.isArray(f.log) ? f.log : [],
 		sourcePath: typeof f.sourcePath === 'string' ? f.sourcePath : undefined,
 		...(f.undo && typeof f.undo === 'object' && f.undo.result && typeof f.undo.round === 'number' ? { undo: f.undo } : {}),
+		...(f.labelsUsed && typeof f.labelsUsed === 'object'
+			? { labelsUsed: Object.fromEntries(Object.entries(f.labelsUsed).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))) }
+			: {}),
 	};
 }
 

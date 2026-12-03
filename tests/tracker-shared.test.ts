@@ -5,7 +5,6 @@ import { sidesText } from '../src/core/tracker/flow';
 import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
 import { addCondition, addMonster, addParty5e, applyHp, heldFight5e, newFight, remove, removeCondition, start } from '../src/systems/dnd5e/combat';
-import { numberedLabel } from '../src/core/tracker/labels';
 import { tokenTitle } from '../src/core/tracker/tokens';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 import type { PartyMember } from '../src/core/types';
@@ -176,5 +175,27 @@ describe('Add the party, every game', () => {
 		settings.party = [{ ...ana, name: 'Ana the Bold' }, bo];
 		expect(store.addParty()).toBe(0);
 		expect(store.active?.creatures).toHaveLength(2);
+	});
+});
+
+import { numberedLabel } from '../src/core/tracker/labels';
+
+describe('monster numbers are never reused in a fight', () => {
+	it('remembers the highest number given, even after that monster is removed', () => {
+		const used: Record<string, number> = {};
+		const labels: string[] = [];
+		for (let i = 0; i < 3; i++) labels.push(numberedLabel(labels, 'Goblin', { sep: '-' }, used));
+		expect(labels).toEqual(['Goblin-1', 'Goblin-2', 'Goblin-3']);
+		labels.pop();
+		expect(numberedLabel(labels, 'goblin', { sep: '-' }, used)).toBe('goblin-4');
+	});
+	it('5e style: the first by its name alone, then 2, and a removed first never comes back as the bare name', () => {
+		const used: Record<string, number> = {};
+		const first = numberedLabel([], 'Ogre', { sep: ' ', bare: true }, used);
+		expect(first).toBe('Ogre');
+		expect(numberedLabel([], 'Ogre', { sep: ' ', bare: true }, used)).toBe('Ogre 2');
+	});
+	it('a fight saved before the memory existed falls back to the labels still listed', () => {
+		expect(numberedLabel(['Goblin 2'], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin 3');
 	});
 });

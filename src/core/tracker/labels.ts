@@ -8,11 +8,12 @@ export interface LabelStyle {
 }
 
 /**
- * The label for one more of `name` in a fight: one past the highest number in it, so a number is never
- * reused for a different creature while its namesakes are still listed (remove Goblin 2 of three, and the
- * next is Goblin 4, not a second Goblin 3 or a new Goblin 2). Names match in any case.
+ * The label for one more of `name` in a fight: one past the highest number it has ever given that name, so
+ * a number always means the same creature for the whole fight (remove Goblin 3 of three, and the next is
+ * Goblin 4). `used` is the fight's memory of those numbers (lowercase name → highest); it's updated here.
+ * A fight saved before it existed falls back to the labels still listed. Names match in any case.
  */
-export function numberedLabel(existing: readonly string[], name: string, style: LabelStyle): string {
+export function numberedLabel(existing: readonly string[], name: string, style: LabelStyle, used?: Record<string, number>): string {
 	const base = name.toLowerCase();
 	const prefix = `${base}${style.sep}`;
 	let max = 0;
@@ -23,6 +24,8 @@ export function numberedLabel(existing: readonly string[], name: string, style: 
 		const rest = l.slice(prefix.length);
 		if (/^\d+$/.test(rest)) max = Math.max(max, Number(rest));
 	}
+	max = Math.max(max, used?.[base] ?? 0);
+	if (used) used[base] = max + 1;
 	if (style.bare && max === 0) return name;
 	return `${name}${style.sep}${max + 1}`;
 }
