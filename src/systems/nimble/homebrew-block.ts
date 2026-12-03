@@ -7,6 +7,7 @@ import { pluginCardOptions, renderHitCard } from './compendium-card';
 import { addEditButton } from './builder-register';
 import { ITEM_LANG, itemForCompendium, parseItemBlock, parseSpellBlock, SPELL_LANG, unreadLines } from './homebrew-def';
 import { applyLook } from '../../core/look';
+import { needsName } from '../../core/block-error';
 
 /** The card the compendium would show for one homebrew entry. */
 export function homebrewHit(kind: 'spell' | 'item', body: string): CompendiumHit | null {
@@ -23,9 +24,7 @@ export function registerHomebrewBlocks(plugin: EmberVaultPlugin): void {
 		plugin.registerMarkdownCodeBlockProcessor(lang, (source, el, ctx) => {
 			const hit = homebrewHit(kind, source);
 			if (!hit) {
-				const err = el.createDiv({ cls: 'ev-error' });
-				err.createEl('strong', { text: `This ${kind} needs a name. ` });
-				err.appendText(`Add a line like "name: ${kind === 'spell' ? 'Ember Lash' : 'Lantern of Echoes'}" to this block.`);
+				needsName(el, kind, kind === 'spell' ? 'Ember Lash' : 'Lantern of Echoes');
 				return;
 			}
 			// The compendium's card for it, on Nimble's paper as a card in the note.
@@ -33,6 +32,7 @@ export function registerHomebrewBlocks(plugin: EmberVaultPlugin): void {
 			applyLook(wrap, 'nimble');
 			renderHitCard(wrap, hit, pluginCardOptions(plugin, hit.name));
 			const seed = kind === 'spell' ? { spell: parseSpellBlock(source), editing: true } : { item: parseItemBlock(source), editing: true };
+			// The GM's only, as every block's Edit (core's addEditButton).
 			addEditButton(plugin, el, ctx, { kind, lang, source, seed, unread: unreadLines(source, kind) });
 		});
 	}

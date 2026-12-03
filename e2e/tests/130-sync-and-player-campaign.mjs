@@ -98,7 +98,17 @@ test('player campaign: roster, lore cards, battle notes, GM tools hidden, switch
 		await o.page.screenshot({ path: join(ARTIFACTS, 'player-lore.png') });
 		await o.page.keyboard.press('Escape');
 
+		// Homebrew written in a campaign you play in: the card, but Edit is the GM's (as in 5e).
+		await o.eval(async (app) => {
+			await app.vault.create('Campaigns/Ironbrow Saga/Sessions/Lantern.md', '# Lantern\n\n```nimble-item\nname: Lantern of Echoes\nrarity: uncommon\ndescription: It hums.\n```\n\n```nimble-spell\nname: Ember Lash\nschool: Fire\ntier: 1\ndescription: A whip of fire.\n```\n');
+		});
+		await o.openFile('Campaigns/Ironbrow Saga/Sessions/Lantern.md', 'preview');
+		await o.waitFor(async () => (await o.page.locator(`${R} .nimble-homebrew`).count()) === 2, { what: 'the homebrew cards' });
+		assert.equal(await o.page.locator(`${R} .ev-block-edit`).count(), 0, 'no Edit on homebrew in a campaign you play in');
+
 		// The outcome chip changes the outcome in the note.
+		await o.openFile('Campaigns/Ironbrow Saga/Sessions/Session 1.md', 'preview');
+		await block.waitFor({ timeout: 3000 });
 		await block.locator('.battle-outcome').click();
 		await clickMenu(o, 'Fled');
 		await o.waitFor(async () => /outcome: fled/.test(await read(o, 'Campaigns/Ironbrow Saga/Sessions/Session 1.md')), { what: 'outcome written' });

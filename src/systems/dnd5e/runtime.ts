@@ -35,6 +35,7 @@ import { registerWizards5e } from './character-wizard';
 import { registerContentBuilders5e } from './content-builders';
 import { registerImports5e } from './import-ui';
 import { addEditButton } from '../../core/builder/commands';
+import { needsName } from '../../core/block-error';
 import { renderCard5e, Card5eOptions } from './cards';
 import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-view';
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
@@ -123,7 +124,7 @@ export class Dnd5eRuntime {
 		plugin.registerMarkdownCodeBlockProcessor(STATBLOCK_LANG, (source, el, ctx) => {
 			const m = parseStatblock5e(source);
 			if (!m) {
-				el.createDiv({ cls: 'dnd5e-empty', text: 'A 5e stat block starts with a name line, like "name: Goblin".' });
+				needsName(el, '5e stat block', 'Goblin');
 				return;
 			}
 			const draw = () => {
@@ -153,10 +154,10 @@ export class Dnd5eRuntime {
 			const hit: Hit5e | null = spell ? { kind: 'spell', name: spell.name, edition, detail: spellLine(spell, edition), spell: homebrewSource(spell) }
 				: item ? { kind: 'item', name: item.name, edition, detail: item.line ?? '', item: homebrewSource(item) }
 					: equipment ? { kind: 'equipment', name: equipment.name, edition, detail: equipmentLine(equipment), equipment: homebrewSource(equipment) } : null;
-			if (!hit) { el.createDiv({ cls: 'dnd5e-empty', text: `A ${kind} block starts with a name line, like "name: ${kind === 'spell' ? 'Ember Lash' : 'Ember Blade'}".` }); return; }
+			if (!hit) { needsName(el, kind, kind === 'spell' ? 'Ember Lash' : 'Ember Blade'); return; }
 			el.addClass('dnd5e-homebrew');
 			renderCard5e(el, hit, this.cardOptions(ctx.sourcePath));
-			if (!plugin.playerView(ctx.sourcePath)) addEditButton(plugin, el, ctx, { system: 'dnd5e', kind, lang, source, seed: spell ? { spell } : item ? { item } : { equipment } });
+			addEditButton(plugin, el, ctx, { system: 'dnd5e', kind, lang, source, seed: spell ? { spell } : item ? { item } : { equipment } });
 		});
 		homebrew(SPELL_LANG, 'spell');
 		homebrew(ITEM_LANG, 'item');

@@ -6,6 +6,7 @@
 import { packEntries } from '../../core/content/packs';
 import { watchIndexes } from '../../core/index-watch';
 import { byName } from '../../core/name-layers';
+import { blockError } from '../../core/block-error';
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
@@ -73,9 +74,7 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownCodeBlockProcessor('nimble', (source, el, ctx) => {
 		const { monster, issues } = readStatblock(source);
 		if (!monster) {
-			const err = el.createDiv({ cls: 'ev-error' });
-			err.createEl('strong', { text: 'Nimble stat block needs a name. ' });
-			err.appendText('Add a line like "name: Goblin" to this block.');
+			blockError(el, 'Nimble stat block needs a name.', 'Add a line like "name: Goblin" to this block.');
 			renderStatblockIssues(plugin, el, issues, source, ctx);
 			return;
 		}
@@ -83,7 +82,7 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 			void nb.addToEncounter(monster, ctx.sourcePath, ev.shiftKey ? 2 : 1);
 		});
 		if (plugin.settings.statblockHints) renderStatblockIssues(plugin, el, issues, source, ctx);
-		if (!plugin.playerView(ctx.sourcePath)) addEditButton(plugin, el, ctx, { kind: 'monster', lang: 'nimble', source, seed: { monster, copyName: true, editing: true }, unread: new Set(issues.map(i => i.line)).size });
+		addEditButton(plugin, el, ctx, { kind: 'monster', lang: 'nimble', source, seed: { monster, copyName: true, editing: true }, unread: new Set(issues.map(i => i.line)).size });
 	});
 	registerFightBlock(plugin);
 	setCompendiumDrafts(plugin.settings.compendiumDrafts);
