@@ -14,8 +14,8 @@ export const obj = (v: unknown): Obj => (isObj(v) ? v : {});
 /** The plain objects in a list (anything else in it skipped); [] when `v` isn't a list. */
 export const objs = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
-/** A string with something in it, trimmed, or a number as text; undefined otherwise. */
-export const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
+/** A string with something in it, trimmed, or a finite number as text; undefined otherwise (NaN and Infinity too). */
+export const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined);
 
 /** A string as it is, or a number as text; '' otherwise. */
 export const text = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');

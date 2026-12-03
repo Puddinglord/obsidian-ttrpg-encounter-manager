@@ -30,7 +30,7 @@ import { characterBase5e, SKILLS, type Frontmatter } from './character';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, type AbilityKey } from './types';
 import { abilityMod } from './rules';
-import { isObj, num, objs, oneLine as str } from '../../core/values';
+import { isObj, num, type Obj, objs, oneLine as str } from '../../core/values';
 import { nameKey as key } from '../../core/compendium/query';
 
 export interface DdbImport {
@@ -49,7 +49,6 @@ export interface DdbImportOptions {
 	mine?: boolean;
 }
 
-type Obj = Record<string, unknown>;
 
 /** D&D Beyond marks 2014 printings "(Legacy)" in some places; the SRD names don't. */
 const clean = (s: string) => s.replace(/\s*[([]legacy[)\]]\s*$/i, '').trim();

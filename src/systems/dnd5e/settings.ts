@@ -8,6 +8,7 @@
 // was, so going back to an older release still finds the fight and options it had.
 
 import type { EmberVaultSettings, SettingsPart } from '../../core/settings';
+import { obj } from '../../core/values';
 import { type Fight5e, normalizeFight, type StartRolls } from './combat';
 
 declare module '../../core/settings' {
@@ -30,7 +31,6 @@ export const DND5E_DEFAULTS = {
 /** The settings version that moved 5e out of `systemData.dnd5e` (core/settings.ts CORE_DEFAULTS.settingsVersion). */
 const FIELDS_VERSION = 3;
 
-const record = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : undefined);
 
 export const DND5E_SETTINGS: SettingsPart = {
 	defaults: DND5E_DEFAULTS,
@@ -41,8 +41,8 @@ export const DND5E_SETTINGS: SettingsPart = {
 		const version = typeof saved.settingsVersion === 'number' ? saved.settingsVersion : 0;
 		let from = { fight: saved.dnd5eFight, rollMonsters: saved.dnd5eRollMonsters, rollHeroes: saved.dnd5eRollHeroes };
 		if (version < FIELDS_VERSION) {
-			const old = record(record(saved.systemData)?.dnd5e) ?? {};
-			const options = record(old.options) ?? {};
+			const old = obj(obj(saved.systemData).dnd5e);
+			const options = obj(old.options);
 			from = { fight: old.fight, rollMonsters: options.rollMonsters, rollHeroes: options.rollHeroes };
 		}
 		const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);

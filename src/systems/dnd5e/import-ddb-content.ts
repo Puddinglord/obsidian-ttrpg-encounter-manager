@@ -34,7 +34,7 @@ import { toYaml } from '../../core/yaml-lite';
 import { fencedBlocks } from '../../core/content/blocks';
 import type { ClassFeature5e, ClassLevel5e, ClassResource5e, Equipment5e, Spell5e, StartingEquipment5e } from './compendium';
 import { ABILITIES, ABILITY_NAME } from './types';
-import { escapeRegExp, isObj, obj, objs, num, oneLine as str } from '../../core/values';
+import { escapeRegExp, isObj, obj, type Obj, objs, num, oneLine as str } from '../../core/values';
 import { nameKey as key, sameName as same } from '../../core/compendium/query';
 
 /** Where an imported entry came from: written on its block as `imported:`, and the compendium tags it Imported. */
@@ -57,7 +57,6 @@ export interface DdbContentEntry {
 	facts?: { hitDie?: number; level?: number; school?: string; rarity?: string; damage?: string };
 }
 
-type Obj = Record<string, unknown>;
 const raw = (v: unknown): string => (typeof v === 'string' ? v : '');
 /** D&D Beyond marks 2014 printings "(Legacy)" in some places; the SRD names don't. */
 const clean = (s: string) => s.replace(/\s*[([]legacy[)\]]\s*$/i, '').trim();

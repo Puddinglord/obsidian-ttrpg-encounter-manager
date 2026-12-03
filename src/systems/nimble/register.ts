@@ -6,7 +6,7 @@
 import { packEntries } from '../../core/content/packs';
 import { watchIndexes } from '../../core/index-watch';
 import { byName } from '../../core/name-layers';
-import { blockError } from '../../core/block-error';
+import { needsName } from '../../core/block-error';
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { watchEffectPrompts } from '../../core/tracker/effect-prompts';
@@ -72,7 +72,7 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 	plugin.registerMarkdownCodeBlockProcessor('nimble', (source, el, ctx) => {
 		const { monster, issues } = readStatblock(source);
 		if (!monster) {
-			blockError(el, 'Nimble stat block needs a name.', 'Add a line like "name: Goblin" to this block.');
+			needsName(el, 'Nimble stat block', 'Goblin');
 			renderStatblockIssues(plugin, el, issues, source, ctx);
 			return;
 		}
