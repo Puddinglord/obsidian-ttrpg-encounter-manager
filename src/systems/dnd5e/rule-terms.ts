@@ -3,7 +3,7 @@
 // labels name (AC, HP, Speed, CR…). 2024 reads SRD 5.2's Rules Glossary; 2014
 // the SRD 5.1's rules sections. Pure: no Obsidian imports.
 
-import type { RuleTerm } from '../../core/rule-terms';
+import { termList, type RuleTerm } from '../../core/rule-terms';
 import { abilityText, compendium5e, contentVersion5e, findHit, Hit5e, languageText, Rule5e, skillText } from './compendium';
 import { conditionsFor } from './conditions';
 import type { Dnd5eEdition } from './editions';
@@ -82,14 +82,7 @@ export function ruleTerms5e(edition: Dnd5eEdition): RuleTerm[] {
 
 function build(edition: Dnd5eEdition): RuleTerm[] {
 	const c = compendium5e(edition);
-	const out: RuleTerm[] = [];
-	const seen = new Set<string>();
-	const add = (t: RuleTerm) => {
-		const k = t.name.toLowerCase();
-		if (seen.has(k)) return;
-		seen.add(k);
-		out.push(t);
-	};
+	const { add, list: out } = termList();
 
 	for (const cond of conditionsFor(edition)) {
 		add({

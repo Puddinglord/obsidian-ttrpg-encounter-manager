@@ -5,6 +5,7 @@
 
 import { packEntries } from '../../core/content/packs';
 import { watchIndexes } from '../../core/index-watch';
+import { byName } from '../../core/name-layers';
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
@@ -123,7 +124,7 @@ function registerContentPacks(plugin: EmberVaultPlugin, nb: NimbleRuntime): void
 		const same = [...memo.values()].find(l => l?.key === key);
 		const content = same ? same.content : contentNimble(packEntries(packs));
 		const layer = same ?? (packs.length > 0 && hasContent(content)
-			? { key, content, monsters: new Map(content.monsters.map(m => [m.name.toLowerCase(), { name: m.name, filePath: '', monster: m, pack: m.pack }])) }
+			? { key, content, monsters: byName(content.monsters.map(m => ({ name: m.name, filePath: '', monster: m, pack: m.pack }))) }
 			: null);
 		memo.set(at, layer);
 		return layer;
