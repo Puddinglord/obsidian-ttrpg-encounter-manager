@@ -136,15 +136,19 @@ export interface BuilderOptions {
 export type KindFactory = (plugin: EmberVaultPlugin, seed: unknown) => KindBuilder;
 
 /** A kind a system can build, in the order the kind bar shows them. */
-interface KindEntry { system: string; kind: EntityKind; label: string; icon: string; factory: KindFactory; hidden?: boolean; group?: string }
+/** What a kind's `/new-<kind>` says in the slash menu, when the game words it its own way: more names, its description. */
+export interface KindSlash { aliases?: string[]; desc?: string }
+
+interface KindEntry { system: string; kind: EntityKind; label: string; icon: string; factory: KindFactory; hidden?: boolean; group?: string; slash?: KindSlash }
 const KINDS: KindEntry[] = [];
 
 /**
  * Systems register their kinds when they load, so this file doesn't import them. `hidden`: opened only on purpose (a
  * character, a level up), never in the kind bar or the New… commands. `group`: the kind bar shows the kinds of one
  * group (a hero's content apart from a GM's monsters, spells and items); kinds without one are a group together.
+ * `slash`: more names and a description for its `/new-<kind>` (core/slash.ts).
  */
-export function registerKind(system: string, kind: EntityKind, meta: { label: string; icon: string; hidden?: boolean; group?: string }, f: KindFactory): void {
+export function registerKind(system: string, kind: EntityKind, meta: { label: string; icon: string; hidden?: boolean; group?: string; slash?: KindSlash }, f: KindFactory): void {
 	const i = KINDS.findIndex(k => k.system === system && k.kind === kind);
 	const entry = { system, kind, ...meta, factory: f };
 	if (i >= 0) KINDS[i] = entry; else KINDS.push(entry);
@@ -163,8 +167,8 @@ export function builderFor(system: string, kind: EntityKind): boolean {
 }
 
 /** What a system can build ("New monster…"), in order. */
-export function kindsOf(system: string): { kind: EntityKind; label: string; icon: string }[] {
-	return KINDS.filter(k => k.system === system && !k.hidden).map(({ kind, label, icon }) => ({ kind, label, icon }));
+export function kindsOf(system: string): { kind: EntityKind; label: string; icon: string; slash?: KindSlash }[] {
+	return KINDS.filter(k => k.system === system && !k.hidden).map(({ kind, label, icon, slash }) => ({ kind, label, icon, slash }));
 }
 
 const factory = (system: string, kind: EntityKind) => KINDS.find(k => k.system === system && k.kind === kind)?.factory;

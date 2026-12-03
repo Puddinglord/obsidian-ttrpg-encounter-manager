@@ -10,7 +10,7 @@
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { EncounterDef, parseEncounterArg } from '../../core/encounter-def';
-import { addRows, battleNotesRows, encounterRows, monsterRow, rollItems as coreRollItems, SlashCommand, SlashItem, SlashWriter, TYPED_FILTER, writeAt } from '../../core/slash';
+import { addRows, battleNotesRows, encounterRows, monsterRow, rollItems as coreRollItems, SlashCommand, SlashItem, SlashWriter, TYPED_FILTER } from '../../core/slash';
 import { nimbleBattleEdit } from './battle-notes';
 import type { Segment } from './compendium-entries';
 import { compendiumEntries, entryReference } from './compendium-browser';
@@ -20,7 +20,6 @@ import { ratingBadge } from '../../core/difficulty';
 import { fightRating } from './fight-rating';
 import { partyLevels } from '../../core/party-levels';
 import { runEncounter } from './encounter-block';
-import { EntityKind, openBuilder } from './entity-builder';
 import { starterStatblock, toStatblockSource } from './parser';
 import { formatLevel, rateEncounter } from './rules';
 import { describeMonster, searchMonsters } from './suggest';
@@ -48,11 +47,6 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 	const compendium = (name: string, icon: string, desc: string, aliases: string[], hint?: string): SlashCommand => ({
 		name, aliases, icon, desc, hint, run: picker(name), items: (arg, q) => compendiumItems(p, arg, PICKERS[name], icon, q.path),
 	});
-	const build = (kind: EntityKind) => (w: SlashWriter) => {
-		w.clear();
-		const at = { ...w.start };
-		openBuilder(p, { kind, sourcePath: w.path, insert: (block) => writeAt(w.editor, at, at, block, true) });
-	};
 	return [
 		{ name: 'monster', aliases: ['m', 'adversary'], icon: 'skull', desc: 'Monster reference', hint: '/monster goblin', run: picker('monster'), items: (arg, q) => monsterItems(p, arg, 'ref', q.path) },
 		compendium('spell', 'wand-2', 'Spell reference', ['sp'], '/spell school:fire'),
@@ -67,9 +61,6 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock krogg', run: picker('statblock'), items: (arg, q) => monsterItems(p, arg, 'statblock', q.path) },
 		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(starterStatblock('Legendary Monster', 'legendary'), { block: true }) },
 		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(starterStatblock('Minion', 'minion'), { block: true }) },
-		{ name: 'new-monster', side: 'gm', aliases: ['template', 'build-monster'], icon: 'skull', desc: 'Build a monster here, with the GM Guide\'s numbers', run: build('monster') },
-		{ name: 'new-spell', aliases: ['build-spell', 'homebrew-spell'], icon: 'wand-2', desc: 'Build a homebrew spell here', run: build('spell') },
-		{ name: 'new-item', aliases: ['build-item', 'homebrew-item'], icon: 'backpack', desc: 'Build a homebrew item here', run: build('item') },
 		{
 			name: 'summary', side: 'gm', icon: 'clipboard-list', desc: 'Write the current encounter\'s summary',
 			run: (w) => {

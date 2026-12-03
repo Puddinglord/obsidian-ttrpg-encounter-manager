@@ -7,6 +7,7 @@ import { addRows, battleNotesRows, commandsFor, encounterRows, SLASH_ORDER, Slas
 import { SHIPPED_SYSTEMS } from '../src/app/systems';
 import { rollExpression5e } from '../src/systems/dnd5e/slash';
 import { parseEncounterArg } from '../src/core/encounter-def';
+import { registerKind } from '../src/core/builder/frame';
 
 /** Just enough plugin for the menu: a system per note and a player-view switch. */
 function fakePlugin(o: { commands?: SlashCommand[]; player?: boolean } = {}): EmberVaultPlugin {
@@ -48,6 +49,19 @@ describe('slash engine', () => {
 		expect(player).toContain('notes-pl');
 		expect(player).not.toContain('secret-gm');
 		expect(player).not.toContain('tracker');
+	});
+
+	it('offers /new-<kind> for each kind the system builds, in the words the kind gives', () => {
+		registerKind('x', 'monster', { label: 'Monster', icon: 'skull', slash: { aliases: ['template'], desc: 'Build one my way' } }, () => null as never);
+		registerKind('x', 'spell', { label: 'Spell', icon: 'wand-2' }, () => null as never);
+		registerKind('x', 'character', { label: 'Character', icon: 'user-round', hidden: true }, () => null as never);
+		const cs = commandsFor(fakePlugin(), 'note.md');
+		const monster = cs.find(c => c.name === 'new-monster');
+		expect(monster).toMatchObject({ aliases: ['build-monster', 'template'], desc: 'Build one my way', icon: 'skull', side: 'gm' });
+		expect(cs.find(c => c.name === 'new-spell')).toMatchObject({ aliases: ['build-spell'], desc: 'Build a spell here' });
+		expect(names(cs)).not.toContain('new-character');
+		expect(titles(fakePlugin(), 'template')).toEqual(['/new-monster']);
+		expect(names(commandsFor(fakePlugin({ player: true }), 'note.md'))).not.toContain('new-monster');
 	});
 
 	it('orders the bare menu by SLASH_ORDER, wherever a command was defined', () => {

@@ -326,7 +326,8 @@ function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 	return [
 		// What the note's system can build (core/builder): /new-monster, /new-spell… The block lands where the slash was.
 		...kindsOf(p.system(path).id).map((k): SlashCommand => ({
-			name: `new-${k.kind}`, aliases: [`build-${k.kind}`], icon: k.icon, desc: `Build a ${k.label.toLowerCase()} here`, side: k.kind === 'monster' ? 'gm' : undefined,
+			name: `new-${k.kind}`, aliases: [`build-${k.kind}`, ...(k.slash?.aliases ?? [])], icon: k.icon,
+			desc: k.slash?.desc ?? `Build a ${k.label.toLowerCase()} here`, side: k.kind === 'monster' ? 'gm' : undefined,
 			run: (w) => {
 				w.clear();
 				const at = { ...w.start };
