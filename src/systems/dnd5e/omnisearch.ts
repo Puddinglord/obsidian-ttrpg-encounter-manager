@@ -14,7 +14,7 @@ import { source5e } from './compendium-view';
 import { fightRating5e, foeAlone5e } from './fight-rating';
 import { dnd5e } from './runtime';
 import { searchCompendium5e } from './actions';
-import { MONSTER_TEXTS_5E } from './suggest';
+import { describeMonster5e, MONSTER_TEXTS_5E } from './suggest';
 import type { Dnd5eEntry } from './types';
 
 export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
@@ -28,7 +28,7 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		return {
 			kind, iconClass: ['ev-spot-level'], badge: badge ?? m.cr, title: entry.name, tag: 'Adversary',
 			alone: player() ? undefined : foeAlone5e(rt, m, edition()) ?? undefined,
-			meta: [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' '), entry.bundled ? m.source : 'your note'].filter(Boolean).join(' · '),
+			meta: describeMonster5e(entry, { yours: 'your note' }),
 		};
 	};
 	const hitLook = (hit: Hit5e, kind: string): OmnisearchLook => ({ kind, iconClass: [`cmp-${hit.kind}`], icon: KIND5E[hit.kind].glyph, title: hit.name, meta: hit.detail, tag: KIND5E[hit.kind].label });

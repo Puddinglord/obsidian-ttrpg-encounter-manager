@@ -15,13 +15,12 @@ import { Sheet5e, pbForLevel } from './character';
 import {
 	bonuses, Character5eDraft, EquipGroup5e, finalScores, Increase5e, LevelUp5eDraft, POINT_COST, pointsSpent, rollScores, startScores, swapScores,
 } from './character-draft';
-import { formatMod } from './rules';
+import { formatMod, ordinal } from './rules';
 import { corners, profMark } from './sheet-parts';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 
 const short = (a: AbilityKey) => a.toUpperCase();
 let ids = 0;
-const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
 /** A spell level's heading, as the edition's book writes it. */
 export function spellLevelLabel(level: number, edition: string): string {

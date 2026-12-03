@@ -39,6 +39,7 @@ import { pickMonsterToAdd5e } from './actions';
 import { formatMod } from './rules';
 import { applyLook } from '../../core/look';
 import { makeSortable } from '../../core/tracker/sortable';
+import { acShield } from './sheet-parts';
 
 export const DND5E_TRACKER_VIEW = 'nimble-dnd5e-tracker';
 
@@ -56,31 +57,10 @@ function memberLabel(c: Combatant5e, i: number): string {
 	return n ? `${short} ${n}` : c.label;
 }
 
-/** A heater-shield path inside a w × h box, inset i (the book's AC shield). */
-function shieldPath(w: number, h: number, i: number): string {
-	const x0 = i, x1 = w - i, y0 = i, y1 = h - i, W = x1 - x0, H = y1 - y0, cx = w / 2, r = W * 0.1;
-	const f = (n: number) => n.toFixed(2);
-	return `M${f(x0)} ${f(y0 + r)}Q${f(x0)} ${f(y0)} ${f(x0 + r)} ${f(y0)}H${f(x1 - r)}Q${f(x1)} ${f(y0)} ${f(x1)} ${f(y0 + r)}V${f(y0 + H * 0.46)}C${f(x1)} ${f(y0 + H * 0.78)} ${f(cx + W * 0.24)} ${f(y0 + H * 0.92)} ${f(cx)} ${f(y1)}C${f(cx - W * 0.24)} ${f(y0 + H * 0.92)} ${f(x0)} ${f(y0 + H * 0.78)} ${f(x0)} ${f(y0 + H * 0.46)}Z`;
-}
-
-/** AC in a gold-rimmed heater shield; the big one has a tinted chief with "AC" in it. */
+/** AC in a gold-rimmed heater shield (the sheet's, sheet-parts.ts); the big one has a tinted chief with "AC" in it. */
 function renderAc(parent: HTMLElement, ac: number, size: number): HTMLElement {
 	const big = size >= 38;
-	const w = size, h = Math.round(size * (big ? 1.2 : 1.16));
-	const el = parent.createSpan({ cls: `dnd5e-ac dnd5e-shield${big ? ' is-lg' : ' is-sm'}`, attr: { 'aria-label': `AC ${ac}` } });
-	el.setCssStyles({ width: `${w}px`, height: `${h}px` });
-	const rim = big ? 2.4 : 1.3;
-	const svg = el.createSvg('svg', { attr: { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' } });
-	svg.createSvg('path', { cls: 'rim', attr: { d: shieldPath(w, h, 0.4) } });
-	svg.createSvg('path', { cls: 'face', attr: { d: shieldPath(w, h, rim) } });
-	if (big) {
-		const i2 = rim + 0.5, r = (w - 2 * i2) * 0.1, band = h * 0.25;
-		svg.createSvg('path', { cls: 'band', attr: { d: `M${i2} ${i2 + r}Q${i2} ${i2} ${i2 + r} ${i2}H${w - i2 - r}Q${w - i2} ${i2} ${w - i2} ${i2 + r}V${i2 + band}H${i2}Z` } });
-		svg.createSvg('path', { cls: 'edge', attr: { d: shieldPath(w, h, rim + 2.2) } });
-		el.createEl('small', { text: 'AC' });
-	}
-	el.createEl('b', { text: String(ac) });
-	return el;
+	return acShield(parent, ac, size, undefined, { label: `AC ${ac}`, cls: big ? 'dnd5e-ac is-lg' : 'dnd5e-ac', rim: big ? 2.4 : 1.3 });
 }
 
 /** Initiative: a faceted gem with a gold rim. */

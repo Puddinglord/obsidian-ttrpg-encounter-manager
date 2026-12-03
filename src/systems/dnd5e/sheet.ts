@@ -22,7 +22,7 @@ import { damageTaken } from './combat';
 import { Hit5e, Spell5e } from './compendium';
 import { conditionsFor } from './conditions';
 import { asEdition } from './editions';
-import { formatMod } from './rules';
+import { d20, formatMod, ordinal } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import { openLevelUp5e } from './character-wizard';
 import { openCompendium5eModal } from './compendium-modal';
@@ -46,8 +46,6 @@ import { NoteSheet, SheetFrameOptions, SheetMemory } from '../../core/sheet-fram
 import { onLongPress } from '../../core/touch';
 
 export { SHEET_LANG } from './character';
-const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
-const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 /** A five-pointed star (Heroic Inspiration), drawn on a 16 × 15 grid. */
 const STAR = 'M8 0l1.9 5.6H16l-4.9 3.6 1.9 5.8L8 11.4 3 15l1.9-5.8L0 5.6h6.1z';
 

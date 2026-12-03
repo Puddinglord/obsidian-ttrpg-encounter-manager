@@ -13,6 +13,12 @@ export function formatMod(n: number): string {
 	return n < 0 ? `−${Math.abs(n)}` : `+${n}`;
 }
 
+/** A d20 roll with a modifier, as the dice read it: 1d20+5, 1d20-1, 1d20. */
+export const d20 = (mod: number): string => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
+
+/** 1st, 2nd, 3rd, 4th… a spell level as the 2014 book writes it. */
+export const ordinal = (n: number): string => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+
 export function scoreOf(m: Dnd5eMonster, a: AbilityKey): number {
 	return m.abilities[ABILITIES.indexOf(a)] ?? 10;
 }
