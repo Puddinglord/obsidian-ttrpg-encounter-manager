@@ -17,6 +17,8 @@ import type { Entry, Segment } from './compendium-entries';
 import { openEntry } from './compendium-modal';
 import { nimble } from './runtime';
 import { evIcon } from '../../core/icons';
+import { refActions } from '../../core/compendium/refs';
+import type { StatblockAction } from '../../core/action-bar';
 import { CompendiumTabView, TabBrowserOptions } from '../../core/compendium/view';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
 
@@ -77,8 +79,7 @@ export class CompendiumView extends CompendiumTabView<Entry, Segment, NimbleDeta
 			newLabel: (seg) => newButtonLabel(plugin, 'nimble', newKindsNimble(seg, lore)),
 			detail: {
 				monsterActions: (e) => [
-					{ label: 'Copy reference', icon: 'copy', title: 'Copy `nimble:Name` to paste into any note', onClick: () => copyReference(e) },
-					{ label: 'Insert in note', icon: 'at-sign', title: 'Insert `nimble:Name` into the note you were editing (copies it when no note is open)', onClick: () => insertReference(plugin, e) },
+					...refActions(plugin.app, entryReference(e), e.name),
 					...(lore || !e.monster ? [] : [{ label: 'Use as a template', icon: 'copy-plus', title: 'Make a new monster from this one in the builder', onClick: () => { openBuilder(plugin, { kind: 'monster', seed: { monster: e.monster!.monster } }); } }]),
 				],
 				actions: (e) => detailActions(plugin, e),
@@ -99,18 +100,15 @@ export class CompendiumView extends CompendiumTabView<Entry, Segment, NimbleDeta
 }
 
 /** Buttons under a non-monster entry's page. */
-export function detailActions(plugin: EmberVaultPlugin, e: Entry): { label: string; icon: string; run: () => void; cta?: boolean }[] {
-	const out: { label: string; icon: string; run: () => void; cta?: boolean }[] = [];
-	if (e.npc) out.push({ label: 'Open note', icon: 'file-symlink', cta: true, run: () => void plugin.app.workspace.openLinkText(e.npc!.path, '', false) });
+export function detailActions(plugin: EmberVaultPlugin, e: Entry): StatblockAction[] {
+	const out: StatblockAction[] = [];
+	if (e.npc) out.push({ label: 'Open note', icon: 'file-symlink', cls: 'mod-cta', onClick: () => void plugin.app.workspace.openLinkText(e.npc!.path, '', false) });
 	// Yours: the note it's written in, to change it.
 	const note = e.hit?.note ?? e.rule?.note;
-	if (note) out.push({ label: 'Open note', icon: 'file-symlink', run: () => void plugin.app.workspace.openLinkText(note, '', 'tab') });
-	if (entryReference(e)) {
-		out.push({ label: 'Copy reference', icon: 'copy', run: () => copyReference(e) });
-		out.push({ label: 'Insert in note', icon: 'at-sign', run: () => insertReference(plugin, e) });
-	}
-	if (e.hit || e.condition || e.rule) out.push({ label: 'Quick look', icon: 'maximize-2', run: () => openEntry(plugin, e) });
-	if (e.hit?.kind === 'spell') out.push({ label: 'Use as a template', icon: 'copy-plus', run: () => { openBuilder(plugin, { kind: 'spell', seed: { spell: { ...(e.hit!.entry as Spell), name: `${e.hit!.name} (variant)` } } }); } });
-	if (e.hit?.kind === 'item') out.push({ label: 'Use as a template', icon: 'copy-plus', run: () => { openBuilder(plugin, { kind: 'item', seed: { item: { ...(e.hit!.entry as Item), name: `${e.hit!.name} (variant)` } } }); } });
+	if (note) out.push({ label: 'Open note', icon: 'file-symlink', onClick: () => void plugin.app.workspace.openLinkText(note, '', 'tab') });
+	out.push(...refActions(plugin.app, entryReference(e), e.name));
+	if (e.hit || e.condition || e.rule) out.push({ label: 'Quick look', icon: 'maximize-2', onClick: () => openEntry(plugin, e) });
+	if (e.hit?.kind === 'spell') out.push({ label: 'Use as a template', icon: 'copy-plus', onClick: () => { openBuilder(plugin, { kind: 'spell', seed: { spell: { ...(e.hit!.entry as Spell), name: `${e.hit!.name} (variant)` } } }); } });
+	if (e.hit?.kind === 'item') out.push({ label: 'Use as a template', icon: 'copy-plus', onClick: () => { openBuilder(plugin, { kind: 'item', seed: { item: { ...(e.hit!.entry as Item), name: `${e.hit!.name} (variant)` } } }); } });
 	return out;
 }
