@@ -4,7 +4,7 @@
 // Attack bonuses, saves, checks and damage dice roll when clicked.
 
 import { App } from 'obsidian';
-import { pill } from '../../core/pill';
+import { renderActionBar, StatblockAction } from '../../core/action-bar';
 import { wireDice } from '../../core/dice-click';
 import { appendRichText } from '../../core/markdown';
 import { appendWithTerms, markTerm, TermContext } from '../../core/rule-term-ui';
@@ -14,12 +14,8 @@ import { abilityMod, formatMod, initiativeOf, pbForCr, saveOf, xpOf } from './ru
 import { ABILITIES, AbilityKey, Dnd5eMonster, Feature5e } from './types';
 import { applyLook } from '../../core/look';
 
-export interface Statblock5eAction {
-	label: string;
-	icon?: string;
-	cls?: string;
-	onClick: (ev: MouseEvent) => void;
-}
+/** A button under a 5e stat block: core's (core/action-bar.ts). */
+export type Statblock5eAction = StatblockAction;
 
 export interface Render5eOptions {
 	app: App;
@@ -280,13 +276,7 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 	}
 	if (m.source) block.createDiv({ cls: 'dnd5e-source', text: m.source });
 
-	if (opts.actions?.length) {
-		const bar = block.createDiv({ cls: 'statblock-actions' });
-		for (const a of opts.actions) {
-			const b = pill(bar, { tag: 'button', cls: `statblock-action ${a.cls ?? ''}`, icon: a.icon, text: a.label });
-			b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); a.onClick(e); });
-		}
-	}
+	renderActionBar(block, opts.actions);
 	wireWikiLinks(block, opts.app, opts.sourcePath);
 	return block;
 }

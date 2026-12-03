@@ -110,12 +110,12 @@ body.is-tablet .ev-difficulty.is-button { padding: 0 0.6rem 0 0.75rem; }
 /* ---------- Hover card: proper buttons, a split Add, a draggable bar ---------- */
 :is(.ev-stat-block, .dnd5e-statblock) .statblock-actions { gap: 0.4rem; align-items: center; }
 .statblock-action:not(.hover-note *) { height: 2rem; padding: 0 0.8rem; font-size: 0.84rem; border-radius: 7px; gap: 0.35rem; }
-.ev-stat-block .statblock-split { display: inline-flex; align-items: stretch; }
-.ev-stat-block .statblock-split > .statblock-action:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; padding-right: 0.7rem; }
-.ev-stat-block .statblock-split > .statblock-action-more { border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 0 0.45rem; margin-left: 1px; }
-.ev-stat-block .statblock-action-more svg { width: 14px; height: 14px; }
+:is(.ev-stat-block, .dnd5e-statblock) .statblock-split { display: inline-flex; align-items: stretch; }
+:is(.ev-stat-block, .dnd5e-statblock) .statblock-split > .statblock-action:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; padding-right: 0.7rem; }
+:is(.ev-stat-block, .dnd5e-statblock) .statblock-split > .statblock-action-more { border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 0 0.45rem; margin-left: 1px; }
+:is(.ev-stat-block, .dnd5e-statblock) .statblock-action-more svg { width: 14px; height: 14px; }
 body.is-tablet .statblock-action { padding: 0 0.8rem; }
-body.is-tablet .ev-stat-block .statblock-split > .statblock-action-more { padding: 0 0.45rem; }
+body.is-tablet :is(.ev-stat-block, .dnd5e-statblock) .statblock-split > .statblock-action-more { padding: 0 0.45rem; }
 @media (pointer: coarse) { .statblock-action:not(.hover-note *) { height: 2.5rem; } }
 .ev-hover-preview .hover-preview-bar.is-draggable { cursor: grab; user-select: none; }
 .ev-hover-preview.is-dragging, .ev-hover-preview.is-dragging .hover-preview-bar { cursor: grabbing; }
