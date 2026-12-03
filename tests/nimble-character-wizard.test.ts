@@ -4,11 +4,11 @@
 // writes: every bundled class, New character at every level and Level up from
 // every level, with the choices a player in a hurry makes (the first of each, a
 // different ancestry, background, array, swap, HP method and Heroic Skills each
-// time), written exactly as the wizard before the builder wrote it. The old
-// wizard's output is kept as one hash per run in fixtures/nimble-wizard-golden.json
-// (UPDATE_GOLDEN=1 writes it from the old wizard while it still exists).
+// time), written exactly as the wizard before the builder wrote it: the old
+// wizard's notes, run side by side with the new one before it was removed, are
+// kept as one hash per run in fixtures/nimble-wizard-golden.json.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type EmberVaultPlugin from '../main';
@@ -282,46 +282,7 @@ describe('the note it writes', () => {
 			if (golden[r.id] !== now[r.id]) fails.push(r.id);
 		}
 		for (const [what, n] of Object.entries(seen)) expect(n, `runs with ${what}`).toBeGreaterThan(10);
-		if (process.env.UPDATE_GOLDEN) return;
 		expect(Object.keys(golden).length, 'the golden file has every run').toBe(RUNS.length);
 		expect(fails.slice(0, 8), `${fails.length} of ${RUNS.length} differ`).toEqual([]);
-	}, 180_000);
-});
-
-// While the old wizard is still here: run it on the same choices, compare, and keep its output as the golden file.
-const old = existsSync(join(process.cwd(), 'src/systems/nimble/character-wizard-old.ts'));
-describe.runIf(old)('the old wizard and the new, side by side', () => {
-	async function runOld(r: Run): Promise<Written> {
-		const mod = await import('../src/systems/nimble/character-wizard-old');
-		const out: Written = {};
-		const plugin = fakePlugin(out);
-		if (r.from) {
-			const fm = structuredClone(r.from);
-			const s = readCharacter(fm, comp, 'Hero');
-			const w = new mod.LevelUpWizard(plugin, s, async (fn) => { const f = structuredClone(r.from!); fn(f, s); out.fm = f; }, fm, comp);
-			choose(w as unknown as WizardState, r);
-			// The old wizard writes, then celebrates in its dialog (not drawn here).
-			try { await (w as unknown as { finish(): Promise<void> }).finish(); } catch { /* the celebration needs a dialog */ }
-		} else {
-			const w = new mod.NewCharacterModal(plugin, 'Party', () => undefined, {});
-			(w as unknown as { comp: Compendium }).comp = comp;
-			(w as unknown as WizardState).replan();
-			choose(w as unknown as WizardState, r);
-			await (w as unknown as { finish(): Promise<void> }).finish();
-		}
-		return out;
-	}
-
-	it('the same choices write the same note, byte for byte', async () => {
-		const golden: Record<string, string> = {};
-		const fails: string[] = [];
-		for (const r of RUNS) {
-			const [a, b] = [await runOld(r), await runNew(r)];
-			expect(a.fm, r.id).toBeTruthy();
-			golden[r.id] = hash(a);
-			if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(`${r.id}: ${JSON.stringify(a.fm).slice(0, 200)} ≠ ${JSON.stringify(b.fm).slice(0, 200)}`);
-		}
-		expect(fails.slice(0, 5), `${fails.length} of ${RUNS.length} differ`).toEqual([]);
-		if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, `${JSON.stringify(golden, null, '\t')}\n`);
 	}, 180_000);
 });

@@ -14,7 +14,7 @@ export const PILL_SELECTORS = [
 	'.ns-actions-end', '.ns-reaction-used', '.rd-cost', '.rd-roll',
 	'.ns-btn', '.ns-state', '.ns-cond-name', '.ns-rc-cost', '.ns-turn-pair', '.ev-face', '.ev-face-remove',
 	'.ev-npc-pill', '.campaign-role-pill', '.campaign-hero-you', '.lore-tag', '.battle-outcome', '.battle-fact',
-	'.lu-tag', '.lu-gain', '.lu-count', '.lu-dot', '.lu-back', '.lu-next', '.lu-sub-tab', '.lu-sub-band-choose', '.lu-skill-budget', '.lu-skill-move', '.lu-skill-reset',
+	'.lu-tag', '.lu-gain', '.lu-count', '.lu-sub-tab', '.lu-sub-band-choose', '.lu-skill-budget', '.lu-skill-move', '.lu-skill-reset',
 	'.lu-step-btn', '.lu-celebrate-chip', '.lu-view-toggle button', '.lu-badge', '.lu-chip', '.lu-key-tag', '.lu-level-tag', '.lu-reset', '.lu-view-btn', '.lu-compare-choose', '.lu-option-less',
 	'.nimble-omnisearch-chip', '.ev-difficulty', '.ev-rate', '.encounter-count', '.bestiary-tag', '.statblock-action', '.rd-seg-btn', '.rd-mode-btn',
 	'.ev-cmpx-chip', '.ev-cmpx-pill', '.ev-cmpx-tag', '.ev-cmpx-pill-tag', '.nimble-cmp-back', '.nimble-count-seg', '.ev-term-tag',
