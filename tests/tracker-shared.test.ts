@@ -4,7 +4,8 @@ import { conditionLabel, dropCondition, findCondition, patchCondition, putCondit
 import { sidesText } from '../src/core/tracker/flow';
 import type { AppliedCondition } from '../src/core/types';
 import { heldFightState } from '../src/core/tracker/replace';
-import { addCondition, addMonster, addParty5e, applyHp, heldFight5e, newFight, removeCondition, start } from '../src/systems/dnd5e/combat';
+import { addCondition, addMonster, addParty5e, applyHp, heldFight5e, newFight, remove, removeCondition, start } from '../src/systems/dnd5e/combat';
+import { numberedLabel } from '../src/core/tracker/labels';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 import type { PartyMember } from '../src/core/types';
 import { heroesMissing, partyAddedText } from '../src/core/tracker/party';
@@ -102,6 +103,38 @@ describe('a condition\'s name, every game', () => {
 		expect(conditionLabel({ name: 'Prone' })).toBe('Prone');
 		expect(sidesText(4, 1)).toBe('4 heroes, 1 monster');
 		expect(sidesText(0, 3)).toBe('3 monsters');
+	});
+});
+
+describe('another of the same monster, every game', () => {
+	const goblin = { name: 'Goblin', hp: 7, ac: 15, cr: '1/4', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 } } as unknown as Dnd5eMonster;
+
+	it('never reuses a number while its namesakes are listed: one past the highest', () => {
+		expect(numberedLabel([], 'Goblin', { sep: '-' })).toBe('Goblin-1');
+		expect(numberedLabel(['Goblin-1', 'Goblin-3'], 'Goblin', { sep: '-' })).toBe('Goblin-4');
+		expect(numberedLabel(['Goblin Boss-1', 'goblin-2', 'Goblin-x'], 'Goblin', { sep: '-' })).toBe('Goblin-3');
+		expect(numberedLabel([], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin');
+		expect(numberedLabel(['Goblin'], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin 2');
+		expect(numberedLabel(['Goblin 2', 'Goblin Boss'], 'Goblin', { sep: ' ', bare: true })).toBe('Goblin 3');
+	});
+
+	it('5e: removing one doesn\'t hand its number to the next', () => {
+		const f = newFight('Cave');
+		const [a, b, c] = addMonster(f, goblin, 3);
+		expect([a.label, b.label, c.label]).toEqual(['Goblin', 'Goblin 2', 'Goblin 3']);
+		remove(f, b.id);
+		expect(addMonster(f, goblin, 1)[0].label).toBe('Goblin 4');
+		remove(f, a.id);
+		expect(addMonster(f, goblin, 1)[0].label).toBe('Goblin 5');
+	});
+
+	it('Nimble: the same, with its hyphen', () => {
+		const settings: NimbleStatblocksSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+		const store = new EncounterStore(() => settings, async () => {});
+		const nGoblin = { name: 'Goblin', hp: 12, armor: 'none' as const, movement: '6' };
+		const [, two] = store.add(nGoblin, undefined, 3);
+		store.remove(store.active!.id, two.id);
+		expect(store.add(nGoblin)[0].label).toBe('Goblin-4');
 	});
 });
 

@@ -9,6 +9,7 @@ import { emptyResult, EffectBearer, mergeResults, retime, TurnEventResult, undoT
 import type { AppliedCondition, ConditionTiming, PartyMember, TurnBoundary } from '../../core/types';
 import { heroesMissing } from '../../core/tracker/party';
 import { appendLogLine, FightLogLine } from '../../core/tracker/log';
+import { numberedLabel } from '../../core/tracker/labels';
 import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
 import { initiativeOf, saveOf } from './rules';
@@ -114,11 +115,9 @@ export function legendaryResistances(m: Dnd5eMonster): number | undefined {
 	return n ? Number(n[1]) : 3;
 }
 
-/** The next free label for a name: "Goblin", then "Goblin 2", "Goblin 3"… (the first stays as it is). */
+/** The next label for a name: "Goblin", then "Goblin 2", "Goblin 3"… one past the highest, as in every game (core/tracker/labels.ts). */
 export function nextLabel(f: Fight5e, name: string): string {
-	const taken = new Set(f.combatants.map(c => c.label.toLowerCase()));
-	if (!taken.has(name.toLowerCase())) return name;
-	for (let i = 2; ; i++) if (!taken.has(`${name} ${i}`.toLowerCase())) return `${name} ${i}`;
+	return numberedLabel(f.combatants.map(c => c.label), name, { sep: ' ', bare: true });
 }
 
 /** Add `count` of a monster. Mid-fight, each rolls initiative straight away. */

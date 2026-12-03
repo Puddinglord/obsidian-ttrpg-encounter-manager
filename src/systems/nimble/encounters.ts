@@ -15,19 +15,13 @@ import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoun
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
 import { heroesMissing } from '../../core/tracker/party';
 import { prependLogLine } from '../../core/tracker/log';
+import { numberedLabel } from '../../core/tracker/labels';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
 
-/** Next free "<name>-N" label, so removing Goblin-1 never yields two Goblin-3s. */
+/** The next "<name>-N" label (core/tracker/labels.ts): one past the highest, so removing Goblin-1 never yields two Goblin-3s. */
 export function nextLabel(existing: string[], name: string): string {
-	const prefix = `${name}-`;
-	let max = 0;
-	for (const label of existing) {
-		if (!label.startsWith(prefix)) continue;
-		const n = Number(label.slice(prefix.length));
-		if (Number.isInteger(n) && n > max) max = n;
-	}
-	return `${name}-${max + 1}`;
+	return numberedLabel(existing, name, { sep: '-' });
 }
 
 /**
