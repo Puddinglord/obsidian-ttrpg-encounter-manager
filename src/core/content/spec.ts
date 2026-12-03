@@ -16,6 +16,13 @@ export type FieldSpec =
 	| Base & { type: 'object'; fields: Record<string, FieldSpec> }
 	| Base & { type: 'list'; of: Record<string, FieldSpec> };
 
+/** A text field. Every game describes its kinds with these three. */
+export const textField = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
+/** A whole number. */
+export const intField = (o: { min?: number; max?: number; required?: boolean; description?: string } = {}): FieldSpec => ({ type: 'number', integer: true, ...o });
+/** A kind's fields, its name first (required: references use it), then `extra`. */
+export const namedFields = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: textField('The name, as references use it.', true), ...extra });
+
 /** A kind of entry a system takes in packs. */
 export interface KindSpec {
 	kind: string;

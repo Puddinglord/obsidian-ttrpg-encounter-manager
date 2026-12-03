@@ -8,7 +8,7 @@
 // the books. Pure: no Obsidian imports.
 
 import type { PackEntry } from '../../core/content/packs';
-import type { FieldSpec, KindSpec } from '../../core/content/spec';
+import { intField as int, namedFields as named, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
 import { BlockSpec, contentTag, HOMEBREW } from '../../core/content/blocks';
 import { mergeLists, onTop as onTopOf, putBy, putByName } from '../../core/content/merge';
 import type { ConditionDef } from '../../core/types';
@@ -18,9 +18,6 @@ import { parseStatblock } from './parser';
 import { levelValue } from './rules';
 import type { ArmorType, NimbleMonster } from './types';
 
-const text = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
-const int = (o: { min?: number; max?: number; required?: boolean; description?: string } = {}): FieldSpec => ({ type: 'number', integer: true, ...o });
-const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: text('The name, as references use it.', true), ...extra });
 const STAT = ['STR', 'DEX', 'INT', 'WIL'] as const;
 /** Text a person wrote (or a number), trimmed; undefined for anything else. */
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);

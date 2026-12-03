@@ -4,7 +4,7 @@
 // `statblock`: the text of a ```5e block. Pure: no Obsidian imports.
 
 import type { PackEntry } from '../../core/content/packs';
-import type { FieldSpec, KindSpec } from '../../core/content/spec';
+import { namedFields, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
 import { contentTag, type BlockSpec } from '../../core/content/blocks';
 import { mergeLists, onTop, putByName } from '../../core/content/merge';
 import type { Background5e, Class5e, Compendium5e, Equipment5e, Feat5e, Item5e, Species5e, Spell5e, Subclass5e } from './compendium';
@@ -13,13 +13,13 @@ import { parseStatblock5e } from './parser';
 import { crValue } from './rules';
 import type { Dnd5eMonster } from './types';
 
-const text = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
 /** Where an imported entry came from, and that app's id for it: importing again finds it by these (import-ddb-content.ts). */
 const imported: Record<string, FieldSpec> = {
 	imported: text('Where it was imported from: "D&D Beyond". Your note of it is tagged Imported.'),
 	ddbId: { type: 'number', integer: true, description: 'D&D Beyond\'s id for it, so importing again updates this entry.' },
 };
-const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: text('The name, as references use it.', true), ...imported, ...extra });
+/** A kind's fields (core's namedFields) with 5e's import fields after the name. */
+const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => namedFields({ ...imported, ...extra });
 const feature = { name: text(undefined, true), desc: text('The text. Markdown is fine.', true) };
 const levelFeature = {
 	level: { type: 'number', integer: true, min: 1, max: 20, required: true } as FieldSpec, ...feature,
