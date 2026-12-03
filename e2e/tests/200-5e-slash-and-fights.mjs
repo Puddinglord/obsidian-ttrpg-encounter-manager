@@ -77,6 +77,7 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 
 		// /add with nothing after it: the monster picker, as in Nimble.
 		await o.openFile(note, 'source');
+		const saved = await o.eval((app) => app.workspace.activeEditor.editor.getValue());
 		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lineCount() - 1, ch: ed.getLine(ed.lineCount() - 1).length }); ed.focus(); });
 		await o.page.keyboard.press('Enter');
 		await type('/add');
@@ -88,6 +89,8 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		await o.page.keyboard.press('Escape');
 		await o.waitFor(async () => (await o.page.locator(PICK).count()) === 0, { what: 'the picker to close' });
 		assert.doesNotMatch(await o.eval((app) => app.workspace.activeEditor.editor.getValue()), /\/add/);
+		// The note as it was, so the blank line left behind doesn't turn /party-table's lines below into a formatted table.
+		await o.eval((app, _p, text) => app.workspace.activeEditor.editor.setValue(text), saved);
 
 		// The palette's game commands, the same ids as Nimble's, act on the 5e fight: start, next turn, end.
 		const can = (id) => o.eval((app, _p, id) => app.commands.findCommand(`nimble-gm:${id}`)?.checkCallback?.(true) ?? null, id);
