@@ -3,7 +3,7 @@
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from '../lib/suite.mjs';
-import { ARTIFACTS, R, exact, clickMenu, pickCondition5e, hpPad5e, read } from '../lib/helpers.mjs';
+import { ARTIFACTS, R, exact, clickMenu, pickCondition5e, hpPad5e, read, notices } from '../lib/helpers.mjs';
 
 test('5e monsters: ```5e blocks in both layouts, 5e: references with CR, hover card, quick look, Copy to vault', async (o) => {
 	const C = 'Campaigns/Sword Coast';
@@ -289,6 +289,64 @@ test('5e encounters: a block rated by 2024 XP, Run into the 5e tracker, initiati
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
 			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
 			plugin.settings.party = [];
+			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
+			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
+			await plugin.campaigns.setActive(null);
+		}, C);
+	}
+});
+
+test('5e encounter blocks say what they couldn\'t find: Run names it, Add with nothing found adds nothing and says so', async (o) => {
+	const C = 'Campaigns/Lost Coast';
+	const note = `${C}/Lost.md`;
+	const T = '.workspace-leaf-content[data-type="nimble-dnd5e-tracker"]';
+	const block = (name) => o.page.locator(`${R} .dnd5e-encounter`, { has: o.page.locator('.dnd5e-encounter-name', { hasText: exact(name) }) });
+	const fight = () => o.eval((app, plugin) => { const f = plugin.runtime('dnd5e').fights.fight; return { name: f.name, labels: f.combatants.map(c => c.label) }; });
+	const press = async (name, label) => {
+		await o.page.evaluate(() => document.querySelectorAll('.notice').forEach(n => n.remove()));
+		await block(name).locator('.dnd5e-encounter-actions button', { hasText: exact(label) }).click();
+	};
+	const said = async (re, what) => o.waitFor(async () => (await notices(o)).some(t => re.test(t)), { what });
+	try {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container, .notice').forEach(n => n.remove());
+			const old = app.vault.getAbstractFileByPath(C); if (old) await app.vault.delete(old, true);
+			plugin.settings.party = [];
+			plugin.runtime('dnd5e').fights.reset('', '2024');
+			await plugin.campaigns.createCampaign({ name: 'Lost Coast', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
+			await app.vault.create(`${C}/Lost.md`, [
+				'```nimble-encounter', 'name: Half known', 'monsters:', '- 2 `5e:Goblin Warrior`', '- Snarglebeast', '```', '',
+				'```nimble-encounter', 'name: Nobody known', 'monsters:', '- Snarglebeast', '- 2 Mumblewort', '```', ''].join('\n'));
+		}, C);
+		await o.waitFor(async () => (await o.eval((app, plugin, p) => plugin.system(p).id, note)) === 'dnd5e', { what: '5e campaign' });
+		await o.openFile(note, 'preview');
+		await o.waitFor(async () => (await block('Nobody known').count()) === 1, { what: 'both blocks' });
+
+		// Run with nothing found loads nothing.
+		await press('Nobody known', 'Run');
+		await said(/^None of these monsters are in the bestiary or your notes yet\.$/, 'nothing found');
+		assert.deepEqual((await fight()).labels, []);
+
+		// Run names what it couldn't find, and loads the rest.
+		await press('Half known', 'Run');
+		await said(/^Half known is in the tracker\. Not found: Snarglebeast$/, 'Run names the missing monster');
+		await o.page.locator(T).waitFor({ timeout: 5000 });
+		assert.deepEqual(await fight(), { name: 'Half known', labels: ['Goblin Warrior', 'Goblin Warrior 2'] });
+
+		// Add to fight with none found adds nothing and says so.
+		await press('Nobody known', 'Add to fight');
+		await said(/^Nothing added\. Not found: Snarglebeast, Mumblewort$/, 'nothing added');
+		assert.equal((await fight()).labels.length, 2);
+
+		// Add to fight names what it couldn't find, after how hard the fight is now.
+		await press('Half known', 'Add to fight');
+		await said(/^Added Half known's monsters to the fight.*\. Not found: Snarglebeast$/, 'Add names the missing monster');
+		assert.equal((await fight()).labels.length, 4);
+	} finally {
+		await o.eval(async (app, plugin, C) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			app.workspace.detachLeavesOfType('nimble-dnd5e-tracker');
+			plugin.runtime('dnd5e').fights.reset('', '2024');
 			if (plugin.settings.systemData) delete plugin.settings.systemData.dnd5e;
 			const f = app.vault.getAbstractFileByPath(C); if (f) await app.vault.delete(f, true);
 			await plugin.campaigns.setActive(null);
