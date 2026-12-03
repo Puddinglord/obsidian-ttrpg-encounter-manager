@@ -149,7 +149,7 @@ export function renderCard5e(el: HTMLElement, hit: Hit5e, o: Card5eOptions): HTM
 			field(facts, 'Mastery', e.mastery);
 			if (e.properties?.length) {
 				field(facts, 'Properties', e.properties.join(', '));
-				const props = compendium5e(hit.edition).weaponProperties;
+				const props = compendium5e(hit.edition, o.sourcePath || undefined).weaponProperties;
 				for (const p of e.properties) lead(p, props[p]);
 			}
 			text(e.desc);

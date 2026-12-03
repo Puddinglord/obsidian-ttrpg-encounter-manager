@@ -101,7 +101,7 @@ function monsterItems(rt: Dnd5eRuntime, q: string, mode: 'ref' | 'statblock', pa
 	const lore = rt.plugin.hideStats('', path);
 	// Typed filters ("type:undead cr:1-4") go through the compendium's search.
 	const found = TYPED_FILTER.test(q)
-		? QUERY_5E.search(buildEntries5e(rt.edition(path), rt.index.all(rt.edition(path), path), lore), q, { segment: 'monsters', lore, limit: 30 }).entries.map(e => e.monster!)
+		? QUERY_5E.search(buildEntries5e(rt.edition(path), rt.index.all(rt.edition(path), path), lore, [], path), q, { segment: 'monsters', lore, limit: 30 }).entries.map(e => e.monster!)
 		: searchMonsters5e(rt, q, path);
 	return [...found.map(e => monsterRow(mode, {
 		title: e.name,
@@ -126,7 +126,7 @@ function hitItem(h: Hit5e): SlashItem {
 function compendiumItems(rt: Dnd5eRuntime, arg: string, k: Kinds, path?: string): SlashItem[] {
 	// Typed filters ("school:evocation level:3") go through the compendium's search.
 	if (TYPED_FILTER.test(arg)) {
-		const res = QUERY_5E.search(buildEntries5e(rt.edition(path), [], false, rt.homebrew.hits(rt.edition(path), path)), arg, { segment: k.tab, only: e => !!e.hit && k.kinds.includes(e.hit.kind), limit: 30 });
+		const res = QUERY_5E.search(buildEntries5e(rt.edition(path), [], false, rt.homebrew.hits(rt.edition(path), path), path), arg, { segment: k.tab, only: e => !!e.hit && k.kinds.includes(e.hit.kind), limit: 30 });
 		return [...res.entries.map(e => hitItem(e.hit!)), moreItem(rt, arg, k.tab, path)];
 	}
 	const hits = rt.hits(rt.edition(path), path).filter(h => k.kinds.includes(h.kind));

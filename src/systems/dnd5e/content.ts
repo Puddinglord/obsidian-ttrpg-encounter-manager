@@ -3,7 +3,8 @@
 // the SRD data (compendium.ts, types.ts). A monster can also be given as a
 // `statblock`: the text of a ```5e block. Pure: no Obsidian imports.
 
-import type { PackEntry } from '../../core/content/packs';
+import { packEntries, type LoadedPack, type PackEntry } from '../../core/content/packs';
+import type { Dnd5eEdition } from './editions';
 import { namedFields, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
 import { contentTag, type BlockSpec } from '../../core/content/blocks';
 import { mergeLists, onTop, putByName } from '../../core/content/merge';
@@ -219,6 +220,21 @@ export function content5e(entries: (PackEntry & { pack: string })[]): Content5e 
 		}
 	}
 	return out;
+}
+
+/**
+ * One campaign's packs as 5e content, each edition's on its own (a pack can be for one edition): what core's
+ * content layer (core/content/layers.ts) keeps per campaign. Each edition's is made once, when first asked for.
+ */
+export function packsByEdition5e(packs: readonly LoadedPack[]): (edition: Dnd5eEdition) => Content5e | null {
+	const made = new Map<Dnd5eEdition, Content5e | null>();
+	return (edition) => {
+		if (!made.has(edition)) {
+			const mine = packs.filter(p => !p.edition || p.edition === edition);
+			made.set(edition, mine.length ? content5e(packEntries(mine)) : null);
+		}
+		return made.get(edition) ?? null;
+	};
 }
 
 /**

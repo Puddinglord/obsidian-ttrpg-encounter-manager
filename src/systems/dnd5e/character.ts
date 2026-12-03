@@ -190,14 +190,15 @@ function magicBase(item: Item5e | undefined, equipment: Equipment5e[]): { base?:
  * Does Add item put this on equipped? Weapons and armor do, magic ones too (a +1 "Weapon (Longsword)"
  * fights as a longsword); gear, potions and rings don't.
  */
-export function equipsWhenAdded(hit: { kind: string; equipment?: Equipment5e; item?: Item5e }, edition: Dnd5eEdition, library: Library5e = {}): boolean {
+export function equipsWhenAdded(hit: { kind: string; equipment?: Equipment5e; item?: Item5e }, edition: Dnd5eEdition, library: Library5e = {}, path?: string): boolean {
 	const gear = hit.kind === 'equipment' ? hit.equipment
-		: hit.kind === 'item' ? magicBase(hit.item, [...(library.equipment ?? []), ...compendium5e(edition).equipment]).base : undefined;
+		: hit.kind === 'item' ? magicBase(hit.item, [...(library.equipment ?? []), ...compendium5e(edition, path).equipment]).base : undefined;
 	return !!(gear && (gear.damage || gear.ac));
 }
 
-export function readSheet5e(fm: Frontmatter, edition: Dnd5eEdition, fallbackName = 'Hero', library: Library5e = {}): Sheet5e {
-	const c = compendium5e(edition);
+/** A character note's sheet; `path` is the note, whose campaign's content packs it reads (none: the active campaign's). */
+export function readSheet5e(fm: Frontmatter, edition: Dnd5eEdition, fallbackName = 'Hero', library: Library5e = {}, path?: string): Sheet5e {
+	const c = compendium5e(edition, path);
 	const equipmentList = [...(library.equipment ?? []), ...c.equipment];
 	const itemList = [...(library.items ?? []), ...c.items];
 	const spellList = [...(library.spells ?? []), ...c.spells];
@@ -474,8 +475,8 @@ export function characterBase5e(edition: Dnd5eEdition, mine?: boolean): Frontmat
 }
 
 /** A new character's frontmatter. HP at level 1 is the hit die's maximum plus Con; later levels add the average. */
-export function newCharacterFm(o: { name: string; className: string; level: number; species: string; background: string; scores: Record<AbilityKey, number>; mine: boolean; edition: Dnd5eEdition }): Frontmatter {
-	const cls = compendium5e(o.edition).classes.find(c => same(c.name, o.className));
+export function newCharacterFm(o: { name: string; className: string; level: number; species: string; background: string; scores: Record<AbilityKey, number>; mine: boolean; edition: Dnd5eEdition; path?: string }): Frontmatter {
+	const cls = compendium5e(o.edition, o.path).classes.find(c => same(c.name, o.className));
 	const die = cls?.hitDie ?? 8;
 	const con = abilityMod(o.scores.con);
 	const hp = Math.max(1, die + con + (o.level - 1) * Math.max(1, Math.floor(die / 2) + 1 + con));
