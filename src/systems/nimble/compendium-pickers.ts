@@ -40,7 +40,7 @@ export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void
 		pick: (e, n) => void add(e, n),
 		keep: { label: 'Add and keep open', run: (e, n) => void add(e, n) },
 		rowButton: (e) => ({ icon: 'plus', label: `Add ${e.name}`, run: (ev) => void add(e, ev.shiftKey ? 2 : 1).then(() => {
-			const row = (ev.target as HTMLElement).closest('.nimble-cmpx-row');
+			const row = (ev.target as HTMLElement).closest('.ev-cmpx-row');
 			row?.addClass('is-added');
 			window.setTimeout(() => row?.removeClass('is-added'), 900);
 			const badge = row?.querySelector('.nimble-cmpx-infight');
@@ -55,7 +55,7 @@ export function openAddMonsterPicker(plugin: EmberVaultPlugin, query = ''): void
 			const alone = e.monster ? foeAlone(plugin, e.monster.monster, count) : null;
 			if (alone) rateRow(row, alone.rating, alone.what);
 			const n = inFight(plugin, e);
-			row.querySelector('.nimble-cmpx-row-name')?.createSpan({ cls: 'nimble-cmpx-infight', text: n ? `${n} in fight` : '' });
+			row.querySelector('.ev-cmpx-row-name')?.createSpan({ cls: 'nimble-cmpx-infight', text: n ? `${n} in fight` : '' });
 		},
 	});
 }
@@ -75,6 +75,8 @@ export interface HitPick {
 	isTaken?: (hit: CompendiumHit) => boolean;
 	/** Offer "Add “what you typed”" when it isn't in the compendium. */
 	allowCustom?: boolean;
+	/** The note it's for (its campaign's content, and whether stats show). */
+	path?: string;
 }
 
 /** Pick a compendium entry (the character sheet's Add buttons). Cmd/Ctrl+Enter adds and keeps the dialog open. */
@@ -92,6 +94,7 @@ export function pickFromCompendium(plugin: EmberVaultPlugin, p: HitPick): void {
 		prefer: p.prefer ? { label: p.preferLabel ?? 'Suggested', test: (e) => !!e.hit && p.prefer!(e.hit) } : undefined,
 		isTaken: p.isTaken ? (e) => !!e.hit && p.isTaken!(e.hit) : undefined,
 		custom: p.allowCustom ? { label: (t) => `Add “${t}”`, run: (t) => p.onPick(custom(t)) } : undefined,
+		path: p.path,
 	});
 }
 
@@ -102,7 +105,7 @@ export type InsertMode = 'reference' | 'statblock';
  * (or a monster's whole stat block) where the cursor was, then hand the
  * cursor back to the note so typing carries on.
  */
-export function insertFromCompendium(plugin: EmberVaultPlugin, editor: Editor, at: EditorPosition, o: { segment: Segment; segments?: Segment[]; mode?: InsertMode; title: string; query?: string }): void {
+export function insertFromCompendium(plugin: EmberVaultPlugin, editor: Editor, at: EditorPosition, o: { segment: Segment; segments?: Segment[]; mode?: InsertMode; title: string; query?: string; path?: string }): void {
 	const mode = o.mode ?? 'reference';
 	const write = (text: string, block: boolean) => {
 		let pos = at;
@@ -136,6 +139,8 @@ export function insertFromCompendium(plugin: EmberVaultPlugin, editor: Editor, a
 		segments: o.segments,
 		only: mode === 'statblock' ? (e) => !!e.monster : (e) => !!entryReference(e),
 		query: o.query,
+		// The note's campaign decides: one you play in looks creatures up as lore.
+		path: o.path ?? plugin.app.workspace.activeEditor?.file?.path,
 		pickLabel: mode === 'statblock' ? 'Insert stat block' : 'Insert',
 		pick: (e) => { insert(e); refocus(); },
 		keep: { label: 'Insert and keep open', run: (e) => insert(e) },

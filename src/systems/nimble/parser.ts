@@ -1,6 +1,7 @@
 // Stat block parsing. Pure functions, no Obsidian imports.
 
 import { ArmorType, MonsterRole, NimbleAbility, NimbleAttack, NimbleMonster } from './types';
+import { editDistance } from '../../core/compendium/query';
 
 const DEFAULT_HP = 10;
 
@@ -274,28 +275,15 @@ export function readStatblock(content: string): StatblockReading {
 /** The closest field name to a misspelling, if one is close enough to be what they meant. */
 function suggest(key: string): string | undefined {
 	if (!key) return undefined;
+	// Typos as the compendium's search counts them (core's editDistance: a swapped pair of letters is one).
+	const limit = key.length <= 4 ? 1 : key.length <= 7 ? 2 : 3;
 	let best: string | undefined;
 	let bestD = Infinity;
 	for (const name of FIELD_NAMES) {
-		const d = editDistance(key, fieldKey(name));
+		const d = editDistance(key, fieldKey(name), limit);
 		if (d < bestD) { bestD = d; best = name; }
 	}
-	const limit = key.length <= 4 ? 1 : key.length <= 7 ? 2 : 3;
 	return bestD <= limit ? best : undefined;
-}
-
-function editDistance(a: string, b: string): number {
-	const row = Array.from({ length: b.length + 1 }, (_, j) => j);
-	for (let i = 1; i <= a.length; i++) {
-		let prev = row[0];
-		row[0] = i;
-		for (let j = 1; j <= b.length; j++) {
-			const cur = row[j];
-			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-			prev = cur;
-		}
-	}
-	return row[b.length];
 }
 
 /** "**Paw 3d6": bold that opens and never closes shows its stars instead of bold. */
@@ -487,12 +475,26 @@ export function normalizeRole(value: string): MonsterRole | null {
 
 const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
 
-/** The ```nimble block a new Monster note starts with (New → Monster), to fill in. */
-export function starterStatblock(name: string): string {
-	return [
-		'```nimble', `name: ${oneLine(name) || 'Monster'}`, 'level: 1', 'size: Medium', 'type: Humanoid', 'hp: 21', 'armor: none', 'movement: 6', 'saves: STR+',
-		'abilities:', '- Trait: What makes it dangerous.', 'attacks:', '- **Strike.** 1d8+2.', '```',
-	].join('\n');
+/** What a starter stat block is for: an ordinary monster, a legendary one (solo), or a minion. */
+export type StarterRole = 'regular' | 'legendary' | 'minion';
+
+/**
+ * A ```nimble block to fill in: what a new Monster note starts with (New → Monster, `monsterStarter`), the Insert
+ * monster template commands and the /legendary and /minion slash commands. One for each role, named `name`.
+ */
+export function starterStatblock(name: string, role: StarterRole = 'regular'): string {
+	const head = ['```nimble', `name: ${oneLine(name) || 'Monster'}`];
+	const body = role === 'legendary' ? [
+		'level: 3', 'role: legendary', 'size: Large', 'type: Beast', 'hp: 40/hero', 'armor: none', 'movement: 6', 'saves: STR+',
+		'actionText: After each hero\'s turn, choose one:', 'attacks:', '- **Rend.** Move 8. 2d6+5.', '- **Roar.** (Reach 6, AoE) DC 12 WIL save or Frightened 1 round.',
+		'bloodied: Its damage dice become d8s.', 'lastStand: Regains 10 HP per hero and moves after every hero\'s turn.',
+	] : role === 'minion' ? [
+		'role: minion', 'size: Small', 'attacks:', '- **Stab.** 1d6 (follows minion rules).',
+	] : [
+		'level: 1', 'size: Medium', 'type: Humanoid', 'hp: 21', 'armor: none', 'movement: 6', 'saves: STR+',
+		'abilities:', '- Trait: What makes it dangerous.', 'attacks:', '- **Strike.** 1d8+2.',
+	];
+	return [...head, ...body, '```'].join('\n');
 }
 
 export function toStatblockSource(m: NimbleMonster): string {

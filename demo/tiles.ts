@@ -1,5 +1,5 @@
 // Two small live demos in the "rest of your toolkit" bento: the plugin's box
-// types (real nimble-box markup and preset colours) and dice, quick or 3D.
+// types (real ev-box markup and preset colours) and dice, quick or 3D.
 
 import './obsidian-shim';
 import { setIcon } from 'obsidian';

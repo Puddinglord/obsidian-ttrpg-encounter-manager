@@ -39,8 +39,8 @@
 .svg-icon { width: var(--icon-size); height: var(--icon-size); flex: none; }
 
 /* Obsidian's base button and link styles, inside the demo and its overlays. */
-:is(.obs, .nimble-hover-preview, .nimble-popover) { font-family: var(--font-text); color: var(--text-normal); font-size: 15px; line-height: 1.5; }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button {
+:is(.obs, .ev-hover-preview, .ev-popover) { font-family: var(--font-text); color: var(--text-normal); font-size: 15px; line-height: 1.5; }
+:is(.obs, .ev-hover-preview, .ev-popover) button {
 	font: inherit; font-size: 13px; font-weight: 500;
 	display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 	height: 30px; padding: 0 12px;
@@ -49,13 +49,13 @@
 	box-shadow: 0 1px 1px rgba(0,0,0,.05), inset 0 0 0 1px rgba(0,0,0,.08);
 	cursor: pointer;
 }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button:hover { background: var(--interactive-hover); }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button:disabled { opacity: .45; cursor: default; }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button.mod-cta { background: var(--interactive-accent); color: var(--text-on-accent); box-shadow: none; }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button.mod-cta:hover { background: var(--interactive-accent-hover); }
-:is(.obs, .nimble-hover-preview, .nimble-popover) .clickable-icon { background: transparent; box-shadow: none; padding: 4px; height: auto; color: var(--text-muted); }
-:is(.obs, .nimble-hover-preview, .nimble-popover) a { color: var(--text-accent); }
-.nimble-hover-preview code, .obs code { font-family: var(--font-monospace); font-size: .88em; background: var(--background-secondary); padding: 0 .25em; border-radius: 3px; }
+:is(.obs, .ev-hover-preview, .ev-popover) button:hover { background: var(--interactive-hover); }
+:is(.obs, .ev-hover-preview, .ev-popover) button:disabled { opacity: .45; cursor: default; }
+:is(.obs, .ev-hover-preview, .ev-popover) button.mod-cta { background: var(--interactive-accent); color: var(--text-on-accent); box-shadow: none; }
+:is(.obs, .ev-hover-preview, .ev-popover) button.mod-cta:hover { background: var(--interactive-accent-hover); }
+:is(.obs, .ev-hover-preview, .ev-popover) .clickable-icon { background: transparent; box-shadow: none; padding: 4px; height: auto; color: var(--text-muted); }
+:is(.obs, .ev-hover-preview, .ev-popover) a { color: var(--text-accent); }
+.ev-hover-preview code, .obs code { font-family: var(--font-monospace); font-size: .88em; background: var(--background-secondary); padding: 0 .25em; border-radius: 3px; }
 
 /* ---------- Window ---------- */
 .demo { position: relative; margin: 0 auto; max-width: 1080px; }
@@ -80,19 +80,19 @@
 .obs-note { max-width: 700px; margin: 0 auto; padding: 8px 32px 36px; }
 .obs-note h1 { font: 700 30px/1.2 var(--font-text); letter-spacing: -0.015em; margin: 12px 0 18px; color: var(--text-normal); font-style: normal; }
 .obs-note p { margin: 0 0 14px; }
-.obs-note .nimble-box { margin: 16px 0; }
-.obs-note .nimble-box-body p { margin: 0 0 6px; }
-.obs-note .nimble-box-body p:last-child { margin: 0; }
+.obs-note .ev-box { margin: 16px 0; }
+.obs-note .ev-box-body p { margin: 0 0 6px; }
+.obs-note .ev-box-body p:last-child { margin: 0; }
 
 .demo-encounter { margin: 16px 0; transition: transform .25s; }
 .demo-encounter.is-bumped { transform: scale(1.015); }
-:is(.obs, .nimble-hover-preview, .nimble-popover) button.demo-add { height: 26px; width: 26px; padding: 0; border-radius: 999px; --icon-size: 14px; }
+:is(.obs, .ev-hover-preview, .ev-popover) button.demo-add { height: 26px; width: 26px; padding: 0; border-radius: 999px; --icon-size: 14px; }
 
 /* Pick-a-monster popover */
 .demo-pick { display: grid; gap: 2px; }
 .demo-pick .popover-title { font-weight: 600; margin-bottom: 6px; }
-.nimble-popover .demo-pick-item { justify-content: flex-start; gap: 10px; height: 34px; background: transparent; box-shadow: none; width: 100%; font-size: 14px; }
-.nimble-popover .demo-pick-item:hover { background: var(--background-modifier-hover); }
+.ev-popover .demo-pick-item { justify-content: flex-start; gap: 10px; height: 34px; background: transparent; box-shadow: none; width: 100%; font-size: 14px; }
+.ev-popover .demo-pick-item:hover { background: var(--background-modifier-hover); }
 .demo-pick-lvl { display: inline-grid; place-items: center; min-width: 30px; height: 20px; border-radius: 5px; background: var(--background-secondary-alt); font-size: 11px; font-weight: 700; color: var(--text-muted); }
 
 /* Notices, top right of the window */

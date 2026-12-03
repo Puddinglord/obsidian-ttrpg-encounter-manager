@@ -10,7 +10,8 @@ import type EmberVaultPlugin from '../../../main';
 import { contentFolderFor } from '../../core/content/new-entry';
 import { gameIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
-import { Compendium, CompendiumData, Feature, itemDetail, nameKey } from './compendium';
+import { Compendium, CompendiumData, Feature, itemDetail } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { compendiumData } from './compendium-data';
 import { drawNimbleContent } from './content-blocks';
 import {
@@ -20,12 +21,12 @@ import {
 	BuilderUI, checkHead, field, folderPill, grid, iconButton, KindBuilder, Output, registerKind as coreRegister, reviewNotesView, reviewRows, section, segmented,
 	StepDef, suggestField, textArea, textButton, textInput,
 } from '../../core/builder/frame';
+import { isObj, cap, text } from '../../core/values';
 
 /** What a builder for a hero's content opens on: a block to edit, or where a new one goes (its class, list). */
 export interface ContentSeed { entry?: Record<string, unknown>; editing?: boolean; className?: string; subclass?: string; group?: string }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-export const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
+export const str = text;
 export const arr = <T = Draft>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
 
 /** Each kind's word, icon (the compendium's own glyphs) and steps. */
@@ -353,7 +354,6 @@ class OptionBuilder extends ContentBuilder {
 
 const SIZES = ['Small', 'Medium', 'Large', 'Small or Medium'];
 const RARITIES = ['common', 'uncommon', 'exotic'];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 class AncestryBuilder extends ContentBuilder {
 	constructor(plugin: EmberVaultPlugin, seed: unknown) { super(plugin, 'ancestry', seed); }

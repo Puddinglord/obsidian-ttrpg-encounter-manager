@@ -6,10 +6,10 @@
 // wrapped are joined back. Also reads our own ```nimble block text.
 // Pure: no Obsidian imports.
 
-import { emptyBundle, BundleEntry } from '../../core/import/bundle';
+import type { BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
-import { inputText } from '../../core/import/importer';
-import { pageWidth, startsFeature } from '../../core/import/wrapped';
+import { textImporter } from '../../core/import/text-importer';
+import { joinWrapped, pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock } from './parser';
 
 const SIZE = /\b(tiny|small|medium|large|huge|gargantuan)\b/i;
@@ -27,7 +27,7 @@ export function looksLikeNimbleText(text: string): boolean {
 interface Feature { name: string; text: string }
 
 export function readNimbleText(text: string): { entry: BundleEntry; notes: string[] } | null {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+	const lines = printedLines(text);
 	if (lines.length < 2) return null;
 	// The name and the header, in either order.
 	let name = lines[0];
@@ -88,9 +88,9 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 			lastField = null;
 			continue;
 		}
-		if (last) { last.text = `${last.text} ${line}`.replace(/(\w)- (\w)/g, '$1$2'); continue; }
-		if (lastField && !f) { const was = out[lastField]; out[lastField] = `${typeof was === 'string' ? was : ''} ${line}`.trim(); continue; }
-		out.flavor = typeof out.flavor === 'string' ? `${out.flavor} ${line}` : line;
+		if (last) { last.text = joinWrapped(last.text, line); continue; }
+		if (lastField && !f) { const was = out[lastField]; out[lastField] = joinWrapped(typeof was === 'string' ? was.trim() : '', line); continue; }
+		out.flavor = typeof out.flavor === 'string' ? joinWrapped(out.flavor, line) : line;
 		lastField = 'flavor';
 	}
 	if (traits.length) out.traits = traits;
@@ -99,56 +99,26 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 	return { entry: out, notes };
 }
 
-/** Our own ```nimble block text, fenced or not. */
-function blockText(text: string): string | null {
-	const fenced = /^\s*(`{3,}|~{3,})\s*nimble\s*\n([\s\S]*?)\n\s*\1\s*$/m.exec(text);
-	const body = fenced ? fenced[2] : text;
-	return /^\s*name\s*:/im.test(body) && parseStatblock(body) ? body : null;
-}
-
 /** Stat blocks pasted one after another: each starts at the line before (or of) its level header. */
 export function splitNimbleText(text: string): string[] {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n');
-	const starts: number[] = [];
-	lines.forEach((l, i) => {
-		if (!HEADER.test(l.trim())) return;
+	return splitAtStarts(text, (l, i, lines) => {
+		if (!HEADER.test(l.trim())) return undefined;
 		const prev = lines[i - 1]?.trim();
-		starts.push(prev && !HEADER.test(prev) && !/[.:]$/.test(prev) ? i - 1 : i);
+		return prev && !HEADER.test(prev) && !/[.:]$/.test(prev) ? i - 1 : i;
 	});
-	if (starts.length <= 1) return [text];
-	return starts.map((s, k) => lines.slice(s, starts[k + 1] ?? lines.length).join('\n'));
 }
 
-export const textNimbleImporter: Importer = {
+/** Pasted text: a ```nimble block (fenced or bare), else stat blocks as the books print them (core's template). */
+export const textNimbleImporter: Importer = textImporter({
 	id: 'nimble-text',
 	label: 'A Nimble stat block (text)',
 	system: 'nimble',
-	detect: (input) => {
-		const t = inputText(input);
-		if (!t || /^\s*[[{]/.test(t)) return 0;
-		if (blockText(t)) {
-			// Fenced, the fence says which game; bare, its keys do.
-			const fence = /^\s*(?:`{3,}|~{3,})\s*([\w-]+)/m.exec(t)?.[1]?.toLowerCase();
-			if (fence) return fence === 'nimble' ? 0.9 : 0;
-			return /^\s*(level|armor|attacks|movement)\s*:/im.test(t) && !/^\s*(ac|cr|armor class|challenge|hit points)\s*:/im.test(t) ? 0.7 : 0.3;
-		}
-		return looksLikeNimbleText(t) ? 0.55 : 0;
-	},
-	read: (input) => {
-		const t = inputText(input) ?? '';
-		const block = blockText(t);
-		if (block) {
-			const m = parseStatblock(block)!;
-			return { bundle: emptyBundle({ system: 'nimble', source: { name: 'Pasted text' }, content: [{ kind: 'monster', name: m.name, statblock: block }] }) };
-		}
-		const content: BundleEntry[] = [];
-		const notes: string[] = [];
-		for (const part of splitNimbleText(t)) {
-			const r = readNimbleText(part);
-			if (!r) { notes.push('A stat block without its level header or HP was left out.'); continue; }
-			content.push(r.entry);
-			notes.push(...r.notes.map(n => `${r.entry.name}: ${n}`));
-		}
-		return content.length ? { bundle: emptyBundle({ system: 'nimble', source: { name: 'Pasted text' }, content }), notes } : { error: 'No stat block with a level and HP was found in this.' };
-	},
-};
+	fence: 'nimble',
+	parseBlock: parseStatblock,
+	ownKeys: /^\s*(level|armor|attacks|movement)\s*:/im,
+	looksLike: looksLikeNimbleText,
+	split: splitNimbleText,
+	read: readNimbleText,
+	leftOut: 'A stat block without its level header or HP was left out.',
+	none: 'No stat block with a level and HP was found in this.',
+});

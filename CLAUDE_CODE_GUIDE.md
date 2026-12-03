@@ -6,10 +6,10 @@ An Obsidian plugin (TypeScript, bundled with esbuild) that renders Nimble TTRPG 
 
 ## Project structure
 
-Three layers, enforced by `npm run lint` (eslint `no-restricted-imports`, see eslint.config.mjs):
+Three layers, enforced by `npm run lint` (eslint `no-restricted-imports`, see eslint.config.mjs). The same lint fails on any import loop between our modules (`scripts/check-imports.mjs`; `--stats` lists the most imported):
 
 - **`src/core/`** is shared by every game system. It never imports a system or the app layer. When it needs something system-specific it asks the plugin: `plugin.system(path)` returns the note's campaign's `GameSystem` (src/systems/contract.ts).
-- **`src/systems/<id>/`** is one game system (today only `nimble`). It may import core and the contract, never another system or the app layer. A change inside one system can only break another through core or the contract.
+- **`src/systems/<id>/`** is one game system (today `nimble` and `dnd5e`; each folder's AGENTS.md maps its files). It may import core and the contract, never another system or the app layer. A change inside one system can only break another through core or the contract.
 - **`src/app/`** and `main.ts` wire it together (settings page, Omnisearch, maps with encounter tokens, the list of shipped systems). They may import anything.
 
 Core modules take the plugin type with `import type EmberVaultPlugin from '../../main'` (type only). New system-specific behaviour that core needs becomes a member of `GameSystem`, written from the real call site.
@@ -30,7 +30,7 @@ src/core/
   encounter-builder/    The encounter builder, every game's: builder.ts (its five steps on the builder's frame), guide.ts (what a game adds, GameSystem.encounterGuide), foe-browser.ts (a game's compendium as its list of monsters), makes.ts ("Makes it Hard": what adding one does to the encounter), model.ts (counts, balancing, notes; pure, tested), notes.ts (a block's notes)
   compendium/           The compendium engine: query.ts (search language: typed filters, fuzzy names, sorts, suggestions; pure, tested), filter-field.ts (filters as chips), browser.ts (tabs, list, page, keys), refs.ts
   slash.ts              "/" menu engine and the commands every game shares (boxes, NPCs, quests, maps, party, roll, conditions); systems add theirs through `slashCommands`
-  difficulty.ts         How hard a fight is, as every game shows it: the dark tag (a fight's), the quiet words (a monster on its own), the Add dialogs' line; each game's fight-rating.ts supplies it. The game's own word, never a percentage
+  difficulty.ts         How hard a fight is, as every game shows it: the dark tag (a fight's), the quiet words (a monster on its own), the Add dialogs' line; `fightRatings(rules)` gives a game all of them from its fight, its rule, `counts` and its measure, so each game's fight-rating.ts is only its rules. The game's own word, never a percentage
   markdown.ts           Safe inline markdown (bold/italic/wikilinks/dice/keywords) built as DOM nodes
   encounter-def.ts      ```nimble-encounter format (pure); Nimble's encounter-block.ts renders it
   map-def.ts            ```nimble-map format (pure); app/map-block.ts renders it (pins, and the campaign's game's fight as tokens through combatTokens)
@@ -107,19 +107,23 @@ src/systems/nimble/
   builder-register.ts   Registers Nimble's builder kinds; the Edit pencil on Nimble's blocks
   system.ts             Nimble as a GameSystem: the contract's members, each a thin call into the modules below
   attack-roll.ts        Nimble attack rolls: miss on a 1, explode on max (pure, tested)
+src/styles/             The stylesheet in ordered parts (00-fonts.css … 94-core-encounter-builder.css), joined into styles.css by scripts/build-styles.mjs
 scripts/bestiary/       Raw per-page extractions from the Nimble PDFs, the brief, and merge.py
 tests/                  Unit tests (vitest + happy-dom); obsidian-stub.ts stands in for the API; systems.test.ts is the conformance suite every shipped system passes
 e2e/                    End-to-end tests that drive a real Obsidian
   harness.mjs           Launches an isolated Obsidian with a temp vault and connects over CDP
-  run.mjs               The test suite
+  run.mjs               The runner: imports the test files in order, then filters, shards and reports
+  tests/                The tests, one file per area, numbered in the order they run (010-rendering.mjs, 050-tracker.mjs…)
+  lib/helpers.mjs       Helpers the test files share
   explore.mjs           Screenshot-heavy exploratory pass (no assertions)
   fixtures/vault/       Notes copied into the temp vault for every run
 ```
 
 Rules that keep this healthy:
 
-- Core's `types.ts`, `encounter-def.ts`, `map-def.ts`, `markdown.ts`, `dice.ts`, `html-text.ts`, `import/bundle.ts`, `import/importer.ts`, `import/plan.ts`, `import/sources.ts`, `import/facts.ts`, `import/mapping.ts`, `import/maps.ts`, `import/creature.ts`, `import/convert.ts`, `import/quiet.ts`, `import/wrapped.ts`, the registry, and Nimble's `types.ts`, `rules.ts`, `parser.ts`, `bestiary.ts`, `attack-roll.ts`, `roll-def.ts`, `resource-def.ts`, `content.ts`, `creature-notes.ts`, `builder-math.ts`, `entity-monster.ts`, `entity-homebrew.ts`, `entity-content.ts`, `homebrew-def.ts` must not import `obsidian`, so unit tests run in plain Node.
+- Core's `types.ts`, `values.ts`, `new-note.ts`, `condition-list.ts`, `compendium/view-state.ts`, `name-layers.ts`, `price.ts`, `portrait-def.ts`, `sheet-def.ts`, `inline-ref-def.ts`, `tracker/log.ts`, `tracker/labels.ts`, `tracker/party.ts`, `encounter-def.ts`, `encounter-block-def.ts`, `name-search.ts`, `fighters.ts`, `tracker/conditions.ts`, `tracker/hp.ts`, `content/merge.ts`, `compendium/view-state.ts`, `import/text-importer.ts`, `map-def.ts`, `markdown.ts`, `dice.ts`, `html-text.ts`, `import/bundle.ts`, `import/importer.ts`, `import/plan.ts`, `import/sources.ts`, `import/facts.ts`, `import/mapping.ts`, `import/maps.ts`, `import/creature.ts`, `import/convert.ts`, `import/quiet.ts`, `import/wrapped.ts`, the registry, and 5e's `settings.ts`, Nimble's `types.ts`, `hero-draft.ts`, `rules.ts`, `parser.ts`, `bestiary.ts`, `attack-roll.ts`, `roll-def.ts`, `resource-def.ts`, `content.ts`, `creature-notes.ts`, `builder-math.ts`, `entity-monster.ts`, `entity-homebrew.ts`, `entity-content.ts`, `homebrew-def.ts` must not import `obsidian`, so unit tests run in plain Node.
 - Rules live in `rules.ts` and are unit-tested; views never re-implement them.
+- Anything both games' trackers do the same way (conditions, temp HP, asking before replacing a fight, chips, reordering) lives in `src/core/tracker/`, and the games call it. A rule that changes there changes for both, and `tests/tracker-shared.test.ts` checks both.
 - Never put note text into `innerHTML`. Use `appendRichText()` or `createEl({ text })`. A stat block pasted from somewhere else must not be able to run script.
 - Views don't mutate encounter data directly. Call `nimble().encounters.*` (or 5e's `dnd5e().fights.change`); it saves and fires `changed`, and every open tracker re-renders.
 
@@ -127,10 +131,11 @@ Rules that keep this healthy:
 
 ```bash
 npm install          # once
-npm run dev          # watch build (main.js with inline sourcemap)
-npm run build        # type-check + production build
+npm run dev          # watch build (main.js with inline sourcemap; styles.css rebuilt when a part in src/styles/ changes)
+npm run build        # type-check + production build (main.js and styles.css)
+npm run styles       # styles.css from src/styles/ only (npm run styles -- --check fails if it's out of date)
 npm test             # unit tests (fast, no Obsidian needed)
-npm run lint         # Obsidian's review checks: ESLint (TS) + stylelint (styles.css); fails on any warning
+npm run lint         # Obsidian's review checks: ESLint (TS) + stylelint (every .css file, src/styles/ too); fails on any warning. The e2e suite, scripts/ and the root .mjs configs get ESLint's recommended rules too (undefined names, unused variables, unreachable code, ==), not the Obsidian rules
 npm run test:e2e     # build, then the e2e suite in 3 hidden Obsidians side by side (e2e/parallel.mjs; --shards=N for more)
 npm run test:e2e:serial         # the same in one Obsidian, in order
 node e2e/run.mjs dice           # only e2e tests whose name contains "dice"
@@ -139,6 +144,12 @@ node e2e/explore.mjs /tmp/shots # screenshots of every fixture note and the trac
 node e2e/layout-sweep.mjs       # every sample-vault note in the hover preview and at phone width; fails on crushed or spilling elements
 npm run test:visual             # every surface of both games, light and dark, Nimble and 5e side by side: screenshots and visual checks; --full for every width (node e2e/visual.mjs nimble sheet for a subset)
 ```
+
+## Styles
+
+The stylesheet lives in `src/styles/`, one part per area, named for its owner (`core`, `app`, `nimble`, `dnd5e`) and what it styles: `40-core-player-mode.css`, `60-nimble-sheet.css`, `81-dnd5e-tracker.css`. `scripts/build-styles.mjs` joins them in name order into `styles.css`, the file Obsidian loads; like `main.js` it's a build output and git-ignored. `npm run build` and `npm run dev` build it (dev rebuilds it when a part changes), and so do the site build and the e2e harness.
+
+Order is the cascade, so a rule goes in the part where it has to come, not where it would be tidiest: the shared pill rule (`70-core-pills.css`) comes after the components it centres, and print (`72-core-print.css`) after the screens it hides things on. A new area gets a new part numbered into the gap where its rules belong. The font block (`00-fonts.css`) and the game tokens (inside `10-core-looks.css`) are written by `scripts/fonts/build-fonts.mjs` and `scripts/design-tokens.mjs`; don't edit between their markers.
 
 ## End-to-end tests
 
@@ -150,15 +161,15 @@ npm run test:visual             # every surface of both games, light and dark, N
 - `KEEP_E2E=1` keeps the temp vault around for poking at.
 - Inside a test, `o.eval((app, plugin, arg) => ..., arg)` runs code inside Obsidian. Only plain JSON comes back.
 
-To cover a new scenario, add notes to `e2e/fixtures/vault/` and a `test('...', async (o) => { ... })` block in `e2e/run.mjs`.
+To cover a new scenario, add notes to `e2e/fixtures/vault/` and a `test('...', async (o) => { ... })` block to the file in `e2e/tests/` for that area. A new area is a new numbered file, added to the list of imports in `e2e/run.mjs`; a helper more than one file needs goes in `e2e/lib/helpers.mjs`. `E2E_LIST=1 node e2e/run.mjs` lists the tests in the order they run, without starting Obsidian.
 
-**Parallel runs.** `npm run test:e2e` (`e2e/parallel.mjs`) runs `run.mjs` in 3 Obsidians with `E2E_SHARD=k/3`: each takes a contiguous run of tests in the order they're written, sized by what each took last time (`e2e/artifacts/timings.json`, updated by every run), and ends with the console check. It prints each slice's tally and every failure; a slice's full log is `e2e/artifacts/shard-k.log`. A test may rely on the one before it, never on anything earlier: a slice can start anywhere. `E2E_RANGE=10-20` runs tests by position, for finding which earlier test upsets a later one.
+**Parallel runs.** `npm run test:e2e` (`e2e/parallel.mjs`) runs `run.mjs` in 3 Obsidians with `E2E_SHARD=k/3`: each takes a contiguous run of tests in the order they're written (the files in `run.mjs`'s order, then each file top to bottom), sized by what each took last time (`e2e/artifacts/timings.json`, updated by every run), and ends with the console check. It prints each slice's tally and every failure; a slice's full log is `e2e/artifacts/shard-k.log`. A test may rely on the one before it, never on anything earlier: a slice can start anywhere. `E2E_RANGE=10-20` runs tests by position, for finding which earlier test upsets a later one.
 
 **Visual check.** `npm run test:visual` (`e2e/visual.mjs`) opens the sample vault plus the 5e campaigns and notes it writes, drives every surface in both games (sheets and their tabs, trackers mid-fight, encounter blocks, stat blocks, cards, the Campaign and Character panels, the compendiums, Omnisearch, the slash menu, references and hover cards, every builder and wizard step, the dialogs, maps, homebrew), and shoots each at content widths 320 and 700, at 390 in the phone layout, and its sidebars at 260 and 420 (with `--full`, 540, 900 and the 340 sidebar too), light and dark, into `e2e/artifacts/visual/<game>/<surface>/`. In the page it checks each shot: pills off their capitals' centre line (`pillOffenders`, over `PILL_SELECTORS` and anything pill-like it finds, listing those so they can be added, or named in `NOT_PILLS` when they aren't pills), text cut off, labels, names and numbers that wrap, spilling or sideways scroll, overlapping siblings, crushed text, and tag labels under 4.5:1 on a dark fill. It writes `report.md` (worst first), `report.json` and `index.html` (a gallery with each problem outlined), and exits 1 if anything is left. Surfaces live in `e2e/visual-surfaces.mjs`; a genuine false positive goes in `IGNORE` in `e2e/visual.mjs` with why. With no game or surface named it runs Nimble in one hidden Obsidian and 5e with the shared surfaces in another (each a `--part`, logged to `part-<name>.log`), prints only problems and the summary, and merges both into one report; `--serial` runs everything in one. `node e2e/visual.mjs 5e tracker --themes=light --no-phone` runs a slice and updates just those surfaces in the report. Running `node e2e/run.mjs` leaves `e2e/artifacts/visual` alone.
 
 ## Installing in a vault by hand
 
-Copy `main.js`, `manifest.json` and `styles.css` to `<vault>/.obsidian/plugins/nimble-gm/`, then reload Obsidian or toggle the plugin. `./deploy.sh` does this for `~/Documents/DevVault`.
+Run `npm run build`, then copy `main.js`, `manifest.json` and `styles.css` to `<vault>/.obsidian/plugins/nimble-gm/`, then reload Obsidian or toggle the plugin. `./deploy.sh` does this for `~/Documents/DevVault`.
 
 ## Common tasks
 
@@ -171,19 +182,21 @@ Copy `main.js`, `manifest.json` and `styles.css` to `<vault>/.obsidian/plugins/n
 
 ## Obsidian review checks
 
-The community directory's review bot flags things the `eslint-plugin-obsidianmd` recommended config misses, so `eslint.config.mjs` and `stylelint.config.mjs` add them and `npm run lint` fails on warnings. The bot reads every CSS file in the repo (the site's and the design study's too), so stylelint checks every tracked `.css` file, not only `styles.css`. `.github/workflows/check.yml` runs it on every PR and push to main.
+The community directory's review bot flags things the `eslint-plugin-obsidianmd` recommended config misses, so `eslint.config.mjs` and `stylelint.config.mjs` add them and `npm run lint` fails on warnings. The bot reads every CSS file in the repo (the site's and the design study's too), so stylelint checks every tracked `.css` file: the parts in `src/styles/` (the built `styles.css` is git-ignored, so it's checked through them), the site's and the study's. `.github/workflows/check.yml` runs it on every PR and push to main.
 
 - No "command"/"commands" anywhere in a command name; no type assertions that don't change the type.
 - No `createElement` or `createDocumentFragment`: build with `parent.createEl()`, `createDiv()`, `createSpan()`, `createFragment()` and `appendText()`.
 - CSS must be fully supported by Chromium 124 (Obsidian 1.6.5): no `display: contents`, no `clip-path` (draw shapes with SVG), no `column-gap` (use `gap`), no `text-decoration-color`, `-thickness` or `underline dotted` (draw a coloured or dotted underline with `border-bottom`, as `.ev-term` does), no `text-indent` (a hanging indent is `padding-left` plus a `::before` with `content: ''` and the negative margin). Stylelint names the feature.
 - No remote URLs in CSS, only `data:`. A page that needs web fonts loads them from its HTML (the design study's `00-head.html`).
-- No `!important`; raise specificity instead (see the print rules in styles.css).
+- No `!important`; raise specificity instead (see the print rules in src/styles/72-core-print.css).
 - No `:has()`; put a class on the parent where the markup is generated instead.
+- `npm run lint` checks the e2e suite, `scripts/` and the root `.mjs` files as plain Node ESM: ESLint's recommended rules, no unused variables (prefix an argument with `_` to keep it), `===` except against null. Functions handed to `page.evaluate()` / `o.eval()` may use the page globals listed in `E2E_PAGE_GLOBALS` in eslint.config.mjs; add one there when a test needs another.
+- No class of ours may be named like one of our icons (`ev-<icon>`): Obsidian puts the icon's id on its `<svg>` as a class, so the class would style every such icon. `tests/class-names.test.ts` checks it.
 - When the bot flags something new, add a rule for it here rather than only fixing the line.
 
 ## The compendium is the picker
 
-Anything that asks the user to pick a monster, spell, item, feature or class opens the compendium dialog (Nimble: `openCompendiumModal`, or the helpers in compendium-pickers.ts; 5e: `openCompendium5eModal` and `pickMonster5e` in dnd5e/compendium-modal.ts) with `segment` / `only` set, rather than a new SuggestModal. New searchable data goes in `buildEntries` (compendium-entries.ts) with its facets, and a new filter key in `FACETS` (compendium-query.ts), so the tab, every dialog, the slash commands, `nimble:` autocomplete and Omnisearch all get it.
+Anything that asks the user to pick a monster, spell, item, feature or class opens the compendium dialog (both games' are core's `CompendiumPickerModal`, core/compendium/modal.ts; pass the note's `path`) (Nimble: `openCompendiumModal`, or the helpers in compendium-pickers.ts; 5e: `openCompendium5eModal` and `pickMonster5e` in dnd5e/compendium-modal.ts) with `segment` / `only` set, rather than a new SuggestModal. New searchable data goes in `buildEntries` (compendium-entries.ts) with its facets, and a new filter key in `FACETS` (compendium-query.ts), so the tab, every dialog, the slash commands, `nimble:` autocomplete and Omnisearch all get it.
 
 ## Shared components, GM and player alike
 
@@ -191,7 +204,8 @@ Running a campaign and playing in one show the same things; build each once and 
 
 - Party: `renderRoster` and `heroCard` (campaign-ui.ts) for both roles; the GM side also feeds the encounter party from the same sheets (`syncPartyFromSheets` in main.ts).
 - Monsters: `renderStatblock` and `renderLoreCard` (render.ts) share `renderActionBar`; `plugin.renderStatblock` adds the player's creature notes and every printing to any lore card.
-- Vitals: `renderMeter` (core/vitals/meter.ts, every game) draws an HP or mana bar with its damage and heal animations and batched − / + taps; wrap it in `.nimble-sheet` or `.ev-vitals` for its styles. 5e's sheet uses it. Nimble's `renderActionDots` and `renderWoundPips` (vitals-ui.ts) draw action dots and Wound pips, for the character sheet (writing to the note) and the tracker's quick look (writing to the fight; `.nimble-sheet.ns-embed`).
+- Sheets: a game's sheet extends core's `NoteSheet` and registers with `sheetBlock` (core/sheet-frame.ts); hit points on sheets, cards and quick looks are `renderHpMeter` (core/vitals/hp-meter.ts), and conditions on a sheet are `renderSheetConditions` (core/sheet-conditions.ts). Every character note is written by `writeCharacterNote` (core/character-note.ts). Trackers extend core's `TrackerView` (core/tracker/view.ts).
+- Vitals: `renderMeter` (core/vitals/meter.ts, every game) draws an HP or mana bar with its damage and heal animations and batched − / + taps; wrap it in `.ev-sheet` or `.ev-vitals` for its styles. 5e's sheet uses it. Nimble's `renderActionDots` and `renderWoundPips` (vitals-ui.ts) draw action dots and Wound pips, for the character sheet (writing to the note) and the tracker's quick look (writing to the fight; `.ev-sheet.ns-embed`).
 - Redraws on changed data: a view that redraws when its note or fight changes passes that redraw through `holdRedraws` (core/hold-redraws.ts), so a redraw never replaces the button under a finger that's down. Both sheets, both trackers and Nimble's quick look do.
 - A game's sheet takes the page: `markSheetPage` (core/sheet-page.ts) hides the note's inline title and Properties box around any sheet, for notes with or without `cssclasses`; the sheet's own button shows the properties again.
 - Dice and marks: `dieShape` and `triangleMark` (die-shape.ts), styled globally (`.ns-die`, `.ns-tri-mark`), used by the sheet and the Camp dialog.
@@ -204,7 +218,7 @@ Running a campaign and playing in one show the same things; build each once and 
 
 Build new pills with core's `pill()` (core/pill.ts); don't hand-roll icon+label markup. `pill(parent, { icon, text, tag: 'span' | 'button' | 'a', cls, title, attr })` writes `.ev-pill` > `.ev-pill-icon` (the svg) + `.ev-pill-text`, and its CSS (next to the shared rule) puts both on one centre line with one gap and the icon at the text's size. Your class gives the look (colours, border, padding, font size); set `--ev-pill-icon` or `--ev-pill-gap` if a pill really needs another size. `setPill(el, { icon, text })` redraws one. Inline references (`nimble:…`, `5e:…`) are split pills: build them with `refPill()` (core/inline-refs.ts) so references look the same in every game.
 
-Every pill, chip and small icon+label button is centred by one shared rule at the end of the character sheet section of `styles.css` (flex row, icons as blocks, labels at `line-height: normal`). Don't use `line-height: 1` on labels: at small sizes Chromium rounds the font's ascent and descent and the label lands ~1px high. A new pill class goes in that rule's list **and** in `PILL_SELECTORS` in `e2e/align.mjs`. The rule outranks every component rule (`:not(#nimble-pill)`), so a pill's hidden state needs `:not(#nimble-pill)` too (as the builder's `.is-hidden` has). Something that looks like a pill to the visual check but isn't one (a rules word, a box of pills, a row, a checkbox) goes in `NOT_PILLS` next to it, with why. The `pills:` e2e tests measure the real glyphs (capital height, real baseline) in both games (Nimble's sheet, level up, references, quick look, hover card, compendium, Omnisearch, slash menu; 5e's references, quick look, encounter block, compendium, tracker, sheet, rules card) and fail if an icon or label drifts more than 1px or an icon sits closer than 3px to its label. `PILLS_VERBOSE=1 node e2e/run.mjs pills` lists what each surface measured and saves a picture of each in `e2e/artifacts/`.
+Every pill, chip and small icon+label button is centred by one shared rule in `src/styles/70-core-pills.css` (flex row, icons as blocks, labels at `line-height: normal`). Don't use `line-height: 1` on labels: at small sizes Chromium rounds the font's ascent and descent and the label lands ~1px high. A new pill class goes in that rule's list **and** in `PILL_SELECTORS` in `e2e/align.mjs`. The rule outranks every component rule (`:not(#nimble-pill)`), so a pill's hidden state needs `:not(#nimble-pill)` too (as the builder's `.is-hidden` has). Something that looks like a pill to the visual check but isn't one (a rules word, a box of pills, a row, a checkbox) goes in `NOT_PILLS` next to it, with why. The `pills:` e2e tests measure the real glyphs (capital height, real baseline) in both games (Nimble's sheet, level up, references, quick look, hover card, compendium, Omnisearch, slash menu; 5e's references, quick look, encounter block, compendium, tracker, sheet, rules card) and fail if an icon or label drifts more than 1px or an icon sits closer than 3px to its label. `PILLS_VERBOSE=1 node e2e/run.mjs pills` lists what each surface measured and saves a picture of each in `e2e/artifacts/`.
 
 ## Releasing
 
@@ -231,7 +245,7 @@ The site's changelog (`/changelog/`, one page per release at `/changelog/<versio
 
 - Test any UI change on a phone-sized screen too. The `phone:` e2e test emulates a phone (CDP touch plus `app.emulateMobile(true)`) and covers the HP pad, sheets, the narrow bestiary and map pinch.
 - Hover-only controls need a touch path: show them under `@media (pointer: coarse)`, and use `onLongPress` wherever there's a `contextmenu` menu.
-- Obsidian's tablet theme pads every non-`.clickable-icon` button (`.is-tablet button:not(.clickable-icon)`). Compact buttons get their padding back in the `body.is-tablet` block at the end of styles.css.
+- Obsidian's tablet theme pads every non-`.clickable-icon` button (`.is-tablet button:not(.clickable-icon)`). Compact buttons get their padding back in `body.is-tablet` rules: the shared ones at the end of `src/styles/36-core-touch.css`, the rest beside their surface's own rules.
 - Grids that hold rows of controls use `minmax(0, 1fr)` columns, so long names truncate instead of pushing the pane wider than the screen.
 
 ## Campaigns

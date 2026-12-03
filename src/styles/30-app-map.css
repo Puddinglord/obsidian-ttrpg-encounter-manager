@@ -1,0 +1,90 @@
+/* ============================================
+   GM MAP (```nimble-map)
+   ============================================ */
+
+/* In the look of the campaign's game (map-block.ts applies .ev-sys-<id>): the game's paper around the map, its
+   toolbar as compact pill buttons (the one pressed takes the game's colour, a full tint), pins and tokens in its
+   colours, the tray in its type. Nimble: charcoal markers, monsters as charcoal discs, heroes on parchment. 5e: the
+   book's oxblood with a gold ring. */
+.ev-map { margin: 0.75rem 0; border: 1px solid var(--ev-line, var(--background-modifier-border)); border-radius: var(--ev-r-lg, var(--nimble-radius)); overflow: hidden; background: var(--ev-surface, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); font-family: var(--ev-font-ui, var(--font-interface)); }
+.ev-map-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.ev-map button.ev-map-btn { height: 30px; padding: 0 11px; border-radius: var(--ev-r-md, 6px); border: 1px solid var(--ev-line-strong, var(--background-modifier-border)); background: var(--ev-surface, var(--interactive-normal)); box-shadow: none; color: var(--ev-text, var(--text-normal)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); --ev-pill-icon: 15px; --ev-pill-gap: 6px; }
+.ev-map button.ev-map-btn:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-map button.ev-map-btn.is-icon-only { width: 30px; padding: 0; }
+.ev-map button.ev-map-btn.is-active { border-color: var(--ev-accent, var(--interactive-accent)); background: var(--ev-accent, var(--interactive-accent)); color: var(--ev-on-accent, var(--text-on-accent)); }
+.ev-map button.ev-map-btn.is-active:hover { background: var(--ev-accent-hover, var(--interactive-accent-hover)); }
+.ev-map button.ev-map-zoom { color: var(--ev-text-2, var(--icon-color)); }
+.ev-map button.ev-map-zoom svg { width: 17px; height: 17px; }
+.ev-map-zooms { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-left: auto; }
+.ev-map-hint { padding: 5px 10px; font: 500 12.5px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); background: var(--ev-surface-2, var(--background-primary-alt)); border-bottom: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.ev-map-body { display: flex; }
+.ev-map-viewport { position: relative; flex: 1; height: 480px; overflow: hidden; background: #111; cursor: grab; touch-action: none; resize: vertical; outline: none; }
+.ev-map-viewport:active { cursor: grabbing; }
+.ev-map-viewport.mode-add { cursor: crosshair; }
+.ev-map-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--ev-accent, var(--interactive-accent)); }
+.ev-map-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; --nimble-map-inv: 1; }
+.ev-map .ev-map-viewport .ev-map-stage img { display: block; max-width: none; width: 100%; height: 100%; user-select: none; pointer-events: none; margin: 0; }
+.ev-map-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(0,0,0,.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.35) 1px, transparent 1px); }
+.ev-map-layer { position: absolute; inset: 0; pointer-events: none; }
+.ev-map-marker, .ev-map-token { position: absolute; pointer-events: auto; }
+.ev-map-marker { width: 0; height: 0; cursor: pointer; z-index: 2; }
+/* Pins: a marker in the game's colour, its kind's icon in it, a ring of the paper; the label a dark tag above. */
+.ev-map { --pin: var(--ev-bar, var(--interactive-accent)); --pin-ring: var(--ev-surface, #fff); --pin-ink: var(--ev-on-bar, #fff); }
+.ev-map.ev-sys-dnd5e { --pin: var(--ev-accent); --pin-ring: var(--x5-gold-hi); --pin-ink: var(--ev-on-accent); }
+.ev-map-marker-inner { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%) scale(var(--nimble-map-inv)); transform-origin: 50% 100%; }
+.ev-map-marker-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--pin); border: 2px solid var(--pin-ring); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.ev-map-marker-icon svg { width: 15px; height: 15px; color: var(--pin-ink); transform: rotate(45deg); }
+/* The label sits above its pin, moved in from an edge it would run past (--label-dx) and under the pin near the top (map-block.ts placeLabels). */
+.ev-map-marker-label { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(calc(-50% + var(--label-dx, 0px))); display: flex; align-items: center; height: 19px; padding: 0 6px; border-radius: var(--ev-r-chip, 3px); background: rgb(20 18 16 / 0.82); color: #fff; font: 700 12px/normal var(--ev-font-ui, var(--font-interface)); white-space: nowrap; }
+.ev-map.ev-sys-nimble .ev-map-marker-label { font: 700 12.5px/normal var(--ev-font-display); letter-spacing: 0.02em; }
+.ev-map.ev-sys-dnd5e .ev-map-marker-label { background: rgb(42 10 6 / 0.86); font: 600 14px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.03em; }
+.ev-map-marker-label.is-below { top: calc(100% + 4px); bottom: auto; }
+.ev-map-marker-label.is-off { visibility: hidden; }
+.ev-map .pin-label-short { display: none; }
+/* Zoomed out, numbered labels ("N5. Gate") shrink to their key until you hover or focus the pin.
+   Labels without a key stay whole: Show pin labels always shows something. */
+.ev-map.is-zoomed-out:not(.hide-labels) .ev-map-marker.has-key:not(:hover, :focus-visible) .pin-label-full { display: none; }
+.ev-map.is-zoomed-out:not(.hide-labels) .ev-map-marker.has-key:not(:hover, :focus-visible) .pin-label-short { display: inline; }
+.ev-map.is-zoomed-out .ev-map-marker:is(:hover, :focus-visible) .ev-map-marker-label { display: flex; }
+.ev-map-marker:is(:hover, :focus-visible) { z-index: 5; }
+.ev-map.hide-labels .ev-map-marker-label { display: none; }
+.ev-map.hide-labels .ev-map-marker:hover .ev-map-marker-label { display: flex; }
+.ev-map-marker:hover .ev-map-marker-icon, .ev-map-marker:focus-visible .ev-map-marker-icon { filter: brightness(1.15); box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
+.ev-map-marker.is-unlinked .ev-map-marker-icon { opacity: 0.85; border-style: dashed; }
+.ev-map-marker.is-dragging { cursor: grabbing; z-index: 5; }
+/* A kind's colour, from the game's own: danger and encounters red (Nimble's HP red, 5e's danger), treasure ochre or gold. */
+.ev-map-marker:is(.kind-encounter, .kind-danger) { --pin: var(--ev-red, var(--ev-danger-text, #c0504d)); }
+.ev-map-marker.kind-treasure { --pin: var(--ev-ochre, var(--ev-gold, #c89a2c)); }
+.ev-map-marker.kind-secret { --pin: #2a2724; }
+.ev-map.ev-sys-dnd5e .ev-map-marker:is(.kind-encounter, .kind-danger) { --pin: var(--x5-banner-a); }
+.ev-map.ev-sys-dnd5e .ev-map-marker.kind-treasure { --pin: var(--ev-gold); }
+/* Tokens: monsters in the game's dark (Nimble's charcoal, 5e's oxblood) with light initials, heroes on its paper;
+   a legendary monster's ring in ochre or gold. Done: faded; down: grey. */
+.ev-map-token { width: 0; height: 0; z-index: 3; cursor: grab; }
+.ev-map-token .ev-map-token-text, .ev-map-token.in-tray .ev-map-token-text { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font: 700 12px/1 var(--ev-font-num, var(--font-interface)); letter-spacing: 0.02em; color: var(--ev-on-bar, #fff); background: var(--ev-bar, #4b4743); border: 2px solid var(--ev-surface, #fff); box-shadow: 0 2px 5px rgba(0,0,0,.5); }
+.ev-map.ev-sys-dnd5e .ev-map-token .ev-map-token-text { font: 600 13px/1 var(--ev-font-display); color: var(--ev-on-accent); background: var(--ev-accent); border-color: var(--x5-gold-hi); }
+.ev-map-tokens .ev-map-token .ev-map-token-text { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(var(--nimble-map-inv)); }
+.ev-map .ev-map-token.role-hero .ev-map-token-text { background: var(--ev-surface, #fff); color: var(--ev-text, #111); border-color: var(--ev-bar, #4b4743); }
+.ev-map.ev-sys-dnd5e .ev-map-token.role-hero .ev-map-token-text { background: var(--ev-surface); color: var(--ev-accent-text); border-color: var(--ev-accent); }
+.ev-map .ev-map-token.role-minion .ev-map-token-text { width: 26px; height: 26px; font-size: 11px; }
+.ev-map .ev-map-token .ev-map-token-text.is-long { font-size: 10px; letter-spacing: 0; }
+.ev-map .ev-map-token.role-minion .ev-map-token-text.is-long { font-size: 9px; }
+.ev-map .ev-map-token.role-legendary .ev-map-token-text { border-color: var(--ev-ochre, var(--x5-gold, #c89a2c)); box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35), 0 2px 5px rgba(0,0,0,.5); }
+.ev-map.ev-sys-dnd5e .ev-map-token.role-legendary .ev-map-token-text { border-color: var(--x5-gold); }
+.ev-map-token.is-done { opacity: 0.6; }
+.ev-map-token.is-down { opacity: 0.35; filter: grayscale(1); }
+/* The tray: as wide as its longest name (within reason), so names keep one line; a longer one ends in … (the token's tooltip has it). */
+.ev-map-tray { width: max-content; min-width: 168px; max-width: 240px; flex-shrink: 0; border-left: 1px solid var(--ev-line, var(--background-modifier-border)); padding: 8px; overflow: auto; max-height: 480px; display: flex; flex-direction: column; gap: 6px; background: var(--ev-surface, var(--background-secondary)); }
+.ev-map-tray-head { display: flex; flex-direction: column; min-width: 0; padding: 0 4px 2px; }
+.ev-map-tray-title { font: 600 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-map-tray-hint { font: 500 12px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-map-tray-empty { font: 500 12.5px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-map-token.in-tray { position: static; width: auto; height: auto; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 4px; border-radius: var(--ev-r-md, 6px); cursor: grab; touch-action: none; }
+.ev-map-token.in-tray:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-map-token.in-tray .ev-map-token-text { flex: none; }
+.ev-map-token.in-tray { min-width: 0; max-width: 100%; }
+.ev-map-token-name { min-width: 0; font: 600 13px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-map.ev-sys-nimble .ev-map-token-name { font: italic 800 14px/17px var(--ev-font-name); }
+.ev-map.ev-sys-dnd5e .ev-map-token-name { font: 600 15px/17px var(--ev-font-display); font-variant: small-caps; color: var(--ev-accent-text); letter-spacing: 0.02em; }
+.ev-map-token-ghost { position: fixed; z-index: var(--layer-popover); transform: translate(-50%, -50%); pointer-events: none; padding: 3px 10px; border-radius: 999px; background: var(--interactive-accent); color: var(--text-on-accent); font-size: 0.8rem; font-weight: 600; }
+

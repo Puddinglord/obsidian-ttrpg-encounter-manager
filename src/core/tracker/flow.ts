@@ -80,7 +80,7 @@ export interface CardActionSpec {
 }
 
 /** The card's buttons: Damage | Heal joined and equal, then Condition and the stat block at the right edge.
- *  On a narrow card (styles.css) the pair takes the whole row and the others share a row below, each named. */
+ *  On a narrow card (src/styles/20-core-tracker.css) the pair takes the whole row and the others share a row below, each named. */
 export function cardActions(parent: HTMLElement, a: CardActionSpec): HTMLElement {
 	const row = clusters(parent, 'ev-card-acts');
 	const pair = cluster(row, { joined: true, fill: true, cls: 'ev-card-pair', label: 'HP' });
@@ -185,4 +185,63 @@ export function selectableRow(row: HTMLElement, id: string, label: string, selec
 		if (t && t !== row && t.closest('button, a, input, [role="button"]')) return;
 		select();
 	});
+}
+
+/** Alt+↑/↓ on a row moves it one place up or down the order (the row menu's Move up and Move down). */
+export function moveKeys(row: HTMLElement, move: (by: -1 | 1) => void): void {
+	row.addEventListener('keydown', (e) => {
+		if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+		e.preventDefault();
+		move(e.key === 'ArrowUp' ? -1 : 1);
+	});
+}
+
+/** One of the icon buttons in the tracker's head (Add monster, Add the party, the fight's menu). */
+export function headButton(parent: HTMLElement, icon: string, label: string, cls: string): HTMLButtonElement {
+	const b = parent.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label } });
+	setIcon(b, icon);
+	return b;
+}
+
+/** Who's in a fight before it starts, for the ticker: "4 heroes, 3 monsters". */
+export function sidesText(heroes: number, monsters: number): string {
+	const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+	return [heroes ? count(heroes, 'hero', 'heroes') : '', monsters ? count(monsters, 'monster', 'monsters') : ''].filter(Boolean).join(', ');
+}
+
+/** The thin HP bar on a card or a row: HP, then temp HP beyond it; low at half, zero at 0. The game's class names. */
+export function renderHpBar(parent: HTMLElement, hp: { hp: number; maxHp: number; tempHp?: number }, cls: { bar: string; fill: string; temp: string }): HTMLElement {
+	const bar = parent.createDiv({ cls: `ev-bar ${cls.bar}${hp.hp <= 0 ? ' is-zero' : hp.maxHp > 0 && hp.hp <= hp.maxHp / 2 ? ' is-low' : ''}`, attr: { 'aria-hidden': 'true' } });
+	const temp = hp.tempHp ?? 0;
+	const scale = Math.max(1, hp.maxHp, hp.hp + temp);
+	bar.createEl('i', { cls: cls.fill }).setCssStyles({ width: `${(100 * Math.max(0, hp.hp)) / scale}%` });
+	if (temp) bar.createEl('i', { cls: cls.temp }).setCssStyles({ width: `${(100 * temp) / scale}%` });
+	return bar;
+}
+
+/**
+ * A fold under the queue ("Defeated · 2", "Combat log · 14"): a <details> that remembers whether it was
+ * open through `open` and `toggle`. Returns the details; put the content in it.
+ */
+export function flowFold(parent: HTMLElement, label: string, count: number, o: { cls?: string; countCls?: string; open: boolean; toggle: (open: boolean) => void }): HTMLDetailsElement {
+	const box = parent.createEl('details', { cls: ['ev-fold', ...(o.cls ? o.cls.split(/\s+/) : [])] });
+	box.open = o.open;
+	box.addEventListener('toggle', () => o.toggle(box.open));
+	const sum = box.createEl('summary');
+	sum.createSpan({ cls: 'ev-fold-label', text: label });
+	sum.createSpan({ cls: ['ev-fold-count', ...(o.countCls ? [o.countCls] : [])], text: String(count) });
+	return box;
+}
+
+/** A fight's log as a fold: the newest `max` lines first, each with its round ("R2", or "–" before round 1). */
+export function renderFightLog(parent: HTMLElement, newestFirst: readonly { round?: number; text: string }[], o: { label: string; max: number; cls?: string; countCls?: string; open: boolean; toggle: (open: boolean) => void }): void {
+	if (!newestFirst.length) return;
+	const box = flowFold(parent, o.label, newestFirst.length, { cls: ['ev-log', o.cls].filter(Boolean).join(' '), countCls: o.countCls, open: o.open, toggle: o.toggle });
+	const lines = box.createDiv({ cls: 'ev-log-lines' });
+	for (const l of newestFirst.slice(0, o.max)) {
+		const line = lines.createDiv({ cls: 'ev-log-line' });
+		line.createSpan({ cls: 'ev-log-round', text: l.round ? `R${l.round}` : '–' });
+		line.appendText(' ');
+		line.createSpan({ cls: 'ev-log-text', text: l.text });
+	}
 }

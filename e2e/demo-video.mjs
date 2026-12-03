@@ -108,10 +108,10 @@ try {
 	await pause(900);
 	await caption('Import… lives in the compendium\'s ⋯ menu (and /import, and the command palette)');
 	await o.eval((app, plugin) => plugin.openSystemCompendium());
-	const cmp = page.locator('.nimble-compendium').first();
+	const cmp = page.locator('.ev-compendium').first();
 	await cmp.waitFor();
 	await pause(900);
-	await click(cmp.locator('.nimble-cmpx-more'));
+	await click(cmp.locator('.ev-cmpx-more'));
 	await click(page.locator('.menu .menu-item', { hasText: 'Import…' }), 900);
 
 	await caption('Step 1, Choose: drop files, choose them, paste text or a link');
@@ -119,7 +119,7 @@ try {
 	await pause(1500);
 	await caption('A Nimble Nexus collection: three monsters and an item');
 	await page.locator(`${M} input.ev-import-file`).setInputFiles({ name: 'marsh-folk.json', mimeType: 'application/json', buffer: readFileSync(join(ROOT, 'tests/fixtures/nexus-collection.json')) });
-	await page.locator(`${M} .ev-import-paper .nimble-statblock`).waitFor();
+	await page.locator(`${M} .ev-import-paper .ev-stat-block`).waitFor();
 	await pause(1200);
 
 	await caption('Step 2, Review: each record drawn the way the vault will show it');
@@ -138,7 +138,7 @@ try {
 	await page.keyboard.press('Escape');
 	await page.locator(M).waitFor({ state: 'detached' });
 	await o.openFile(`${C}/Monsters/Mire Hag.md`, 'preview');
-	await page.locator(`${R} .nimble-statblock`).first().waitFor();
+	await page.locator(`${R} .ev-stat-block`).first().waitFor();
 	await caption('The Mire Hag is a monster note in the campaign: Add to encounter');
 	await pause(1400);
 	await click(page.locator(`${R} .add-btn`).first(), 300);
@@ -156,7 +156,7 @@ try {
 	await pause(700);
 	await moveTo(page.locator(`${M} textarea`));
 	await page.locator(`${M} textarea`).fill('Goblin Warrior\nSmall Fey (Goblinoid), Chaotic Neutral\nAC 15 Initiative +2 (12)\nHP 10 (3d6)\nSpeed 30 ft.\nMOD SAVE MOD SAVE MOD SAVE\nStr 8 −1 −1 Dex 15 +2 +2 Con 10 +0 +0\nInt 10 +0 +0 Wis 8 −1 −1 Cha 8 −1 −1\nSkills Stealth +6\nSenses Darkvision 60 ft.; Passive Perception 9\nLanguages Common, Goblin\nCR 1/4 (XP 50; PB +2)\nActions\nScimitar. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.\nShortbow. Ranged Attack Roll: +4, range 80/320 ft. Hit: 5 (1d6 + 2) Piercing damage.');
-	await page.locator(`${M} .ev-import-paper .nimble-statblock`).waitFor();
+	await page.locator(`${M} .ev-import-paper .ev-stat-block`).waitFor();
 	await caption('Converted on the GM Guide\'s numbers: level from CR, HP and damage from the table');
 	await pause(2600);
 	await caption('Original shows the 5e stat block it came from');

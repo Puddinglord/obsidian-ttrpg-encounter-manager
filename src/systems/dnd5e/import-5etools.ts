@@ -11,13 +11,9 @@ import { emptyBundle, BundleEntry, ImportBundle } from '../../core/import/bundle
 import type { Importer } from '../../core/import/importer';
 import { inputJson } from '../../core/import/importer';
 import { htmlToText } from '../../core/html-text';
+import { isObj, objs, cap, type Obj, str } from '../../core/values';
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined);
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && /^\s*[+-]?\d+(\.\d+)?\s*$/.test(v) ? Number(v) : undefined);
-const objs = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** 0.25 → "1/4". */
 export function crText(v: unknown): string | undefined {

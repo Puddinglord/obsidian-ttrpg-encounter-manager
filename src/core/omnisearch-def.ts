@@ -5,8 +5,12 @@
 //   3 goblin               search, with a count for "add to the encounter"
 //   > next                 commands only
 
-import { nameMatch } from './compendium/query';
 import { formatDice, parseDice } from './dice';
+import { clampCount } from './encounter-def';
+import { nameScore } from './name-search';
+
+// Every search by name ranks the same way (core/name-search.ts).
+export { rankByName } from './name-search';
 
 export interface OmnisearchQuery {
 	/** A dice expression to roll ("2d6+3"), when the query is one. */
@@ -29,7 +33,7 @@ export function parseOmnisearch(input: string): OmnisearchQuery {
 	const dice = parseDice(said ? said[1] : raw);
 	if (dice) return { roll: formatDice(dice), count: 1, counted: false, commandsOnly: false, text: '' };
 	const m = raw.match(/^(\d+)\s*[x×]?\s+(\S.*)$/i);
-	if (m) return { count: Math.max(1, Math.min(50, Number(m[1]))), counted: true, commandsOnly: false, text: m[2].trim().toLowerCase() };
+	if (m) return { count: clampCount(Number(m[1])), counted: true, commandsOnly: false, text: m[2].trim().toLowerCase() };
 	return { count: 1, counted: false, commandsOnly: false, text: raw.toLowerCase() };
 }
 
@@ -54,31 +58,11 @@ export interface OmnisearchCandidate<T> {
 export function rankOmnisearch<T>(candidates: OmnisearchCandidate<T>[], text: string, limit = 14): T[] {
 	const ranked: { item: T; score: number; fuzzy: boolean; order: number }[] = [];
 	for (const c of candidates) {
-		const own = nameMatch(c.names, text);
-		const other = own ? null : nameMatch(c.others ?? [], text);
-		const m = own ?? (other ? { score: other.score + 8, fuzzy: other.fuzzy } : null);
-		if (m) ranked.push({ item: c.item, score: m.score + (m.fuzzy ? 100 : 0), fuzzy: m.fuzzy, order: c.order });
+		const m = nameScore(c.names, c.others ?? [], text);
+		if (m) ranked.push({ item: c.item, score: m.score, fuzzy: m.fuzzy, order: c.order });
 	}
 	const anyReal = ranked.some(r => !r.fuzzy);
 	return ranked.filter(r => !anyReal || !r.fuzzy).sort((a, b) => a.score - b.score || a.order - b.order).slice(0, limit).map(r => r.item);
-}
-
-/** Rank `items` by how well `text` of each matches the query: prefix, then word start, then anywhere. Non-matches are dropped. */
-export function rankByName<T>(items: T[], query: string, text: (item: T) => string[], limit: number): T[] {
-	const q = query.trim().toLowerCase();
-	if (!q) return items.slice(0, limit);
-	const score = (item: T): number => {
-		let best = Infinity;
-		for (const t of text(item)) {
-			const s = t.toLowerCase();
-			const i = s.indexOf(q);
-			if (i < 0) continue;
-			const rank = i === 0 ? 0 : /[\s\-_:(]/.test(s[i - 1]) ? 1 : 2;
-			best = Math.min(best, rank * 1000 + s.length);
-		}
-		return best;
-	};
-	return items.map(item => ({ item, s: score(item) })).filter(x => x.s < Infinity).sort((a, b) => a.s - b.s).slice(0, limit).map(x => x.item);
 }
 
 /**

@@ -145,7 +145,7 @@ export class BattleNotesModal extends Modal {
 
 	onOpen(): void {
 		this.titleEl.setText('Battle notes');
-		gameDialog(this, this.o.system, { cls: 'nimble-battle-modal' });
+		gameDialog(this, this.o.system, { cls: 'ev-battle-modal' });
 		this.render();
 	}
 
@@ -190,7 +190,7 @@ export class BattleNotesModal extends Modal {
 		add.addEventListener('keydown', (e) => { if (e.key === 'Enter' && add.value.trim()) { e.preventDefault(); addFoe(add.value); } });
 
 		c.createDiv({ cls: 'battle-modal-heading', text: 'How it went' });
-		const seg = c.createDiv({ cls: 'nimble-segmented battle-modal-outcome', attr: { role: 'radiogroup', 'aria-label': 'Outcome' } });
+		const seg = c.createDiv({ cls: 'ev-segmented battle-modal-outcome', attr: { role: 'radiogroup', 'aria-label': 'Outcome' } });
 		const current = outcomeOf(battleField(d, 'outcome'));
 		for (const o of OUTCOMES) {
 			const b = seg.createEl('button', { text: OUTCOME_INFO[o].label, attr: { role: 'radio', 'aria-checked': String(o === current) } });

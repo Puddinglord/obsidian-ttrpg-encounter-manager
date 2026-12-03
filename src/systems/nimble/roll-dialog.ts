@@ -60,7 +60,7 @@ export class RollDialog extends Modal {
 	}
 
 	onOpen(): void {
-		gameDialog(this, 'nimble', { cls: 'nimble-roll-dialog', compact: true });
+		gameDialog(this, 'nimble', { cls: 'ev-roll-dialog', compact: true });
 		this.titleEl.setText(this.mode?.title ?? this.r.title);
 		this.scope.register([], 'Enter', () => { this.roll(); return false; });
 		this.render();

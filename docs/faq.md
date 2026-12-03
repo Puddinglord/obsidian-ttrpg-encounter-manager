@@ -28,7 +28,7 @@ The name has to match a bundled monster or a note in your vault that has a `nimb
 Inside a campaign, encounters use that campaign's party. Outside, they use the party in settings. The line under the encounter block ("4 heroes, level 2") shows which, and clicking it opens that party.
 
 **I changed a monster but the old version still shows.**
-A note with the same name as a bundled monster replaces it. Use **Copy to vault** in the compendium to make an editable copy, then edit that note.
+A note with the same name as a bundled monster replaces it: in its campaign when the note is in one, everywhere when it isn't. Use **Copy to vault** in the compendium to make an editable copy in your campaign's monster folder, then edit that note.
 
 **The 3D dice don't appear.**
 They switch off by themselves without WebGL, or when your system asks for reduced motion. On phones they're off unless you turn on **3D dice on phones** in settings. A d100 or other odd-sized die, or more than 12 dice at once, shows just the result.

@@ -11,7 +11,7 @@ on:
       - "site/**"
       - "demo/**"
       - "src/**"
-      - "styles.css"
+      - "scripts/build-styles.mjs"
       - "sample-vault/**"
       - "docs/**"
       - "CHANGELOG.md"

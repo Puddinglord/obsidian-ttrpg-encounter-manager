@@ -33,7 +33,7 @@ export function diceAssignmentRows(plugin: EmberVaultPlugin, visible: () => bool
 	const d = () => plugin.settings.dice;
 	const save = async () => { await plugin.saveSettings(); };
 	const pick = (name: string, desc: string, get: () => string, set: (v: string) => void, first?: [string, string]) => ({
-		name, desc, visible, cls: 'nimble-dice-assign',
+		name, desc, visible, cls: 'ev-dice-assign',
 		render: (setting: Setting) => {
 			setting.addDropdown(dd => {
 				dd.addOptions(styleOptions(plugin, first));
@@ -49,12 +49,12 @@ export function diceAssignmentRows(plugin: EmberVaultPlugin, visible: () => bool
 		{
 			name: 'Per die size',
 			desc: 'Give a d20 (or any size) its own look. It replaces the other-dice look for that size.',
-			visible, cls: 'nimble-dice-perdie',
+			visible, cls: 'ev-dice-perdie',
 			render: (setting: Setting) => {
-				const wrap = setting.controlEl.createDiv({ cls: 'nimble-dice-perdie-grid' });
+				const wrap = setting.controlEl.createDiv({ cls: 'ev-dice-perdie-grid' });
 				for (const k of DIE_KEYS) {
-					const cell = wrap.createDiv({ cls: 'nimble-dice-perdie-cell' });
-					cell.createSpan({ cls: 'nimble-dice-perdie-label', text: k });
+					const cell = wrap.createDiv({ cls: 'ev-dice-perdie-cell' });
+					cell.createSpan({ cls: 'ev-dice-perdie-label', text: k });
 					const sel = cell.createEl('select', { cls: 'dropdown', attr: { 'aria-label': `Look for ${k}` } });
 					for (const [v, label] of Object.entries(styleOptions(plugin, ['', 'Same as other dice']))) sel.createEl('option', { value: v, text: label });
 					sel.value = d().perDie[k] ?? '';
@@ -120,7 +120,7 @@ export function diceMotionRows(plugin: EmberVaultPlugin, visible: () => boolean)
 		effect('max', 'Effect on a max roll', 'Every die on its highest face, like a natural 20.'),
 		effect('min', 'Effect on a min roll', 'Every die on a 1 (not an attack).'),
 		{
-			name: '', searchable: false, visible, cls: 'nimble-dice-tests',
+			name: '', searchable: false, visible, cls: 'ev-dice-tests',
 			render: (setting: Setting) => {
 				setting
 					.addButton(b => b.setButtonText('Test roll').onClick(() => plugin.rollDice('2d6+2', 'Test roll', 'attack', [4, 3])))
@@ -146,18 +146,18 @@ let swatchCount = 0;
 
 /** A small picture of a look: its colours, a sample number, and its finish. */
 function swatch(parent: HTMLElement, st: DiceStyle): HTMLElement {
-	const sw = parent.createDiv({ cls: `nimble-dice-swatch finish-${st.finish}` });
+	const sw = parent.createDiv({ cls: `ev-dice-swatch finish-${st.finish}` });
 	// An SVG hexagon rather than a CSS clip-path, which Obsidian's review flags.
 	const id = `nimble-dice-swatch-${++swatchCount}`;
-	const svg = sw.createSvg('svg', { cls: 'nimble-dice-swatch-shape', attr: { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' } });
+	const svg = sw.createSvg('svg', { cls: 'ev-dice-swatch-shape', attr: { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' } });
 	const grad = svg.createSvg('defs').createSvg('linearGradient', { attr: { id, x1: '0', y1: '0', x2: '1', y2: '1' } });
 	const body = st.body.length ? st.body : ['#888'];
 	body.forEach((c, i) => grad.createSvg('stop', { attr: { offset: body.length > 1 ? `${Math.round((i / (body.length - 1)) * 100)}%` : '0%', 'stop-color': c } }));
 	svg.createSvg('polygon', { attr: { points: '50,0 100,25 100,75 50,100 0,75 0,25', fill: `url(#${id})` } });
 	sw.style.setProperty('--dice-label', st.label);
 	sw.style.setProperty('--dice-outline', st.outline || 'transparent');
-	sw.createSpan({ cls: 'nimble-dice-swatch-num', text: '20' });
-	if (st.model) setIcon(sw.createSpan({ cls: 'nimble-dice-swatch-badge', attr: { 'aria-label': '3D models' } }), 'box');
+	sw.createSpan({ cls: 'ev-dice-swatch-num', text: '20' });
+	if (st.model) setIcon(sw.createSpan({ cls: 'ev-dice-swatch-badge', attr: { 'aria-label': '3D models' } }), 'box');
 	return sw;
 }
 
@@ -166,34 +166,34 @@ export function renderDiceStudio(el: HTMLElement, plugin: EmberVaultPlugin, refr
 	const d = plugin.settings.dice;
 	const save = async () => { await plugin.saveSettings(); };
 	if (!findStyle(d, selected)) selected = d.normal;
-	const root = el.createDiv({ cls: 'nimble-dice-studio' });
+	const root = el.createDiv({ cls: 'ev-dice-studio' });
 	// Reduced motion or no WebGL: the preview, "Roll them" and the Workshop can't draw, so say why.
 	const blocked = dice3dBlockedText();
-	if (blocked) root.createDiv({ cls: 'setting-item-description nimble-dice-blocked', text: blocked });
+	if (blocked) root.createDiv({ cls: 'setting-item-description ev-dice-blocked', text: blocked });
 
 	// Workshop: roll pools, stage crits and misses, pick effects with a preview.
-	const ws = root.createDiv({ cls: 'nimble-dice-workshop-cta' });
+	const ws = root.createDiv({ cls: 'ev-dice-workshop-cta' });
 	const wsText = ws.createDiv();
-	wsText.createDiv({ cls: 'nimble-dice-studio-heading', text: 'Dice Workshop' });
+	wsText.createDiv({ cls: 'ev-dice-studio-heading', text: 'Dice Workshop' });
 	wsText.createDiv({ cls: 'setting-item-description', text: 'Roll test dice and try effects.' });
 	const wsBtn = ws.createEl('button', { cls: 'mod-cta', text: 'Open Dice Workshop' });
 	wsBtn.addEventListener('click', () => plugin.openDiceWorkshop());
 
 	// Gallery
-	root.createDiv({ cls: 'nimble-dice-studio-heading', text: 'Dice looks' });
-	const grid = root.createDiv({ cls: 'nimble-dice-gallery', attr: { role: 'listbox', 'aria-label': 'Dice looks' } });
+	root.createDiv({ cls: 'ev-dice-studio-heading', text: 'Dice looks' });
+	const grid = root.createDiv({ cls: 'ev-dice-gallery', attr: { role: 'listbox', 'aria-label': 'Dice looks' } });
 	for (const st of allStyles(d)) {
-		const card = grid.createEl('button', { cls: 'nimble-dice-card', attr: { role: 'option', 'data-style': st.id, 'aria-selected': String(st.id === selected) } });
+		const card = grid.createEl('button', { cls: 'ev-dice-card', attr: { role: 'option', 'data-style': st.id, 'aria-selected': String(st.id === selected) } });
 		if (st.id === selected) card.addClass('is-selected');
 		swatch(card, st);
-		card.createSpan({ cls: 'nimble-dice-card-name', text: st.name });
+		card.createSpan({ cls: 'ev-dice-card-name', text: st.name });
 		const uses = [d.normal === st.id && 'Other', d.primary === st.id && 'Primary', d.crit === st.id && 'Crit', ...Object.entries(d.perDie).filter(([, v]) => v === st.id).map(([k]) => k)].filter(Boolean);
-		if (uses.length) card.createSpan({ cls: 'nimble-dice-card-uses', text: uses.join(' · ') });
+		if (uses.length) card.createSpan({ cls: 'ev-dice-card-uses', text: uses.join(' · ') });
 		card.addEventListener('click', () => { selected = st.id; refresh(); });
 	}
-	const add = grid.createEl('button', { cls: 'nimble-dice-card nimble-dice-card-new', attr: { 'aria-label': 'New look' } });
-	setIcon(add.createSpan({ cls: 'nimble-dice-card-plus' }), 'plus');
-	add.createSpan({ cls: 'nimble-dice-card-name', text: 'New look' });
+	const add = grid.createEl('button', { cls: 'ev-dice-card ev-dice-card-new', attr: { 'aria-label': 'New look' } });
+	setIcon(add.createSpan({ cls: 'ev-dice-card-plus' }), 'plus');
+	add.createSpan({ cls: 'ev-dice-card-name', text: 'New look' });
 	add.addEventListener('click', () => void (async () => {
 		const base = findStyle(d, selected) ?? PRESETS[0];
 		const copy = cleanStyle({ ...base, id: undefined, name: `${base.name} (mine)`, model: base.model });
@@ -205,23 +205,23 @@ export function renderDiceStudio(el: HTMLElement, plugin: EmberVaultPlugin, refr
 
 	// Editor
 	const st = findStyle(d, selected) ?? PRESETS[0];
-	const ed = root.createDiv({ cls: 'nimble-dice-editor' });
-	const top = ed.createDiv({ cls: 'nimble-dice-editor-top' });
-	const pv = top.createDiv({ cls: 'nimble-dice-preview' });
-	const canvas = pv.createEl('canvas', { cls: 'nimble-dice-preview-canvas', attr: { 'aria-label': `Preview of ${st.name}` } });
-	const sizes = pv.createDiv({ cls: 'nimble-dice-preview-sizes' });
+	const ed = root.createDiv({ cls: 'ev-dice-editor' });
+	const top = ed.createDiv({ cls: 'ev-dice-editor-top' });
+	const pv = top.createDiv({ cls: 'ev-dice-preview' });
+	const canvas = pv.createEl('canvas', { cls: 'ev-dice-preview-canvas', attr: { 'aria-label': `Preview of ${st.name}` } });
+	const sizes = pv.createDiv({ cls: 'ev-dice-preview-sizes' });
 	for (const n of [4, 6, 8, 10, 12, 20]) {
 		const b = sizes.createEl('button', { text: `d${n}`, cls: n === previewSides ? 'is-active' : '' });
 		b.addEventListener('click', () => { previewSides = n; refresh(); });
 	}
 	window.setTimeout(() => void preview3d(canvas, { sides: previewSides, look: lookOf(plugin, st), modelUrl: modelUrlOf(plugin, st, previewSides) }), 0);
 
-	const info = top.createDiv({ cls: 'nimble-dice-editor-info' });
-	info.createDiv({ cls: 'nimble-dice-editor-name', text: st.name });
+	const info = top.createDiv({ cls: 'ev-dice-editor-info' });
+	info.createDiv({ cls: 'ev-dice-editor-name', text: st.name });
 	const set = st.model ? d.sets.find(s => s.id === st.model) : undefined;
 	if (set) info.createDiv({ cls: 'setting-item-description', text: `3D models from ${set.name}${set.author ? ` by ${set.author}` : ''}: ${Object.keys(set.models).map(n => `d${n}`).join(', ')}. Other sizes use the colours below.` });
 	else if (isPreset(st.id)) info.createDiv({ cls: 'setting-item-description', text: 'A built-in look. Use New look to make an editable copy.' });
-	const actions = info.createDiv({ cls: 'nimble-dice-editor-actions' });
+	const actions = info.createDiv({ cls: 'ev-dice-editor-actions' });
 	const act = (text: string, fn: () => void | Promise<void>, cta = false) => {
 		const b = actions.createEl('button', { text, cls: cta ? 'mod-cta' : '' });
 		b.addEventListener('click', () => void (async () => { await fn(); await save(); refresh(); })());
@@ -248,11 +248,11 @@ export function renderDiceStudio(el: HTMLElement, plugin: EmberVaultPlugin, refr
 	if (!isPreset(st.id)) editFields(ed, plugin, st, refresh);
 
 	// Import
-	const imp = root.createDiv({ cls: 'nimble-dice-import' });
-	imp.createDiv({ cls: 'nimble-dice-studio-heading', text: 'Import from Dice So Nice' });
+	const imp = root.createDiv({ cls: 'ev-dice-import' });
+	imp.createDiv({ cls: 'ev-dice-studio-heading', text: 'Import from Dice So Nice' });
 	imp.createDiv({ cls: 'setting-item-description', text: 'A Dice So Nice dice set: the module.json link from your download page (The Rollsmith\'s sets work this way) or the module zip. Or your own Dice So Nice export (Profiles & Data → Export), to bring over your looks. Imported files stay on this device.' });
-	const row = imp.createDiv({ cls: 'nimble-dice-import-row' });
-	const url = row.createEl('input', { type: 'text', cls: 'nimble-dice-import-url', attr: { placeholder: 'https://…/module.json', 'aria-label': 'Dice set link' } });
+	const row = imp.createDiv({ cls: 'ev-dice-import-row' });
+	const url = row.createEl('input', { type: 'text', cls: 'ev-dice-import-url', attr: { placeholder: 'https://…/module.json', 'aria-label': 'Dice set link' } });
 	const done = async (r: ImportResult) => {
 		await save();
 		const names = [...r.sets.map(s => s.name), ...r.styles.filter(s => !s.id.startsWith('set:')).map(s => s.name)];
@@ -276,10 +276,10 @@ export function renderDiceStudio(el: HTMLElement, plugin: EmberVaultPlugin, refr
 		for (const f of files) await importFile(plugin, f).then(done, fail);
 	}));
 	if (d.sets.length) {
-		const list = imp.createDiv({ cls: 'nimble-dice-sets' });
+		const list = imp.createDiv({ cls: 'ev-dice-sets' });
 		for (const s of d.sets) {
-			const item = list.createDiv({ cls: 'nimble-dice-set' });
-			item.createSpan({ cls: 'nimble-dice-set-name', text: s.name });
+			const item = list.createDiv({ cls: 'ev-dice-set' });
+			item.createSpan({ cls: 'ev-dice-set-name', text: s.name });
 			item.createSpan({ cls: 'setting-item-description', text: Object.keys(s.models).map(n => `d${n}`).join(' ') });
 			// A set saved without its own look (older imports with no usable models) has nothing to edit.
 			if (findStyle(d, `set:${s.id}`)) {
@@ -305,7 +305,7 @@ export function renderDiceStudio(el: HTMLElement, plugin: EmberVaultPlugin, refr
 function editFields(ed: HTMLElement, plugin: EmberVaultPlugin, st: DiceStyle, refresh: () => void): void {
 	const d = plugin.settings.dice;
 	const save = async (redraw = true) => { await plugin.saveSettings(); if (redraw) refresh(); };
-	const fields = ed.createDiv({ cls: 'nimble-dice-fields' });
+	const fields = ed.createDiv({ cls: 'ev-dice-fields' });
 	new Setting(fields).setName('Name').addText(t => t.setValue(st.name).onChange(async v => { st.name = v.trim() || st.name; await save(false); }));
 	const body = new Setting(fields).setName('Body colour').setDesc('Add colours for a mixed set: each die picks one.');
 	st.body.forEach((c, i) => {

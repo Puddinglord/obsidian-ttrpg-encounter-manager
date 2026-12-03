@@ -39,13 +39,8 @@ async function saveUpload(plugin: EmberVaultPlugin, key: string, title: string, 
 	if (!IMAGE.test(ext)) { new Notice('That isn\'t an image Obsidian can show.'); return; }
 	const folder = normalizePath(plugin.settings.compendiumArtFolder || 'Ember Vault/Compendium Art');
 	const vault = plugin.app.vault;
-	// Make each missing folder on the way down.
-	let at = '';
-	for (const part of folder.split('/')) {
-		at = at ? `${at}/${part}` : part;
-		if (!vault.getAbstractFileByPath(at)) await vault.createFolder(at).catch(() => undefined);
-	}
-	const base = safeName(title) || 'Art';
+	await plugin.campaigns.ensureFolder(folder);
+	const base = safeName(title, 'Art');
 	let path = normalizePath(`${folder}/${base}.${ext}`);
 	for (let n = 2; vault.getAbstractFileByPath(path); n++) path = normalizePath(`${folder}/${base} ${n}.${ext}`);
 	await vault.createBinary(path, await file.arrayBuffer());

@@ -1,0 +1,166 @@
+/* ============================================
+   ENCOUNTER TRACKER
+   The design study's card and queue (prototypes/design-study: 20-shared, 22-flow, 27-cluster, and each
+   game's flow files). The tracker carries `.ev-tracker` and its game's look (`.ev-sys-<id>`), so every
+   colour, face and radius below is a game token (--ev-*). Shared parts first (the ticker, the card, rows,
+   turn marks, sections, moments, the footer); then each game's own (Nimble here, 5e in its section).
+   No coloured edge stripes: the card is outlined, the current row tinted, state is a mark or a word.
+   ============================================ */
+
+.workspace-leaf-content .view-content.ev-tracker { padding: 0; }
+.ev-tracker {
+	display: flex; flex-direction: column; min-height: 100%;
+	background: var(--ev-bg); color: var(--ev-text);
+	font-family: var(--ev-font-ui); font-size: 14px; line-height: 20px;
+	container-type: inline-size;
+}
+/* The tracker as a page in a tab (the ribbon, Open in a tab): one column the width of a wide note, centred, so a row's
+   name stays near its HP and Damage | Heal don't stretch across the screen. Its container queries see the column. */
+.workspace-split.mod-root .view-content.ev-tracker { padding-left: max(0px, calc((100% - 920px) / 2)); padding-right: max(0px, calc((100% - 920px) / 2)); }
+.ev-tracker button { cursor: pointer; }
+.ev-tracker .ev-tracker-body { flex: 1 0 auto; padding-bottom: 14px; }
+.ev-tracker :is(button, [role="button"], [data-flow-row]):focus-visible { outline: 2px solid var(--ev-accent); outline-offset: 1px; box-shadow: none; }
+
+/* Head: the encounter's name, then Add, the party and More */
+.ev-tracker .ev-tracker-head { display: flex; align-items: center; gap: 2px; padding: 12px var(--ev-pad) 8px; }
+.ev-tracker .ev-tracker-head .encounter-title { flex: 1; min-width: 0; margin: 0; font: var(--ev-display-weight) 19px/24px var(--ev-font-name, var(--ev-font-display)); font-variant: var(--ev-display-variant); color: var(--ev-text); cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-sys-nimble.ev-tracker .ev-tracker-head .encounter-title { font: italic 900 19px/24px var(--ev-font-name); font-variant-numeric: lining-nums; }
+.ev-tracker .ev-tracker-head .clickable-icon { color: var(--ev-text-2); }
+.ev-tracker .ev-tracker-head .clickable-icon:hover { color: var(--ev-text); background: color-mix(in srgb, var(--ev-text) 6%, transparent); }
+.ev-tracker .encounter-title-input { flex: 1; font-weight: 600; }
+.ev-tracker .encounter-picker { display: flex; gap: 6px; margin: 0 var(--ev-pad) 8px; }
+.ev-tracker .encounter-select { flex: 1; min-width: 0; }
+
+/* Ticker: the round and the turn, a muted strip above the card */
+.ev-tracker .ev-ticker { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; margin: 0 var(--ev-pad) 10px; padding: 5px 10px; border-radius: var(--ev-r-md); background: color-mix(in srgb, var(--ev-text) 5%, var(--ev-bg)); font: 500 12.5px/18px var(--ev-font-ui); color: var(--ev-text-2); white-space: nowrap; overflow: hidden; }
+.ev-tracker .ev-ticker-round { flex: none; color: var(--ev-text); font-weight: 600; }
+.ev-tracker .ev-ticker-round b { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.ev-tracker .ev-ticker-round + .ev-ticker-turn::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.7; margin: 0 8px 0 0; vertical-align: 0.25em; }
+.ev-tracker .ev-ticker-turn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ev-text); }
+.ev-tracker .ev-ticker-note { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* The card: whoever acts now, at full size. Outlined, never edge-striped. */
+.ev-tracker .ev-card { position: relative; margin: 10px var(--ev-pad) 0; padding: 14px 14px 12px; border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: 0 0 0 2px var(--ev-now-line), 0 8px 20px -12px rgb(0 0 0 / 0.35); }
+.ev-tracker .ev-card.is-empty { padding: 12px 14px; box-shadow: inset 0 0 0 1.5px var(--ev-line-strong); background: transparent; border: 0; }
+.ev-tracker .ev-card.is-empty .ev-card-kicker { margin: 0; color: var(--ev-text-2); }
+.ev-tracker .ev-card-kicker { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; font: 600 12.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.ev-tracker .ev-card-kicker-icon { display: inline-flex; flex: none; transform: translateY(var(--ev-icon-dy, 0em)); }
+.ev-tracker .ev-card-kicker-icon svg { width: 14px; height: 14px; }
+/* Damage | Heal joined and equal, Condition and the stat block on the right */
+.ev-tracker .ev-card-acts { margin-top: 14px; flex-wrap: nowrap; gap: 8px; }
+.ev-tracker .ev-card-pair { flex: 1 1 auto; }
+.ev-tracker :is(.ev-card-btn, .ev-card-icon) { height: 36px; border: 1px solid var(--ev-line-strong); background: var(--ev-surface); color: var(--ev-text); box-shadow: none; font: 600 14px/1 var(--ev-font-ui); }
+.ev-tracker .ev-card-btn { padding: 0 10px; --ev-pill-icon: 17px; --ev-pill-gap: 6px; }
+.ev-tracker .ev-card-btn:hover, .ev-tracker .ev-card-icon:hover { background: var(--ev-surface-2); }
+.ev-tracker .ev-card-damage .ev-pill-icon { color: var(--ev-hp, var(--ev-accent-text)); }
+.ev-tracker .ev-card-heal .ev-pill-icon { color: var(--ev-text-2); }
+.ev-tracker .ev-card-tools { flex: none; margin-left: auto; gap: 6px; }
+.ev-tracker .ev-card-icon { width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--ev-r-md); color: var(--ev-text-2); --ev-pill-icon: 18px; --ev-pill-gap: 6px; }
+.ev-tracker .ev-card-icon.ev-pill:not(#nimble-pill) > .ev-pill-text { display: none; }
+/* A narrow card (a phone, a narrow sidebar): Damage | Heal take the whole row, so both keep their icon and
+   label at 50/50, and Condition and the stat block share the row below, each half and named. The same
+   rule twice: touch screens' taller buttons need the second row sooner. */
+@container (max-width: 339px) {
+	.ev-tracker .ev-card-acts { flex-wrap: wrap; }
+	.ev-tracker .ev-card-acts > :is(.ev-card-pair, .ev-card-tools) { flex: 1 1 100%; margin-left: 0; }
+	.ev-tracker .ev-card-tools { gap: 8px; }
+	.ev-tracker .ev-card-tools > .ev-card-icon { flex: 1 1 0; width: auto; min-width: 0; padding: 0 6px; color: var(--ev-text); font-weight: 500; font-size: 13px; --ev-pill-icon: 16px; --ev-pill-gap: 5px; }
+	.ev-tracker .ev-card-icon .ev-pill-icon { color: var(--ev-text-2); }
+	.ev-tracker .ev-card-icon.ev-pill:not(#nimble-pill) > .ev-pill-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (pointer: coarse) {
+	@container (max-width: 359px) {
+		.ev-tracker .ev-card-acts { flex-wrap: wrap; }
+		.ev-tracker .ev-card-acts > :is(.ev-card-pair, .ev-card-tools) { flex: 1 1 100%; margin-left: 0; }
+		.ev-tracker .ev-card-tools { gap: 8px; }
+		.ev-tracker .ev-card-tools > .ev-card-icon { flex: 1 1 0; width: auto; min-width: 0; padding: 0 6px; color: var(--ev-text); font-weight: 500; font-size: 13px; --ev-pill-icon: 16px; --ev-pill-gap: 5px; }
+		.ev-tracker .ev-card-icon .ev-pill-icon { color: var(--ev-text-2); }
+		.ev-tracker .ev-card-icon.ev-pill:not(#nimble-pill) > .ev-pill-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+	}
+}
+
+/* Sections: Still to act / Acted, with a count; then the list */
+.ev-tracker .ev-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 16px calc(var(--ev-pad) + 4px) 6px; font: 600 13px/18px var(--ev-font-ui); color: var(--ev-text); }
+.ev-tracker .ev-sec small { font-weight: 500; color: var(--ev-text-2); font-size: 12.5px; white-space: nowrap; }
+.ev-tracker .ev-sec.is-acted { color: var(--ev-text-2); }
+.ev-tracker .ev-sec-hint { font: 500 12px/16px var(--ev-font-ui); color: var(--ev-text-2); padding: 0 calc(var(--ev-pad) + 4px) 6px; margin-top: -2px; }
+.ev-tracker .ev-row-list { margin: 0 var(--ev-pad); border-radius: var(--ev-r-lg); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); overflow: hidden; }
+.ev-tracker .ev-row-list.is-done-list { background: var(--ev-surface-2); }
+.ev-tracker .ev-list-empty { padding: 12px 14px; font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text-2); }
+
+/* Rows: tap anywhere but a button to put them on the card; the keys move through them */
+.ev-tracker .ev-row { position: relative; cursor: pointer; transition: background var(--ev-dur) ease; }
+.ev-tracker .ev-row:hover { background: var(--ev-surface-2); }
+.ev-tracker .ev-row.is-acted { background: var(--ev-surface-2); }
+.ev-tracker .ev-row.is-acted :is(.creature-label, .creature-sub) { color: var(--ev-text-2); }
+.ev-tracker .ev-row.is-down { opacity: 0.5; }
+.ev-tracker .ev-row.is-down .creature-label { text-decoration: line-through; }
+/* The grip a finger drags a row by (core/tracker/sortable.ts's handle): shown on hover and focus, always on touch. */
+.ev-tracker .ev-row-grip { position: absolute; left: -1px; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ev-text-2); opacity: 0; transition: opacity 0.15s ease; }
+.ev-tracker .ev-row-grip svg { width: 13px; height: 13px; }
+.ev-tracker .ev-row:is(:hover, :focus-within) > .ev-row-grip { opacity: 0.7; }
+@media (pointer: coarse) { .ev-tracker .ev-row-grip { opacity: 0.55; } }
+/* Rows dragged into a new order (core/tracker/sortable.ts): a mouse drags the row, which lifts off the list. */
+.ev-tracker .ev-sortable > .ev-row:not(.ev-sort-lifted) { cursor: grab; }
+.ev-tracker .ev-sortable > .ev-row.ev-sort-lifted { background: var(--ev-surface); box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.35), 0 0 0 1px var(--ev-line-strong); }
+
+/* The turn mark: the same 20px mark at the left of every row, in every game */
+.ev-tracker .ev-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.75px var(--ev-line-strong); color: var(--ev-surface); }
+.ev-tracker button.ev-mark:hover { box-shadow: inset 0 0 0 2px var(--ev-text-2); }
+.ev-tracker .ev-mark svg { width: 12px; height: 12px; }
+.ev-tracker .ev-mark.is-next { box-shadow: inset 0 0 0 2px var(--ev-accent-text); }
+.ev-tracker .ev-mark.is-acted { background: var(--ev-text-2); box-shadow: none; color: var(--ev-bg); }
+.ev-tracker .ev-mark.is-out { box-shadow: none; color: var(--ev-text-2); }
+.ev-tracker .ev-mark.is-moment { box-shadow: none; color: var(--ev-ochre, var(--ev-accent-text)); }
+.ev-tracker .ev-mark.is-moment svg { width: 14px; height: 14px; }
+
+/* Moments: a reminder under the card (Bloodied, Last Stand, a legendary action). Quiet; never blocks Next. */
+.ev-tracker .ev-moment { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: start; gap: 4px 10px; margin: 8px var(--ev-pad) 0; padding: 9px 6px 9px 12px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); font: 500 13px/18px var(--ev-font-ui); color: var(--ev-text); }
+.ev-tracker .ev-moment-icon { display: inline-flex; margin-top: 1px; color: var(--ev-ochre, var(--ev-accent-text)); }
+.ev-tracker .ev-moment-icon svg { width: 16px; height: 16px; }
+.ev-tracker .ev-moment-body { min-width: 0; }
+.ev-tracker .ev-moment .prompt-title { font-weight: 600; }
+.ev-tracker .ev-moment .prompt-text { color: var(--ev-text-2); text-wrap: pretty; }
+.ev-tracker .ev-moment .prompt-lines { margin: 4px 0 0; padding-left: 1.1rem; }
+.ev-tracker .ev-moment .prompt-action { margin-top: 6px; height: 28px; padding: 0 10px; font-size: 12.5px; }
+.ev-tracker .ev-moment-x { width: 24px; height: 24px; padding: 0; color: var(--ev-text-2); }
+.ev-tracker .ev-moment-x svg { width: 14px; height: 14px; }
+.ev-tracker .ev-moment.prompt-laststand, .ev-tracker .ev-moment.prompt-bloodied { background: color-mix(in srgb, var(--ev-danger-bg) 55%, var(--ev-surface)); }
+
+/* The turn control: Back and the main button, pinned to the bottom of the pane */
+.ev-tracker .ev-foot { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding: 10px var(--ev-pad) 12px; border-top: 1px solid var(--ev-line); background: var(--ev-bg); }
+.ev-tracker .ev-foot > button { height: 40px; border-radius: var(--ev-r-md); box-shadow: none; font: 600 14px/1 var(--ev-font-ui); }
+.ev-tracker .ev-foot-back { flex: none; width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ev-line-strong); background: var(--ev-surface); color: var(--ev-text); }
+.ev-tracker .ev-foot-back svg { width: 18px; height: 18px; }
+.ev-tracker .ev-foot-back:disabled { opacity: 0.45; cursor: default; }
+.ev-tracker .ev-foot-second { flex: none; padding: 0 12px; border: 1px solid var(--ev-line-strong); background: var(--ev-surface); color: var(--ev-text); --ev-pill-icon: 16px; }
+.ev-tracker .ev-foot-primary { flex: 1 1 auto; min-width: 0; padding: 0 12px; background: var(--ev-accent); border: 1px solid var(--ev-accent); color: var(--ev-on-accent); --ev-pill-icon: 17px; --ev-pill-gap: 8px; }
+.ev-tracker .ev-foot-primary:hover { background: var(--ev-accent-hover); border-color: var(--ev-accent-hover); }
+.ev-tracker .ev-foot-primary:disabled { opacity: 0.5; cursor: default; }
+.ev-tracker .ev-foot-primary.ev-pill:not(#nimble-pill) > .ev-pill-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Folds at the bottom: the log, recent rolls */
+.ev-tracker .ev-fold, .ev-tracker .roll-log { margin: 16px var(--ev-pad) 0; font-size: 12.5px; }
+.ev-tracker .ev-fold summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ev-text-2); font-weight: 600; }
+.ev-tracker .ev-fold-count { font-weight: 500; font-variant-numeric: tabular-nums; }
+/* A fight's log (core/tracker/flow.ts renderFightLog): newest first, each line with its round. */
+.ev-tracker .ev-log-lines { margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; }
+.ev-tracker .ev-log-line { padding: 4px 0; border-bottom: 1px solid var(--ev-line); }
+.ev-tracker .ev-log-round { font-weight: 700; color: var(--ev-text-2); }
+.ev-tracker .roll-log-header { display: flex; align-items: center; justify-content: space-between; }
+.ev-tracker .roll-log-header h4 { margin: 0; font-size: 12.5px; color: var(--ev-text-2); }
+.ev-tracker .roll-log-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.ev-tracker .roll-log-entry { padding: 4px 0; border-bottom: 1px solid var(--ev-line); }
+.ev-tracker .roll-log-top { display: flex; justify-content: space-between; gap: 8px; }
+.ev-tracker .roll-log-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-tracker .roll-log-entry:first-child .roll-log-total { color: var(--ev-accent-text); }
+.ev-tracker .roll-log-entry.is-crit .roll-log-total { color: var(--ev-danger-text); }
+.ev-tracker .roll-log-entry.is-miss .roll-log-total { color: var(--ev-text-2); }
+.ev-tracker .roll-log-detail { color: var(--ev-text-2); font-size: 12px; }
+
+/* Empty and player views */
+.ev-tracker .empty-message { text-align: center; color: var(--ev-text-2); padding: 18px 16px; }
+.ev-tracker .empty-hint { font-size: 12.5px; }
+.ev-tracker .ev-tracker-empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ev-tracker .ev-tracker-empty-actions button { height: 34px; padding: 0 12px; --ev-pill-icon: 16px; }
+

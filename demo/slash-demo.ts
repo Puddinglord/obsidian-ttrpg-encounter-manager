@@ -50,10 +50,10 @@ export function roll(expression: string, kind: DiceKind = 'effect', threeD = tru
 
 /** The plugin's roll notice body (same markup as logRoll). */
 export function rollNotice(parent: HTMLElement, label: string, r: DiceResult): HTMLElement {
-	const body = parent.createDiv({ cls: r.outcome ? ['nimble-roll-notice', `is-${r.outcome}`] : 'nimble-roll-notice' });
-	body.createDiv({ cls: 'nimble-roll-notice-label', text: label });
-	body.createDiv({ cls: 'nimble-roll-notice-total', text: r.outcome === 'miss' ? 'MISS' : r.outcome === 'crit' ? `${r.total} CRIT!` : String(r.total) });
-	body.createDiv({ cls: 'nimble-roll-notice-detail', text: `${r.expression}: ${r.detail}` });
+	const body = parent.createDiv({ cls: r.outcome ? ['ev-roll-notice', `is-${r.outcome}`] : 'ev-roll-notice' });
+	body.createDiv({ cls: 'ev-roll-notice-label', text: label });
+	body.createDiv({ cls: 'ev-roll-notice-total', text: r.outcome === 'miss' ? 'MISS' : r.outcome === 'crit' ? `${r.total} CRIT!` : String(r.total) });
+	body.createDiv({ cls: 'ev-roll-notice-detail', text: `${r.expression}: ${r.detail}` });
 	return body;
 }
 
@@ -62,13 +62,13 @@ type OnDice = (el: HTMLElement, expression: string) => void;
 /** A ```box with the plugin's markup and its preset's icon, colour, style and font. */
 export function renderBox(parent: HTMLElement, type: string, text: string, onDice?: OnDice): HTMLElement {
 	const r = resolveBox({ type });
-	const box = parent.createDiv({ cls: `nimble-box box-${r.type} box-style-${r.style} box-font-${r.font}` });
+	const box = parent.createDiv({ cls: `ev-box box-${r.type} box-style-${r.style} box-font-${r.font}` });
 	box.style.setProperty('--box-color', boxColor(r.color));
 	box.toggleClass('is-italic', r.italic);
-	const head = box.createDiv({ cls: 'nimble-box-head' });
-	setIcon(head.createSpan({ cls: 'nimble-box-icon', attr: { 'aria-hidden': 'true' } }), r.icon);
-	head.createDiv({ cls: 'nimble-box-title', text: r.title });
-	const body = box.createDiv({ cls: 'nimble-box-body markdown-rendered' });
+	const head = box.createDiv({ cls: 'ev-box-head' });
+	setIcon(head.createSpan({ cls: 'ev-box-icon', attr: { 'aria-hidden': 'true' } }), r.icon);
+	head.createDiv({ cls: 'ev-box-title', text: r.title });
+	const body = box.createDiv({ cls: 'ev-box-body markdown-rendered' });
 	let list: HTMLElement | null = null;
 	for (const line of text.split('\n')) {
 		const item = line.match(/^[-*]\s+(.*)$/);
@@ -282,20 +282,20 @@ function build(root: HTMLElement): void {
 	function render(): void {
 		list.empty();
 		items.forEach((item, i) => {
-			const el = list.createDiv({ cls: 'suggestion-item nimble-slash-item', attr: { id: `sd-opt-${i}`, role: 'option' } });
+			const el = list.createDiv({ cls: 'suggestion-item ev-slash-item', attr: { id: `sd-opt-${i}`, role: 'option' } });
 			if (!item.run && !item.complete) el.addClass('is-inert');
-			setIcon(el.createDiv({ cls: 'nimble-slash-icon', attr: { 'aria-hidden': 'true' } }), item.icon);
-			const text = el.createDiv({ cls: 'nimble-slash-text' });
-			text.createDiv({ cls: 'nimble-slash-title', text: item.title });
+			setIcon(el.createDiv({ cls: 'ev-slash-icon', attr: { 'aria-hidden': 'true' } }), item.icon);
+			const text = el.createDiv({ cls: 'ev-slash-text' });
+			text.createDiv({ cls: 'ev-slash-title', text: item.title });
 			const rated = item.badge?.inline ? item.badge : undefined;
 			if (rated) {
 				text.addClass('is-rated');
-				const line = text.createDiv({ cls: 'nimble-slash-rated' });
-				line.createSpan({ cls: `nimble-slash-badge ${rated.cls || ''}`, text: rated.text });
-				if (item.detail) line.createSpan({ cls: 'nimble-slash-detail', text: item.detail });
-			} else if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
-			if (item.badge?.color) el.createDiv({ cls: 'nimble-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
-			else if (item.badge && !rated) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
+				const line = text.createDiv({ cls: 'ev-slash-rated' });
+				line.createSpan({ cls: `ev-slash-badge ${rated.cls || ''}`, text: rated.text });
+				if (item.detail) line.createSpan({ cls: 'ev-slash-detail', text: item.detail });
+			} else if (item.detail) text.createDiv({ cls: 'ev-slash-detail', text: item.detail });
+			if (item.badge?.color) el.createDiv({ cls: 'ev-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
+			else if (item.badge && !rated) el.createDiv({ cls: `ev-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
 			el.addEventListener('mousemove', () => { if (selected !== i) { selected = i; highlight(); } });
 			el.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the line
 			el.addEventListener('click', () => choose(i));
@@ -455,22 +455,22 @@ function build(root: HTMLElement): void {
 
 	function insertEncounter(def: EncounterDef): void {
 		insert(`\`\`\`nimble-encounter\n${encounterBlockSource(def)}\n\`\`\``, (out) => {
-			const card = out.createDiv({ cls: 'nimble-encounter-block' });
+			const card = out.createDiv({ cls: 'ev-encounter-block' });
 			const head = card.createDiv({ cls: 'encounter-block-head' });
 			setIcon(head.createSpan({ cls: 'encounter-block-icon' }), 'swords');
 			head.createSpan({ cls: 'encounter-block-name', text: def.name });
 			const rating = rateEncounter(groups(def), PARTY);
-			if (def.monsters.length) head.createSpan({ cls: `nimble-difficulty ${ratingCls(rating)}`, text: rating.label });
+			if (def.monsters.length) head.createSpan({ cls: `ev-difficulty ${ratingCls(rating)}`, text: rating.label });
 			const listEl = card.createDiv({ cls: 'encounter-block-monsters' });
 			for (const m of def.monsters) {
 				const e = entries.find(x => x.name === m.name);
 				const role = e ? monsterRole(e.monster) : 'unknown';
 				const chip = listEl.createDiv({ cls: `encounter-chip role-${role}` });
 				chip.createSpan({ cls: 'encounter-count', text: `${m.count}×` });
-				const ref = chip.createSpan({ cls: `nimble-inline-ref role-${role}` });
+				const ref = chip.createSpan({ cls: `ev-inline-ref role-${role}` });
 				const lvl = e ? formatLevel(e.monster.level) : '';
-				if (lvl) ref.createSpan({ cls: 'nimble-inline-level', text: role === 'minion' ? 'min' : lvl });
-				ref.createSpan({ cls: 'nimble-inline-name', text: m.name });
+				if (lvl) ref.createSpan({ cls: 'ev-inline-level', text: role === 'minion' ? 'min' : lvl });
+				ref.createSpan({ cls: 'ev-inline-name', text: m.name });
 			}
 			if (!def.monsters.length) listEl.createDiv({ cls: 'encounter-block-empty', text: 'No monsters yet.' });
 			card.createDiv({ cls: 'encounter-block-meta', text: `${rating.value.toFixed(1)} of ${/^(8|11|18)/.test(String(rating.budget)) ? 'an' : 'a'} ${rating.budget}-level budget · ${PARTY.length} heroes, level ${PARTY[0]}` });

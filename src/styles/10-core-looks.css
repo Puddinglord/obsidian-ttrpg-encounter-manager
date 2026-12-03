@@ -1,0 +1,434 @@
+/* Ember Vault: stat blocks, bestiary, encounter tracker, encounter blocks, maps.
+   Uses Obsidian's theme variables so it follows light/dark themes. */
+
+body {
+	--nimble-hp: #c0504d;
+	--nimble-hp-bg: rgba(192, 80, 77, 0.14);
+	--nimble-armor: #4a78c2;
+	--nimble-armor-bg: rgba(74, 120, 194, 0.15);
+	--nimble-move: #3f8f5a;
+	--nimble-move-bg: rgba(63, 143, 90, 0.14);
+	--nimble-save: #9a7a2e;
+	--nimble-save-bg: rgba(154, 122, 46, 0.16);
+	--nimble-legendary: #c89a2c;
+	--nimble-minion: #c77a3f;
+	--nimble-hero: #4f8fd8;
+	--nimble-ok: #4caf6d;
+	--nimble-warn: #d9a33c;
+	--nimble-radius: 8px;
+}
+
+/* ============================================
+   GAME LOOKS (core/look.ts)
+   Everything drawn for one game (its sheet, tracker, builder, cards, NPC card)
+   carries `.ev-sys-<id>`. These tokens are the shared design language; a game
+   sets them under its class, and its surfaces read them, so each game feels
+   like its own book without a second copy of any component. With nothing set,
+   a game follows the user's theme (Nimble does).
+
+   --ev-accent / -hover / --ev-on-accent   the game's colour, for buttons and highlights
+   --ev-accent-text                        that colour as text (headings, labels)
+   --ev-tint                               a wash of it, for chosen or active things
+   --ev-paper / --ev-paper-edge            the surface cards sit on, and its border
+   --ev-ornament                           a second colour for rules and flourishes
+   --ev-rule                               a thin rule under headings (transparent: none), usually the ornament
+   --ev-display-font / -variant / -weight  how names and headings are set
+   --ev-heading-weight                     a step or section heading's weight in that type (a serif's bold, not its black)
+   Inside a game's surfaces Obsidian's own accent follows the game, so its
+   buttons (mod-cta), toggles and links match without per-component rules.
+   ============================================ */
+body {
+	--ev-accent: var(--interactive-accent);
+	--ev-accent-hover: var(--interactive-accent-hover);
+	--ev-on-accent: var(--text-on-accent);
+	--ev-accent-text: var(--text-accent);
+	--ev-tint: color-mix(in srgb, var(--ev-accent) 12%, var(--background-primary));
+	--ev-paper: var(--background-secondary);
+	--ev-paper-edge: var(--background-modifier-border);
+	--ev-ornament: var(--background-modifier-border);
+	--ev-rule: transparent;
+	--ev-display-font: var(--font-interface);
+	--ev-display-variant: normal;
+	--ev-display-weight: 700;
+	--ev-heading-weight: 800;
+}
+/* ===== GAME TOKENS (generated from the design study by scripts/design-tokens.mjs; do not edit by hand) ===== */
+.ev-sys-nimble {
+	--ev-icon-dy: -0.04em;
+	--ev-num-dy: -0.05em;
+	--ev-bg: #EEEBE4;
+	--ev-surface: #FFFEFB;
+	--ev-surface-2: #F6F3EC;
+	--ev-line: #E2DDD2;
+	--ev-line-strong: #C9C2B4;
+	--ev-text: #24211D;
+	--ev-text-2: #625C53;
+	--ev-accent: #46423D;
+	--ev-accent-hover: #2F2C28;
+	--ev-on-accent: #FFFFFF;
+	--ev-accent-text: #24211D;
+	--ev-now: #FFFEFB;
+	--ev-now-line: #46423D;
+	--ev-danger-text: #B0281B;
+	--ev-danger-bg: #F8E7E2;
+	--ev-red: #C8321E;
+	--ev-ok: #3D7A3A;
+	--ev-track: #C8321E;
+	--ev-track-low: #9C2213;
+	--ev-track-empty: #E7E2D7;
+	--ev-temp: #7C8B9C;
+	--ev-chip-bg: #E8E3D7;
+	--ev-chip-text: #2B2823;
+	--ev-chip-acts-bg: #F8E7E2;
+	--ev-chip-acts-text: #A6261A;
+	--ev-bar: #4B4743;
+	--ev-on-bar: #FFFFFF;
+	--ev-bar-2: #8F8981;
+	--ev-band: #DDD6C4;
+	--ev-band-text: #3A352E;
+	--ev-hp: #C8321E;
+	--ev-hp-soft: #F6E3DE;
+	--ev-mana: #2F64AE;
+	--ev-mana-soft: #E2EAF5;
+	--ev-ochre: #9A6A1E;
+	--ev-ochre-soft: #F3E8D2;
+	--ev-mana-fill: #2F64AE;
+	--ev-ochre-fill: #92641B;
+	--ev-font-display: "Avenir Next Condensed", "Barlow Condensed", "Roboto Condensed", sans-serif;
+	--ev-display-variant: normal;
+	--ev-display-weight: 700;
+	--ev-font-name: "Vollkorn", "Avenir Next Condensed", Georgia, serif;
+	--ev-font-ui: "Avenir Next", "Nunito Sans", -apple-system, sans-serif;
+	--ev-font-num: "Avenir Next Condensed", "Barlow Condensed", sans-serif;
+	--ev-r-sm: 3px;
+	--ev-r-md: 6px;
+	--ev-r-lg: 10px;
+	--ev-r-chip: 3px;
+	--ev-pad: 12px;
+	--ev-row: 48px;
+	--ev-icon-sw: 2.1;
+	--ev-dur: 120ms;
+	--ev-ease: cubic-bezier(.3, 1.4, .5, 1);
+	--ev-bar-h: 8px;
+	--ev-bar-r: 2px;
+	--xsc-ink: #4B4743;
+}
+.theme-dark .ev-sys-nimble {
+	--ev-meter-text: #111113;
+	--ev-meter-shadow: none;
+	--ev-bg: #171512;
+	--ev-surface: #211F1B;
+	--ev-surface-2: #2A2723;
+	--ev-line: #35312B;
+	--ev-line-strong: #4D4840;
+	--ev-text: #F2EEE7;
+	--ev-text-2: #AEA699;
+	--ev-accent: #E9E3D7;
+	--ev-accent-hover: #FFFFFF;
+	--ev-on-accent: #1B1916;
+	--ev-accent-text: #F2EEE7;
+	--ev-now: #211F1B;
+	--ev-now-line: #E9E3D7;
+	--ev-danger-text: #FF8C70;
+	--ev-danger-bg: #3E2019;
+	--ev-red: #EE5A40;
+	--ev-ok: #86C47F;
+	--ev-track: #E5533B;
+	--ev-track-low: #FF7A5C;
+	--ev-track-empty: #312D27;
+	--ev-temp: #9FB0C4;
+	--ev-chip-bg: #2E2B26;
+	--ev-chip-text: #E6E1D8;
+	--ev-chip-acts-bg: #3E2019;
+	--ev-chip-acts-text: #FF9D85;
+	--ev-bar: #736C62;
+	--ev-on-bar: #FAF7F1;
+	--ev-bar-2: #8F8981;
+	--ev-band: #3A352D;
+	--ev-band-text: #E9E3D7;
+	--ev-hp: #F0634A;
+	--ev-hp-soft: #3E2019;
+	--ev-mana: #7FAEF0;
+	--ev-mana-soft: #1D2A3D;
+	--ev-ochre: #E0AE5C;
+	--ev-ochre-soft: #352B1C;
+	--xsc-ink: #A39B8F;
+}
+body.ev-theme-nimble {
+	--ev-bg: #EEEBE4;
+	--ev-surface: #FFFEFB;
+	--ev-surface-2: #F6F3EC;
+	--ev-line: #E2DDD2;
+	--ev-line-strong: #C9C2B4;
+	--ev-text: #24211D;
+	--ev-text-2: #625C53;
+	--ev-accent: #46423D;
+	--ev-accent-hover: #2F2C28;
+	--ev-on-accent: #FFFFFF;
+	--ev-accent-text: #24211D;
+	--ev-now: #FFFEFB;
+	--ev-font-display: "Avenir Next Condensed", "Barlow Condensed", "Roboto Condensed", sans-serif;
+	--ev-display-variant: normal;
+	--ev-display-weight: 700;
+	--ev-font-ui: "Avenir Next", "Nunito Sans", -apple-system, sans-serif;
+	--ev-app-heading-font: "Vollkorn", "Avenir Next Condensed", Georgia, serif;
+}
+body.theme-dark.ev-theme-nimble {
+	--ev-bg: #171512;
+	--ev-surface: #211F1B;
+	--ev-surface-2: #2A2723;
+	--ev-line: #35312B;
+	--ev-line-strong: #4D4840;
+	--ev-text: #F2EEE7;
+	--ev-text-2: #AEA699;
+	--ev-accent: #E9E3D7;
+	--ev-accent-hover: #FFFFFF;
+	--ev-on-accent: #1B1916;
+	--ev-accent-text: #F2EEE7;
+	--ev-now: #211F1B;
+}
+.ev-sys-dnd5e {
+	--ev-bg: #F2EBDD;
+	--ev-surface: #FCF8EF;
+	--ev-surface-2: #EFE6D5;
+	--ev-line: #E3D6BF;
+	--ev-line-strong: #C9B797;
+	--ev-text: #24190F;
+	--ev-text-2: #67543F;
+	--ev-accent: #7B1E12;
+	--ev-accent-hover: #63170D;
+	--ev-on-accent: #FFF6EA;
+	--ev-accent-text: #6E1A0E;
+	--ev-now: #F7E9DB;
+	--ev-now-line: #D8B49B;
+	--ev-danger-text: #A3241A;
+	--ev-danger-bg: #F5DFD6;
+	--ev-ok: #3D6B35;
+	--ev-track: #4D7A3E;
+	--ev-track-low: #A8452E;
+	--ev-track-empty: #E3D8C4;
+	--ev-temp: #23716F;
+	--ev-chip-bg: #EEE3D0;
+	--ev-chip-text: #3A2C1E;
+	--ev-chip-acts-bg: #F4DED2;
+	--ev-chip-acts-text: #7B1E12;
+	--ev-rule: #9A2716;
+	--ev-gold: #9C7A2E;
+	--x5-gold: #A88435;
+	--x5-gold-soft: #D6BE87;
+	--x5-gold-hi: #EBDDB4;
+	--x5-ink-deep: #3A0C07;
+	--x5-banner-a: #5C140C;
+	--x5-banner-b: #3A0C07;
+	--x5-on-banner: #F8EBD3;
+	--x5-on-banner-2: #E2C68C;
+	--x5-cell: #EADFCF;
+	--x5-cell-2: #E1D2BD;
+	--x5-label: #6B1F12;
+	--x5-ribbon: #A8452E;
+	--x5-ribbon-temp: #23716F;
+	--x5-paper: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .30  0 0 0 0 .16  0 0 0 .075 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+	--x5-glow: radial-gradient(130% 90% at 50% 0%, rgb(255 250 238 / 0.65), transparent 60%);
+	--x5-card-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 1px 2px rgb(70 40 10 / 0.10), 0 10px 24px -14px rgb(70 30 10 / 0.38);
+	--ev-font-display: "EB Garamond", "Iowan Old Style", Garamond, Baskerville, Georgia, serif;
+	--ev-display-variant: small-caps;
+	--ev-display-weight: 600;
+	--x5-font-book: "Alegreya Sans", "Gill Sans", "Gill Sans MT", Seravek, -apple-system, sans-serif;
+	--ev-font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+	--ev-font-num: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+	--ev-r-sm: 3px;
+	--ev-r-md: 6px;
+	--ev-r-lg: 8px;
+	--ev-r-chip: 3px;
+	--ev-pad: 14px;
+	--ev-row: 46px;
+	--ev-icon-sw: 1.75;
+	--ev-dur: 160ms;
+	--ev-ease: cubic-bezier(.2, .7, .2, 1);
+	--ev-pip: 10px;
+	--ev-bar-h: 6px;
+	--x5-cool: #B9C3CC;
+	--x5-sb14-bg: #FDF1DC;
+	--x5-sb14-bar: #E69A28;
+	--x5-sb14-bar-edge: #8A5A16;
+	--x5-sb14-rule: #922610;
+	--x5-sb14-name: #58180D;
+}
+.theme-dark .ev-sys-dnd5e {
+	--ev-bg: #17120E;
+	--ev-surface: #221A14;
+	--ev-surface-2: #2C221A;
+	--ev-line: #3A2E23;
+	--ev-line-strong: #5A4733;
+	--ev-text: #F1E6D3;
+	--ev-text-2: #B7A48B;
+	--ev-accent: #B4402F;
+	--ev-accent-hover: #C44C3A;
+	--ev-on-accent: #FFF6EA;
+	--ev-accent-text: #EBA68E;
+	--ev-now: #2F1E16;
+	--ev-now-line: #6E3F2D;
+	--ev-danger-text: #F2917C;
+	--ev-danger-bg: #3A211A;
+	--ev-ok: #8EBB7F;
+	--ev-track: #76A866;
+	--ev-track-low: #E07B5F;
+	--ev-track-empty: #3A2E23;
+	--ev-temp: #4DB3AE;
+	--ev-chip-bg: #31261C;
+	--ev-chip-text: #E6D8C3;
+	--ev-chip-acts-bg: #3D241C;
+	--ev-chip-acts-text: #F2A690;
+	--ev-rule: #C4503D;
+	--ev-gold: #C9A458;
+	--x5-gold: #C3A05A;
+	--x5-gold-soft: #6E5A33;
+	--x5-gold-hi: #8D7444;
+	--x5-ink-deep: #120806;
+	--x5-banner-a: #4A120B;
+	--x5-banner-b: #1E0805;
+	--x5-on-banner: #F6E7CF;
+	--x5-on-banner-2: #D9B978;
+	--x5-cell: #2E241B;
+	--x5-cell-2: #392C20;
+	--x5-label: #E9A58D;
+	--x5-paper: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .75  0 0 0 0 .55  0 0 0 .035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+	--x5-glow: radial-gradient(130% 90% at 50% 0%, rgb(120 70 40 / 0.16), transparent 60%);
+	--x5-card-shadow: 0 1px 0 rgb(255 230 190 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 26px -14px rgb(0 0 0 / 0.7);
+	--x5-cool: #10161C;
+	--x5-sb14-bg: #2A2016;
+	--x5-sb14-bar: #B27A27;
+	--x5-sb14-bar-edge: #5E3F12;
+	--x5-sb14-rule: #E07A5E;
+	--x5-sb14-name: #EBA68E;
+}
+body.ev-theme-dnd5e {
+	--ev-bg: #F2EBDD;
+	--ev-surface: #FCF8EF;
+	--ev-surface-2: #EFE6D5;
+	--ev-line: #E3D6BF;
+	--ev-line-strong: #C9B797;
+	--ev-text: #24190F;
+	--ev-text-2: #67543F;
+	--ev-accent: #7B1E12;
+	--ev-accent-hover: #63170D;
+	--ev-on-accent: #FFF6EA;
+	--ev-accent-text: #6E1A0E;
+	--ev-now: #F7E9DB;
+	--ev-font-display: "EB Garamond", "Iowan Old Style", Garamond, Baskerville, Georgia, serif;
+	--ev-display-variant: small-caps;
+	--ev-display-weight: 600;
+	--ev-font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+	--ev-app-heading-font: "EB Garamond", "Iowan Old Style", Garamond, Baskerville, Georgia, serif;
+}
+body.theme-dark.ev-theme-dnd5e {
+	--ev-bg: #17120E;
+	--ev-surface: #221A14;
+	--ev-surface-2: #2C221A;
+	--ev-line: #3A2E23;
+	--ev-line-strong: #5A4733;
+	--ev-text: #F1E6D3;
+	--ev-text-2: #B7A48B;
+	--ev-accent: #B4402F;
+	--ev-accent-hover: #C44C3A;
+	--ev-on-accent: #FFF6EA;
+	--ev-accent-text: #EBA68E;
+	--ev-now: #2F1E16;
+}
+/* ===== end GAME TOKENS ===== */
+/* A game with its own look (the generated GAME TOKENS above): the older --ev names and Obsidian's own
+   variables follow it inside its surfaces, so Obsidian's buttons, inputs, toggles, links and text match the
+   game without per-component rules. Outside a game's surfaces nothing changes. */
+.ev-sys-nimble, .ev-sys-dnd5e {
+	--ev-paper: var(--ev-surface);
+	--ev-paper-edge: var(--ev-line);
+	--ev-tint: var(--ev-now);
+	--ev-display-font: var(--ev-font-display);
+	--ev-heading-weight: var(--ev-display-weight);
+	--interactive-accent: var(--ev-accent);
+	--interactive-accent-hover: var(--ev-accent-hover);
+	--text-on-accent: var(--ev-on-accent);
+	--text-accent: var(--ev-accent-text);
+	--text-accent-hover: var(--ev-accent-hover);
+	--text-normal: var(--ev-text);
+	--text-muted: var(--ev-text-2);
+	--text-faint: color-mix(in srgb, var(--ev-text-2) 75%, var(--ev-surface));
+	--background-primary: var(--ev-surface);
+	--background-primary-alt: var(--ev-surface-2);
+	--background-secondary: var(--ev-surface-2);
+	--background-modifier-border: var(--ev-line);
+	--background-modifier-border-hover: var(--ev-line-strong);
+	--background-modifier-hover: color-mix(in srgb, var(--ev-text) 6%, transparent);
+	--interactive-normal: var(--ev-surface);
+	--interactive-hover: var(--ev-surface-2);
+	/* A game's dialogs (the builder, the roll dialog, quick looks) sit on its paper. */
+	--modal-background: var(--ev-surface);
+	color: var(--ev-text);
+}
+.ev-sys-nimble { --ev-ornament: var(--ev-line-strong); --ev-rule: transparent; }
+.ev-sys-dnd5e { --ev-ornament: var(--ev-gold); --ev-rule: var(--ev-gold); }
+
+/* The whole app in the active campaign's game (core/app-look.ts; "Theme Obsidian to match the game", on by default):
+   Obsidian's own variables from the game's colours and type on <body>, so notes, sidebars, tabs, menus and dialogs
+   wear it, in light and dark. Notes and sidebars sit on the game's page; fields and dialogs on its card; the tab bar,
+   title bar, ribbon and status bar are a shade deeper, a frame. Headings and links take the game's type and ink. A
+   game's own surfaces keep their look on top (the .ev-sys-<id> bridge above). */
+body:is(.ev-theme-nimble, .ev-theme-dnd5e) {
+	--ev-app-frame: color-mix(in srgb, var(--ev-bg) 93%, var(--ev-text));
+	--background-primary: var(--ev-bg);
+	--background-primary-alt: var(--ev-surface-2);
+	--background-secondary: var(--ev-bg);
+	--background-secondary-alt: var(--ev-surface-2);
+	--background-modifier-border: var(--ev-line);
+	--background-modifier-border-hover: var(--ev-line-strong);
+	--background-modifier-border-focus: var(--ev-accent);
+	--background-modifier-hover: color-mix(in srgb, var(--ev-text) 6%, transparent);
+	--background-modifier-active-hover: color-mix(in srgb, var(--ev-accent) 12%, transparent);
+	--background-modifier-form-field: var(--ev-surface);
+	--titlebar-background: var(--ev-app-frame);
+	--titlebar-background-focused: var(--ev-app-frame);
+	--tab-container-background: var(--ev-app-frame);
+	--ribbon-background: var(--ev-app-frame);
+	--ribbon-background-collapsed: var(--ev-app-frame);
+	--status-bar-background: var(--ev-app-frame);
+	--modal-background: var(--ev-surface);
+	--text-normal: var(--ev-text);
+	--text-muted: var(--ev-text-2);
+	--text-faint: color-mix(in srgb, var(--ev-text-2) 72%, var(--ev-bg));
+	--text-accent: var(--ev-accent-text);
+	--text-accent-hover: var(--ev-accent-hover);
+	--text-on-accent: var(--ev-on-accent);
+	--text-selection: color-mix(in srgb, var(--ev-accent) 18%, transparent);
+	--color-accent: var(--ev-accent);
+	--color-accent-1: var(--ev-accent-hover);
+	--color-accent-2: var(--ev-accent-hover);
+	--interactive-accent: var(--ev-accent);
+	--interactive-accent-hover: var(--ev-accent-hover);
+	--interactive-normal: var(--ev-surface);
+	--interactive-hover: var(--ev-surface-2);
+	--link-color: var(--ev-accent-text);
+	--link-color-hover: var(--ev-accent-hover);
+	--link-external-color: var(--ev-accent-text);
+	--link-external-color-hover: var(--ev-accent-hover);
+	--link-unresolved-color: var(--ev-text-2);
+	--font-interface-theme: var(--ev-font-ui);
+	--inline-title-font: var(--ev-app-heading-font);
+	--h1-font: var(--ev-app-heading-font);
+	--h2-font: var(--ev-app-heading-font);
+	--h3-font: var(--ev-app-heading-font);
+	--h4-font: var(--ev-app-heading-font);
+}
+/* Nimble: headings in the books' heavy italic, ink on the page. */
+body.ev-theme-nimble {
+	--inline-title-style: italic; --inline-title-weight: 900;
+	--h1-style: italic; --h1-weight: 900; --h2-style: italic; --h2-weight: 900; --h3-style: italic; --h3-weight: 800; --h4-weight: 800;
+}
+/* 5e: headings in small capitals, the books' oxblood. */
+body.ev-theme-dnd5e {
+	--inline-title-variant: small-caps; --inline-title-weight: 600; --inline-title-color: var(--ev-accent-text);
+	--h1-variant: small-caps; --h1-weight: 600; --h1-color: var(--ev-accent-text);
+	--h2-variant: small-caps; --h2-weight: 600; --h2-color: var(--ev-accent-text);
+	--h3-variant: small-caps; --h3-weight: 600; --h3-color: var(--ev-accent-text);
+	--h4-weight: 700; --h4-color: var(--ev-accent-text);
+}
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abilityMod, crLabel, crValue, encounterMultiplier, formatMod, initiativeOf, pbForCr, bands5e, rateEncounter5e, saveOf, xpForCr } from '../src/systems/dnd5e/rules';
+import { abilityMod, crLabel, d20, ordinal, crValue, encounterMultiplier, formatMod, initiativeOf, pbForCr, bands5e, rateEncounter5e, saveOf, xpForCr } from '../src/systems/dnd5e/rules';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 
 const mon = (cr: string, extra: Partial<Dnd5eMonster> = {}): Dnd5eMonster => ({ name: 'M', ac: 12, hp: 10, cr, abilities: [10, 14, 10, 10, 10, 10], ...extra });
@@ -9,6 +9,8 @@ describe('5e numbers', () => {
 		expect([1, 8, 9, 10, 11, 12, 20, 30].map(abilityMod)).toEqual([-5, -1, -1, 0, 0, 1, 5, 10]);
 		expect(formatMod(2)).toBe('+2');
 		expect(formatMod(0)).toBe('+0');
+		expect([d20(5), d20(0), d20(-1)]).toEqual(['1d20+5', '1d20', '1d20-1']);
+		expect([1, 2, 3, 4, 9].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '9th']);
 		expect(formatMod(-1)).toBe('−1');
 	});
 	it('challenge ratings: fractions, XP and proficiency', () => {

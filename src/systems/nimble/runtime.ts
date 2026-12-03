@@ -4,32 +4,35 @@
 // Nimble's register(); everything in Nimble reaches it through nimble(), as 5e
 // does through dnd5e(). The plugin itself holds no Nimble state.
 
-import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, WorkspaceLeaf } from 'obsidian';
+import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, View, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { safeName } from '../../core/campaign-model';
+import { joinPath, safeName, sectionFor } from '../../core/campaign-model';
+import { copyMonsterNote } from '../../core/copy-to-vault';
+import { openMonsterPage } from '../../core/inline-refs';
 import { creatureNote } from '../../core/campaign-templates';
 import { markTerm, showTerm, termContext } from '../../core/rule-term-ui';
 import { RuleTerm, RuleTerms, ruleTerms } from '../../core/rule-terms';
 import { nimbleRuleTerms } from './rule-terms';
 import { BestiaryEntry, bestiaryEntries } from './bestiary';
-import { openAddMonsterPicker } from './compendium-pickers';
 import { baseCreatureName, bookOf, monsterEntryId } from './compendium-entries';
 import type { Segment } from './compendium-entries';
 import { bundledCompendium, contentVersion, packContent } from './compendium-data';
-import { COMPENDIUM_VIEW_TYPE, CompendiumView } from './compendium-view';
-import { AddSeveralModal } from './count-modal';
+import type { CompendiumView } from './compendium-view';
 import { notesBody } from './creature-notes';
 import BESTIARY from './data/bestiary.json';
-import { EncounterStore, shownLabel } from './encounters';
+import { EncounterStore, fightGroups, shownLabel } from './encounters';
 import { MonsterIndex } from './monster-index';
 import { toStatblockSource } from './parser';
-import { DiceKind, renderStatblock, RenderOptions, StatblockAction } from './render';
-import { monsterRole, shiftMonster } from './rules';
-import { ENCOUNTER_VIEW_TYPE, EncounterTrackerView } from './tracker-view';
+import { renderStatblock, RenderOptions, StatblockAction } from './render';
+import { diceHandler } from '../../core/dice-click';
+import { monsterRole, rateEncounter, shiftMonster } from './rules';
+import type { EncounterTrackerView } from './tracker-view';
+import { COMPENDIUM_VIEW_TYPE, ENCOUNTER_VIEW_TYPE } from './view-types';
 import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } from './types';
 import { ratingNote } from '../../core/difficulty';
-import { fightRating } from './fight-rating';
-import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { partyLevels } from '../../core/party-levels';
+import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 
 let runtime: NimbleRuntime | null = null;
 
@@ -39,9 +42,28 @@ export function nimble(): NimbleRuntime {
 	return runtime;
 }
 
+/**
+ * The views and dialogs the runtime opens. register.ts hands them over at load, so this module
+ * doesn't import them: they import the runtime, and an import loop makes load order fragile.
+ */
+export interface NimbleViews {
+	/** The leaf's view, if it's Nimble's compendium. */
+	compendium(view: View): CompendiumView | null;
+	/** The leaf's view, if it's Nimble's tracker. */
+	tracker(view: View): EncounterTrackerView | null;
+	/** "Add several…" for a monster. */
+	addSeveral(monster: NimbleMonster, filePath?: string): void;
+	/** The compendium as the Add monster picker. */
+	addMonster(): void;
+}
+
+const NO_VIEWS: NimbleViews = { compendium: () => null, tracker: () => null, addSeveral: () => undefined, addMonster: () => undefined };
+
 export class NimbleRuntime {
 	readonly index: MonsterIndex;
 	readonly encounters: EncounterStore;
+	/** Set by register.ts. */
+	views: NimbleViews = NO_VIEWS;
 	private termCache: { key: string; list: RuleTerm[] } | null = null;
 
 	constructor(readonly plugin: EmberVaultPlugin) {
@@ -114,7 +136,7 @@ export class NimbleRuntime {
 			lore,
 			compact: this.settings.statblockStyle === 'compact',
 			onAdd,
-			onDice: this.settings.clickableDice ? (el, expr, label, kind) => this.wireDice(el, expr, label, kind) : undefined,
+			onDice: diceHandler(this.plugin),
 			keywords: this.conditionKeywords(),
 			onKeyword: (el, word) => this.markWord(el, word, sourcePath),
 			fieldKeywords: this.terms().pattern(false),
@@ -185,7 +207,7 @@ export class NimbleRuntime {
 						.onClick(() => void this.addToEncounter(shiftMonster(entry.monster, shift), entry.filePath || undefined, n)));
 					m.addItem(i => i.setTitle('Add several…').setIcon('copy-plus').onClick(() => {
 						this.hover.hide();
-						new AddSeveralModal(this.app, this.plugin, entry.monster, entry.filePath || undefined).open();
+						this.views.addSeveral(entry.monster, entry.filePath || undefined);
 					}));
 					if (monsterRole(entry.monster) !== 'minion') {
 						m.addSeparator();
@@ -198,26 +220,11 @@ export class NimbleRuntime {
 		];
 		if (entry.bundled || entry.pack) {
 			if (!opts.inBestiary) actions.push({ label: 'Compendium', icon: 'book-open', onClick: () => { this.hover.hide(); this.openMonster(entry); } });
-			actions.push({ label: 'Copy to vault', icon: 'file-plus', onClick: () => { this.hover.hide(); void this.copyMonsterToVault(entry.monster); } });
+			actions.push({ label: 'Copy to vault', icon: 'file-plus', onClick: () => { this.hover.hide(); void this.copyMonsterToVault(entry.monster, opts.viewPath); } });
 		} else if (entry.filePath) {
 			actions.push({ label: 'Open note', icon: 'file-symlink', onClick: (ev) => { this.hover.hide(); void this.app.workspace.openLinkText(entry.filePath, '', ev.metaKey || ev.ctrlKey); } });
 		}
 		return actions;
-	}
-
-	private wireDice(el: HTMLElement, expression: string, label: string, kind: DiceKind): void {
-		el.addClass('is-clickable');
-		el.setAttr('role', 'button');
-		el.setAttr('tabindex', '0');
-		el.setAttr('aria-label', `Roll ${expression}`);
-		el.setAttr('title', `Roll ${expression}`);
-		const roll = (e: Event) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.plugin.rollDice(expression, label, kind);
-		};
-		el.addEventListener('click', roll);
-		el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') roll(e); });
 	}
 
 	/** Your notes on creatures, by lower-case creature name (notes with `nimble: creature`; the active campaign's win). */
@@ -238,13 +245,16 @@ export class NimbleRuntime {
 		return this.creatureNotes().get(name.trim().toLowerCase()) ?? null;
 	}
 
-	/** Open your notes on a creature, making them (in the campaign's Bestiary folder) the first time. */
+	/**
+	 * Open your notes on a creature, making them the first time: in the folder the campaign already
+	 * keeps monsters in (a Bestiary or Monsters section), else its Bestiary; outside a campaign, Bestiary.
+	 */
 	async openCreatureNote(name: string): Promise<void> {
 		let file = this.creatureNote(name);
 		if (!file) {
 			const c = this.campaigns.active;
-			const folder = normalizePath(c ? `${c.folder}/Bestiary` : 'Bestiary');
-			if (!this.app.vault.getFolderByPath(folder)) await this.app.vault.createFolder(folder).catch(() => undefined);
+			const folder = normalizePath(c ? sectionFor(c, 'monster') ?? joinPath(c.folder, 'Bestiary') : 'Bestiary');
+			await this.campaigns.ensureFolder(folder);
 			file = await this.app.vault.create(this.campaigns.available(`${folder}/${safeName(name)}.md`), creatureNote(name));
 		}
 		await this.app.workspace.getLeaf(false).openFile(file);
@@ -258,44 +268,30 @@ export class NimbleRuntime {
 
 	/** Open (or reveal) the Compendium tab, optionally on a tab and search. */
 	async openCompendium(segment?: Segment, query?: string): Promise<CompendiumView | null> {
-		let leaf: WorkspaceLeaf | null = this.app.workspace.getLeavesOfType(COMPENDIUM_VIEW_TYPE)[0] ?? null;
-		if (!leaf) {
-			leaf = this.app.workspace.getLeaf('tab');
-			await leaf.setViewState({ type: COMPENDIUM_VIEW_TYPE, active: true });
-		}
-		await this.app.workspace.revealLeaf(leaf);
-		const view = leaf.view instanceof CompendiumView ? leaf.view : null;
-		if (view && (segment || query !== undefined)) view.search(segment, query);
-		return view;
+		const leaf = await openCompendiumTab(this.plugin, COMPENDIUM_VIEW_TYPE, { segment, query });
+		return this.views.compendium(leaf.view);
 	}
 
 	/** Open a monster wherever it lives: its note, or the compendium for the books' and content packs'. */
 	openMonster(entry: MonsterIndexEntry, sourcePath = '', newLeaf = false): void {
-		if (entry.pack && !entry.filePath) void this.openCompendium().then(view => view?.select(monsterEntryId(entry)));
-		else if (entry.bundled || !entry.filePath) void this.openBestiary(entry.monster.bundledId);
-		else void this.app.workspace.openLinkText(entry.filePath, sourcePath, newLeaf);
+		openMonsterPage(this.plugin, {
+			note: entry.bundled ? undefined : entry.filePath, sourcePath, newTab: newLeaf,
+			compendium: () => {
+				if (entry.pack) void this.openCompendium().then(view => view?.select(monsterEntryId(entry)));
+				else void this.openBestiary(entry.monster.bundledId);
+			},
+		});
 	}
 
-	/** Write a monster to an editable note in the vault and open it. */
-	async copyMonsterToVault(monster: NimbleMonster): Promise<void> {
-		const folder = normalizePath('Bestiary');
-		if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
-		const safe = monster.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Monster';
-		let path = normalizePath(`${folder}/${safe}.md`);
-		for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${folder}/${safe} ${i}.md`);
-		const fm = ['---', 'nimble: monster', `level: "${monster.level ?? ''}"`, `role: ${monster.role ?? 'regular'}`];
-		if (monster.group) fm.push(`group: "${monster.group.replace(/"/g, '\'')}"`);
-		if (monster.source) fm.push(`source: "${monster.source}"`);
-		fm.push('---', '');
-		const body = `${fm.join('\n')}# ${monster.name}\n\n\`\`\`nimble\n${toStatblockSource(monster)}\n\`\`\`\n`;
-		const file = await this.app.vault.create(path, body);
-		await this.app.workspace.getLeaf('tab').openFile(file);
-		new Notice(`Created ${file.path}. Edits here replace the bestiary version everywhere.`);
+	/** A monster as an editable note of your own, in the campaign's monster folder (the note's, else the active one's; else Bestiary), opened. */
+	async copyMonsterToVault(monster: NimbleMonster, sourcePath = ''): Promise<TFile> {
+		const props = { level: monster.level, role: monster.role ?? 'regular', group: monster.group, source: monster.source };
+		return copyMonsterNote(this.plugin, { name: monster.name, sourcePath, props, lang: 'nimble', block: toStatblockSource(monster) });
 	}
 
 	getEncounterView(): EncounterTrackerView | null {
 		const leaf = this.app.workspace.getLeavesOfType(ENCOUNTER_VIEW_TYPE)[0];
-		return leaf?.view instanceof EncounterTrackerView ? leaf.view : null;
+		return leaf ? this.views.tracker(leaf.view) : null;
 	}
 
 	/** Show the tracker: the open one, else in the right sidebar; or in a main tab, or the sidebar, when asked. */
@@ -305,8 +301,7 @@ export class NimbleRuntime {
 
 	/** Make sure the tracker is visible (even in a collapsed sidebar) without stealing focus. */
 	async showTracker(): Promise<void> {
-		const leaf = this.app.workspace.getLeavesOfType(ENCOUNTER_VIEW_TYPE)[0] ?? await this.activateEncounterView(false);
-		if (leaf && !leaf.view.containerEl.isShown()) await this.app.workspace.revealLeaf(leaf);
+		await showTrackerLeaf(this.plugin, ENCOUNTER_VIEW_TYPE);
 	}
 
 	async addToEncounter(monster: NimbleMonster, sourceFile?: string, count = 1): Promise<void> {
@@ -318,13 +313,15 @@ export class NimbleRuntime {
 		const added = this.encounters.add(monster, sourceFile, count);
 		if (!added.length) return;
 		await this.showTracker();
+		const groups = fightGroups(this.encounters.active);
+		const rating = groups.length ? rateEncounter(groups, partyLevels(this.plugin)) : null;
 		new Notice((added.length === 1 && added[0].count !== undefined
 			? `${count} × ${monster.name} added (${added[0].alive} in the group)`
-			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`) + ratingNote(fightRating(this.plugin)));
+			: `Added ${added.map(c => shownLabel(c, this.encounters.active?.creatures ?? added)).join(', ')}`) + ratingNote(rating));
 	}
 
 	openAddMonsterModal(): void {
-		openAddMonsterPicker(this.plugin);
+		this.views.addMonster();
 	}
 
 	/** The bundled player compendium (classes, items, spells…). */

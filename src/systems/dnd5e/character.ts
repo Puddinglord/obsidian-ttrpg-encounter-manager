@@ -30,8 +30,12 @@ import { abilityMod } from './rules';
 import { Class5e, ClassFeature5e, compendium5e, Equipment5e, Item5e, Spell5e, Subclass5e } from './compendium';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, ABILITY_NAME, AbilityKey, Feature5e } from './types';
+import { sameName as same } from '../../core/compendium/query';
 
 export type Frontmatter = Record<string, unknown>;
+
+/** The fence a 5e character sheet is written in (saved in notes: never rename). */
+export const SHEET_LANG = '5e-sheet';
 
 export const SKILLS: readonly { name: string; ability: AbilityKey }[] = [
 	{ name: 'Acrobatics', ability: 'dex' }, { name: 'Animal Handling', ability: 'wis' }, { name: 'Arcana', ability: 'int' },
@@ -110,8 +114,6 @@ const num = (v: unknown, d: number): number => {
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(text).filter(Boolean) : typeof v === 'string' && v.trim() ? v.split(',').map(s => s.trim()).filter(Boolean) : []);
 /** Names match ignoring case, spaces and punctuation: "Half Plate Armor" is "Half-Plate Armor". */
-const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const same = (a: string, b: string) => key(a) === key(b);
 
 /** "Fighting Style: Archery" → Fighting Style; "Pact of the Tome" → Pact Boon: a class's option (chosen, not had); null for a plain feature. */
 export function optionGroupOf(name: string, features: ClassFeature5e[]): string | null {
@@ -187,14 +189,15 @@ function magicBase(item: Item5e | undefined, equipment: Equipment5e[]): { base?:
  * Does Add item put this on equipped? Weapons and armor do, magic ones too (a +1 "Weapon (Longsword)"
  * fights as a longsword); gear, potions and rings don't.
  */
-export function equipsWhenAdded(hit: { kind: string; equipment?: Equipment5e; item?: Item5e }, edition: Dnd5eEdition, library: Library5e = {}): boolean {
+export function equipsWhenAdded(hit: { kind: string; equipment?: Equipment5e; item?: Item5e }, edition: Dnd5eEdition, library: Library5e = {}, path?: string): boolean {
 	const gear = hit.kind === 'equipment' ? hit.equipment
-		: hit.kind === 'item' ? magicBase(hit.item, [...(library.equipment ?? []), ...compendium5e(edition).equipment]).base : undefined;
+		: hit.kind === 'item' ? magicBase(hit.item, [...(library.equipment ?? []), ...compendium5e(edition, path).equipment]).base : undefined;
 	return !!(gear && (gear.damage || gear.ac));
 }
 
-export function readSheet5e(fm: Frontmatter, edition: Dnd5eEdition, fallbackName = 'Hero', library: Library5e = {}): Sheet5e {
-	const c = compendium5e(edition);
+/** A character note's sheet; `path` is the note, whose campaign's content packs it reads (none: the active campaign's). */
+export function readSheet5e(fm: Frontmatter, edition: Dnd5eEdition, fallbackName = 'Hero', library: Library5e = {}, path?: string): Sheet5e {
+	const c = compendium5e(edition, path);
 	const equipmentList = [...(library.equipment ?? []), ...c.equipment];
 	const itemList = [...(library.items ?? []), ...c.items];
 	const spellList = [...(library.spells ?? []), ...c.spells];
@@ -418,16 +421,15 @@ export function levelUp(fm: Frontmatter, s: Sheet5e, hpGain?: number): void {
 	fm.hp = s.hp + gain;
 }
 
-export function addListEntry(fm: Frontmatter, key: 'spells' | 'conditions', name: string): void {
+// Conditions are written with core's list (core/condition-list.ts), as in every game.
+export function addListEntry(fm: Frontmatter, key: 'spells', name: string): void {
 	const now = list(fm[key]);
 	if (!now.some(x => same(x, name))) fm[key] = [...now, name];
 }
 
-export function removeListEntry(fm: Frontmatter, key: 'spells' | 'conditions', name: string): void {
-	const left = list(fm[key]).filter(x => !same(x, name));
-	// An empty condition list goes away; spells: [] stays (new notes start with it).
-	if (key === 'conditions' && !left.length) delete fm.conditions;
-	else fm[key] = left;
+/** spells: [] stays when the last goes (new notes start with it). */
+export function removeListEntry(fm: Frontmatter, key: 'spells', name: string): void {
+	fm[key] = list(fm[key]).filter(x => !same(x, name));
 }
 
 /** Hit dice left, set from the sheet's pips (0 to level). */
@@ -459,15 +461,24 @@ export function setItem(fm: Frontmatter, index: number, change: { equipped?: boo
 	fm.inventory = inv.filter(i => i.qty > 0).map(i => ({ name: i.name, ...(i.qty !== 1 ? { qty: i.qty } : {}), ...(i.equipped ? { equipped: true } : {}) }));
 }
 
+/**
+ * The properties every 5e character note starts with, however it's made (the wizard, a D&D Beyond
+ * import, a party member typed in by hand): its kind, game and rules, and the sheet-note class that
+ * keeps Obsidian's property list out of the way of the sheet, as on Nimble character notes.
+ */
+export function characterBase5e(edition: Dnd5eEdition, mine?: boolean): Frontmatter {
+	const fm: Frontmatter = { nimble: 'character', system: '5e', edition, cssclasses: ['nimble-sheet-note'] };
+	if (mine) fm.mine = true;
+	return fm;
+}
+
 /** A new character's frontmatter. HP at level 1 is the hit die's maximum plus Con; later levels add the average. */
-export function newCharacterFm(o: { name: string; className: string; level: number; species: string; background: string; scores: Record<AbilityKey, number>; mine: boolean; edition: Dnd5eEdition }): Frontmatter {
-	const cls = compendium5e(o.edition).classes.find(c => same(c.name, o.className));
+export function newCharacterFm(o: { name: string; className: string; level: number; species: string; background: string; scores: Record<AbilityKey, number>; mine: boolean; edition: Dnd5eEdition; path?: string }): Frontmatter {
+	const cls = compendium5e(o.edition, o.path).classes.find(c => same(c.name, o.className));
 	const die = cls?.hitDie ?? 8;
 	const con = abilityMod(o.scores.con);
 	const hp = Math.max(1, die + con + (o.level - 1) * Math.max(1, Math.floor(die / 2) + 1 + con));
-	// The sheet-note class keeps Obsidian's property list out of the way of the sheet, as on Nimble character notes.
-	const fm: Frontmatter = { nimble: 'character', system: '5e', edition: o.edition, cssclasses: ['nimble-sheet-note'] };
-	if (o.mine) fm.mine = true;
+	const fm = characterBase5e(o.edition, o.mine);
 	Object.assign(fm, { class: o.className, level: o.level, [o.edition === '2014' ? 'race' : 'species']: o.species, background: o.background });
 	for (const a of ABILITIES) fm[a] = o.scores[a];
 	Object.assign(fm, { hp, hp_max: hp, skills: [], spells: [], inventory: [], gold: 0 });

@@ -28,7 +28,7 @@ describe('appendRichText', () => {
 	it('keeps underscores inside wikilinks', () => {
 		const el = document.createElement('div');
 		appendRichText(el, 'See [[snake_case_note]] and [[Goblin|the goblin]]');
-		const links = el.querySelectorAll('a.nimble-wikilink');
+		const links = el.querySelectorAll('a.ev-wikilink');
 		expect(links.length).toBe(2);
 		expect(links[0].getAttribute('data-link')).toBe('snake_case_note');
 		expect(links[0].textContent).toBe('snake_case_note');
@@ -48,7 +48,7 @@ describe('appendRichText', () => {
 		const seen: string[] = [];
 		appendRichText(el, 'Bite 2d6 + 3 piercing, then d4, **1d8 fire**, not 2d6x or v1d6', { onDice: (_e, x) => seen.push(x) });
 		expect(seen).toEqual(['2d6+3', 'd4', '1d8']);
-		expect(el.querySelector('strong .nimble-dice')?.textContent).toBe('1d8');
+		expect(el.querySelector('strong .ev-dice-roll')?.textContent).toBe('1d8');
 	});
 
 	it('does not swallow a second dice term as a modifier', () => {
@@ -77,7 +77,7 @@ describe('appendRichText', () => {
 			keywords: keywordPattern(['Prone', 'Dazed']), onKeyword: (_e, w) => words.push(w),
 		});
 		expect(words).toEqual(['Prone', 'Prone', 'Dazed']);
-		expect(el.innerHTML).toContain('(<span class="nimble-keyword">Prone</span>)');
+		expect(el.innerHTML).toContain('(<span class="ev-keyword">Prone</span>)');
 	});
 
 	it('execWithLead drops the leading context', () => {

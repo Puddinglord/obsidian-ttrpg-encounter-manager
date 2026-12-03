@@ -1,12 +1,11 @@
 // Small dialogs for campaigns: create one, name a new chapter/scene/NPC,
 // and pick a campaign or chapter from a list.
 
-import { App, FuzzySuggestModal, FuzzyMatch, Modal, setIcon, Setting } from 'obsidian';
+import { App, FuzzySuggestModal, FuzzyMatch, Modal, Notice, setIcon, Setting } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
-import { Campaign, Chapter, CampaignRole, FileRef } from './campaign-model';
+import { Campaign, Chapter, CampaignRole, FileRef, homeFolderFor } from './campaign-model';
 import { STARTERS, StarterKind } from './campaign-templates';
 import { isTouch } from './touch';
-import { promptCharacter } from './campaign-ui';
 import type { GameSystem } from '../systems/contract';
 
 /** One entry in the Game system picker: a system, and for systems with versions, one of them. */
@@ -45,17 +44,17 @@ export const ROLE_INFO: Record<CampaignRole, { icon: string; title: string; shor
 
 /** Two big choice cards: GM or player. Calls `onPick` when the choice changes. */
 export function rolePicker(parent: HTMLElement, value: CampaignRole, onPick: (r: CampaignRole) => void): void {
-	const row = parent.createDiv({ cls: 'nimble-role-pick', attr: { role: 'radiogroup', 'aria-label': 'Your side of the table' } });
+	const row = parent.createDiv({ cls: 'ev-role-pick', attr: { role: 'radiogroup', 'aria-label': 'Your side of the table' } });
 	const cards: [CampaignRole, HTMLElement][] = [];
 	const select = (r: CampaignRole) => {
 		for (const [k, el] of cards) { el.toggleClass('is-active', k === r); el.setAttr('aria-checked', String(k === r)); }
 	};
 	for (const r of ['gm', 'player'] as CampaignRole[]) {
 		const info = ROLE_INFO[r];
-		const b = row.createEl('button', { cls: `nimble-role-card role-${r}`, attr: { role: 'radio', type: 'button' } });
-		setIcon(b.createSpan({ cls: 'nimble-role-icon' }), info.icon);
-		b.createSpan({ cls: 'nimble-role-title', text: info.title });
-		b.createSpan({ cls: 'nimble-role-desc', text: info.desc });
+		const b = row.createEl('button', { cls: `ev-role-card role-${r}`, attr: { role: 'radio', type: 'button' } });
+		setIcon(b.createSpan({ cls: 'ev-role-icon' }), info.icon);
+		b.createSpan({ cls: 'ev-role-title', text: info.title });
+		b.createSpan({ cls: 'ev-role-desc', text: info.desc });
 		b.addEventListener('click', () => { select(r); onPick(r); });
 		cards.push([r, b]);
 	}
@@ -71,8 +70,8 @@ export class NamePrompt extends Modal {
 
 	onOpen(): void {
 		this.titleEl.setText(this.title);
-		this.modalEl.addClass('nimble-name-prompt');
-		const input = this.contentEl.createEl('input', { type: 'text', cls: 'nimble-name-input', attr: { placeholder: this.placeholder, 'aria-label': this.title } });
+		this.modalEl.addClass('ev-name-prompt');
+		const input = this.contentEl.createEl('input', { type: 'text', cls: 'ev-name-input', attr: { placeholder: this.placeholder, 'aria-label': this.title } });
 		input.value = this.initial;
 		this.extra?.(this.contentEl);
 		const submit = () => { const v = input.value.trim(); if (!v) { input.focus(); return; } this.close(); this.onSubmit(v); };
@@ -105,7 +104,7 @@ export class NewCampaignModal extends Modal {
 
 	onOpen(): void {
 		this.titleEl.setText('New campaign');
-		this.modalEl.addClass('nimble-new-campaign');
+		this.modalEl.addClass('ev-new-campaign');
 		const c = this.contentEl;
 		rolePicker(c, this.role, (r) => { this.role = r; sync(); });
 		const about = c.createEl('p', { cls: 'setting-item-description' });
@@ -186,9 +185,9 @@ export class CampaignSettingsModal extends Modal {
 
 	onOpen(): void {
 		this.titleEl.setText('Campaign settings');
-		this.modalEl.addClass('nimble-campaign-settings');
+		this.modalEl.addClass('ev-campaign-settings');
 		const el = this.contentEl;
-		el.createDiv({ cls: 'nimble-role-heading', text: 'Your side of the table' });
+		el.createDiv({ cls: 'ev-role-heading', text: 'Your side of the table' });
 		rolePicker(el, this.role, (r) => { this.role = r; sync(); });
 		const hint = el.createEl('p', { cls: 'setting-item-description' });
 		new Setting(el).setName('Name').setDesc('Shown in the switcher. The folder keeps its name.').addText(t => t.setValue(this.title).onChange(v => { this.title = v; }));
@@ -295,15 +294,15 @@ export class NewNoteModal extends Modal {
 
 	onOpen(): void {
 		this.titleEl.setText(`New in ${this.o.where}`);
-		this.modalEl.addClass('nimble-new-note');
+		this.modalEl.addClass('ev-new-note');
 		const c = this.contentEl;
 		const starters = STARTERS.filter(s => this.o.kinds.includes(s.kind));
-		const grid = c.createDiv({ cls: 'nimble-starter-grid', attr: { role: 'radiogroup', 'aria-label': 'What to create' } });
+		const grid = c.createDiv({ cls: 'ev-starter-grid', attr: { role: 'radiogroup', 'aria-label': 'What to create' } });
 		const tiles = new Map<StarterKind, HTMLElement>();
 		for (const s of starters) {
-			const b = grid.createEl('button', { cls: 'nimble-starter', attr: { role: 'radio', 'data-kind': s.kind } });
-			setIcon(b.createSpan({ cls: 'nimble-starter-icon' }), s.icon);
-			b.createSpan({ cls: 'nimble-starter-label', text: s.label });
+			const b = grid.createEl('button', { cls: 'ev-starter', attr: { role: 'radio', 'data-kind': s.kind } });
+			setIcon(b.createSpan({ cls: 'ev-starter-icon' }), s.icon);
+			b.createSpan({ cls: 'ev-starter-label', text: s.label });
 			b.addEventListener('click', () => pick(s.kind, true));
 			tiles.set(s.kind, b);
 		}
@@ -318,13 +317,13 @@ export class NewNoteModal extends Modal {
 			tiles.get(next)?.focus();
 		});
 
-		const input = c.createEl('input', { type: 'text', cls: 'nimble-name-input', attr: { 'aria-label': 'Name' } });
+		const input = c.createEl('input', { type: 'text', cls: 'ev-name-input', attr: { 'aria-label': 'Name' } });
 		let typed = false;
 		input.addEventListener('input', () => { typed = true; });
 
-		const dest = c.createDiv({ cls: 'nimble-starter-dest setting-item-description', attr: { 'aria-live': 'polite' } });
+		const dest = c.createDiv({ cls: 'ev-starter-dest setting-item-description', attr: { 'aria-live': 'polite' } });
 
-		const mapRow = c.createDiv({ cls: 'nimble-starter-map' });
+		const mapRow = c.createDiv({ cls: 'ev-starter-map' });
 		if (this.o.images.length) {
 			new Setting(mapRow).setName('Map image').addDropdown(d => {
 				d.addOption('', 'Choose later');
@@ -349,7 +348,7 @@ export class NewNoteModal extends Modal {
 			const folder = this.o.elsewhere?.(kind) ?? '';
 			dest.empty();
 			if (folder) {
-				setIcon(dest.createSpan({ cls: 'nimble-starter-dest-icon' }), 'folder-input');
+				setIcon(dest.createSpan({ cls: 'ev-starter-dest-icon' }), 'folder-input');
 				dest.createSpan({ text: `Goes in the campaign's ${folder} folder.` });
 			}
 			dest.toggle(!!folder);
@@ -366,7 +365,7 @@ export class NewNoteModal extends Modal {
 
 		const footer = new Setting(c);
 		if (this.o.onAddFiles) {
-			const add = footer.infoEl.createEl('a', { cls: 'nimble-starter-files', text: 'Add files from this device instead', href: '#' });
+			const add = footer.infoEl.createEl('a', { cls: 'ev-starter-files', text: 'Add files from this device instead', href: '#' });
 			add.addEventListener('click', (e) => { e.preventDefault(); this.close(); this.o.onAddFiles?.(); });
 		}
 		footer
@@ -397,7 +396,7 @@ export class MovePicker extends FuzzySuggestModal<MoveTarget> {
 	getItemText(t: MoveTarget): string { return t.label; }
 	renderSuggestion(m: FuzzyMatch<MoveTarget>, el: HTMLElement): void {
 		el.createDiv({ text: m.item.label });
-		el.createEl('small', { cls: 'nimble-move-detail', text: m.item.detail });
+		el.createEl('small', { cls: 'ev-move-detail', text: m.item.detail });
 	}
 	onChooseItem(t: MoveTarget): void { this.onPick(t); }
 }
@@ -415,3 +414,17 @@ export function pickFiles(): Promise<File[]> {
 
 /** Touch screens get a bigger hit area in lists; desktop keeps them compact. */
 export const listDensity = () => (isTouch() ? 'is-touch' : 'is-compact');
+
+/** Make a new hero (ancestry, class, stats, background) in the campaign's Party folder. Yours, or another party member. */
+export function promptCharacter(plugin: EmberVaultPlugin, c: Campaign, mine: boolean, name = '', level = c.level): void {
+	const folder = homeFolderFor(c, 'character', c.folder);
+	const system = plugin.system(c.folder);
+	if (!system.characters) { new Notice(`${system.name} campaigns don't have character sheets yet.`); return; }
+	system.characters.promptNew(plugin, {
+		folder, mine, name, level,
+		onCreated: (f) => void (async () => {
+			if (mine) await plugin.campaigns.setMine(c, f.path);
+			await plugin.campaigns.open(f.path);
+		})(),
+	});
+}

@@ -2,14 +2,16 @@
 // and quick look, the monster index, and Copy to vault. Created once by the
 // system's register(); everything else in dnd5e reaches it through dnd5e().
 
-import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, normalizePath, Notice, TFile, WorkspaceLeaf } from 'obsidian';
+import { watchIndexes } from '../../core/index-watch';
+import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
-import { refPill, type InlineRefProvider } from '../../core/inline-refs';
-import { pill } from '../../core/pill';
-import { fmText, homeFolderFor } from '../../core/campaign-model';
-import type { NpcInfo } from '../../core/campaigns';
-import { openNoteQuickLook } from '../../core/note-quick-look';
+import { monsterCard, npcRefPill, openMonsterPage, refPill, refreshRefPills, unknownMonster, wireRef, type InlineRefProvider } from '../../core/inline-refs';
+import { monsterEntryId5e } from './compendium-entries';
+import { parseRef, resolveRef, type RefResolved } from '../../core/inline-ref-def';
+import { copyMonsterNote } from '../../core/copy-to-vault';
+import { fighterFor, type Fighter, type FighterGame } from '../../core/fighters';
+import { openNoteQuickLook, quickLookHead } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
 import { asEdition, Dnd5eEdition } from './editions';
 import { Dnd5eIndex } from './monster-index';
@@ -18,27 +20,32 @@ import { Render5eOptions, renderStatblock5e, Statblock5eAction } from './render'
 import { termContext } from '../../core/rule-term-ui';
 import type { Dnd5eEntry, Dnd5eMonster } from './types';
 import { Dnd5eRefSuggest } from './suggest';
-import { FightStore } from './combat-store';
+import { effectHandlers5e, FightStore } from './combat-store';
+import { watchEffectPrompts } from '../../core/tracker/effect-prompts';
 import { DND5E_TRACKER_VIEW, Dnd5eTrackerView } from './tracker-view';
 import { Dnd5eEncounterBlock } from './encounter-block';
 import type { EncounterDef } from '../../core/encounter-def';
 import { equipmentLine, Hit5e, KIND5E, Kind5e, kindFromWord, spellLine } from './compendium';
 import { findIn, Homebrew5e, mergeHits } from './homebrew-index';
-import { setContentLayer5e, setSpellLibrary5e } from './compendium';
-import { content5e } from './content';
-import type { LoadedPack } from '../../core/content/packs';
+import { contentKey5e, setContentLayer5e, setSpellLibrary5e } from './compendium';
+import { packsByEdition5e } from './content';
+import { campaignLayers } from '../../core/content/layers';
 import { homebrewSource, ITEM_LANG, parseEquipment5e, parseItem5e, parseSpell5e, SPELL_LANG } from './homebrew';
 import { registerBuilders5e } from './builders';
 import { registerWizards5e } from './character-wizard';
 import { registerContentBuilders5e } from './content-builders';
 import { registerImports5e } from './import-ui';
 import { addEditButton } from '../../core/builder/commands';
+import { needsName } from '../../core/block-error';
 import { renderCard5e, Card5eOptions } from './cards';
 import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-view';
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
+import { sheetBlock } from '../../core/sheet-frame';
 import { applyLook } from '../../core/look';
+import { diceRoller } from '../../core/dice-click';
 import { gameIcon } from '../../core/icons';
-import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openCompendiumTab } from '../../core/compendium/view';
 import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
 import { ratingNote } from '../../core/difficulty';
@@ -47,16 +54,14 @@ import { fightRating5e } from './fight-rating';
 /** `5e:Goblin` → "Goblin". */
 export const REF_PREFIX = '5e:';
 export function parse5eRef(code: string): string | null {
-	const m = /^\s*5e:\s*(.+?)\s*$/i.exec(code);
-	return m ? m[1] : null;
+	return parseRef(code, REF_PREFIX, true);
 }
 
-/** What a line of an encounter block fights with: a monster, or an NPC note with stats (`npc`, with the HP it has left). */
-export interface Fighter5e {
-	entry: Dnd5eEntry;
-	npc?: NpcInfo;
-	hpNow?: number;
-}
+/** Where a 5e pill keeps its reference (`data-dnd5e-ref`), for the provider's refresh. */
+const REF_KEY = 'dnd5eRef';
+
+/** What a line of an encounter block fights with: core's Fighter, with 5e's monsters (an NPC note with stats has `npc` and the HP it has left). */
+export type Fighter5e = Fighter<Dnd5eMonster>;
 
 export class Dnd5eRuntime {
 	readonly index: Dnd5eIndex;
@@ -68,7 +73,6 @@ export class Dnd5eRuntime {
 		this.index = new Dnd5eIndex(plugin.app);
 		this.fights = new FightStore(plugin);
 		this.homebrew = new Homebrew5e(plugin.app);
-		for (const i of [this.index.vault, ...this.homebrew.indexes]) i.setScope((filePath, from) => plugin.canSee(filePath, from));
 	}
 
 	/** Which rules a note plays by: its campaign's 5e edition, else 2024. */
@@ -87,43 +91,24 @@ export class Dnd5eRuntime {
 	 * and the HP its note says are left.
 	 */
 	fighter(m: { name: string; written?: string }, from?: string): Fighter5e | undefined {
-		const link = m.written?.startsWith('[[') ? m.written : undefined;
-		const monster = (): Fighter5e | undefined => {
-			const e = this.get(m.name, from);
-			return e ? { entry: e } : undefined;
-		};
-		const npc = (): Fighter5e | undefined => {
-			const n = this.plugin.campaigns.npcNamed(link ?? m.name, from);
-			if (!n) return undefined;
-			const fm = this.plugin.campaigns.npcProps(n);
-			const ref = statblockName(fm.statblock);
-			// The block it uses, found the way its card finds it: from the NPC's own note.
-			const base = ref ? this.get(ref, n.path) : undefined;
-			const name = fmText(fm.title).trim() || n.name;
-			const s = npcSheet5e(name, fm, base ? { name: ref, monster: base.monster } : undefined);
-			return s ? { entry: { name, filePath: n.path, monster: s.monster }, npc: n, hpNow: s.hpNow } : undefined;
-		};
-		return link ? npc() ?? monster() : monster() ?? npc();
+		return fighterFor(this.plugin.campaigns, this.fighters, m, from);
 	}
 
-	/** An NPC in a fight: [CR | their name], their numbers on hover, their note in a quick look on click (Cmd/Ctrl-click: the page). */
+	/** 5e's part of core's fighter lookup (core/fighters.ts): its index, its `statblock:` names, npcSheet5e. */
+	private readonly fighters: FighterGame<Dnd5eMonster> = {
+		monster: (name, from) => this.get(name, from),
+		statblock: statblockName,
+		npc: (name, props, base, ref) => npcSheet5e(name, props, base ? { name: ref, monster: base.monster } : undefined),
+	};
+
+	/** An NPC in a fight: core's NPC pill with their CR, their numbers on hover, their note in a quick look. */
 	createNpcRef(f: Fighter5e, sourcePath: string): HTMLElement {
-		const { el, name } = refPill({
-			system: 'dnd5e', cls: 'dnd5e-ref is-npc', name: f.entry.name,
-			badge: { text: f.entry.monster.cr, title: `CR ${f.entry.monster.cr}` },
-			nameAttr: { 'aria-label': `NPC: ${f.entry.name}` },
+		return npcRefPill(this.plugin, {
+			pill: { system: 'dnd5e', cls: 'dnd5e-ref is-npc', name: f.entry.name, badge: { text: f.entry.monster.cr, title: `CR ${f.entry.monster.cr}` } },
+			filePath: f.entry.filePath,
+			look: (file) => { openNoteQuickLook(this.plugin.app, { file, sourcePath, subtitle: f.npc?.role, system: 'dnd5e' }); },
+			hover: () => this.hover(f.entry, sourcePath),
 		});
-		name.addEventListener('click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.plugin.hover.hide();
-			const file = this.plugin.app.vault.getFileByPath(f.entry.filePath);
-			if (!file) return;
-			if (e.metaKey || e.ctrlKey) { void this.plugin.app.workspace.getLeaf('tab').openFile(file); return; }
-			openNoteQuickLook(this.plugin.app, { file, sourcePath, subtitle: f.npc?.role, system: 'dnd5e' });
-		});
-		this.plugin.hover.attach(name, () => this.hover(f.entry, sourcePath));
-		return el;
 	}
 
 	register(): void {
@@ -131,7 +116,7 @@ export class Dnd5eRuntime {
 		plugin.registerMarkdownCodeBlockProcessor(STATBLOCK_LANG, (source, el, ctx) => {
 			const m = parseStatblock5e(source);
 			if (!m) {
-				el.createDiv({ cls: 'dnd5e-empty', text: 'A 5e stat block starts with a name line, like "name: Goblin".' });
+				needsName(el, '5e stat block', 'Goblin');
 				return;
 			}
 			const draw = () => {
@@ -161,10 +146,10 @@ export class Dnd5eRuntime {
 			const hit: Hit5e | null = spell ? { kind: 'spell', name: spell.name, edition, detail: spellLine(spell, edition), spell: homebrewSource(spell) }
 				: item ? { kind: 'item', name: item.name, edition, detail: item.line ?? '', item: homebrewSource(item) }
 					: equipment ? { kind: 'equipment', name: equipment.name, edition, detail: equipmentLine(equipment), equipment: homebrewSource(equipment) } : null;
-			if (!hit) { el.createDiv({ cls: 'dnd5e-empty', text: `A ${kind} block starts with a name line, like "name: ${kind === 'spell' ? 'Ember Lash' : 'Ember Blade'}".` }); return; }
+			if (!hit) { needsName(el, kind, kind === 'spell' ? 'Ember Lash' : 'Ember Blade'); return; }
 			el.addClass('dnd5e-homebrew');
 			renderCard5e(el, hit, this.cardOptions(ctx.sourcePath));
-			if (!plugin.playerView(ctx.sourcePath)) addEditButton(plugin, el, ctx, { system: 'dnd5e', kind, lang, source, seed: spell ? { spell } : item ? { item } : { equipment } });
+			addEditButton(plugin, el, ctx, { system: 'dnd5e', kind, lang, source, seed: spell ? { spell } : item ? { item } : { equipment } });
 		});
 		homebrew(SPELL_LANG, 'spell');
 		homebrew(ITEM_LANG, 'item');
@@ -172,48 +157,32 @@ export class Dnd5eRuntime {
 		registerWizards5e(this);
 		registerContentBuilders5e(this);
 		registerImports5e(this);
-		plugin.registerMarkdownCodeBlockProcessor(SHEET_LANG, (_source, el, ctx) => { ctx.addChild(new Dnd5eSheet(this, el, ctx)); });
+		sheetBlock(plugin, SHEET_LANG, (host, file, opts) => new Dnd5eSheet(this, host, file, opts));
 		plugin.inlineRefs.add(this.refProvider());
-		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this));
+		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this, REF_PREFIX));
 		plugin.registerView(DND5E_TRACKER_VIEW, (leaf) => new Dnd5eTrackerView(leaf, this));
+		// A turn changing, from any tracker or command: what conditions ask, once.
+		watchEffectPrompts(plugin, this.fights, (fightId) => effectHandlers5e(this.fights, fightId));
 		plugin.registerView(DND5E_COMPENDIUM_VIEW, (leaf) => new Dnd5eCompendiumView(leaf, this));
 
-		// Content packs the active campaign uses go on top of the SRD (a note still beats them).
-		let applied: LoadedPack[] = [];
-		const applyPacks = () => {
-			const packs = plugin.content.enabled('dnd5e', plugin.campaigns.active?.home.path);
-			if (packs.length === applied.length && packs.every((p, i) => p === applied[i])) return;
-			applied = packs;
-			const forEdition = (ed: Dnd5eEdition) => {
-				const mine = packs.filter(p => !p.edition || p.edition === ed);
-				return mine.length ? content5e(mine.flatMap(p => p.entries.map(e => ({ ...e, pack: p.name })))) : null;
-			};
-			setContentLayer5e(packs.length ? forEdition : null);
+		// The content packs a note's campaign uses go on top of the SRD for that note (a note still beats them);
+		// with no note, the active campaign's. Kept per campaign by core (core/content/layers.ts).
+		const layers = campaignLayers(plugin, 'dnd5e', packsByEdition5e, () => {
+			setContentLayer5e((ed, path) => layers.for(path)?.(ed) ?? null);
 			this.index.vault.trigger('changed');
-		};
-		plugin.registerEvent(plugin.content.on('changed', applyPacks));
-		// Your ```5e-spell blocks (homebrew, imported) join the wizards' spell picks, as the active campaign sees them.
-		setSpellLibrary5e(() => this.homebrew.library(plugin.campaigns.active?.home.path).spells);
-		plugin.registerEvent(plugin.campaigns.on('changed', applyPacks));
-
-		const indexes = [this.index.vault, ...this.homebrew.indexes];
-		for (const index of indexes) {
-			plugin.registerEvent(index.on('changed', () => plugin.refsChanged()));
-			// Campaigns moving, switching sides or editions change what a reference sees.
-			plugin.registerEvent(plugin.campaigns.on('changed', () => index.trigger('changed')));
-		}
-		plugin.app.workspace.onLayoutReady(async () => {
-			await Promise.all(indexes.map(i => i.build()));
-			plugin.registerEvent(plugin.app.vault.on('modify', f => { if (f instanceof TFile) for (const i of indexes) void i.update(f); }));
-			plugin.registerEvent(plugin.app.vault.on('create', f => { if (f instanceof TFile) for (const i of indexes) void i.update(f); }));
-			plugin.registerEvent(plugin.app.vault.on('delete', f => { for (const i of indexes) i.remove(f.path); }));
-			plugin.registerEvent(plugin.app.vault.on('rename', (f, oldPath) => {
-				for (const i of indexes) {
-					i.remove(oldPath, false);
-					if (f instanceof TFile) void i.update(f);
-				}
-			}));
 		});
+		setContentLayer5e((ed, path) => layers.for(path)?.(ed) ?? null);
+		// Your ```5e-spell blocks (homebrew, imported) join the wizards' spell picks, as the note's campaign sees them.
+		setSpellLibrary5e((path) => this.homebrew.library(path ?? plugin.campaigns.active?.home.path).spells);
+		// What shows the active campaign's compendium redraws when another campaign with other packs becomes active.
+		let shown = '';
+		plugin.registerEvent(plugin.campaigns.on('changed', () => {
+			const now = `${contentKey5e('2024')}|${contentKey5e('2014')}`;
+			if (now !== shown) { shown = now; this.index.vault.trigger('changed'); }
+		}));
+
+		// The indexes follow the vault and the campaigns (core/index-watch.ts).
+		watchIndexes(plugin, [this.index.vault, ...this.homebrew.indexes]);
 	}
 
 	/** The heroes' levels for encounter maths: the party, else the campaign's starting level and hero count. */
@@ -226,12 +195,14 @@ export class Dnd5eRuntime {
 		return openTrackerLeaf(this.plugin, DND5E_TRACKER_VIEW, place);
 	}
 
+	/** Make sure the tracker is in view without taking focus from the note (after Add and Run). */
+	async showTracker(): Promise<void> {
+		await showTrackerLeaf(this.plugin, DND5E_TRACKER_VIEW);
+	}
+
 	/** Show the 5e compendium in a tab, set to the note's (else the active campaign's) edition. */
 	async openCompendium(o: { tab?: Tab; query?: string; path?: string } = {}): Promise<void> {
-		const ws = this.plugin.app.workspace;
-		const leaf = ws.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0] ?? ws.getLeaf('tab');
-		await leaf.setViewState({ type: DND5E_COMPENDIUM_VIEW, active: true });
-		await ws.revealLeaf(leaf);
+		const leaf = await openCompendiumTab(this.plugin, DND5E_COMPENDIUM_VIEW);
 		if (leaf.view instanceof Dnd5eCompendiumView) leaf.view.show({ edition: this.edition(o.path ?? this.plugin.campaigns.active?.home.path), tab: o.tab, query: o.query });
 	}
 
@@ -246,7 +217,7 @@ export class Dnd5eRuntime {
 			app: this.plugin.app,
 			edition: o.edition ?? this.edition(o.sourcePath),
 			terms: termContext(this.plugin, o.sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		});
 	}
 
@@ -274,7 +245,7 @@ export class Dnd5eRuntime {
 		});
 		const name = o.name ?? monster.name;
 		new Notice(`Added ${count > 1 ? `${count} ` : ''}${name} to the fight${ratingNote(fightRating5e(this))}`);
-		await this.openTracker();
+		await this.showTracker();
 	}
 
 	/** The rules the current fight is rated by: its note's campaign's, else the active campaign's. */
@@ -282,14 +253,27 @@ export class Dnd5eRuntime {
 		return this.edition(this.fights.fight.sourcePath ?? this.plugin.campaigns?.active?.home.path);
 	}
 
+	/** A monster's stat block as the hover card (core's monsterCard: its Open goes to the monster's page). */
 	hover(entry: Dnd5eEntry, sourcePath: string): HoverContent {
 		const lore = this.plugin.hideStats(entry.filePath, sourcePath || undefined);
-		return {
+		return monsterCard({
 			name: entry.name,
-			label: `${entry.name} stat block`,
-			open: () => this.quickLook(entry, sourcePath),
+			page: () => this.openPage(entry, sourcePath),
 			render: (body) => { this.render(body, entry.monster, { sourcePath, variant: 'hover', lore, actions: lore ? [] : this.actions(entry, sourcePath) }); },
-		};
+		});
+	}
+
+	/** A monster's page: its note, else its entry in the 5e compendium (the note's edition). */
+	openPage(entry: Dnd5eEntry, sourcePath = '', newTab = false): void {
+		openMonsterPage(this.plugin, {
+			note: entry.bundled ? undefined : entry.filePath, sourcePath, newTab,
+			compendium: () => {
+				void this.openCompendium({ tab: 'monsters', path: sourcePath || undefined }).then(() => {
+					const view = this.plugin.app.workspace.getLeavesOfType(DND5E_COMPENDIUM_VIEW)[0]?.view;
+					if (view instanceof Dnd5eCompendiumView) view.select(monsterEntryId5e(entry));
+				});
+			},
+		});
 	}
 
 	quickLook(entry: Dnd5eEntry, sourcePath: string): Modal {
@@ -301,24 +285,28 @@ export class Dnd5eRuntime {
 
 	/** Every compendium hit a note can see: your spells and items, then the edition's SRD. */
 	hits(edition: Dnd5eEdition, from?: string): Hit5e[] {
-		return mergeHits(this.homebrew.hits(edition, from), edition);
+		return mergeHits(this.homebrew.hits(edition, from), edition, from);
 	}
 
 	/** A compendium hit by name: yours first, then the SRD's. */
 	findHit(name: string, sourcePath: string, kind?: Kind5e): Hit5e | undefined {
 		const edition = this.edition(sourcePath);
-		return findIn(this.homebrew.hits(edition, sourcePath || undefined), edition, name, kind);
+		return findIn(this.homebrew.hits(edition, sourcePath || undefined), edition, name, kind, sourcePath || undefined);
 	}
 
-	/** `spell:Fireball` → the spell; `Fireball` → a monster of that name, else anything in the compendium called that. */
-	resolveRef(ref: string, sourcePath: string): { monster: Dnd5eEntry } | { hit: Hit5e } | undefined {
+	/**
+	 * `spell:Fireball` → the spell; `Fireball` → a monster of that name, else (once the monsters
+	 * are indexed) anything in the compendium called that. Core's order (core/inline-ref-def.ts).
+	 */
+	resolveRef(ref: string, sourcePath: string): RefResolved<Dnd5eEntry, Hit5e> {
 		const m = /^\s*([a-z]+)\s*:\s*(.+)$/i.exec(ref);
 		const kind = m ? kindFromWord(m[1]) : undefined;
-		if (kind) { const hit = this.findHit(m![2], sourcePath, kind); return hit ? { hit } : undefined; }
-		const monster = this.get(ref, sourcePath);
-		if (monster) return { monster };
-		const hit = this.findHit(ref, sourcePath);
-		return hit ? { hit } : undefined;
+		return resolveRef<Dnd5eEntry, Hit5e>({
+			kinded: !!kind,
+			monster: () => this.get(ref, sourcePath),
+			hit: () => (kind ? this.findHit(m![2], sourcePath, kind) : this.findHit(ref, sourcePath)),
+			ready: this.index.ready,
+		});
 	}
 
 	/** A compendium entry's card, as hover content. */
@@ -335,7 +323,7 @@ export class Dnd5eRuntime {
 	cardOptions(sourcePath: string): Card5eOptions {
 		return {
 			app: this.plugin.app, sourcePath, terms: termContext(this.plugin, sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		};
 	}
 
@@ -358,71 +346,43 @@ export class Dnd5eRuntime {
 				icon: { name: KIND5E[hit.kind].icon, label },
 				name: hit.name,
 				nameAttr: { 'aria-label': `${label}: ${hit.name}` },
+				ref: { key: REF_KEY, text: name, sourcePath },
 			});
-			el.dataset.dnd5eRef = name;
-			el.dataset.sourcePath = sourcePath;
-			link.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.openCard(hit, sourcePath); });
-			this.plugin.hover.attach(link, () => this.hitHover(hit, sourcePath));
+			wireRef(this.plugin, link, { look: () => { this.openCard(hit, sourcePath); }, hover: () => this.hitHover(hit, sourcePath) });
 			return el;
 		}
-		return this.createMonsterRef(name, sourcePath);
+		return this.createMonsterRef(name, sourcePath, target?.monster);
 	}
 
-	private createMonsterRef(name: string, sourcePath: string): HTMLElement {
+	private createMonsterRef(name: string, sourcePath: string, entry: Dnd5eEntry | undefined): HTMLElement {
 		const plugin = this.plugin;
-		const entry = this.get(name, sourcePath);
-		const lore = !!entry && plugin.hideStats(entry.filePath, sourcePath || undefined);
-		const { el, name: link } = entry
-			? refPill({ system: 'dnd5e', cls: 'dnd5e-ref', badge: lore ? undefined : { text: entry.monster.cr, title: `CR ${entry.monster.cr}` }, name: entry.name })
-			: refPill({ system: 'dnd5e', cls: 'dnd5e-ref', name, unknown: { title: this.index.ready ? 'Not found' : 'Indexing…' } });
-		el.dataset.dnd5eRef = name;
-		el.dataset.sourcePath = sourcePath;
-		if (!entry) return el;
-		link.addEventListener('click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if ((e.metaKey || e.ctrlKey) && entry.filePath) { void plugin.app.workspace.openLinkText(entry.filePath, sourcePath, true); return; }
-			this.quickLook(entry, sourcePath);
+		const ref = { key: REF_KEY, text: name, sourcePath };
+		if (!entry) return refPill({ system: 'dnd5e', cls: 'dnd5e-ref', name, unknown: unknownMonster(this.index.ready), ref }).el;
+		const lore = plugin.hideStats(entry.filePath, sourcePath || undefined);
+		const { el, name: link } = refPill({ system: 'dnd5e', cls: 'dnd5e-ref', badge: lore ? undefined : { text: entry.monster.cr, title: `CR ${entry.monster.cr}` }, name: entry.name, ref });
+		wireRef(plugin, link, {
+			look: () => { this.quickLook(entry, sourcePath); },
+			page: () => this.openPage(entry, sourcePath, true),
+			hover: () => this.hover(entry, sourcePath),
 		});
-		plugin.hover.attach(link, () => this.hover(entry, sourcePath));
 		return el;
 	}
 
 	refProvider(): InlineRefProvider {
 		return {
 			id: 'dnd5e',
+			prefix: REF_PREFIX,
 			parse: parse5eRef,
 			create: (ref, sourcePath) => this.createRef(ref, sourcePath),
 			resolves: (ref, sourcePath) => !!this.resolveRef(ref, sourcePath),
-			refresh: (root) => {
-				const roots = new Set<ParentNode>(root ? [root] : [activeDocument]);
-				if (!root) this.plugin.app.workspace.iterateAllLeaves((leaf) => { roots.add(leaf.view.containerEl.doc); });
-				roots.forEach(r => r.querySelectorAll<HTMLElement>('.dnd5e-ref[data-dnd5e-ref]').forEach((el) => {
-					if (el.dataset.nimbleCm) return; // Live Preview redraws its own
-					if (this.plugin.hover.isAnchoredIn(el)) this.plugin.hover.hide();
-					el.replaceWith(this.createRef(el.dataset.dnd5eRef || '', el.dataset.sourcePath || ''));
-				}));
-			},
+			refresh: (root) => refreshRefPills(this.plugin, root, REF_KEY, (ref, sourcePath) => this.createRef(ref, sourcePath)),
 		};
 	}
 
 	/** A book monster as a note of your own: in the campaign's Monsters folder (else Bestiary), ready to change. */
 	async copyToVault(m: Dnd5eMonster, sourcePath = ''): Promise<TFile> {
-		const app = this.plugin.app;
-		const campaign = this.plugin.campaigns.of(sourcePath) ?? this.plugin.campaigns.active;
-		const folder = normalizePath(campaign ? homeFolderFor(campaign, 'monster', campaign.folder) : 'Bestiary');
-		if (!app.vault.getAbstractFileByPath(folder)) await app.vault.createFolder(folder);
-		const safe = m.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Monster';
-		let path = normalizePath(`${folder}/${safe}.md`);
-		for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${folder}/${safe} ${i}.md`);
 		const { bundledId: _id, ...mine } = m;
-		const fm = ['---', 'nimble: monster', `cr: "${m.cr}"`];
-		if (m.source) fm.push(`source: "${m.source}"`);
-		fm.push('---', '');
-		const file = await app.vault.create(path, `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n`);
-		await app.workspace.getLeaf('tab').openFile(file);
-		new Notice(`Created ${file.path}. Edits here replace the book version in this campaign.`);
-		return file;
+		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, props: { cr: m.cr, source: m.source }, lang: '5e', block: toStatblockSource5e(mine) });
 	}
 }
 
@@ -448,18 +408,14 @@ class Dnd5eQuickLook extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-record-modal', 'dnd5e-quick-look');
+		this.modalEl.addClass('ev-record-modal', 'dnd5e-quick-look');
 		applyLook(this.modalEl, 'dnd5e');
 		const lore = this.rt.plugin.hideStats(this.entry.filePath, this.sourcePath || undefined);
-		const head = this.contentEl.createDiv({ cls: 'record-head' });
-		const titles = head.createDiv({ cls: 'record-titles' });
-		titles.createDiv({ cls: 'record-title', text: this.entry.name });
-		if (!lore) titles.createDiv({ cls: 'record-sub', text: `CR ${this.entry.monster.cr}` });
-		const bar = head.createDiv({ cls: 'record-actions' });
-		for (const a of lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())) {
-			const b = pill(bar, { tag: 'button', cls: `record-btn ${a.cls ?? ''}`.trim(), icon: a.icon ? gameIcon(a.icon) : undefined, text: a.label });
-			b.onclick = (e) => a.onClick(e);
-		}
+		quickLookHead(this.rt.plugin.app, this.contentEl, {
+			title: this.entry.name,
+			sub: lore ? undefined : `CR ${this.entry.monster.cr}`,
+			actions: (lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())).map(a => ({ ...a, icon: a.icon ? gameIcon(a.icon) : undefined })),
+		});
 		this.rt.render(this.contentEl.createDiv({ cls: 'record-body' }), this.entry.monster, { sourcePath: this.sourcePath, variant: 'block', lore });
 	}
 

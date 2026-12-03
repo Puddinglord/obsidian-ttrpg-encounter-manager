@@ -122,6 +122,25 @@ export function encounterBlockSource(def: EncounterDef): string {
 	return lines.join('\n');
 }
 
+/** The block as it goes into a note: the fence and its source. */
+export function encounterFence(def: EncounterDef): string {
+	return `\`\`\`nimble-encounter\n${encounterBlockSource(def)}\n\`\`\``;
+}
+
+/** The most monsters one "/add 12 goblin" or "12 goblin" adds at once. */
+export const MAX_COUNT = 50;
+
+/** A typed count, kept between 1 and MAX_COUNT. */
+export function clampCount(n: number): number {
+	return Math.max(1, Math.min(MAX_COUNT, Math.floor(n) || 1));
+}
+
+/** "12 goblin", "3x wolf", "3×wolf" → the count (1 when none is typed) and the rest. */
+export function splitCount(arg: string): { count: number; rest: string } {
+	const m = arg.match(/^(\d+)\s*[x×]?\s*(.*)$/i);
+	return m ? { count: clampCount(Number(m[1])), rest: m[2] } : { count: 1, rest: arg };
+}
+
 // ----------------------------------------------------------------------------
 // Finding a block's own lines in its note
 
@@ -256,4 +275,20 @@ export function withBattleField(def: EncounterDef, key: BattleField, value: stri
 	const next: EncounterDef = { ...def, extra };
 	if (!extra.length) delete next.extra;
 	return next;
+}
+
+/** "3 goblin, 2 wolf" → the monsters found (merged by name) and the names that weren't. */
+export function parseEncounterArg(arg: string, find: (name: string) => string | undefined, keepMissing = false): { monsters: { name: string; count: number }[]; missing: string[] } {
+	const monsters: { name: string; count: number }[] = [];
+	const missing: string[] = [];
+	for (const part of arg.split(/[,;]+/).map(s => s.trim()).filter(Boolean)) {
+		const parsed = parseMonsterLine(part);
+		if (!parsed) continue;
+		const found = find(parsed.name);
+		if (!found && !keepMissing) { missing.push(parsed.name); continue; }
+		const name = found ?? parsed.name;
+		const ex = monsters.find(x => x.name.toLowerCase() === name.toLowerCase());
+		if (ex) ex.count += parsed.count; else monsters.push({ name, count: parsed.count });
+	}
+	return { monsters, missing };
 }

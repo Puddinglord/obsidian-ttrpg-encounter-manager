@@ -43,6 +43,17 @@ export async function openTrackerLeaf(plugin: EmberVaultPlugin, type: string, pl
 	return leaf;
 }
 
+/**
+ * Make sure a game's tracker is in view (opened in the right sidebar if it isn't, a collapsed sidebar
+ * revealed) without taking focus from the note: what Add and Run do, so typing carries on.
+ */
+export async function showTrackerLeaf(plugin: EmberVaultPlugin, type: string): Promise<WorkspaceLeaf | null> {
+	const ws = plugin.app.workspace;
+	const leaf = ws.getLeavesOfType(type)[0] ?? await openTrackerLeaf(plugin, type, undefined, false);
+	if (leaf && !leaf.view.containerEl.isShown()) await ws.revealLeaf(leaf);
+	return leaf;
+}
+
 /** A tracker's own menu: open it in a tab when it's in a sidebar, or in the sidebar when it's in a tab. */
 export function addPlaceItems(menu: Menu, plugin: EmberVaultPlugin, leaf: WorkspaceLeaf, type: string): void {
 	if (inSidebar(plugin, leaf)) menu.addItem(i => i.setTitle('Open in a tab').setIcon('panel-top-open').onClick(() => void openTrackerLeaf(plugin, type, 'tab')));

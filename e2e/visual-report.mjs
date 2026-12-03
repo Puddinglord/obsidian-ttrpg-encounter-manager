@@ -68,7 +68,7 @@ export function writeReport(OUT, { shots, errors, unknownPills, ignore, seconds,
 		md.push('');
 	}
 	if (unknownPills.length) {
-		md.push('## Pill-like elements not in PILL_SELECTORS', '', 'Small rounded boxes with a short label that `e2e/align.mjs` doesn\'t list (measured here anyway). Add the real pills to `PILL_SELECTORS` and the shared centring rule in styles.css.', '', '| Selector | Count | Seen in |', '|---|---|---|');
+		md.push('## Pill-like elements not in PILL_SELECTORS', '', 'Small rounded boxes with a short label that `e2e/align.mjs` doesn\'t list (measured here anyway). Add the real pills to `PILL_SELECTORS` and the shared centring rule in src/styles/70-core-pills.css.', '', '| Selector | Count | Seen in |', '|---|---|---|');
 		for (const u of [...unknownPills].sort((a, b) => b.n - a.n)) md.push(`| \`${cell(u.sel)}\` | ${u.n} | ${cell(u.where.slice(0, 4).join(', '))}${u.where.length > 4 ? ` +${u.where.length - 4}` : ''} |`);
 		md.push('');
 	}

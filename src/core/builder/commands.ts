@@ -48,11 +48,12 @@ export async function rewriteBlock(plugin: EmberVaultPlugin, el: HTMLElement, ct
 
 /**
  * A small Edit button on a block in a note: opens the system's builder on it,
- * and Save writes the block back in place. Only where the block can be found to save.
+ * and Save writes the block back in place. Only where the block can be found to
+ * save, and only for the GM: a note in a campaign you play in shows none.
  */
 export function addEditButton(plugin: EmberVaultPlugin, el: HTMLElement, ctx: MarkdownPostProcessorContext, o: { system: string; kind: EntityKind; lang: string; source: string; seed: unknown; unread?: number }): void {
-	if (!kindAvailable(o.system, o.kind) || !ctx.getSectionInfo(el)) return;
-	const btn = el.createEl('button', { cls: 'nimble-block-edit clickable-icon', attr: { 'aria-label': `Edit in the ${o.kind} builder` } });
+	if (plugin.playerView(ctx.sourcePath) || !kindAvailable(o.system, o.kind) || !ctx.getSectionInfo(el)) return;
+	const btn = el.createEl('button', { cls: 'ev-block-edit clickable-icon', attr: { 'aria-label': `Edit in the ${o.kind} builder` } });
 	// On the block's paper, in its game's look and icons.
 	applyLook(btn, o.system);
 	setIcon(btn, evIcon('edit'));

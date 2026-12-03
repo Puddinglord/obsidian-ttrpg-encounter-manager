@@ -10,7 +10,8 @@ import type EmberVaultPlugin from '../../../main';
 import { gameIcon } from '../../core/icons';
 import { drawSvg } from '../../core/svg';
 import { pill } from '../../core/pill';
-import { ClassResource, Feature, nameKey, STATS } from './compendium';
+import { ClassResource, Feature, STATS } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { spellSchools } from './level-plan';
 import { saveTriangle } from './sheet-marks';
 import { drawMotif, MOTIF_NAMES } from './class-scroll';
@@ -300,7 +301,7 @@ class ClassBuilder extends ContentBuilder {
 		const f = field(panel, 'Stats', { wide: true });
 		f.control.addClass('is-stack');
 		f.aside.createSpan({ cls: 'ncb-aside-hint', text: 'Tap a box for a key stat, a triangle for a save' });
-		const sheet = f.control.createDiv({ cls: 'nimble-sheet ns-sheet ncb-sheet' });
+		const sheet = f.control.createDiv({ cls: 'ev-sheet ns-sheet ncb-sheet' });
 		const row = sheet.createDiv({ cls: 'ns-stats ncb-stats' });
 		for (const stat of STATS) {
 			const cell = row.createDiv({ cls: 'ns-stat ncb-stat' });

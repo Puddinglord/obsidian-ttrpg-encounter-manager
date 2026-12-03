@@ -7,11 +7,13 @@
 // Pure: no Obsidian imports.
 
 import { CompendiumEntry, createCompendiumQuery, QuerySchema, SegmentDef, SortDef } from '../../core/compendium/query';
-import { allHits, contentVersion5e, Hit5e, KIND5E, Kind5e } from './compendium';
+import { allHits, contentKey5e, Hit5e, KIND5E, Kind5e } from './compendium';
 import { IMPORTED } from '../../core/content/blocks';
+import { priceGp } from '../../core/price';
 import type { Dnd5eEdition } from './editions';
 import { crLabel, crValue, xpOf } from './rules';
 import type { Dnd5eEntry } from './types';
+import { cap } from '../../core/values';
 
 export type Segment5e = 'all' | 'monsters' | 'spells' | 'items' | 'equipment' | 'classes' | 'origins' | 'feats' | 'rules';
 export type EntryKind5e = 'monster' | Kind5e;
@@ -45,7 +47,6 @@ export const KIND_LABEL_5E = (kind: string): string => (kind === 'monster' ? 'Mo
 // ----------------------------------------------------------------------------
 // Reading the data the same way in both editions
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const titleCase = (s: string) => s.split(/([\s-]+)/).map(w => (/^(of|and|or|the)$/i.test(w) ? w.toLowerCase() : cap(w.toLowerCase()))).join('');
 
 const RARITIES = ['Common', 'Uncommon', 'Rare', 'Very Rare', 'Legendary', 'Artifact'];
@@ -72,13 +73,8 @@ export function castingTime(t: string): string {
 	return /^(action|bonus action|reaction)$/i.test(head) ? cap(head.toLowerCase()) : head;
 }
 
-/** "15 gp" → 15, "1 sp" → 0.1, "5 cp" → 0.05. */
-export function priceGp(cost: string | undefined): number | undefined {
-	const m = /^([\d,.]+)\s*(cp|sp|ep|gp|pp)\b/i.exec((cost ?? '').trim());
-	if (!m) return undefined;
-	const n = Number(m[1].replace(/,/g, ''));
-	return n * ({ cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 } as Record<string, number>)[m[2].toLowerCase()];
-}
+/** Item prices are read the same in every game (core/price.ts). */
+export { priceGp };
 
 const DAMAGE = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
 
@@ -116,6 +112,11 @@ const FEAT_TYPE: Record<string, string> = { origin: 'Origin', general: 'General'
 
 const firstLine = (s: string | undefined, n = 200) => (s ?? '').toLowerCase().slice(0, n);
 
+/** A monster's id in the compendium ("monster:goblin"), to show it there. */
+export function monsterEntryId5e(e: Dnd5eEntry): string {
+	return `monster:${e.monster.bundledId ?? `${e.filePath}#${e.name}`}`;
+}
+
 function monsterEntry(e: Dnd5eEntry, lore: boolean): Entry5e {
 	const m = e.monster;
 	const cr = crValue(m.cr);
@@ -145,7 +146,7 @@ function monsterEntry(e: Dnd5eEntry, lore: boolean): Entry5e {
 	if (e.pack) flags.push('pack');
 	if (swarm) flags.push('swarm');
 	return {
-		id: `monster:${m.bundledId ?? `${e.filePath}#${e.name}`}`,
+		id: monsterEntryId5e(e),
 		kind: 'monster', segments: ['monsters'], name: e.name,
 		detail: lore ? [m.size, m.type].filter(Boolean).join(' ') : [`CR ${m.cr}`, [m.size, m.type].filter(Boolean).join(' ')].filter(Boolean).join(' · '),
 		badge: lore ? undefined : cr !== undefined ? crLabel(cr) : m.cr,
@@ -243,13 +244,14 @@ const hitCache = new Map<string, Entry5e[]>();
 
 /**
  * Every entry for an edition: the monsters a note can see, your spells and
- * items (`mine`, which replace the SRD's of the same name), then the compendium.
+ * items (`mine`, which replace the SRD's of the same name), then the compendium
+ * with the note's campaign's content packs (`path`; none: the active campaign's).
  */
-export function buildEntries5e(edition: Dnd5eEdition, monsters: Dnd5eEntry[], lore = false, mine: Hit5e[] = []): Entry5e[] {
-	// Content packs change what's in the compendium: the version keeps the cache honest.
-	const key = `${edition}:${contentVersion5e()}`;
+export function buildEntries5e(edition: Dnd5eEdition, monsters: Dnd5eEntry[], lore = false, mine: Hit5e[] = [], path?: string): Entry5e[] {
+	// Content packs change what's in the compendium: the key names the campaign's packs, so the cache stays honest.
+	const key = contentKey5e(edition, path);
 	let hits = hitCache.get(key);
-	if (!hits) { hitCache.clear(); hitCache.set(key, hits = allHits(edition).map(hitEntry)); }
+	if (!hits) { if (hitCache.size > 4) hitCache.clear(); hitCache.set(key, hits = allHits(edition, path).map(hitEntry)); }
 	// Yours, never a pack's: the list tags them Homebrew (or Imported), and `source:` finds them as "Your notes".
 	const yours = mine.map(h => {
 		const e = hitEntry(h);

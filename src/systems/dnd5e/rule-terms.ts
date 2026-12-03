@@ -3,8 +3,8 @@
 // labels name (AC, HP, Speed, CR…). 2024 reads SRD 5.2's Rules Glossary; 2014
 // the SRD 5.1's rules sections. Pure: no Obsidian imports.
 
-import type { RuleTerm } from '../../core/rule-terms';
-import { abilityText, compendium5e, contentVersion5e, findHit, Hit5e, languageText, Rule5e, skillText } from './compendium';
+import { termList, type RuleTerm } from '../../core/rule-terms';
+import { abilityText, compendium5e, contentKey5e, findHit, Hit5e, languageText, Rule5e, skillText } from './compendium';
 import { conditionsFor } from './conditions';
 import type { Dnd5eEdition } from './editions';
 
@@ -71,25 +71,20 @@ const RULES_2014: Record<string, { names?: string[]; prose?: boolean; tag?: stri
 
 const cache = new Map<string, RuleTerm[]>();
 
-export function ruleTerms5e(edition: Dnd5eEdition): RuleTerm[] {
-	const key = `${edition}:${contentVersion5e()}`;
+/** An edition's rules words, as a note's campaign (with its content packs) sees them. */
+export function ruleTerms5e(edition: Dnd5eEdition, path?: string): RuleTerm[] {
+	const key = contentKey5e(edition, path);
 	const hit = cache.get(key);
 	if (hit) return hit;
-	const terms = build(edition);
+	const terms = build(edition, path);
+	if (cache.size > 8) cache.clear();
 	cache.set(key, terms);
 	return terms;
 }
 
-function build(edition: Dnd5eEdition): RuleTerm[] {
-	const c = compendium5e(edition);
-	const out: RuleTerm[] = [];
-	const seen = new Set<string>();
-	const add = (t: RuleTerm) => {
-		const k = t.name.toLowerCase();
-		if (seen.has(k)) return;
-		seen.add(k);
-		out.push(t);
-	};
+function build(edition: Dnd5eEdition, path?: string): RuleTerm[] {
+	const c = compendium5e(edition, path);
+	const { add, list: out } = termList();
 
 	for (const cond of conditionsFor(edition)) {
 		add({
@@ -145,10 +140,10 @@ function sensesOf2014(rule: Rule5e | undefined): RuleTerm[] {
 }
 
 /** The compendium page a term opens: its condition, or the rule it's from (2014 senses: Vision and Light). */
-export function termPage5e(edition: Dnd5eEdition, term: RuleTerm): Hit5e | undefined {
-	if (term.id.startsWith('condition:')) return findHit(edition, term.name, 'condition');
+export function termPage5e(edition: Dnd5eEdition, term: RuleTerm, path?: string): Hit5e | undefined {
+	if (term.id.startsWith('condition:')) return findHit(edition, term.name, 'condition', path);
 	const [, rule] = term.id.startsWith('rule:') ? term.id.split(':') : [];
 	// findHit falls back to the other edition; a term only opens its own edition's page.
-	const own = (name: string) => { const h = findHit(edition, name, 'rule'); return h?.edition === edition ? h : undefined; };
+	const own = (name: string) => { const h = findHit(edition, name, 'rule', path); return h?.edition === edition ? h : undefined; };
 	return own(term.name) ?? (rule ? own(rule) : undefined);
 }

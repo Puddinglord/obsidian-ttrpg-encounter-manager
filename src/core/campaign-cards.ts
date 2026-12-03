@@ -10,7 +10,7 @@
 
 import { MarkdownPostProcessorContext, setIcon, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
-import { fmText, noteKind } from './campaign-model';
+import { fmText, noteKind, noteTitle } from './campaign-model';
 import {
 	fmList, inTaken, LEADS, linksIn, linkTarget, noteSections, findSection, questCard, questKind, questMoves, questStamp,
 	sessionCard, sessionHead, setTask,
@@ -18,7 +18,8 @@ import {
 import { appendRichText } from './markdown';
 import { wireWikiLinks } from './wiki-links';
 import { evIcon, EvIconName } from './icons';
-import { portraitOf, renderAvatar } from './npc-card';
+import { portraitOf, renderAvatar } from './portrait';
+import { initialsOf } from './portrait-def';
 import { isRemote, portraitLink, IMAGE_EXTENSIONS } from './npc-card-def';
 
 /** The kinds that get core's card. */
@@ -46,8 +47,6 @@ export function drawCampaignCard(parent: HTMLElement, kind: CardKind, input: Car
 	wireWikiLinks(card, input.plugin.app, input.path);
 	return card;
 }
-
-const titleOf = (path: string, fm: Record<string, unknown>) => fmText(fm.title).trim() || path.replace(/^.*\//, '').replace(/\.md$/i, '');
 
 function head(card: HTMLElement, icon: EvIconName, kicker: string, title: string): HTMLElement {
 	const h = card.createDiv({ cls: 'ev-cq-head' });
@@ -85,7 +84,7 @@ function who(parent: HTMLElement, plugin: EmberVaultPlugin, raw: string, from: s
 	const file = plugin.app.metadataCache.getFirstLinkpathDest(target, from);
 	const portrait = file ? portraitOf(plugin.app, file.path) : null;
 	if (portrait) renderAvatar(chip, portrait, 'ev-cq-avatar');
-	else chip.createSpan({ cls: 'ev-cq-avatar is-initials', text: initials(shown) });
+	else chip.createSpan({ cls: 'ev-cq-avatar is-initials', text: initialsOf(shown) });
 	const name = chip.createSpan({ cls: 'ev-cq-who-name' });
 	appendRichText(name, link || file ? `[[${target}${shown !== target ? `|${shown}` : ''}]]` : shown);
 	// An NPC's name is a quick look, as NPC chips are everywhere; Cmd/Ctrl-click opens the page.
@@ -99,8 +98,6 @@ function who(parent: HTMLElement, plugin: EmberVaultPlugin, raw: string, from: s
 		plugin.system(from).quickLook(plugin, { kind: 'note', file, sourcePath: from, subtitle: npc.role });
 	}, true);
 }
-
-const initials = (name: string) => name.replace(/[[\]]/g, '').split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 
 function secret(card: HTMLElement, text: string): void {
 	if (!text) return;
@@ -118,7 +115,7 @@ function secret(card: HTMLElement, text: string): void {
 function drawQuest(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm, player } = x;
 	const chapter = plugin.campaigns.chapterOf(path);
-	const h = head(card, 'flag', [questKind(fm.type), chapter?.name].filter(Boolean).join(' · '), titleOf(path, fm));
+	const h = head(card, 'flag', [questKind(fm.type), chapter?.name].filter(Boolean).join(' · '), noteTitle(path, fm));
 	const stamp = questStamp(fmText(fm.status));
 	h.createSpan({ cls: `ev-cq-stamp is-${stamp.kind}`, text: stamp.text });
 
@@ -166,7 +163,7 @@ function drawLocation(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm, player } = x;
 	banner(card, plugin, fm, path);
 	const type = fmText(fm.type).trim();
-	head(card, 'castle', ['Location', type ? type[0].toUpperCase() + type.slice(1) : ''].filter(Boolean).join(' · '), titleOf(path, fm));
+	head(card, 'castle', ['Location', type ? type[0].toUpperCase() + type.slice(1) : ''].filter(Boolean).join(' · '), noteTitle(path, fm));
 	const facts = card.createDiv({ cls: 'ev-cq-facts' });
 	const region = fmText(fm.region).trim();
 	if (region) fact(facts, 'flag', 'Region', v => linkOrText(v, region));
@@ -327,7 +324,7 @@ function rose(at: SVGGElement): void {
 
 function drawSession(card: HTMLElement, x: CardInput): void {
 	const { plugin, path, fm } = x;
-	const h = sessionHead(titleOf(path, fm), fmText(fm.date));
+	const h = sessionHead(noteTitle(path, fm), fmText(fm.date));
 	head(card, 'book', h.kicker, h.title);
 	const party = fmList(fm.party);
 	if (party.length) {

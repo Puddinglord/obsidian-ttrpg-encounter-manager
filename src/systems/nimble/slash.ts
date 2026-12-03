@@ -9,10 +9,8 @@
 
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { parseDice } from '../../core/dice';
-import { encounterBlockSource, EncounterDef, parseMonsterLine } from '../../core/encounter-def';
-import { builderItem, plainRoll, SlashCommand, SlashItem, SlashWriter, writeAt } from '../../core/slash';
-import { BattleNotesModal } from '../../core/battle-notes';
+import { EncounterDef, parseEncounterArg } from '../../core/encounter-def';
+import { addRows, battleNotesRows, encounterRows, monsterRow, rollItems as coreRollItems, SlashCommand, SlashItem, SlashWriter, TYPED_FILTER } from '../../core/slash';
 import { nimbleBattleEdit } from './battle-notes';
 import type { Segment } from './compendium-entries';
 import { compendiumEntries, entryReference } from './compendium-browser';
@@ -22,38 +20,14 @@ import { ratingBadge } from '../../core/difficulty';
 import { fightRating } from './fight-rating';
 import { partyLevels } from '../../core/party-levels';
 import { runEncounter } from './encounter-block';
-import { EntityKind, openBuilder } from './entity-builder';
-import { toStatblockSource } from './parser';
+import { starterStatblock, toStatblockSource } from './parser';
 import { formatLevel, rateEncounter } from './rules';
-import { describeMonster } from './suggest';
+import { describeMonster, searchMonsters } from './suggest';
 import type { MonsterIndexEntry } from './types';
 import { nimble } from './runtime';
 
 /** Commands that open the compendium dialog when chosen without an argument. */
 interface Picker { segment: Segment; segments?: Segment[]; mode?: InsertMode; title: string }
-
-const LEGENDARY = `\`\`\`nimble
-name: Legendary Monster
-level: 3
-role: legendary
-size: Large
-hp: 40/hero
-saves: STR+
-actionText: After each hero's turn, choose one:
-attacks:
-- **Rend.** Move 8. 2d6+5.
-- **Roar.** (Reach 6, AoE) DC 12 WIL save or Frightened 1 round.
-bloodied: Its damage dice become d8s.
-lastStand: Regains 10 HP per hero and moves after every hero's turn.
-\`\`\``;
-
-const MINION = `\`\`\`nimble
-name: Minion
-role: minion
-size: Small
-attacks:
-- **Stab.** 1d6 (follows minion rules).
-\`\`\``;
 
 const PICKERS: Record<string, Picker> = {
 	monster: { segment: 'adversaries', segments: ['adversaries', 'companions'], title: 'Insert a monster' },
@@ -73,11 +47,6 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 	const compendium = (name: string, icon: string, desc: string, aliases: string[], hint?: string): SlashCommand => ({
 		name, aliases, icon, desc, hint, run: picker(name), items: (arg, q) => compendiumItems(p, arg, PICKERS[name], icon, q.path),
 	});
-	const build = (kind: EntityKind) => (w: SlashWriter) => {
-		w.clear();
-		const at = { ...w.start };
-		openBuilder(p, { kind, sourcePath: w.path, insert: (block) => writeAt(w.editor, at, at, block, true) });
-	};
 	return [
 		{ name: 'monster', aliases: ['m', 'adversary'], icon: 'skull', desc: 'Monster reference', hint: '/monster goblin', run: picker('monster'), items: (arg, q) => monsterItems(p, arg, 'ref', q.path) },
 		compendium('spell', 'wand-2', 'Spell reference', ['sp'], '/spell school:fire'),
@@ -86,15 +55,12 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		compendium('class', 'graduation-cap', 'Class or subclass reference', ['subclass'], '/class oathsworn'),
 		compendium('companion', 'paw-print', 'Companion reference', ['pet']),
 		compendium('compendium', 'library', 'Reference anything in the compendium', ['ref', 'lookup', 'cmp'], '/compendium lay on hands'),
-		{ name: 'fought', aliases: ['battle', 'fight-notes', 'encounter'], icon: 'swords', desc: 'Battle notes: who we fought', hint: '/fought 4 goblin, goblin shaman', side: 'player', items: (arg) => foughtItems(p, arg) },
-		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg) => addItems(p, arg) },
-		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg) => encounterItems(p, arg) },
+		{ name: 'fought', aliases: ['battle', 'fight-notes', 'encounter'], icon: 'swords', desc: 'Battle notes: who we fought', hint: '/fought 4 goblin, goblin shaman', side: 'player', items: (arg, q) => foughtItems(p, arg, q.path) },
+		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg, q) => addItems(p, arg, q.path) },
+		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg, q) => encounterItems(p, arg, q.path) },
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock krogg', run: picker('statblock'), items: (arg, q) => monsterItems(p, arg, 'statblock', q.path) },
-		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(LEGENDARY, { block: true }) },
-		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(MINION, { block: true }) },
-		{ name: 'new-monster', side: 'gm', aliases: ['template', 'build-monster'], icon: 'skull', desc: 'Build a monster here, with the GM Guide\'s numbers', run: build('monster') },
-		{ name: 'new-spell', aliases: ['build-spell', 'homebrew-spell'], icon: 'wand-2', desc: 'Build a homebrew spell here', run: build('spell') },
-		{ name: 'new-item', aliases: ['build-item', 'homebrew-item'], icon: 'backpack', desc: 'Build a homebrew item here', run: build('item') },
+		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(starterStatblock('Legendary Monster', 'legendary'), { block: true }) },
+		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(starterStatblock('Minion', 'minion'), { block: true }) },
 		{
 			name: 'summary', side: 'gm', icon: 'clipboard-list', desc: 'Write the current encounter\'s summary',
 			run: (w) => {
@@ -109,33 +75,22 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 
 /** /roll: a plain roll, or a Nimble attack (a 1 on the primary die misses, its max explodes). */
 function rollItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const expr = arg.trim().replace(/\s+/g, '') || '1d20';
-	if (!parseDice(expr)) return [{ icon: 'dices', title: `Can't roll "${arg.trim()}"`, detail: 'Try 2d6+3, d20, 4d4-1' }];
-	return [
-		plainRoll(plugin, expr),
-		{
+	return coreRollItems(plugin, arg, {
+		more: (expr) => [{
 			icon: 'swords', title: `Attack roll ${expr}`, detail: '',
 			run: (w) => {
 				const r = plugin.rollDice(expr, `Attack ${expr}`, 'attack');
 				w.write(r ? `🎲 ${r.expression} → **${r.outcome === 'miss' ? 'MISS' : r.total}**${r.outcome === 'crit' ? ' (crit!)' : ''} (${r.detail})` : '');
 			},
-		},
-	];
+		}],
+	});
 }
 
-function searchMonsters(plugin: EmberVaultPlugin, q: string, limit = 30): MonsterIndexEntry[] {
-	const query = q.trim().toLowerCase();
-	const all = nimble().index.all();
-	if (!query) return all.slice(0, limit);
-	const words = query.split(/\s+/);
-	return all
-		.filter(e => words.every(w => e.name.toLowerCase().includes(w) || (e.monster.group || '').toLowerCase().includes(w)))
-		.sort((a, b) => {
-			const an = a.name.toLowerCase(), bn = b.name.toLowerCase();
-			return (an.startsWith(query) ? 0 : an.includes(query) ? 1 : 2) - (bn.startsWith(query) ? 0 : bn.includes(query) ? 1 : 2) || an.length - bn.length;
-		})
-		.slice(0, limit);
-}
+/** The monsters the note can see, best match first (core/name-search.ts). */
+const findMonsters = (q: string, path: string | undefined, limit = 30): MonsterIndexEntry[] => searchMonsters(nimble().index.all(path), q, limit);
+
+/** A typed name: the monster of that name, else the best match. */
+const findMonster = (name: string, path: string | undefined): MonsterIndexEntry | undefined => nimble().index.get(name, path) ?? findMonsters(name, path, 1)[0];
 
 function monsterBadge(e: MonsterIndexEntry) {
 	const lvl = formatLevel(e.monster.level);
@@ -145,7 +100,7 @@ function monsterBadge(e: MonsterIndexEntry) {
 /** /spell fire, /feature lay on hands: the compendium's search, inline; the last row opens the full dialog. */
 function compendiumItems(plugin: EmberVaultPlugin, arg: string, picker: Picker, icon: string, path?: string): SlashItem[] {
 	const lore = plugin.hideStats('', path);
-	const res = searchCompendium(compendiumEntries(plugin, lore), arg, { segment: picker.segment, only: e => !!entryReference(e), lore, limit: 30 });
+	const res = searchCompendium(compendiumEntries(plugin, lore, path), arg, { segment: picker.segment, only: e => !!entryReference(e), lore, limit: 30 });
 	const items: SlashItem[] = res.entries.map(e => ({
 		icon: e.monster ? 'skull' : e.npc ? 'user-round' : icon,
 		title: e.name,
@@ -168,105 +123,43 @@ function monsterItems(plugin: EmberVaultPlugin, q: string, mode: 'ref' | 'statbl
 	const lore = plugin.hideStats('', path);
 	const picker = PICKERS[mode === 'ref' ? 'monster' : 'statblock'];
 	// Typed filters ("type:goblin level:3") go through the compendium's search.
-	if (/\b[a-z]+:\S/i.test(q)) {
-		const res = searchCompendium(compendiumEntries(plugin, lore), q, { segment: 'adversaries', only: e => !!e.monster, lore, limit: 30 });
-		return [...res.entries.map(x => monsterItem(x.monster!, mode, lore)), moreItem(plugin, q, picker)];
-	}
-	return [...searchMonsters(plugin, q).map(e => monsterItem(e, mode, lore)), moreItem(plugin, q, picker)];
-}
-
-function monsterItem(e: MonsterIndexEntry, mode: 'ref' | 'statblock', lore: boolean): SlashItem {
-	return {
-		icon: mode === 'ref' ? 'skull' : 'scroll-text',
+	const found = TYPED_FILTER.test(q)
+		? searchCompendium(compendiumEntries(plugin, lore, path), q, { segment: 'adversaries', only: e => !!e.monster, lore, limit: 30 }).entries.map(x => x.monster!)
+		: findMonsters(q, path);
+	return [...found.map(e => monsterRow(mode, {
 		title: e.name,
 		detail: lore ? [e.monster.group, e.monster.type].filter(Boolean).join(' · ') : describeMonster(e),
 		badge: lore ? undefined : monsterBadge(e),
-		run: (w) => {
-			if (mode === 'ref') w.write(`\`nimble:${e.name}\` `);
-			else w.write(`\`\`\`nimble\n${toStatblockSource(e.monster)}\n\`\`\``, { block: true });
-		},
-	};
+		ref: `\`nimble:${e.name}\``,
+		block: () => `\`\`\`nimble\n${toStatblockSource(e.monster)}\n\`\`\``,
+	})), moreItem(plugin, q, picker)];
 }
 
-function addItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const m = arg.match(/^(\d+)\s*[x×]?\s*(.*)$/i);
-	const count = m ? Math.max(1, Number(m[1])) : 1;
-	const q = m ? m[2] : arg;
-	return searchMonsters(plugin, q, 20).map(e => ({
-		icon: 'swords',
-		title: `Add ${count} × ${e.name}`,
-		detail: describeMonster(e),
-		// How hard the fight gets with them in it.
-		badge: ratingBadge(fightRating(plugin, [{ monster: e.monster, count }])!),
-		run: (w: SlashWriter) => { w.clear(); void nimble().addToEncounter(e.monster, e.filePath || undefined, count); },
-	}));
-}
-
-/** Player battle notes: the foes by name, matched to the bestiary when they're in it, kept as typed when not. */
-function foughtItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const def: EncounterDef = { name: 'Battle', party: false, monsters: [], extra: ['outcome: won'] };
-	for (const part of arg.split(/[,;]+/).map(x => x.trim()).filter(Boolean)) {
-		const parsed = parseMonsterLine(part);
-		if (!parsed) continue;
-		const hit = nimble().index.get(parsed.name) ?? searchMonsters(plugin, parsed.name, 1)[0];
-		const name = hit?.name ?? parsed.name;
-		const ex = def.monsters.find(x => x.name.toLowerCase() === name.toLowerCase());
-		if (ex) ex.count += parsed.count; else def.monsters.push({ name, count: parsed.count });
-	}
-	const block = (d: EncounterDef) => `\`\`\`nimble-encounter\n${encounterBlockSource(d)}\n\`\`\``;
-	const items: SlashItem[] = [];
-	if (def.monsters.length) {
-		items.push({ icon: 'swords', title: def.monsters.map(x => `${x.count} ${x.name}`).join(', '), detail: 'Insert battle notes', run: (w) => w.write(block(def), { block: true }) });
-	}
-	items.push({
-		icon: 'pencil', title: def.monsters.length ? 'Fill in the rest…' : 'Battle notes…', detail: 'Pick who you fought, how it went, and what you found',
-		run: (w) => {
-			w.clear();
-			// Written where the cursor is when the dialog is saved (the note may have changed meanwhile), on lines of its own.
-			new BattleNotesModal(plugin.app, def, (d) => {
-				const at = w.editor.getCursor();
-				writeAt(w.editor, at, at, block(d), true);
-			}, nimbleBattleEdit()).open();
-		},
+function addItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
+	return addRows<MonsterIndexEntry>(arg, {
+		search: (q, limit) => findMonsters(q, path, limit),
+		name: e => e.name,
+		detail: describeMonster,
+		badge: (e, count) => ratingBadge(fightRating(plugin, [{ monster: e.monster, count }])!),
+		add: (e, count) => { void nimble().addToEncounter(e.monster, e.filePath || undefined, count); },
 	});
-	return items;
 }
 
-function encounterItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const parts = arg.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-	const def: EncounterDef = { name: 'New encounter', party: plugin.settings.party.length > 0, monsters: [] };
-	const missing: string[] = [];
-	for (const part of parts) {
-		const parsed = parseMonsterLine(part);
-		if (!parsed) continue;
-		const hit = nimble().index.get(parsed.name) ?? searchMonsters(plugin, parsed.name, 1)[0];
-		if (!hit) { missing.push(parsed.name); continue; }
-		const ex = def.monsters.find(x => x.name === hit.name);
-		if (ex) ex.count += parsed.count; else def.monsters.push({ name: hit.name, count: parsed.count });
-	}
-	const groups = def.monsters.map(x => ({ monster: nimble().index.get(x.name)!.monster, count: x.count }));
-	const rating = rateEncounter(groups, partyLevels(plugin));
-	const block = (d: EncounterDef) => `\`\`\`nimble-encounter\n${encounterBlockSource(d)}\n\`\`\``;
-	const items: SlashItem[] = [];
-	if (def.monsters.length) {
-		items.push({
-			icon: 'shield-alert',
-			title: def.monsters.map(x => `${x.count} ${x.name}`).join(', '),
-			detail: `Insert encounter block · ${rating.value.toFixed(1)} of ${rating.budget} budget${missing.length ? ` · not found: ${missing.join(', ')}` : ''}`,
-			badge: ratingBadge(rating),
-			run: (w) => w.write(block(def), { block: true }),
-		});
-		items.push({
-			icon: 'play', title: 'Insert and run it now', detail: '',
-			run: (w) => {
-				w.write(block(def), { block: true });
-				// The same as pressing Run on the block: asks before replacing a fight in progress, adds the party, opens the tracker.
-				void runEncounter(plugin, def, w.path);
-			},
-		});
-	} else {
-		items.push({ icon: 'shield-alert', title: 'Empty encounter block', detail: 'e.g. 3 goblin, 2 wolf', run: (w) => w.write(block({ ...def, monsters: [] }), { block: true }) });
-	}
-	items.push(builderItem(plugin, def.monsters.length ? def : undefined));
-	return items;
+/** Player battle notes: the foes by name, matched to the monsters the note can see when they're there, kept as typed when not. */
+function foughtItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
+	const { monsters } = parseEncounterArg(arg, n => findMonster(n, path)?.name, true);
+	const def: EncounterDef = { name: 'Battle', party: false, monsters, extra: ['outcome: won'] };
+	return battleNotesRows(plugin, def, nimbleBattleEdit(path));
+}
+
+function encounterItems(plugin: EmberVaultPlugin, arg: string, path?: string): SlashItem[] {
+	const { monsters, missing } = parseEncounterArg(arg, n => findMonster(n, path)?.name);
+	const def: EncounterDef = { name: 'New encounter', party: plugin.settings.party.length > 0, monsters };
+	const r = rateEncounter(monsters.map(x => ({ monster: findMonster(x.name, path)!.monster, count: x.count })), partyLevels(plugin));
+	return encounterRows(plugin, def, {
+		measure: `${r.value.toFixed(1)} of ${r.budget} budget`,
+		badge: ratingBadge(r),
+		missing,
+		run: (d, at) => { void runEncounter(plugin, d, at); },
+	});
 }

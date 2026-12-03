@@ -2,7 +2,7 @@
 // line of text inside one should sit on its centre line. Runs in the page.
 //
 //   import { pillOffenders } from './align.mjs'
-//   const bad = await o.page.evaluate(pillOffenders, { root: '.nimble-sheet', tolerance: 1.5 })
+//   const bad = await o.page.evaluate(pillOffenders, { root: '.ev-sheet', tolerance: 1.5 })
 //
 // `root` may match several elements; each is measured. Returns [{ el, part, offset }] for anything more than `tolerance` px off the
 // centre line, an icon and label more than `tolerance` px apart, or an icon closer
@@ -13,23 +13,23 @@ export const PILL_SELECTORS = [
 	'.ns-add', '.ns-roll', '.ns-chip', '.ns-cond', '.ns-cond-add', '.ns-cond-x', '.ns-lang', '.ns-coin', '.ns-rest-btn', '.ns-step', '.ns-tab', '.ns-equip', '.ns-remove',
 	'.ns-actions-end', '.ns-reaction-used', '.rd-cost', '.rd-roll',
 	'.ns-btn', '.ns-state', '.ns-cond-name', '.ns-rc-cost', '.ns-turn-pair', '.ev-face', '.ev-face-remove',
-	'.nimble-npc-pill', '.campaign-role-pill', '.campaign-hero-you', '.lore-tag', '.battle-outcome', '.battle-fact',
-	'.lu-tag', '.lu-gain', '.lu-count', '.lu-dot', '.lu-back', '.lu-next', '.lu-sub-tab', '.lu-sub-band-choose', '.lu-skill-budget', '.lu-skill-move', '.lu-skill-reset',
+	'.ev-npc-pill', '.campaign-role-pill', '.campaign-hero-you', '.lore-tag', '.battle-outcome', '.battle-fact',
+	'.lu-tag', '.lu-gain', '.lu-count', '.lu-sub-tab', '.lu-sub-band-choose', '.lu-skill-budget', '.lu-skill-move', '.lu-skill-reset',
 	'.lu-step-btn', '.lu-celebrate-chip', '.lu-view-toggle button', '.lu-badge', '.lu-chip', '.lu-key-tag', '.lu-level-tag', '.lu-reset', '.lu-view-btn', '.lu-compare-choose', '.lu-option-less',
-	'.nimble-omnisearch-chip', '.nimble-difficulty', '.ev-rate', '.encounter-count', '.bestiary-tag', '.statblock-action', '.rd-seg-btn', '.rd-mode-btn',
-	'.nimble-cmpx-chip', '.nimble-cmpx-pill', '.nimble-cmpx-tag', '.nimble-cmpx-pill-tag', '.nimble-cmp-back', '.nimble-count-seg', '.ev-term-tag',
-	'.nimble-inline-ref', '.nimble-cmpx-seg', '.nimble-cmpx-row-badge', '.nimble-slash-badge', '.nimble-spot-tag', '.encounter-chip',
+	'.nimble-omnisearch-chip', '.ev-difficulty', '.ev-rate', '.encounter-count', '.bestiary-tag', '.statblock-action', '.rd-seg-btn', '.rd-mode-btn',
+	'.ev-cmpx-chip', '.ev-cmpx-pill', '.ev-cmpx-tag', '.ev-cmpx-pill-tag', '.nimble-cmp-back', '.nimble-count-seg', '.ev-term-tag',
+	'.ev-inline-ref', '.ev-cmpx-seg', '.ev-cmpx-row-badge', '.ev-slash-badge', '.ev-spot-tag', '.encounter-chip',
 	'.dnd5e-death-stable', '.dnd5e-death-dead', '.dnd5e-condition', '.dnd5e-condition-add', '.dnd5e-hp-text', '.dnd5e-death-roll', '.dnd5e-tracker-combat button',
 	'.dnd5e-encounter-actions button', '.dnd5e-sheet-actions button', '.dnd5e-sheet-roll', '.dnd5e-sheet-tag', '.dnd5e-cmp-badge', '.dnd5e-sheet-add',
 	'.dnd5e-sheet-toggle', '.dnd5e-cmp-editions button', '.dnd5e-npc-fight', '.record-btn', '.stat-badge', '.add-btn',
 	'.eb-pick', '.eb-pick-given', '.dnd5e-brief-chip', '.dnd5e-roll-btn',
-	'.dnd5e-tab', '.dnd5e-sheet-condition', '.dnd5e-sheet-condition-add', '.dnd5e-sheet-death-roll', '.dnd5e-turn-action', '.dnd5e-sheet-gold', '.dnd5e-qty',
+	'.dnd5e-tab', '.dnd5e-sheet-condition', '.dnd5e-sheet-condition-name', '.dnd5e-sheet-condition-add', '.dnd5e-sheet-death-roll', '.dnd5e-turn-action', '.dnd5e-sheet-gold', '.dnd5e-qty',
 	'.ev-cond-add-trigger', '.ev-cond-apply', '.ev-cond-new', '.ev-effect-actions button', '.ev-effect-done',
 	// 5e's sheet and NPC mini sheet (design pass): damage rolls, Cast, save DCs, Inspiration, feature and action names, the NPC's buttons.
 	'.dnd5e-dmg', '.dnd5e-cast-btn', '.dnd5e-dc', '.dnd5e-insp', '.dnd5e-feature-toggle', '.dnd5e-rest-btn', '.dnd5e-npc-btn', '.dnd5e-npc-fold',
 	'.dnd5e-npc-roll', '.dnd5e-npc-act-name', '.dnd5e-npc-skill', '.dnd5e-npc-empty', '.dnd5e-npc-save', '.dnd5e-plate-n', '.dnd5e-npc-ab-m',
 	// NPC cards, campaign notes and the Campaign panel (the armor chip's letter sits on its shield: measured on its own).
-	'.nimble-npc-stat:not(.is-armor)', '.nimble-npc-fight', '.nimble-npc-link', '.save-mark',
+	'.nimble-npc-stat:not(.is-armor)', '.nimble-npc-fight', '.ev-npc-link', '.save-mark',
 	'.ev-cq-kicker', '.ev-cq-fact', '.ev-cq-who', '.ev-cq-stamp', '.ev-cq-change', '.ev-cq-loot-item', '.ev-cq-secret-label', '.ev-cq-read-label',
 	'.ev-cq-mons-label', '.campaign-quest', '.campaign-continue', '.campaign-switch-btn', '.campaign-search',
 	// The trackers (core/tracker/flow.ts and each game's view): the card's buttons, the turn control, the ticker,
@@ -38,13 +38,13 @@ export const PILL_SELECTORS = [
 	'.laststand-btn', '.ev-moment-btn', '.hp-pad-qa', '.hp-pad-choice', '.dnd5e-ribbon', '.dnd5e-roll-all', '.encounter-block-btn', '.dnd5e-init-roll', '.dnd5e-init-set',
 	// Builders and dialogs (design pass): the game dialog's buttons, the roll dialog, Add several, the encounter builder and its
 	// balance, the party editor's buttons, the map's toolbar, pin labels and tokens, the Edit pencil, the roll toast's tag.
-	'.ev-dialog-btn', '.rd-mode-btn', '.xb-chip', '.xb-hero', '.xb-aims.is-compact .xb-aim', '.xb-strength-btn', '.balance-targets > button', '.nimble-party-btn',
-	'.nimble-map-btn', '.nimble-map-pin-label', '.ev-roll-tag', '.eb-verdict', '.eb-check-tag',
+	'.ev-dialog-btn', '.rd-mode-btn', '.xb-chip', '.xb-hero', '.xb-aims.is-compact .xb-aim', '.xb-strength-btn', '.balance-targets > button', '.ev-party-btn',
+	'.ev-map-btn', '.ev-map-marker-label', '.ev-roll-tag', '.eb-verdict', '.eb-check-tag',
 	// The compendiums (design pass): a card's kind, facts, tags and level boxes; Omnisearch's and the slash menu's
 	// squares; the browser's keys, sort buttons, art level chip, group headings and a card's folding rows.
-	'.nimble-cmp-kind', '.nimble-cmp-fact', '.nimble-cmp-tag', '.nimble-cmp-draft', '.nimble-cmp-count', '.nimble-cmp-level-badge', '.nimble-cmp-summary',
-	'.nimble-spot-icon', '.nimble-slash-icon', '.nimble-omnisearch-die', '.nimble-cmpx-kbd', '.nimble-cmpx-sort-dir', '.nimble-cmpx-sort-add', '.nimble-cmpx-sort-reset',
-	'.nimble-art-level', '.nimble-cmpx-group', '.bestiary-back',
+	'.nimble-cmp-kind', '.nimble-cmp-fact', '.nimble-cmp-tag', '.ev-cmp-draft', '.nimble-cmp-count', '.nimble-cmp-level-badge', '.nimble-cmp-summary',
+	'.ev-spot-icon', '.ev-slash-icon', '.ev-omnisearch-die', '.ev-cmpx-kbd', '.ev-cmpx-sort-dir', '.ev-cmpx-sort-add', '.ev-cmpx-sort-reset',
+	'.nimble-art-level', '.ev-cmpx-group', '.bestiary-back',
 	// Importing a D&D Beyond character: the checklist's New and "levels 8–9" tags.
 	'.dnd5e-ddb-tag',
 	'.ev-import-tag',
@@ -68,7 +68,7 @@ export const PILL_SELECTORS = [
 	'.ns-feat-name', '.ns-rc-foot', '.ns-icon-btn', '.dnd5e-sheet-x', '.dnd5e-equip', '.dnd5e-item-more', '.dnd5e-npc-ab-s', '.ns-meter-extra',
 	// Rolls and dice in rules text, DC pills in tables, the condition picker's durations, the 5e tracker's initiative (not
 	// its gem: the number sits on the gem's shape).
-	'.dnd5e-roll', '.nimble-dice', '.nimble-dc', '.nimble-segmented > button', '.dnd5e-init:not(.dnd5e-gem)',
+	'.dnd5e-roll', '.ev-dice-roll', '.ev-dc', '.ev-segmented > button', '.dnd5e-init:not(.dnd5e-gem)',
 	// The HP keypad's keys, modes, toggles and buttons; the trackers' card icons and Back; key steppers in dialogs.
 	'.hp-pad-keys > button', '.hp-pad-mode', '.hp-pad-toggles > button', '.hp-pad-close', '.hp-pad-cancel', '.hp-pad-apply',
 	'.ev-card-icon', '.ev-foot-back', '.ev-keys > button', '.xb-key', '.xb-eye', '.rd-step-btn',
@@ -76,12 +76,12 @@ export const PILL_SELECTORS = [
 	// (.lu-seg) stack their lines in a column, so they keep their own rule; the rest are in the shared one.
 	'.ev-seg > button:not(:has(.lu-seg-sub))',
 	// Edit pencils and small buttons on notes: a stat block's hint fixes, a box's icon, an NPC portrait's edit, a rules card's link.
-	'.nimble-issue-fix', '.nimble-block-edit', '.nimble-box-icon', '.nimble-npc-portrait-edit', '.ev-term-open',
+	'.nimble-issue-fix', '.ev-block-edit', '.ev-box-icon', '.ev-npc-portrait-edit', '.ev-term-open',
 	// A map token's letter and a party member's avatar: centred in their disc.
-	'.nimble-map-token-text', '.campaign-hero-avatar',
-	// Measured but not in the shared rule: links to notes sit on their sentence's baseline (like .nimble-inline-ref), and
+	'.ev-map-token-text', '.campaign-hero-avatar',
+	// Measured but not in the shared rule: links to notes sit on their sentence's baseline (like .ev-inline-ref), and
 	// Obsidian's icon buttons (ours wear its class too) are Obsidian's to centre.
-	'.nimble-note-link', '.clickable-icon',
+	'.ev-note-link', '.clickable-icon',
 ];
 
 /**
@@ -94,15 +94,15 @@ export const NOT_PILLS = [
 	// A rules word you can tap (core/rule-term-ui.ts): a word in its sentence, or a label, underlined. Text, not a pill.
 	'.ev-term',
 	// Boxes that hold pills, each measured on its own: segmented controls, the builder's speed modes, the compendium's search field.
-	'.eb-seg', '.eb-mode', '.nimble-segmented', '.dnd5e-cmp-editions', '.nimble-cmpx-field',
+	'.eb-seg', '.eb-mode', '.ev-segmented', '.dnd5e-cmp-editions', '.ev-cmpx-field',
 	// Rows, names and two-line buttons: a sheet row (its name over its detail), the conditions row, a Campaign panel note, the 5e tracker's name.
 	'.ns-row-toggle', '.ns-conds-row', '.campaign-note', '.dnd5e-combatant-name',
 	// A box's heading (tapped, it folds the box): a title across the box's head.
-	'.nimble-box-title',
+	'.ev-box-title',
 	// Checkboxes and marks: a quest objective's box, the tracker's turn mark.
 	'.ev-cq-box', '.ev-mark',
-	// A map pin: its icon sits in the pin's round head, not its box's middle (its label is .nimble-map-pin-label).
-	'.nimble-map-pin-icon',
+	// A map pin: its icon sits in the pin's round head, not its box's middle (its label is .ev-map-marker-label).
+	'.ev-map-marker-icon',
 	// Obsidian's own buttons in its own rows (a modal's, a setting's): its look and its centring.
 	'.modal-button-container > button', '.setting-item-control > button',
 ];

@@ -7,7 +7,7 @@ import { compendiumEntries } from './compendium-browser';
 import { openEntry } from './compendium-modal';
 import { NIMBLE_ATTRIBUTION, NIMBLE_STORE_URL, NIMBLE_SUPPORT_NOTICE } from './bestiary';
 import { createCharacterNote } from './character-modals';
-import { NewCharacterModal } from './character-wizard';
+import { openNewCharacter } from './character-wizard';
 import { openRecord } from './record-modal';
 import { nimbleEncounterBlock } from './encounter-block';
 import { nimbleEncounterGuide } from './encounter-guide';
@@ -28,6 +28,7 @@ import { nimble } from './runtime';
 import { nimbleTokens } from './map-tokens';
 import { openCharacterView } from './character-register';
 import { nimbleOmnisearch } from './omnisearch';
+import { nimbleActions } from './actions';
 import { ENCOUNTER_VIEW_TYPE } from './tracker-view';
 import { NPC_FIELDS_NIMBLE } from './npc';
 import { drawNpcNimble } from './npc-card';
@@ -55,7 +56,7 @@ export const nimbleSystem: GameSystem = {
 	attackRolls: (plugin) => (plugin.settings.nimbleAttackRolls ? 'exploding' : undefined),
 	characters: {
 		promptNew(plugin, r) {
-			new NewCharacterModal(plugin, r.folder, r.onCreated, { mine: r.mine, name: r.name ?? '', level: r.level }).open();
+			openNewCharacter(plugin, r.folder, r.onCreated, { mine: r.mine, name: r.name ?? '', level: r.level });
 		},
 		async createFromPartyMember(plugin, h, folder) {
 			const f = await createCharacterNote(plugin, { name: h.name, className: h.className ?? '', level: h.level, mine: false }, folder);
@@ -101,6 +102,7 @@ export const nimbleSystem: GameSystem = {
 	encounterGuide: nimbleEncounterGuide,
 	slashCommands: nimbleSlashCommands,
 	omnisearch: nimbleOmnisearch,
+	actions: nimbleActions,
 	vocabulary: { defense: 'DEF' },
 	content: {
 		kinds: KINDS_NIMBLE, blocks: NIMBLE_BLOCKS, card: drawNimbleContent, writeEntry: writeEntryNimble,

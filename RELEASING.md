@@ -19,7 +19,7 @@ The page lives in `site/` (static files) and `demo/` (the live demo). `.github/w
      --add-topic obsidian-plugin --add-topic obsidian-md --add-topic nimble --add-topic ttrpg
    ```
 
-To preview locally: `npm run site:serve`, then open <http://localhost:8765>. The build (`scripts/build-site.mjs`) copies `site/`, the screenshots and `styles.css` into `_site/`, and bundles the live demo from `demo/`. The demo runs the plugin's own code (stat blocks, hover previews, dice, 3D dice, encounter maths) against a small Obsidian stand-in in `demo/obsidian-shim.ts`, using the sample vault's monsters.
+To preview locally: `npm run site:serve`, then open <http://localhost:8765>. The build (`scripts/build-site.mjs`) copies `site/`, the screenshots and `styles.css` (built from `src/styles/` first) into `_site/`, and bundles the live demo from `demo/`. The demo runs the plugin's own code (stat blocks, hover previews, dice, 3D dice, encounter maths) against a small Obsidian stand-in in `demo/obsidian-shim.ts`, using the sample vault's monsters.
 
 ### 2. Publish the 1.0.0 release
 

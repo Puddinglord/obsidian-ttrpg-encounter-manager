@@ -3,29 +3,25 @@
 
 import { Events } from 'obsidian';
 import {
-	AppliedCondition, Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, Side, uid,
+	Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, Side, uid,
 } from './types';
 import {
 	DamageMod, HpCommand, heroDamage, lastStandEffect, minionDie, minionKills, monsterDamage, monsterRole, parseHpCommand, scaledHp,
 	shiftMonster,
 } from './rules';
-import { applyTiming, EffectBearer, EffectPrompt, retime, turnEvent, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { gainTempHp } from '../../core/tracker/hp';
+import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
+import { heroesMissing } from '../../core/tracker/party';
+import { conditionOffLine, conditionOnLine, joinLine, prependLogLine } from '../../core/tracker/log';
+import { numberedLabel } from '../../core/tracker/labels';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
 
-const LOG_LIMIT = 200;
-
-/** Next free "<name>-N" label, so removing Goblin-1 never yields two Goblin-3s. */
-export function nextLabel(existing: string[], name: string): string {
-	const prefix = `${name}-`;
-	let max = 0;
-	for (const label of existing) {
-		if (!label.startsWith(prefix)) continue;
-		const n = Number(label.slice(prefix.length));
-		if (Number.isInteger(n) && n > max) max = n;
-	}
-	return `${name}-${max + 1}`;
+/** The next "<name>-N" label (core/tracker/labels.ts): one past the highest, so removing Goblin-1 never yields two Goblin-3s. */
+export function nextLabel(existing: string[], name: string, used?: Record<string, number>): string {
+	return numberedLabel(existing, name, { sep: '-' }, used);
 }
 
 /**
@@ -73,6 +69,14 @@ export function monsterHit(c: Pick<EncounterCreature, 'monster' | 'currentHp' | 
 }
 
 /** True when loading something else over this encounter would lose a fight: it has started, was ended mid-way, or someone is hurt. */
+export interface FightGroup { monster: NimbleMonster; count: number }
+
+/** The monsters still up, as rateEncounter takes them. */
+export function fightGroups(enc: Encounter | null | undefined): FightGroup[] {
+	return (enc?.creatures ?? []).filter(c => !isHero(c) && !isDown(c))
+		.map(c => ({ monster: c.monster, count: isMinionGroup(c) ? c.alive ?? 0 : 1 }));
+}
+
 export function fightInProgress(enc: Encounter | null | undefined): boolean {
 	if (!enc || !enc.creatures.length) return false;
 	if ((enc.phase && enc.phase !== 'setup') || enc.paused) return true;
@@ -288,7 +292,7 @@ export class EncounterStore extends Events {
 			id: uid(),
 			side: 'monster',
 			monster: JSON.parse(JSON.stringify(monster)) as NimbleMonster,
-			label: nextLabel(enc.creatures.map(c => c.label), monster.name),
+			label: nextLabel(enc.creatures.map(c => c.label), monster.name, enc.labelsUsed ??= {}),
 			currentHp: hp,
 			maxHp: hp,
 			sourceFile,
@@ -325,7 +329,7 @@ export class EncounterStore extends Events {
 				enc.creatures.push(c);
 				added.push(c);
 			}
-			if (enc.phase && enc.phase !== 'setup') this.log(enc, `${added.map(c => shownLabel(c, enc.creatures)).join(', ')} join${added.length === 1 ? 's' : ''} the fight`, false);
+			if (enc.phase && enc.phase !== 'setup') this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
 		}
 		this.commit();
 		return added;
@@ -360,12 +364,11 @@ export class EncounterStore extends Events {
 
 	/** Adds every party member who isn't already in the encounter. */
 	addParty(encId?: string): number {
-		let n = 0;
-		for (const m of this.s.party) {
-			const enc = encId ? this.find(encId) : this.ensureActive();
-			if (enc && !enc.creatures.some(c => c.heroId === m.id)) { this.addHero(m, encId); n++; }
-		}
-		return n;
+		const enc = encId ? this.find(encId) : this.ensureActive();
+		if (!enc) return 0;
+		const missing = heroesMissing(this.s.party, enc.creatures.filter(isHero).map(c => ({ heroId: c.heroId, name: c.monster.name })));
+		for (const m of missing) this.addHero(m, enc.id);
+		return missing.length;
 	}
 
 	/** Load a prepared encounter: a new tracker encounter (multi mode) or a fresh active one (single mode). */
@@ -492,7 +495,7 @@ export class EncounterStore extends Events {
 			} else if (cmd.kind === 'set') {
 				c.currentHp = Math.max(0, Math.min(c.maxHp, cmd.amount));
 			} else if (cmd.kind === 'temp') {
-				c.tempHp = cmd.amount;
+				c.tempHp = gainTempHp(c.tempHp, cmd.amount);
 			}
 		} else {
 			if (cmd.kind === 'damage') {
@@ -511,7 +514,7 @@ export class EncounterStore extends Events {
 			} else if (cmd.kind === 'set') {
 				c.currentHp = Math.max(0, Math.min(c.maxHp, cmd.amount));
 			} else if (cmd.kind === 'temp') {
-				c.tempHp = cmd.amount;
+				c.tempHp = gainTempHp(c.tempHp, cmd.amount);
 			}
 		}
 
@@ -613,46 +616,35 @@ export class EncounterStore extends Events {
 		const c = enc?.creatures.find(x => x.id === creatureId);
 		if (!enc || !c) return;
 		const src = opts.sourceId ? enc.creatures.find(x => x.id === opts.sourceId) : undefined;
-		const timing: ConditionTiming = { ...opts.timing };
-		if (opts.rounds && opts.rounds > 0) timing.rounds = opts.rounds;
 		// Nimble's sides have no one current turn, so nothing is skipped: "1 round" ends when its turn is marked done.
-		const applied: AppliedCondition = applyTiming(name, timing, { bearerId: c.id, value: opts.value, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
-		const i = c.conditions.findIndex(x => x.name === name);
-		if (i === -1) c.conditions.push(applied);
-		else c.conditions[i] = applied;
-		this.log(enc, `${shownLabel(c, enc.creatures)} is ${name}${opts.value !== undefined ? ` ${opts.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`, false);
+		const { applied } = putCondition(c.conditions, name, opts, { bearerId: c.id, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
+		this.log(enc, conditionOnLine(shownLabel(c, enc.creatures), applied.name, applied.value, applied.rounds), false);
 		this.commit();
 	}
 
 	removeCondition(encId: string, creatureId: string, name: string): void {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
-		if (!enc || !c || !c.conditions.some(x => x.name === name)) return;
-		c.conditions = c.conditions.filter(x => x.name !== name);
-		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${name}`, false);
+		const was = c && findCondition(c.conditions, name);
+		if (!enc || !c || !was) return;
+		c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
+		this.log(enc, conditionOffLine(shownLabel(c, enc.creatures), was.name), false);
 		this.commit();
 	}
 
 	updateCondition(encId: string, creatureId: string, name: string, patch: { rounds?: number | null; value?: number | null }): void {
 		const c = this.creature(encId, creatureId);
-		const cond = c?.conditions.find(x => x.name === name);
+		const cond = c && findCondition(c.conditions, name);
 		if (!cond) return;
-		if (patch.rounds !== undefined) {
-			if (patch.rounds === null || patch.rounds <= 0) delete cond.rounds;
-			else cond.rounds = patch.rounds;
-			delete cond.tickedRound;
-		}
-		if (patch.value !== undefined) {
-			if (patch.value === null) delete cond.value;
-			else cond.value = patch.value;
-		}
+		patchCondition(cond, patch);
 		this.commit();
 	}
 
 	/** Change how long a condition lasts and what it does each turn (the condition editor, from its chip). */
 	retimeCondition(encId: string, creatureId: string, name: string, timing: ConditionTiming, sourceId?: string): void {
 		const enc = this.find(encId);
-		const cond = enc?.creatures.find(x => x.id === creatureId)?.conditions.find(x => x.name === name);
+		const conds = enc?.creatures.find(x => x.id === creatureId)?.conditions;
+		const cond = conds && findCondition(conds, name);
 		if (!enc || !cond) return;
 		const src = sourceId ? enc.creatures.find(x => x.id === sourceId) : undefined;
 		retime(cond, timing, { bearerId: creatureId, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
@@ -665,9 +657,7 @@ export class EncounterStore extends Events {
 	 * goes out as an 'effects' event once the change is saved.
 	 */
 	private boundary(enc: Encounter, creatureId: string, when: TurnBoundary): TurnEventResult {
-		const bearers: EffectBearer[] = enc.creatures.map(c => ({ id: c.id, conditions: c.conditions, out: isDown(c) }));
-		const r = turnEvent(bearers, { combatantId: creatureId, when, round: enc.round ?? 1 });
-		bearers.forEach((b, i) => { enc.creatures[i].conditions = b.conditions; });
+		const r = runTurnBoundary(enc.creatures, isDown, { combatantId: creatureId, when, round: enc.round ?? 1 });
 		// What ran out on someone else (counting on this creature's turn) goes in the log.
 		for (const e of r.expired) {
 			if (e.bearerId === creatureId) continue;
@@ -696,7 +686,8 @@ export class EncounterStore extends Events {
 
 	/** Compatibility helper: on/off with no duration. */
 	toggleCondition(encId: string, creatureId: string, name: string, on: boolean): void {
-		const has = !!this.creature(encId, creatureId)?.conditions.some(x => x.name === name);
+		const conds = this.creature(encId, creatureId)?.conditions;
+		const has = !!conds && !!findCondition(conds, name);
 		if (on === has) return;
 		if (on) this.addCondition(encId, creatureId, name);
 		else this.removeCondition(encId, creatureId, name);
@@ -1026,11 +1017,28 @@ export class EncounterStore extends Events {
 		this.commit();
 	}
 
+	/**
+	 * Put these combatants in this order, in the places they hold among everyone (a list dragged into
+	 * a new order: core/tracker/sortable.ts). Anyone not named stays where they are.
+	 */
+	reorderWithin(encId: string, ids: string[]): void {
+		const enc = this.find(encId);
+		if (!enc) return;
+		const want = new Set(ids);
+		const moving = ids.map(id => enc.creatures.find(c => c.id === id)).filter((c): c is EncounterCreature => !!c);
+		if (moving.length !== want.size) return;
+		let k = 0;
+		const next = enc.creatures.map(c => want.has(c.id) ? moving[k++] : c);
+		if (next.every((c, i) => c === enc.creatures[i])) return;
+		enc.creatures = next;
+		this.commit();
+	}
+
 	// ------------------------------------------------------------------------
 	// Log and summary
 
 	log(enc: Encounter, text: string, save = true): void {
-		enc.log = [{ round: enc.round ?? 1, text, time: Date.now() }, ...(enc.log || [])].slice(0, LOG_LIMIT);
+		enc.log = prependLogLine(enc.log, { round: enc.round ?? 1, text, time: Date.now() });
 		if (save) this.commit();
 	}
 

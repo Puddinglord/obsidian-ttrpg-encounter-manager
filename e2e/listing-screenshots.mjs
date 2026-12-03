@@ -68,7 +68,7 @@ const press = (locator) => (phone ? tap(locator) : locator.click());
 /** One tab, sidebars as asked (desktop only; phone drawers stay shut). */
 async function layout({ left = false, right = false } = {}) {
 	await o.eval(async (app, plugin, [left, right, phone]) => {
-		document.querySelectorAll('.menu, .nimble-popover, .notice').forEach(n => n.remove());
+		document.querySelectorAll('.menu, .ev-popover, .notice').forEach(n => n.remove());
 		document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click());
 		plugin.hover.hide();
 		const leaves = [];
@@ -120,19 +120,12 @@ async function resetTracker() {
 
 const row = (label) => page.locator(`${T} .creature-item`).filter({ has: page.locator('.creature-label', { hasText: label }) }).first();
 
-async function typeHp(label, text) {
-	await row(label).locator('.hp-display').click();
-	await page.keyboard.type(text);
-	await page.keyboard.press('Enter');
-	await page.waitForTimeout(250);
-}
-
 /** Start the hounds fight in Q6 with some damage dealt, via the API (works on both layouts). */
 async function houndsFight() {
 	await resetTracker();
 	await open(`${CH}/Q6 Storage Vault.md`);
-	await scrollTo(`${R} .nimble-encounter-block`, 0.2);
-	await press(page.locator(`${R} .nimble-encounter-block .encounter-block-actions button`, { hasText: 'Run' }));
+	await scrollTo(`${R} .ev-encounter-block`, 0.2);
+	await press(page.locator(`${R} .ev-encounter-block .encounter-block-actions button`, { hasText: 'Run' }));
 	await page.waitForTimeout(600);
 	await o.eval(async (app, plugin) => { await plugin.runtime('nimble').activateEncounterView(false); });
 	await page.waitForTimeout(400);
@@ -178,14 +171,14 @@ const shots = [
 	['room-boxes', async () => {
 		await layout({ left: true });
 		await open(`${CH}/Q2 Mercury Pool.md`);
-		await scrollTo(`${R} .nimble-box.box-read-aloud`, 0.04);
+		await scrollTo(`${R} .ev-box.box-read-aloud`, 0.04);
 	}],
 	// 2. 3D dice: a crit chain landing over a monster's stat block.
 	['3d-dice', async (file) => {
 		await resetTracker();
 		await layout();
 		await open(`${C}/Monsters/Mercury Ooze.md`);
-		await scrollTo(`${R} .nimble-statblock`, phone ? 0.08 : 0.04);
+		await scrollTo(`${R} .ev-stat-block`, phone ? 0.08 : 0.04);
 		if (!phone) await page.mouse.move(5, 795);
 		const frames = join(OUT, 'dice-frames');
 		mkdirSync(frames, { recursive: true });
@@ -198,8 +191,8 @@ const shots = [
 			let i = 0, seen = 0;
 			const start = Date.now();
 			while (Date.now() - start < 10000) {
-				const hasCanvas = await page.locator('canvas.nimble-dice3d-overlay').count();
-				const hasNotice = await page.locator('.nimble-roll-notice').count();
+				const hasCanvas = await page.locator('canvas.ev-dice3d-overlay').count();
+				const hasNotice = await page.locator('.ev-roll-notice').count();
 				if (!hasCanvas && i > 0) break;
 				const f = join(frames, `${base}-try${a}-${String(i++).padStart(2, '0')}${hasNotice ? '-notice' : ''}.png`);
 				await page.screenshot({ path: f, scale: phone ? 'device' : 'css' });
@@ -218,7 +211,7 @@ const shots = [
 		await houndsFight();
 		await layout({ right: true });
 		await open(`${CH}/Map - The Quicksilver Vaults.md`);
-		await page.locator(`${R} .nimble-map-btn`, { hasText: 'Encounter tokens' }).first().click();
+		await page.locator(`${R} .ev-map-btn`, { hasText: 'Encounter tokens' }).first().click();
 		await page.waitForTimeout(400);
 		await o.eval(async (app, plugin) => {
 			const enc = plugin.runtime('nimble').encounters.active;
@@ -232,8 +225,8 @@ const shots = [
 			Object.assign(plugin.settings.mapTokens[key], pos);
 		});
 		// Toggle off and on to redraw with the tokens placed.
-		for (let k = 0; k < 2; k++) { await page.locator(`${R} .nimble-map-btn`, { hasText: 'Encounter tokens' }).first().click(); await page.waitForTimeout(300); }
-		await scrollTo(`${R} .nimble-map`, 0.02);
+		for (let k = 0; k < 2; k++) { await page.locator(`${R} .ev-map-btn`, { hasText: 'Encounter tokens' }).first().click(); await page.waitForTimeout(300); }
+		await scrollTo(`${R} .ev-map`, 0.02);
 	}],
 	// 4. The tracker mid-fight with the HP calculator open.
 	['tracker-hp', async () => {
@@ -258,15 +251,15 @@ const shots = [
 			// Hound-4 sits under the floating toolbar; Hound-3 is in clear view.
 			await tap(row('Quicksilver Hound-3').locator('.hp-display'));
 			await page.waitForTimeout(500);
-			await tap(page.locator('.nimble-hp-pad button', { hasText: /^9$/ }).first());
-			await tap(page.locator('.nimble-hp-pad button', { hasText: 'Vulnerable' }).first());
+			await tap(page.locator('.ev-hp-pad button', { hasText: /^9$/ }).first());
+			await tap(page.locator('.ev-hp-pad button', { hasText: 'Vulnerable' }).first());
 			await page.waitForTimeout(1200);
 		} else {
 			await scrollTrackerToMonsters();
 			await row('Quicksilver Hound-4').locator('.hp-display').click();
 			await page.waitForTimeout(300);
 			await page.keyboard.type('9');
-			await page.locator('.nimble-popover button', { hasText: 'Vulnerable' }).first().click();
+			await page.locator('.ev-popover button', { hasText: 'Vulnerable' }).first().click();
 		}
 		await page.waitForTimeout(500);
 	}],
@@ -275,8 +268,8 @@ const shots = [
 		await resetTracker();
 		await layout({ left: true });
 		await open(`${CH}/Q1 Entry Chamber.md`);
-		await scrollTo(`${R} .nimble-encounter-block`, phone ? 0.1 : 0.55);
-		const name = page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Construct' }).first();
+		await scrollTo(`${R} .ev-encounter-block`, phone ? 0.1 : 0.55);
+		const name = page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Construct' }).first();
 		if (phone) await tap(name);
 		else await name.hover();
 		await page.waitForTimeout(900);

@@ -32,7 +32,7 @@ export function openPopover(
 	closePopover();
 	const doc = anchor.ownerDocument;
 	const win = doc.defaultView || window;
-	const el = doc.body.createDiv({ cls: `nimble-popover ${opts.cls || ''}` });
+	const el = doc.body.createDiv({ cls: `ev-popover ${opts.cls || ''}` });
 	const sheet = isPhone();
 	if (sheet) {
 		// Phones: a bottom sheet that's easy to reach with a thumb.

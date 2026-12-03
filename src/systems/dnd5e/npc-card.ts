@@ -7,18 +7,22 @@
 // the note, or nowhere (a story NPC gets one quiet line offering both). Players
 // never see any of it.
 
+import { rollLabel } from '../../core/dice-click';
+import { editFrontmatter } from '../../core/edit-frontmatter';
 import { Notice, setTooltip, TFile } from 'obsidian';
 import { pill } from '../../core/pill';
 import { cluster } from '../../core/cluster';
 import { evIcon } from '../../core/icons';
 import { applyLook } from '../../core/look';
-import { fmText } from '../../core/campaign-model';
+import { fmText, noteTitle } from '../../core/campaign-model';
 import type { NoteCardContext } from '../../core/note-kinds';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { openHpPad, HP_PAD_MODES } from '../../core/tracker/hp-pad';
-import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
+import { VitalsMemory } from '../../core/vitals/meter';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
+import { damageTaken } from './combat';
 import { npcActions5e, npcSenses5e, npcSheet5e, NpcSheet5e, npcSkills5e, setHpNow, statblockName } from './npc';
-import { abilityMod, formatMod, initiativeOf, pbForCr } from './rules';
+import { abilityMod, d20, formatMod, initiativeOf, pbForCr } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import { acShield, corners, damageButton, profMark } from './sheet-parts';
 import { renderText5e } from './cards';
@@ -26,7 +30,6 @@ import { ABILITIES, ABILITY_NAME } from './types';
 import { pickMonster5e } from './compendium-modal';
 
 const SHORT = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' } as const;
-const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
 /** Folded blocks and opened actions, per note, kept across redraws. */
 const foldedOf = new Map<string, boolean>();
 const openedOf = new Map<string, Set<string>>();
@@ -34,8 +37,8 @@ const vitalsOf = new Map<string, VitalsMemory>();
 
 export function drawNpc5e(rt: Dnd5eRuntime, el: HTMLElement, ctx: NoteCardContext): void {
 	if (ctx.player) return;
-	// The block goes under the whole card, full width, after its rows (styles.css places it last).
-	const card = el.closest<HTMLElement>('.nimble-npc-card') ?? el;
+	// The block goes under the whole card, full width, after its rows (src/styles/84-dnd5e-npc-stats.css places it last).
+	const card = el.closest<HTMLElement>('.ev-npc-card') ?? el;
 	const section = card.createEl('section', { cls: 'dnd5e-npc-stats' });
 	applyLook(section, 'dnd5e');
 	new NpcStats5e(rt, section, ctx).render();
@@ -46,7 +49,7 @@ class NpcStats5e {
 	private readonly terms: TermContext;
 
 	constructor(private rt: Dnd5eRuntime, private el: HTMLElement, private ctx: NoteCardContext) {
-		this.name = fmText(ctx.fm.title).trim() || ctx.path.replace(/^.*\//, '').replace(/\.md$/i, '');
+		this.name = noteTitle(ctx.path, ctx.fm);
 		this.terms = termContext(rt.plugin, ctx.path);
 	}
 
@@ -54,11 +57,11 @@ class NpcStats5e {
 
 	private edit(fn: (fm: Record<string, unknown>) => void): void {
 		const f = this.file;
-		if (f) void this.rt.plugin.app.fileManager.processFrontMatter(f, fn);
+		if (f) void editFrontmatter(this.rt.plugin.app, f, fn);
 	}
 
 	private roll(expression: string, label: string): void {
-		this.rt.plugin.rollDice(expression, `${this.name}: ${label}`, 'effect');
+		this.rt.plugin.rollDice(expression, rollLabel(this.name, label), 'effect');
 	}
 
 	render(): void {
@@ -172,27 +175,25 @@ class NpcStats5e {
 		const hp = vit.createDiv({ cls: 'dnd5e-npc-hp' });
 		const mem = vitalsOf.get(this.ctx.path) ?? new VitalsMemory();
 		vitalsOf.set(this.ctx.path, mem);
-		const meter = renderMeter(hp, {
-			key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: s.hpNow, max: m.hp,
-			bar: 'dnd5e-npc-hp-bar', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${s.hpNow} of ${m.hp}. Damage, heal or set`,
-			minusOff: s.hpNow === 0, plusOff: s.hpNow >= m.hp,
-			icons: { minus: evIcon('minus'), plus: evIcon('plus'), calc: evIcon('keypad') },
+		const meter = renderHpMeter(hp, {
+			hp: s.hpNow, max: m.hp, bar: 'dnd5e-npc-hp-bar',
 			onCalc: (a) => openHpPad(a, {
 				id: `npc-${this.ctx.path}`, label: this.name, sub: `${s.hpNow}/${m.hp} HP · AC ${m.ac}`, crit: false,
 				modes: { damage: HP_PAD_MODES.damage, heal: HP_PAD_MODES.heal, set: HP_PAD_MODES.set },
 				mods: { vulnerable: 'Vulnerable ×2', resisted: 'Resisted ½' },
 				preview: (mode, v, _c, mod) => {
 					if (mode !== 'set' && v <= 0) return '';
-					const n = mode === 'damage' ? (mod === 'vulnerable' ? v * 2 : mod === 'resisted' ? Math.floor(v / 2) : v) : v;
+					const n = mode === 'damage' ? damageTaken({ kind: 'damage', amount: v, type: mod }) : v;
 					const after = mode === 'set' ? n : mode === 'heal' ? s.hpNow + n : s.hpNow - n;
 					return `→ ${Math.max(0, Math.min(m.hp, after))}/${m.hp}`;
 				},
 				apply: (cmd) => this.edit(fm => {
-					const n = cmd.kind === 'damage' ? (cmd.type === 'vulnerable' ? cmd.amount * 2 : cmd.type === 'resisted' ? Math.floor(cmd.amount / 2) : cmd.amount) : cmd.amount;
+					const n = cmd.kind === 'damage' ? damageTaken(cmd) : cmd.amount;
 					setHpNow(fm, s, cmd.kind === 'set' ? n : cmd.kind === 'heal' ? s.hpNow + n : cmd.kind === 'damage' ? s.hpNow - n : s.hpNow);
 				}),
 			}),
-			taps: { floor: -s.hpNow, commit: (delta) => { if (!delta) { this.render(); return; } this.edit(fm => setHpNow(fm, s, s.hpNow + delta)); } },
+			change: (delta) => this.edit(fm => setHpNow(fm, s, s.hpNow + delta)),
+			redraw: () => this.render(),
 		}, mem);
 		meter.toggleClass('is-low', s.hpNow > 0 && s.hpNow <= m.hp / 2);
 		const label = meter.querySelector<HTMLElement>('.ns-meter-label span:last-child');

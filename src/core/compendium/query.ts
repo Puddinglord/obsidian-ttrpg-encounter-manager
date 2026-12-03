@@ -172,10 +172,14 @@ export interface Suggestion {
 // ----------------------------------------------------------------------------
 // The parts that don't depend on a game's words
 
-/** Lower-case letters and digits only: "Lay on Hands" → "layonhands". */
+/** A name as every game compares names: lower-case letters and digits only, so case, punctuation, curly quotes
+ *  and spacing don't matter ("Lay on Hands" → "layonhands", "Short Sword" = "shortsword"). */
 export function nameKey(name: string): string {
 	return String(name ?? '').toLowerCase().replace(/[’‘`]/g, '\'').replace(/[^a-z0-9]+/g, '');
 }
+
+/** Two names that are the same name (`nameKey`). */
+export const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
 
 /** Split on spaces, keeping quoted phrases (and key:"quoted values") whole. */
 export function tokenize(input: string): Token[] {
@@ -299,17 +303,7 @@ export function nameMatch(texts: string[], query: string): { score: number; fuzz
 	return { score: total + first.length * 0.002, fuzzy };
 }
 
-/** Items ranked by nameMatch; typo-only matches come after real ones, and only when there are no real ones unless `keepFuzzy`. */
-export function fuzzyRank<T>(items: T[], query: string, texts: (item: T) => string[], limit: number, keepFuzzy = false): { item: T; fuzzy: boolean }[] {
-	const scored: { item: T; s: number; fuzzy: boolean }[] = [];
-	for (const item of items) {
-		const m = nameMatch(texts(item), query);
-		if (m) scored.push({ item, s: m.score + (m.fuzzy ? 100 : 0), fuzzy: m.fuzzy });
-	}
-	scored.sort((a, b) => a.s - b.s);
-	const real = scored.filter(x => !x.fuzzy);
-	return (real.length && !keepFuzzy ? real : scored).slice(0, limit).map(x => ({ item: x.item, fuzzy: x.fuzzy }));
-}
+// Ranking a list of things by these scores is core/name-search.ts (rankByName), the one ranking every search by name uses.
 
 /** The token around the caret (what suggest() completes), or null between tokens. */
 export function tokenAt(input: string, caret: number): Token | null {

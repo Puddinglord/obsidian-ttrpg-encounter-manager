@@ -40,3 +40,8 @@ export function parseHpCommand(input: string): HpCommand | null {
 	if (m[1] === '=') return { kind: 'set', amount };
 	return { kind: 'damage', amount, crit, type };
 }
+
+/** Temp HP gained on top of what's there. They don't stack, in any game: keep the larger. 0 clears them. */
+export function gainTempHp(current: number | undefined, amount: number): number {
+	return amount <= 0 ? 0 : Math.max(current ?? 0, amount);
+}

@@ -37,7 +37,7 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 					if (row.cls) setting.setClass(row.cls);
 					if (row.block) {
 						setting.settingEl.empty();
-						setting.settingEl.addClass('nimble-setting-block');
+						setting.settingEl.addClass('ev-setting-block');
 						row.block(setting.settingEl);
 					} else row.render?.(setting);
 				},
@@ -99,7 +99,7 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 				{
 					name: 'Styled tables',
 					desc: 'Applies to every table in your notes.',
-					render: toggle(() => s.styleTables, v => { s.styleTables = v; }, () => this.containerEl.doc.body.toggleClass('nimble-tables', s.styleTables)),
+					render: toggle(() => s.styleTables, v => { s.styleTables = v; }, () => this.containerEl.doc.body.toggleClass('ev-tables', s.styleTables)),
 				},
 			] },
 			{ heading: 'Campaigns', rows: [
@@ -353,16 +353,16 @@ class EditConditionModal extends Modal {
 
 /** The packs in the content folder: each one's game and what it adds, and a click for what was left out. */
 function renderMappingList(el: HTMLElement, plugin: EmberVaultPlugin): void {
-	const list = el.createDiv({ cls: 'nimble-pack-list' });
+	const list = el.createDiv({ cls: 'ev-pack-list' });
 	const draw = () => {
 		list.empty();
 		const files = plugin.mappings.reports();
-		if (!files.length) { list.createDiv({ cls: 'nimble-pack-empty', text: 'None yet.' }); return; }
+		if (!files.length) { list.createDiv({ cls: 'ev-pack-empty', text: 'None yet.' }); return; }
 		for (const m of files) {
-			const row = list.createDiv({ cls: `nimble-pack-row${m.errors.length ? ' is-error' : ''}` });
-			const text = row.createDiv({ cls: 'nimble-pack-text' });
-			text.createDiv({ cls: 'nimble-pack-name', text: m.label ?? m.file?.replace(/^.*\//, '') ?? '' });
-			text.createDiv({ cls: 'nimble-pack-summary', text: m.errors.length ? m.errors.join(' ') : `Reads ${m.label ?? 'its format'} in Import…` });
+			const row = list.createDiv({ cls: `ev-pack-row${m.errors.length ? ' is-error' : ''}` });
+			const text = row.createDiv({ cls: 'ev-pack-text' });
+			text.createDiv({ cls: 'ev-pack-name', text: m.label ?? m.file?.replace(/^.*\//, '') ?? '' });
+			text.createDiv({ cls: 'ev-pack-summary', text: m.errors.length ? m.errors.join(' ') : `Reads ${m.label ?? 'its format'} in Import…` });
 		}
 	};
 	draw();
@@ -370,16 +370,16 @@ function renderMappingList(el: HTMLElement, plugin: EmberVaultPlugin): void {
 }
 
 function renderPackList(el: HTMLElement, plugin: EmberVaultPlugin): void {
-	const list = el.createDiv({ cls: 'nimble-pack-list' });
+	const list = el.createDiv({ cls: 'ev-pack-list' });
 	const draw = () => {
 		list.empty();
 		const packs = plugin.content.all();
-		if (!packs.length) { list.createDiv({ cls: 'nimble-pack-empty', text: `No packs yet. Put a pack's .json file in ${plugin.content.folder()}, or use Import….` }); return; }
+		if (!packs.length) { list.createDiv({ cls: 'ev-pack-empty', text: `No packs yet. Put a pack's .json file in ${plugin.content.folder()}, or use Import….` }); return; }
 		for (const p of packs) {
-			const row = list.createDiv({ cls: `nimble-pack-row${p.error ? ' is-error' : p.rejected.length ? ' is-partial' : ''}` });
-			const text = row.createDiv({ cls: 'nimble-pack-text' });
-			text.createDiv({ cls: 'nimble-pack-name', text: `${p.name}${p.system ? ` · ${plugin.systems.get(p.system)?.name ?? p.system}${p.edition ? ` ${p.edition}` : ''}` : ''}` });
-			text.createDiv({ cls: 'nimble-pack-summary', text: packSummary(p) });
+			const row = list.createDiv({ cls: `ev-pack-row${p.error ? ' is-error' : p.rejected.length ? ' is-partial' : ''}` });
+			const text = row.createDiv({ cls: 'ev-pack-text' });
+			text.createDiv({ cls: 'ev-pack-name', text: `${p.name}${p.system ? ` · ${plugin.systems.get(p.system)?.name ?? p.system}${p.edition ? ` ${p.edition}` : ''}` : ''}` });
+			text.createDiv({ cls: 'ev-pack-summary', text: packSummary(p) });
 			if (p.error || p.rejected.length || p.warnings.length) {
 				const b = row.createEl('button', { text: 'Details' });
 				b.addEventListener('click', () => new PackReportModal(plugin.app, p).open());

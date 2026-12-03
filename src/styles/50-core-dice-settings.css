@@ -1,0 +1,84 @@
+/* ==========================================================================
+   3D DICE SETTINGS: gallery of looks, editor with live preview, import
+   ========================================================================== */
+.ev-dice-studio { display: flex; flex-direction: column; gap: 0.9rem; padding: 0.4rem 0 0.8rem; width: 100%; }
+.ev-dice-studio-heading { font-weight: 600; font-size: var(--font-ui-medium); }
+.ev-dice-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: 0.5rem; }
+.ev-dice-card {
+	display: flex; flex-direction: column; align-items: center; gap: 0.3rem; height: auto; padding: 0.55rem 0.35rem;
+	background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: none; font-size: 0.8rem;
+}
+.ev-dice-card:hover { border-color: var(--interactive-accent); }
+.ev-dice-card.is-selected { border-color: var(--interactive-accent); box-shadow: 0 0 0 1px var(--interactive-accent); background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary)); }
+.ev-dice-card-name { font-weight: 600; text-align: center; line-height: 1.2; }
+.ev-dice-card-uses { font-size: 0.68rem; color: var(--text-accent); }
+.ev-dice-card-new { justify-content: center; color: var(--text-muted); border-style: dashed; }
+.ev-dice-card-plus svg { width: 22px; height: 22px; }
+.ev-dice-swatch {
+	position: relative; width: 3rem; height: 3rem; display: flex; align-items: center; justify-content: center;
+}
+/* The hexagon is an SVG (see swatch() in dice-settings.ts) under the number. */
+.ev-dice-swatch-shape { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ev-dice-swatch.finish-metal, .ev-dice-swatch.finish-chrome { filter: saturate(0.8) brightness(1.08); }
+.ev-dice-swatch.finish-glass, .ev-dice-swatch.finish-frosted { opacity: 0.8; }
+.ev-dice-swatch-num { position: relative; font-weight: 800; font-size: 0.95rem; color: var(--dice-label); -webkit-text-stroke: 1px var(--dice-outline); paint-order: stroke; }
+.ev-dice-swatch-badge { position: absolute; bottom: 0.2rem; right: 0.55rem; color: #fff; filter: drop-shadow(0 0 2px #000); }
+.ev-dice-swatch-badge svg { width: 12px; height: 12px; }
+.ev-dice-editor { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: 0.75rem; }
+.ev-dice-editor-top { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.ev-dice-preview { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.ev-dice-preview-canvas { width: 160px; height: 160px; border-radius: var(--radius-m); background: radial-gradient(circle at 50% 40%, var(--background-secondary), var(--background-primary)); }
+.ev-dice-preview-sizes { display: flex; gap: 0.15rem; }
+.ev-dice-preview-sizes button { height: auto; padding: 0.15rem 0.35rem; font-size: 0.72rem; box-shadow: none; }
+.ev-dice-preview-sizes button.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.ev-dice-editor-info { flex: 1; min-width: 14rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.ev-dice-editor-name { font-weight: 700; font-size: var(--font-ui-medium); }
+.ev-dice-editor-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ev-dice-fields { margin-top: 0.6rem; }
+.ev-dice-fields .setting-item { padding: 0.45rem 0; }
+.ev-dice-import { display: flex; flex-direction: column; gap: 0.45rem; }
+.ev-dice-import-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ev-dice-import-url { flex: 1; min-width: 14rem; }
+.ev-dice-sets { display: flex; flex-direction: column; gap: 0.3rem; }
+.ev-dice-set { display: flex; align-items: center; gap: 0.6rem; }
+.ev-dice-set-name { font-weight: 600; }
+.ev-dice-perdie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.35rem; width: 100%; }
+.ev-dice-perdie-cell { display: flex; align-items: center; gap: 0.35rem; }
+.ev-dice-perdie-label { font-weight: 600; width: 2.4rem; text-align: right; font-size: 0.8rem; }
+.ev-dice-perdie-cell select { flex: 1; min-width: 0; }
+.setting-item.ev-dice-perdie { flex-wrap: wrap; }
+.setting-item.ev-dice-perdie .setting-item-control { flex-basis: 100%; }
+.ev-dice-tests .setting-item-control { flex-wrap: wrap; justify-content: flex-start; }
+
+/* Dice Workshop (modal over settings) */
+.ev-dice-workshop-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem; border-radius: var(--radius-m); background: color-mix(in srgb, var(--interactive-accent) 9%, var(--background-secondary)); }
+.modal.ev-dice-workshop { width: min(620px, 94vw); }
+.ev-workshop-top { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-bottom: 1rem; }
+.ev-workshop-field { display: flex; align-items: center; gap: 0.45rem; }
+.ev-workshop-label { font-size: var(--font-ui-smaller); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.ev-workshop-keep { height: auto; padding: 0.3rem 0.6rem; font-size: var(--font-ui-smaller); }
+.ev-workshop-tests { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
+.ev-workshop-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0.6rem; border-top: 1px solid var(--background-modifier-border); }
+.ev-workshop-row.is-head { border-top: none; padding: 0.35rem 0.6rem; background: var(--background-secondary); font-size: var(--font-ui-smaller); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.ev-workshop-moment { display: inline-flex; align-items: center; gap: 0.45rem; min-width: 6.5rem; justify-content: flex-start; font-weight: 600; box-shadow: none; }
+.ev-workshop-play { display: inline-flex; }
+.ev-workshop-play svg { width: 14px; height: 14px; }
+.ev-workshop-moment.is-crit .ev-workshop-play { color: #e0a000; }
+.ev-workshop-moment.is-miss .ev-workshop-play { color: #d11f1f; }
+.ev-workshop-moment.is-max .ev-workshop-play { color: #e0a000; }
+.ev-workshop-moment.is-min .ev-workshop-play { color: #6d3fd6; }
+.ev-workshop-moment.is-pool .ev-workshop-play { color: var(--text-accent); }
+.ev-workshop-pool { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
+.ev-workshop-die { position: relative; height: 2rem; min-width: 2.6rem; padding: 0 0.4rem; box-shadow: none; border: 1px solid var(--background-modifier-border); background: var(--background-primary); font-size: var(--font-ui-smaller); font-weight: 600; }
+.ev-workshop-die.has-dice { border-color: var(--interactive-accent); color: var(--text-accent); background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary)); }
+.ev-workshop-die-count { position: absolute; top: -0.45rem; right: -0.35rem; min-width: 1.05rem; height: 1.05rem; padding: 0 0.2rem; border-radius: 999px; background: var(--interactive-accent); color: var(--text-on-accent); font-size: 0.65rem; line-height: 1.05rem; }
+.ev-workshop-clear { padding: 0.2rem; }
+.ev-workshop-motion { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; margin-top: 1rem; align-items: start; }
+.ev-workshop-motion-col { display: flex; flex-direction: column; gap: 0.6rem; }
+.ev-workshop-motion .ev-workshop-field { display: grid; grid-template-columns: 4.6rem 1fr auto; align-items: center; gap: 0.6rem; min-height: 2rem; }
+.ev-workshop-motion-col + .ev-workshop-motion-col .ev-workshop-field { grid-template-columns: 5.4rem auto; }
+.ev-workshop-motion input[type="range"] { width: 100%; min-width: 7rem; }
+@media (max-width: 560px) { .ev-workshop-motion { grid-template-columns: 1fr; } }
+.ev-workshop-value { font-size: var(--font-ui-smaller); color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 2.6rem; }
+.ev-workshop-result { margin-top: 0.9rem; min-height: 1.4em; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-accent); }
+

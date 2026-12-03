@@ -35,7 +35,8 @@ import type { RollEvent } from './src/core/dice3d/styles';
 import { DiceWorkshopModal } from './src/core/dice-workshop';
 import { CAMPAIGN_VIEW_TYPE, CampaignBlock, CampaignView } from './src/core/campaign-view';
 import { CampaignPicker, NewCampaignModal } from './src/core/campaign-modals';
-import { newSceneAnywhere, promptCharacter, promptChapter, promptSectionNote } from './src/core/campaign-ui';
+import { newSceneAnywhere, promptChapter, promptSectionNote } from './src/core/campaign-ui';
+import { promptCharacter } from './src/core/campaign-modals';
 import { registerReadingMode } from './src/core/reading-mode';
 import { noteKind } from './src/core/campaign-model';
 import { registerBuilderCommands } from './src/core/builder/commands';
@@ -48,6 +49,7 @@ import { openImport } from './src/core/import/dialog';
 import { fetchImport } from './src/core/import/fetch';
 import type { Importer } from './src/core/import/importer';
 import { registerContentBlocks } from './src/core/content/blocks-ui';
+import { registerGameCommands } from './src/core/game-commands';
 import type { GameSystem } from './src/systems/contract';
 import { createSystems } from './src/app/systems';
 import { resolveEdition } from './src/systems/registry';
@@ -275,6 +277,8 @@ export default class EmberVaultPlugin extends Plugin {
 		this.addCommand({ id: 'open-settings', name: 'Open settings', callback: () => this.openSettings() });
 		this.addCommand({ id: 'clear-roll-log', name: 'Clear roll log', callback: () => this.clearRollLog() });
 		this.addCommand({ id: 'dice-workshop', name: 'Open Dice Workshop', callback: () => this.openDiceWorkshop() });
+		// Search the compendium, Add monster, Add the party and the fight's steps: every game's, acting on the active campaign's.
+		registerGameCommands(this);
 
 		// Campaigns
 		const inCampaign = (fn: (c: NonNullable<CampaignStore['active']>) => void) => (checking: boolean) => {
@@ -361,9 +365,9 @@ export default class EmberVaultPlugin extends Plugin {
 		if (this.settings.spotlightKey) return;
 		const key = Platform.isMacOS ? '⌘K' : 'Ctrl+K';
 		const frag = createFragment((f) => {
-			f.createDiv({ text: 'New in Ember Vault: Omnisearch', cls: 'nimble-notice-title' });
+			f.createDiv({ text: 'New in Ember Vault: Omnisearch', cls: 'ev-notice-title' });
 			f.createDiv({ text: `Search adversaries, roll dice and run commands from one box. ${key} is Obsidian's Insert link key; Omnisearch can share it (selected text still becomes a link).` });
-			const row = f.createDiv({ cls: 'nimble-notice-actions' });
+			const row = f.createDiv({ cls: 'ev-notice-actions' });
 			const use = row.createEl('button', { cls: 'mod-cta', text: `Use ${key}` });
 			use.addEventListener('click', () => {
 				this.settings.spotlightKey = true;

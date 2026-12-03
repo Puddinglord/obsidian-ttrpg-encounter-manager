@@ -9,6 +9,9 @@ node_modules
 # They should be uploaded to GitHub releases instead.
 /main.js
 
+# Built from src/styles/ by scripts/build-styles.mjs
+/styles.css
+
 # Exclude sourcemaps
 *.map
 

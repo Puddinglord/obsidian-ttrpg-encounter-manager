@@ -69,7 +69,7 @@ await page.waitForTimeout(800);
 /** Sidebars: 'left' shows the Campaign panel, 'right' the tracker. */
 async function layout({ left = false, right = false } = {}) {
 	await o.eval(async (app, plugin, [left, right]) => {
-		document.querySelectorAll('.menu, .nimble-popover').forEach(n => n.remove());
+		document.querySelectorAll('.menu, .ev-popover').forEach(n => n.remove());
 		document.querySelectorAll('.modal-container .modal-close-button').forEach(n => n.click());
 		plugin.hover.hide();
 		plugin.omnisearch?.close();
@@ -107,7 +107,7 @@ async function focusPanel(keep) {
 		if (!view || !c) return;
 		const all = [...c.chapters.map(ch => [ch.name, ch.folder]), ...c.sections.map(s => [s.name, s.folder])];
 		view.collapsed = new Set(all.filter(([name, folder]) => name !== keep && folder.split('/').pop() !== keep).map(([, folder]) => folder));
-		if (keep !== 'Party') document.head.createEl('style', { attr: { id: 'shot-focus' }, text: '.nimble-campaign-view .campaign-roster { display: none; }' });
+		if (keep !== 'Party') document.head.createEl('style', { attr: { id: 'shot-focus' }, text: '.ev-campaign-view .campaign-roster { display: none; }' });
 		view.render();
 		view.contentEl.scrollTop = 0;
 	}, keep);
@@ -148,8 +148,8 @@ async function mainButton() {
 
 /** Run the encounter block in the open scene, type the heroes' Initiative, and let the heroes go first. */
 async function runFight(init = [14, 9, 18, 21]) {
-	await scrollTo(`${R} .nimble-encounter-block`, 0.2);
-	await page.locator(`${R} .nimble-encounter-block .encounter-block-actions button`, { hasText: 'Run' }).click();
+	await scrollTo(`${R} .ev-encounter-block`, 0.2);
+	await page.locator(`${R} .ev-encounter-block .encounter-block-actions button`, { hasText: 'Run' }).click();
 	await page.waitForTimeout(500);
 	const boxes = page.locator(`${T} .nimble-init-input`);
 	for (const [i, v] of init.entries()) { await boxes.nth(i).fill(String(v)); await boxes.nth(i).press('Tab'); await page.waitForTimeout(100); }
@@ -197,7 +197,7 @@ async function resetTracker() {
 }
 
 /** The encounter builder on one of its steps, a fight in the Quicksilver Vaults in it. */
-const XB = '.modal.nimble-entity-builder[data-kind="encounter"]';
+const XB = '.modal.ev-entity-builder[data-kind="encounter"]';
 async function encounterBuilder(step, peek) {
 	const go = async (label) => { await page.locator(`${XB} .eb-dot`, { hasText: label }).click(); await page.waitForTimeout(650); };
 	await resetTracker();
@@ -208,11 +208,11 @@ async function encounterBuilder(step, peek) {
 	await page.locator(`${XB} .xb-name`).fill('Ambush in the storage vault');
 	await go('Monsters');
 	for (const [q, n] of [['quicksilver hound', 3], ['mercury ooze', 1]]) {
-		await page.locator(`${XB} .nimble-cmpx-input`).fill(q);
+		await page.locator(`${XB} .ev-cmpx-input`).fill(q);
 		await page.waitForTimeout(400);
-		for (let i = 0; i < n; i++) { await page.locator(`${XB} .nimble-cmpx-row.is-card`).first().click(); await page.waitForTimeout(150); }
+		for (let i = 0; i < n; i++) { await page.locator(`${XB} .ev-cmpx-row.is-card`).first().click(); await page.waitForTimeout(150); }
 	}
-	await page.locator(`${XB} .nimble-cmpx-input`).fill('quicksilver');
+	await page.locator(`${XB} .ev-cmpx-input`).fill('quicksilver');
 	await page.waitForTimeout(400);
 	await go('Notes');
 	for (const [label, text] of [['Terrain', 'Metal-bound crates leak smoke: hazy past 4 spaces.'], ['Tactics', 'They slip between the crates to come at the heroes from two sides.'], ['Goal', 'Reach the copper valve before round 4.']]) {
@@ -220,7 +220,7 @@ async function encounterBuilder(step, peek) {
 		await page.keyboard.type(text);
 	}
 	await go(step);
-	if (peek) { await page.locator(`${XB} .nimble-cmpx-row.is-card .nimble-cmpx-row-btn`).nth(peek - 1).click(); await page.waitForTimeout(400); }
+	if (peek) { await page.locator(`${XB} .ev-cmpx-row.is-card .ev-cmpx-row-btn`).nth(peek - 1).click(); await page.waitForTimeout(400); }
 	await page.mouse.move(2, 2);
 	await page.waitForTimeout(400);
 }
@@ -235,7 +235,7 @@ const shots = {
 		await layout({ left: true });
 		await open(`${CH}/Q3 The Calcinator.md`);
 		await focusPanel(CHAPTER);
-		await scrollTo(`${R} .nimble-encounter-block`, 0.35);
+		await scrollTo(`${R} .ev-encounter-block`, 0.35);
 	},
 	// The hound fight beside its scene: Brakka on the card, the rest of the heroes and the hounds in the queue.
 	async tracker() {
@@ -286,7 +286,7 @@ const shots = {
 		await row.locator('.hp-display').click();
 		await page.waitForTimeout(300);
 		await page.keyboard.type('9');
-		await page.locator('.nimble-popover button', { hasText: 'Vulnerable' }).first().click();
+		await page.locator('.ev-popover button', { hasText: 'Vulnerable' }).first().click();
 		await page.waitForTimeout(400);
 	},
 	// The Alchemist on the card, and her quick look opened from it.
@@ -300,7 +300,7 @@ const shots = {
 	async map() {
 		await layout();
 		await open(`${CH}/Map - The Quicksilver Vaults.md`);
-		await scrollTo(`${R} .nimble-map`, 0.08);
+		await scrollTo(`${R} .ev-map`, 0.08);
 	},
 	async 'npc-card'() {
 		await layout({ left: true });
@@ -310,17 +310,17 @@ const shots = {
 	async bestiary() {
 		await layout();
 		await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
-		await page.waitForSelector('.nimble-compendium .nimble-cmpx-row[data-id]', { timeout: 5000 });
-		await page.locator('.nimble-compendium .nimble-cmpx-input').fill('quicksilver');
+		await page.waitForSelector('.ev-compendium .ev-cmpx-row[data-id]', { timeout: 5000 });
+		await page.locator('.ev-compendium .ev-cmpx-input').fill('quicksilver');
 		await page.waitForTimeout(500);
-		await page.locator('.nimble-compendium .nimble-cmpx-row[data-id]').first().click();
+		await page.locator('.ev-compendium .ev-cmpx-row[data-id]').first().click();
 		await page.waitForTimeout(400);
 	},
 	// The monster builder mid-build: typed stats on the Attacks step, the live stat block and the level check.
 	async builder() {
 		await layout();
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-		const B = '.nimble-entity-builder';
+		const B = '.ev-entity-builder';
 		await page.waitForSelector(`${B} .eb-panel.is-active`);
 		await page.locator(`${B} .eb-panel.is-active input`).first().fill('Cave Bear');
 		for (let i = 0; i < 6; i++) {
@@ -354,14 +354,14 @@ const shots = {
 	async compendium() {
 		await layout();
 		await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
-		const X = '.nimble-compendium';
-		await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-		await page.locator(`${X} .nimble-cmpx-seg`, { hasText: 'Spells' }).first().click();
+		const X = '.ev-compendium';
+		await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 5000 });
+		await page.locator(`${X} .ev-cmpx-seg`, { hasText: 'Spells' }).first().click();
 		await page.waitForTimeout(400);
-		await page.locator(`${X} .nimble-cmpx-input`).click();
+		await page.locator(`${X} .ev-cmpx-input`).click();
 		await page.keyboard.type('school:fire ');
 		await page.waitForTimeout(500);
-		await page.locator(`${X} .nimble-cmpx-row[data-id]`, { hasText: 'Pyroclasm' }).first().click();
+		await page.locator(`${X} .ev-cmpx-row[data-id]`, { hasText: 'Pyroclasm' }).first().click();
 		await page.waitForTimeout(400);
 		// Start the list on a whole tier, not a half-cut row.
 		await page.evaluate((X) => {
@@ -384,11 +384,11 @@ const shots = {
 		await open(`${CH}/Q2 Mercury Pool.md`);
 		await focusPanel(CHAPTER);
 		await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
-		await page.waitForSelector('.nimble-omnisearch .nimble-cmpx-input');
+		await page.waitForSelector('.ev-omnisearch .ev-cmpx-input');
 		await page.keyboard.type('alchemist');
 		await page.waitForTimeout(500);
 		// Select the adversary (Obsidian's suggestions select on hover; the mouse leaves before the shot).
-		await page.locator('.nimble-omnisearch .nimble-spot-row.spot-monster').first().hover();
+		await page.locator('.ev-omnisearch .ev-spot-row.spot-monster').first().hover();
 		await page.waitForTimeout(200);
 	},
 	// Links to campaign notes as pills: locations, scenes, maps and NPCs in a session's prep list.
@@ -398,7 +398,7 @@ const shots = {
 		await focusPanel('Sessions');
 		// The session's card comes first; start just under it, at the prep list, where the pills are.
 		await page.evaluate((R) => {
-			const card = [...document.querySelectorAll(`${R} .nimble-note-card`)].find(n => n.getBoundingClientRect().width);
+			const card = [...document.querySelectorAll(`${R} .ev-note-card`)].find(n => n.getBoundingClientRect().width);
 			const sc = card?.closest('.markdown-preview-view');
 			if (card && sc) sc.scrollTop += card.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + 4;
 		}, R);
@@ -408,7 +408,7 @@ const shots = {
 		await layout({ left: true });
 		await open(`${CH}/Q2 Mercury Pool.md`);
 		await focusPanel(CHAPTER);
-		await scrollTo(`${R} .nimble-box.box-read-aloud`, 0.04);
+		await scrollTo(`${R} .ev-box.box-read-aloud`, 0.04);
 	},
 	// Brakka's sheet beside the party in the Campaign panel (character-sheets.md, README).
 	async 'character-sheet'() {
@@ -429,8 +429,8 @@ const shots = {
 		await layout({ left: true });
 		await open(`${CH}/Q1 Entry Chamber.md`);
 		await focusPanel(CHAPTER);
-		await scrollTo(`${R} .nimble-encounter-block`, 0.7);
-		await page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Construct' }).first().hover();
+		await scrollTo(`${R} .ev-encounter-block`, 0.7);
+		await page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Construct' }).first().hover();
 		await page.waitForTimeout(900);
 	},
 };
@@ -477,7 +477,7 @@ async function restoreHeroes() {
 }
 
 /** The visible copy of the active note's Nimble sheet (a note can be drawn twice, once hidden). */
-const SHEET = '.workspace-leaf.mod-active .markdown-reading-view .nimble-sheet';
+const SHEET = '.workspace-leaf.mod-active .markdown-reading-view .ev-sheet';
 async function sheetClick(selector, text) {
 	await page.locator(`${SHEET} ${selector}:visible`, text ? { hasText: text } : {}).first().click();
 	await page.waitForTimeout(500);
@@ -496,7 +496,7 @@ async function livePreview() {
 async function buildMonster({ hp, attacks = [], step }) {
 	await layout();
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-monster'));
-	const B = '.nimble-entity-builder';
+	const B = '.ev-entity-builder';
 	await page.waitForSelector(`${B} .eb-panel.is-active`);
 	await page.locator(`${B} .eb-panel.is-active input`).first().fill('Cave Bear');
 	for (let i = 0; i < 6; i++) {
@@ -532,7 +532,7 @@ function inkRegion() {
 	return { left: Math.min(...ok.map(r => r.left)), top: Math.min(...ok.map(r => r.top)), right: Math.max(...ok.map(r => r.right)), bottom: Math.max(...ok.map(r => r.bottom)) };
 }
 // The Campaign panel as a rounded card only as tall as its contents.
-const PANEL_CARD_CSS = '.nimble-campaign-view { background: var(--background-secondary) !important; border-radius: 12px; height: auto !important; flex: none !important; padding-bottom: 4px !important; }';
+const PANEL_CARD_CSS = '.ev-campaign-view { background: var(--background-secondary) !important; border-radius: 12px; height: auto !important; flex: none !important; padding-bottom: 4px !important; }';
 
 /** Write a note into this run's throwaway copy of the vault (never sample-vault/). */
 async function writeNote(path, text) {
@@ -557,16 +557,16 @@ const features = {
 	'feature-builder': {
 		wide: true, viewport: [1200, 650], bg: 'var(--background-secondary)',
 		setup: () => shots.builder(),
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	'feature-compendium': {
 		viewport: [904, 800], extend: true, css: '.workspace-split.mod-root { margin-right: 24px !important; }',
 		setup: async () => { await shots.compendium(); },
-		show: () => ['.workspace-leaf.mod-active .nimble-compendium'],
+		show: () => ['.workspace-leaf.mod-active .ev-compendium'],
 		region: () => {
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
+			const X = '.workspace-leaf.mod-active .ev-compendium';
 			// The view runs to the window's edge; its tab row spans the content inside.
-			const box = document.querySelector(`${X} .nimble-cmpx-seg`).parentElement.getBoundingClientRect();
+			const box = document.querySelector(`${X} .ev-cmpx-seg`).parentElement.getBoundingClientRect();
 			const top = box.top;
 			const btns = [...document.querySelectorAll(`${X} button`)].filter(b => /Use as a template|Insert in note/.test(b.textContent));
 			const bottom = Math.max(...btns.map(b => b.getBoundingClientRect().bottom));
@@ -577,7 +577,7 @@ const features = {
 	'feature-quest': {
 		lineWidth: 700,
 		setup: async () => { await layout(); await open(`${C}/Quests/Bring Wick Home.md`); },
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-note-card.kind-quest'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-note-card.kind-quest'],
 	},
 	// The same quest's card beside the Campaign panel, folded down to its Quests folder with this quest selected.
 	'feature-quest-panel': {
@@ -590,26 +590,26 @@ const features = {
 			await open(`${C}/Quests/Bring Wick Home.md`);
 			await focusPanel('Quests');
 		},
-		show: () => ['.workspace-split.mod-left-split .nimble-campaign-view', '.workspace-leaf.mod-active .markdown-reading-view .nimble-note-card.kind-quest'],
+		show: () => ['.workspace-split.mod-left-split .ev-campaign-view', '.workspace-leaf.mod-active .markdown-reading-view .ev-note-card.kind-quest'],
 	},
 	// campaigns.md "Places": a location's card, its banner, region, the monsters to use there, who's here, where it leads.
 	'guide-place-card': {
 		lineWidth: 600, viewport: [1200, 1200], ratio: 0.5, // the whole card
 		setup: async () => { await layout(); await open(`${C}/Locations/The Alchemists' Guild.md`); },
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-note-card.kind-location'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-note-card.kind-location'],
 	},
 	// campaigns.md "Sessions": a session's card, who was at the table, what happened, which quests moved, loot, next time.
 	'guide-session-card': {
 		lineWidth: 600, viewport: [1200, 1200], ratio: 0.5, // the whole card
 		setup: async () => { await layout(); await open(`${C}/Sessions/Session 1 - Silver Between the Stones.md`); },
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-note-card.kind-session'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-note-card.kind-session'],
 	},
 	// The top of Brakka's sheet: who he is, the band (stats, Defense, Initiative, Wounds, HP) and the skills.
 	'feature-character-sheet': {
 		lineWidth: 760,
 		setup: async () => { await layout(); await open(`Campaigns/Brakka's Journal/Party/Brakka.md`); },
 		show: () => {
-			const S = [...document.querySelectorAll('.workspace-leaf.mod-active .nimble-sheet')].find(n => n.getBoundingClientRect().width);
+			const S = [...document.querySelectorAll('.workspace-leaf.mod-active .ev-sheet')].find(n => n.getBoundingClientRect().width);
 			return [...S.querySelectorAll(':scope > .ns-hero, :scope > .ns-band, :scope > .ns-skills')];
 		},
 	},
@@ -656,20 +656,20 @@ const features = {
 			await page.locator(`${T} .ev-card-damage`).first().click();
 			await page.waitForTimeout(400);
 			await page.keyboard.type('9');
-			await page.locator('.nimble-popover .qa-defend').first().click();
+			await page.locator('.ev-popover .qa-defend').first().click();
 			await page.waitForTimeout(400);
 		},
-		show: () => ['.nimble-popover'],
+		show: () => ['.ev-popover'],
 	},
 	'feature-encounter': {
 		wide: true, lineWidth: 410,
 		setup: () => shots['encounter-block'](),
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-encounter-block'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-encounter-block'],
 	},
 	'feature-omnisearch': {
 		bg: 'var(--background-secondary)', snapText: true,
 		setup: () => shots.omnisearch(),
-		show: () => ['.nimble-omnisearch'],
+		show: () => ['.ev-omnisearch'],
 	},
 	// Link pills in a session's prep list.
 	'feature-pills': {
@@ -707,18 +707,18 @@ const features = {
 	'feature-npc': {
 		lineWidth: 700,
 		setup: () => shots['npc-card'](),
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-npc-card'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-npc-card'],
 	},
 	// The map zoomed to fill a wide viewport, the top rooms and their pins.
 	'feature-map': {
 		wide: true, viewport: [1200, 900], lineWidth: 860,
 		setup: async () => {
 			await shots.map();
-			const M = `${R} .nimble-map`;
+			const M = `${R} .ev-map`;
 			// A 16:9 frame: shrink the viewport, fit the map, then zoom from the top edge until it fills the width
 			// (zoomed out less, the next pins sit cut in half on the bottom edge).
 			const steps = await page.evaluate((M) => {
-				const map = document.querySelector(M), vp = map.querySelector('.nimble-map-viewport'), img = map.querySelector('.nimble-map-stage img');
+				const map = document.querySelector(M), vp = map.querySelector('.ev-map-viewport'), img = map.querySelector('.ev-map-stage img');
 				const bar = map.getBoundingClientRect().height - vp.getBoundingClientRect().height;
 				const w = map.getBoundingClientRect().width;
 				vp.style.height = `${Math.round((w + 56) * 9 / 16 - 56 - bar)}px`;
@@ -727,13 +727,13 @@ const features = {
 			await page.waitForTimeout(300);
 			await page.locator(`${M} [aria-label="Fit map"]`).click();
 			await page.waitForTimeout(300);
-			const vb = await page.locator(`${M} .nimble-map-viewport`).boundingBox();
+			const vb = await page.locator(`${M} .ev-map-viewport`).boundingBox();
 			await page.mouse.move(vb.x + vb.width / 2, vb.y + 1);
 			for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, -100); await page.waitForTimeout(60); }
 			await page.waitForTimeout(400);
 		},
-		css: '.nimble-map-viewport { resize: none !important; }',
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-map'],
+		css: '.ev-map-viewport { resize: none !important; }',
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-map'],
 	},
 	// The HP calculator on a hound: 9 typed, Vulnerable on, the math before you commit.
 	'feature-hp': {
@@ -746,7 +746,7 @@ const features = {
 		},
 		show: () => {
 			const row = [...document.querySelectorAll('.nimble-encounter-tracker .creature-item')].find(n => n.querySelector('.creature-label')?.textContent.includes('Hound-3'));
-			return ['.nimble-popover', row];
+			return ['.ev-popover', row];
 		},
 	},
 	// A boss's quick look from the tracker: her HP and turn, then her stat block.
@@ -781,7 +781,7 @@ const features = {
 			});
 			await page.waitForTimeout(300);
 			await page.keyboard.type('/', { delay: 20 });
-			await page.waitForSelector('.suggestion-container .nimble-slash-item');
+			await page.waitForSelector('.suggestion-container .ev-slash-item');
 			await page.waitForTimeout(500);
 		},
 		// Put the scene back as it was, for the shots after this one.
@@ -829,16 +829,16 @@ const features = {
 			await resetTracker();
 			await layout();
 			await open(`${CH}/Q6 Storage Vault.md`);
-			await scrollTo(`${R} .nimble-encounter-block`, 0.15);
-			await page.locator(`${R} .nimble-encounter-block .encounter-count`).first().click();
+			await scrollTo(`${R} .ev-encounter-block`, 0.15);
+			await page.locator(`${R} .ev-encounter-block .encounter-count`).first().click();
 			await page.waitForTimeout(300);
-			await page.locator('.nimble-popover .ece-shift-btn', { hasText: 'Tougher' }).click();
+			await page.locator('.ev-popover .ece-shift-btn', { hasText: 'Tougher' }).click();
 			await page.waitForTimeout(300);
 		},
 		// The block's title and monster row, and the count editor hanging from them (it would cover the rest).
 		show: () => {
-			const B = '.workspace-leaf.mod-active .markdown-reading-view .nimble-encounter-block';
-			return [`${B} .encounter-block-head`, `${B} .encounter-block-monsters`, '.nimble-popover'];
+			const B = '.workspace-leaf.mod-active .markdown-reading-view .ev-encounter-block';
+			return [`${B} .encounter-block-head`, `${B} .encounter-block-monsters`, '.ev-popover'];
 		},
 	},
 	// What a player sees for a monster: its lore card, opened from a reference in their notes.
@@ -848,7 +848,7 @@ const features = {
 			await layout();
 			await writeNote(`Campaigns/Brakka's Journal/Sessions/Under the Cellar.md`, '---\nnimble: session\n---\n\nSomething huge moved under the cellar floor: `nimble:Elder Ooze`.\n');
 			await open(`Campaigns/Brakka's Journal/Sessions/Under the Cellar.md`);
-			await page.locator(`${R} .nimble-inline-name`).first().click();
+			await page.locator(`${R} .ev-inline-name`).first().click();
 			await page.waitForSelector('.modal .nimble-lore-card');
 			await page.waitForTimeout(500);
 		},
@@ -865,7 +865,7 @@ const features = {
 				for (let i = 0; i < 50 && plugin.system().id !== 'dnd5e'; i++) await new Promise(r => setTimeout(r, 100));
 				app.commands.executeCommandById('nimble-gm:new-character');
 			});
-			const B = '.modal.nimble-entity-builder';
+			const B = '.modal.ev-entity-builder';
 			const panel = `${B} .eb-panel.is-active`;
 			await page.locator(B).waitFor();
 			await page.locator(`${panel} input[data-field="Name"]`).fill('Ilse Vane');
@@ -879,7 +879,7 @@ const features = {
 			for (const sp of ['Shield', 'Magic Missile', 'Misty Step']) await page.locator(`${panel} [data-key="spells"] .eb-pick[data-value="${sp}"]`).click();
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// 5e.md "Make your own": the monster builder on its Actions step, a breath weapon worded with its DC, the check on the banner.
 	'guide-5e-builder': {
@@ -891,7 +891,7 @@ const features = {
 				for (let i = 0; i < 50 && plugin.system().id !== 'dnd5e'; i++) await new Promise(r => setTimeout(r, 100));
 				app.commands.executeCommandById('nimble-gm:new-monster');
 			});
-			const B = '.modal.nimble-entity-builder';
+			const B = '.modal.ev-entity-builder';
 			const panel = `${B} .eb-panel.is-active`;
 			await page.locator(B).waitFor();
 			await page.locator(`${panel} input[data-field="Name"]`).fill('Cinder Drake');
@@ -920,7 +920,7 @@ const features = {
 			await breath.locator('select[data-field="Damage"]').selectOption('Fire');
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// homebrew.md "5e builders" and 5e.md "Make your own": the class builder on its Features step, a feature with options, what level 3 grants.
 	'guide-5e-class-builder': {
@@ -934,10 +934,10 @@ const features = {
 			});
 			const V = '.workspace-leaf-content[data-type="nimble-dnd5e-compendium"]';
 			await page.locator(V).waitFor();
-			await page.locator(`${V} .nimble-cmpx-seg`, { hasText: 'Classes' }).click();
-			await page.locator(`${V} .nimble-cmpx-new`).click();
+			await page.locator(`${V} .ev-cmpx-seg`, { hasText: 'Classes' }).click();
+			await page.locator(`${V} .ev-cmpx-new`).click();
 			await page.locator('.menu .menu-item', { hasText: 'New class…' }).click();
-			const B = '.modal.nimble-entity-builder';
+			const B = '.modal.ev-entity-builder';
 			const panel = `${B} .eb-panel.is-active`;
 			const go = async (step) => { await page.locator(`${B} .eb-dot`, { hasText: step }).click(); await page.waitForTimeout(450); };
 			await page.locator(B).waitFor();
@@ -976,7 +976,7 @@ const features = {
 			await features().nth(1).evaluate(el => el.scrollIntoView({ block: 'start' }));
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// 5e.md "Character sheets": Level up on its Spells step, a cantrip and two spellbook spells picked, what the level brings beside.
 	'guide-5e-level-up': {
@@ -995,7 +995,7 @@ const features = {
 			}, note);
 			await open(note);
 			await page.locator('.workspace-leaf.mod-active .markdown-reading-view .dnd5e-sheet-actions button', { hasText: 'Level up' }).click();
-			const B = '.modal.nimble-entity-builder';
+			const B = '.modal.ev-entity-builder';
 			const panel = `${B} .eb-panel.is-active`;
 			await page.locator(B).waitFor();
 			await page.locator(`${B} .eb-dot`, { hasText: 'Spells' }).click();
@@ -1003,7 +1003,7 @@ const features = {
 			for (const sp of ['Invisibility', 'Scorching Ray']) await page.locator(`${panel} [data-key="spells"] .eb-pick[data-value="${sp}"]`).click();
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// The 5e character sheet: the header, hit points, conditions and the first abilities.
 	'feature-5e-sheet': {
@@ -1160,7 +1160,7 @@ const features = {
 			const pack = readFileSync(join(ROOT, 'docs/content/examples/5e-hearth-and-cinder.json'), 'utf8');
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 			await page.locator('.modal.ev-import textarea').fill(pack);
-			await page.locator('.modal.ev-import .nimble-pack-head').waitFor();
+			await page.locator('.modal.ev-import .ev-pack-head').waitFor();
 			await page.waitForTimeout(500);
 		},
 		show: () => ['.modal.ev-import'],
@@ -1173,7 +1173,7 @@ const features = {
 			const json = readFileSync(join(ROOT, 'tests/fixtures/nexus-collection.json'), 'utf8');
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 			await page.locator('.modal.ev-import input.ev-import-file').setInputFiles({ name: 'marsh-folk.json', mimeType: 'application/json', buffer: Buffer.from(json) });
-			await page.locator('.modal.ev-import .ev-import-paper .nimble-statblock').waitFor();
+			await page.locator('.modal.ev-import .ev-import-paper .ev-stat-block').waitFor();
 			await page.waitForTimeout(600);
 		},
 		show: () => ['.modal.ev-import'],
@@ -1216,7 +1216,7 @@ const features = {
 			const goblin = 'Goblin Warrior\nSmall Fey (Goblinoid), Chaotic Neutral\nAC 15 Initiative +2 (12)\nHP 10 (3d6)\nSpeed 30 ft.\nMOD SAVE MOD SAVE MOD SAVE\nStr 8 −1 −1 Dex 15 +2 +2 Con 10 +0 +0\nInt 10 +0 +0 Wis 8 −1 −1 Cha 8 −1 −1\nSkills Stealth +6\nSenses Darkvision 60 ft.; Passive Perception 9\nLanguages Common, Goblin\nCR 1/4 (XP 50; PB +2)\nActions\nScimitar. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.\nShortbow. Ranged Attack Roll: +4, range 80/320 ft. Hit: 5 (1d6 + 2) Piercing damage.';
 			await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });
 			await page.locator('.modal.ev-import textarea').fill(goblin);
-			await page.locator('.modal.ev-import .ev-import-paper .nimble-statblock').waitFor();
+			await page.locator('.modal.ev-import .ev-import-paper .ev-stat-block').waitFor();
 			await page.waitForTimeout(600);
 		},
 		show: () => ['.modal.ev-import'],
@@ -1253,7 +1253,7 @@ const features = {
 			await page.locator('.workspace-leaf.mod-active .markdown-reading-view .ev-original-body .dnd5e-statblock').waitFor();
 			await page.waitForTimeout(400);
 		},
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-statblock', '.workspace-leaf.mod-active .markdown-reading-view .ev-original'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-stat-block', '.workspace-leaf.mod-active .markdown-reading-view .ev-original'],
 	},
 	'feature-homebrew': {
 		lineWidth: 500,
@@ -1277,7 +1277,7 @@ const features = {
 			await open(`${CH}/Q1 Entry Chamber.md`);
 			await focusPanel(CHAPTER);
 		},
-		show: () => ['.workspace-split.mod-left-split .nimble-campaign-view'],
+		show: () => ['.workspace-split.mod-left-split .ev-campaign-view'],
 	},
 	// The sample adventure: its chapter in the panel, and the first scene's read-aloud and encounter.
 	'feature-sample': {
@@ -1294,8 +1294,8 @@ const features = {
 		show: () => {
 			const R = '.workspace-leaf.mod-active .markdown-reading-view';
 			const blocks = [...document.querySelectorAll(`${R} .markdown-preview-sizer > div`)];
-			const enc = blocks.findIndex(b => b.querySelector('.nimble-encounter-block'));
-			return ['.workspace-split.mod-left-split .nimble-campaign-view', `${R} .inline-title`, ...blocks.slice(0, enc + 1).filter(b => !b.querySelector('.inline-title, .metadata-container, .mod-header, .mod-frontmatter') && b.textContent.trim())];
+			const enc = blocks.findIndex(b => b.querySelector('.ev-encounter-block'));
+			return ['.workspace-split.mod-left-split .ev-campaign-view', `${R} .inline-title`, ...blocks.slice(0, enc + 1).filter(b => !b.querySelector('.inline-title, .metadata-container, .mod-header, .mod-frontmatter') && b.textContent.trim())];
 		},
 	},
 	// The whole Campaign panel, every chapter and folder open, for a tall tile.
@@ -1315,7 +1315,7 @@ const features = {
 			});
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.workspace-split.mod-left-split .nimble-campaign-view'],
+		show: () => ['.workspace-split.mod-left-split .ev-campaign-view'],
 	},
 	// The tracker mid-fight from top to bottom, the card and the queue, for a tall tile.
 	'feature-tracker-tall': {
@@ -1337,13 +1337,13 @@ const features = {
 	'guide-builder-review': {
 		viewport: [1200, 700], bg: 'var(--background-secondary)',
 		setup: async () => { await buildMonster({ hp: 70, attacks: [['Maul', '3d8+4']], step: 'last' }); },
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// builder.md "Level first, or stats first": typed HP on Toughness, the level check disagreeing, the Book tag.
 	'guide-builder-level': {
 		viewport: [1200, 700], bg: 'var(--background-secondary)',
 		setup: async () => { await buildMonster({ hp: 70, step: 1 }); },
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 	},
 	// homebrew.md "Nimble's builders": a class on its Levels step, a feature choosing from its own list, the check
 	// saying what each level grants, and the class page as it will be.
@@ -1352,12 +1352,12 @@ const features = {
 		setup: async () => {
 			await layout();
 			await o.eval(async (app) => { await app.commands.executeCommandById('nimble-gm:open-bestiary'); });
-			const CMPX = '.nimble-compendium';
-			await page.waitForSelector(`${CMPX} .nimble-cmpx-row[data-id]`, { timeout: 8000 });
-			await page.locator(`${CMPX} .nimble-cmpx-seg[data-segment="classes"]`).click();
-			await page.locator(`${CMPX} .nimble-cmpx-new`).click();
+			const CMPX = '.ev-compendium';
+			await page.waitForSelector(`${CMPX} .ev-cmpx-row[data-id]`, { timeout: 8000 });
+			await page.locator(`${CMPX} .ev-cmpx-seg[data-segment="classes"]`).click();
+			await page.locator(`${CMPX} .ev-cmpx-new`).click();
 			await page.locator('.menu .menu-item', { hasText: 'New class' }).first().click();
-			const b = page.locator('.modal.nimble-entity-builder');
+			const b = page.locator('.modal.ev-entity-builder');
 			await b.waitFor();
 			const panel = () => b.locator('.eb-panel.is-active');
 			const step = async (name) => { await b.locator('.eb-dot', { hasText: name }).click(); await page.waitForTimeout(450); return panel(); };
@@ -1389,7 +1389,7 @@ const features = {
 			await page.evaluate(() => activeDocument.activeElement?.blur());
 			await page.waitForTimeout(450);
 		},
-		show: () => ['.modal.nimble-entity-builder'],
+		show: () => ['.modal.ev-entity-builder'],
 		// Nothing to save from a shot: close without the Discard question.
 		after: async () => { await o.eval((app) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); app.workspace.getLeavesOfType('nimble-bestiary').forEach(l => l.detach()); }); },
 	},
@@ -1401,10 +1401,10 @@ const features = {
 			await sheetClick('.ns-class .ns-btn', /^\s*Rage\s*$/);
 			await page.waitForTimeout(600);
 			await sheetClick('[aria-label^="Attack with Battleaxe"]');
-			await page.waitForSelector('.nimble-roll-dialog');
+			await page.waitForSelector('.ev-roll-dialog');
 			await page.waitForTimeout(400);
 		},
-		show: () => ['.modal.nimble-roll-dialog'],
+		show: () => ['.modal.ev-roll-dialog'],
 		after: async () => { await page.keyboard.press('Escape'); await restoreHeroes(); },
 	},
 	// character-sheets.md "The class panel": Tomas's Judgment Dice and Lay on Hands, with Lay on Hands' rules open.
@@ -1416,7 +1416,7 @@ const features = {
 			await page.evaluate((S) => document.querySelector(`${S} .ns-class`)?.scrollIntoView({ block: 'center' }), SHEET);
 			await page.waitForTimeout(300);
 		},
-		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .nimble-sheet .ns-class')].find(n => n.getBoundingClientRect().width)],
+		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .ev-sheet .ns-class')].find(n => n.getBoundingClientRect().width)],
 		after: restoreHeroes,
 	},
 	// character-sheets.md "Class dice": Brakka Raging with a Fury Die, an empty slot tapped for a die rolled at the table.
@@ -1431,7 +1431,7 @@ const features = {
 			await page.evaluate(() => document.querySelectorAll('.notice').forEach(n => n.remove()));
 			await page.waitForTimeout(300);
 		},
-		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .nimble-sheet .ns-class')].find(n => n.getBoundingClientRect().width)],
+		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .ev-sheet .ns-class')].find(n => n.getBoundingClientRect().width)],
 		after: restoreHeroes,
 	},
 	// character-sheets.md "Reactions": the four reaction cards on the Actions tab.
@@ -1445,7 +1445,7 @@ const features = {
 			}, SHEET);
 			await page.waitForTimeout(400);
 		},
-		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .nimble-sheet .ns-tabpanel-actions .ns-section')].find(n => n.getBoundingClientRect().width && /^Reactions/.test(n.textContent.trim()))],
+		show: () => [[...document.querySelectorAll('.workspace-leaf.mod-active .markdown-reading-view .ev-sheet .ns-tabpanel-actions .ns-section')].find(n => n.getBoundingClientRect().width && /^Reactions/.test(n.textContent.trim()))],
 	},
 	// character-sheets.md "Making a character": the Stats step, DEX picked to swap with another stat.
 	'guide-new-character': {
@@ -1459,10 +1459,10 @@ const features = {
 			await m.locator('select[data-k="ancestry"]').selectOption('Elf');
 			await m.locator('select[data-k="class"]').selectOption('Hunter');
 			await m.locator('select[data-k="background"]').selectOption('Wild One');
-			await m.locator('.lu-next').click();
+			await m.locator('.eb-next').click();
 			await page.waitForTimeout(500);
-			await m.locator('.lu-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
-			await m.locator('.lu-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
+			await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
+			await m.locator('.eb-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
 			await page.mouse.move(0, 0);
 			await page.waitForTimeout(500);
 		},
@@ -1473,7 +1473,7 @@ const features = {
 		viewport: [1200, 860], bg: 'var(--background-secondary)',
 		setup: async () => {
 			await brakka();
-			await page.locator(`${R} .nimble-sheet .ns-camp`).first().click();
+			await page.locator(`${R} .ev-sheet .ns-camp`).first().click();
 			await page.waitForTimeout(400);
 			await page.locator('.ns-camp-dialog .is-level').first().click();
 			await page.waitForSelector('.nimble-levelup');
@@ -1496,7 +1496,7 @@ const features = {
 			await o.eval((app) => app.workspace.rightSplit.setSize?.(420));
 			await open(`Campaigns/Brakka's Journal/Sessions/Session 1 - Down the Cellar Stair.md`);
 			await o.eval((app) => app.commands.executeCommandById('nimble-gm:open-my-character'));
-			await page.waitForSelector('.nimble-character-view .nimble-sheet');
+			await page.waitForSelector('.nimble-character-view .ev-sheet');
 			await page.waitForTimeout(800);
 		},
 		show: () => ['.workspace-split.mod-right-split .nimble-character-view'],
@@ -1507,11 +1507,11 @@ const features = {
 		setup: async () => {
 			await layout();
 			await o.eval((app, plugin) => { plugin.settings.dice3d = true; app.commands.executeCommandById('nimble-gm:dice-workshop'); });
-			await page.waitForSelector('.nimble-dice-workshop');
+			await page.waitForSelector('.ev-dice-workshop');
 			await page.waitForTimeout(2500);
 		},
 		ratio: 0.9,
-		show: () => ['.modal.nimble-dice-workshop'],
+		show: () => ['.modal.ev-dice-workshop'],
 		after: async () => { await page.keyboard.press('Escape'); await layout(); },
 	},
 	// dice.md "The roll log": Recent rolls in the tracker.
@@ -1530,8 +1530,8 @@ const features = {
 			await o.eval(async (app) => { const l = app.workspace.getLeavesOfType('nimble-encounter-tracker')[0]; if (l) await app.workspace.revealLeaf(l); });
 			await o.eval((app, plugin) => {
 				plugin.settings.dice3d = false;
-				plugin.rollDice('1d20+3', 'Brakka · STR save', 'check', [14]);
-				plugin.rollDice('1d10+3', 'Brakka · Battleaxe', 'attack', [7]);
+				plugin.rollDice('1d20+3', 'Brakka: STR save', 'check', [14]);
+				plugin.rollDice('1d10+3', 'Brakka: Battleaxe', 'attack', [7]);
 				plugin.rollDice('2d6+2', 'Mercury Ooze · Engulfing Touch', 'attack', [6, 4]);
 				plugin.rollDice('1d8+2', 'Quicksilver Hound · Bite', 'attack', [1]);
 				plugin.rollDice('4d6', 'Treasure', 'effect', [3, 5, 2, 6]);
@@ -1555,7 +1555,7 @@ const features = {
 			// A plain roll, then the same as a Nimble attack (the menu's second choice).
 			for (const [text, pick] of [['Gold inside: /roll 2d6+3', 0], ['The trap\'s needle: /roll 1d8+2', 1]]) {
 				await page.keyboard.type(text, { delay: 20 });
-				await page.waitForSelector('.suggestion-container .nimble-slash-item');
+				await page.waitForSelector('.suggestion-container .ev-slash-item');
 				await page.waitForTimeout(300);
 				for (let i = 0; i < pick; i++) await page.keyboard.press('ArrowDown');
 				await page.keyboard.press('Enter');
@@ -1577,27 +1577,27 @@ const features = {
 	'guide-encounter-builder': {
 		viewport: [1320, 860], bg: 'var(--background-secondary)',
 		setup: async () => { await encounterBuilder('Monsters'); },
-		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+		show: () => ['.modal.ev-entity-builder[data-kind="encounter"]'],
 	},
 	'guide-encounter-builder-plan': {
 		viewport: [1320, 860], bg: 'var(--background-secondary)',
 		setup: async () => { await encounterBuilder('Plan'); },
-		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+		show: () => ['.modal.ev-entity-builder[data-kind="encounter"]'],
 	},
 	'guide-encounter-builder-peek': {
 		viewport: [1320, 860], bg: 'var(--background-secondary)',
 		setup: async () => { await encounterBuilder('Monsters', 3); },
-		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+		show: () => ['.modal.ev-entity-builder[data-kind="encounter"]'],
 	},
 	'guide-encounter-builder-tune': {
 		viewport: [1320, 860], bg: 'var(--background-secondary)',
 		setup: async () => { await encounterBuilder('Tune'); },
-		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+		show: () => ['.modal.ev-entity-builder[data-kind="encounter"]'],
 	},
 	'guide-encounter-builder-notes': {
 		viewport: [1320, 860], bg: 'var(--background-secondary)',
 		setup: async () => { await encounterBuilder('Notes'); },
-		show: () => ['.modal.nimble-entity-builder[data-kind="encounter"]'],
+		show: () => ['.modal.ev-entity-builder[data-kind="encounter"]'],
 	},
 	// players.md "Battle notes": a battle in a player campaign's session.
 	'guide-battle-notes': {
@@ -1620,7 +1620,7 @@ const features = {
 			await livePreview();
 			await o.eval((app) => { const ed = app.workspace.activeEditor.editor; ed.setCursor({ line: ed.lineCount() - 1, ch: 0 }); ed.focus(); });
 			await page.keyboard.type('Hook them with /quest ', { delay: 20 });
-			await page.waitForSelector('.suggestion-container .nimble-slash-item');
+			await page.waitForSelector('.suggestion-container .ev-slash-item');
 			await page.waitForTimeout(500);
 		},
 		show: () => ['.suggestion-container', [...document.querySelectorAll('.cm-active.cm-line')].find(n => n.getBoundingClientRect().width)],
@@ -1648,10 +1648,10 @@ const features = {
 			await page.waitForTimeout(500);
 		},
 		bg: 'var(--background-secondary)',
-		show: () => ['.workspace-split.mod-left-split .nimble-campaign-view'],
+		show: () => ['.workspace-split.mod-left-split .ev-campaign-view'],
 		// From the open quests down to the end of the Quests folder.
 		region: () => {
-			const P = document.querySelector('.workspace-split.mod-left-split .nimble-campaign-view');
+			const P = document.querySelector('.workspace-split.mod-left-split .ev-campaign-view');
 			const box = P.getBoundingClientRect();
 			const head = P.querySelector('.campaign-heading-quests');
 			const folder = [...P.querySelectorAll('.campaign-group-head')].find(h => /Quests/.test(h.textContent)).parentElement;
@@ -1673,12 +1673,12 @@ const features = {
 			await open(`${CH}/Q1 Entry Chamber.md`);
 			await focusPanel(CHAPTER);
 		},
-		show: () => ['.workspace-ribbon.mod-left', '.workspace-split.mod-left-split .nimble-campaign-view'],
+		show: () => ['.workspace-ribbon.mod-left', '.workspace-split.mod-left-split .ev-campaign-view'],
 		region: () => {
 			const rib = document.querySelector('.workspace-ribbon.mod-left').getBoundingClientRect();
 			const icons = [...document.querySelectorAll('.workspace-ribbon.mod-left .side-dock-ribbon-action')].filter(n => /^(Campaign|Encounter tracker|Compendium|My character)$/.test(n.getAttribute('aria-label') || ''));
 			const bottom = Math.max(...icons.map(n => n.getBoundingClientRect().bottom)) + 8;
-			const panel = document.querySelector('.workspace-split.mod-left-split .nimble-campaign-view').getBoundingClientRect();
+			const panel = document.querySelector('.workspace-split.mod-left-split .ev-campaign-view').getBoundingClientRect();
 			return { left: rib.left, top: rib.top, right: panel.right, bottom };
 		},
 	},
@@ -1690,14 +1690,14 @@ const features = {
 			await writeNote('Feature Shots/Prep notes.md', 'If the hounds swarm Ilse, she casts `nimble:spell:Flame Dart` at the closest, Tomas uses `nimble:feature:Lay on Hands` on whoever drops, and anyone caught in the gas is `nimble:condition:Dazed`.\n');
 			await open('Feature Shots/Prep notes.md');
 			// The last chip in the sentence, so its card opens below the whole paragraph.
-			await page.locator(`${R} .nimble-inline-name`, { hasText: 'Dazed' }).first().hover();
-			await page.waitForSelector('.nimble-hover-preview');
+			await page.locator(`${R} .ev-inline-name`, { hasText: 'Dazed' }).first().hover();
+			await page.waitForSelector('.ev-hover-preview');
 			await page.waitForTimeout(800);
 		},
 		show: () => {
 			const R = '.workspace-leaf.mod-active .markdown-reading-view';
-			const p = [...document.querySelectorAll(`${R} .markdown-preview-sizer > div`)].find(b => b.querySelector('.nimble-inline-ref'));
-			return [p, '.nimble-hover-preview'];
+			const p = [...document.querySelectorAll(`${R} .markdown-preview-sizer > div`)].find(b => b.querySelector('.ev-inline-ref'));
+			return [p, '.ev-hover-preview'];
 		},
 	},
 	// compendium.md "Sorting": the sort panel on the Spells tab, school then tier high to low.
@@ -1706,27 +1706,27 @@ const features = {
 		setup: async () => {
 			await layout();
 			await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-			await page.locator(`${X} .nimble-cmpx-seg`, { hasText: 'Spells' }).first().click();
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 5000 });
+			await page.locator(`${X} .ev-cmpx-seg`, { hasText: 'Spells' }).first().click();
 			await page.waitForTimeout(400);
-			await page.locator(`${X} .nimble-cmpx-sort`).click();
+			await page.locator(`${X} .ev-cmpx-sort`).click();
 			await page.waitForTimeout(300);
-			await page.locator(`${X} .nimble-cmpx-sort-key`).first().selectOption('school');
+			await page.locator(`${X} .ev-cmpx-sort-key`).first().selectOption('school');
 			await page.waitForTimeout(300);
-			await page.locator(`${X} .nimble-cmpx-sort-add`).click();
+			await page.locator(`${X} .ev-cmpx-sort-add`).click();
 			await page.waitForTimeout(300);
-			await page.locator(`${X} .nimble-cmpx-sort-key`).nth(1).selectOption('tier');
+			await page.locator(`${X} .ev-cmpx-sort-key`).nth(1).selectOption('tier');
 			await page.waitForTimeout(300);
-			await page.locator(`${X} .nimble-cmpx-sort-dir`).nth(1).click();
+			await page.locator(`${X} .ev-cmpx-sort-dir`).nth(1).click();
 			await page.waitForTimeout(500);
 		},
-		show: () => [document.querySelector('.workspace-leaf.mod-active .nimble-compendium .nimble-cmpx-sortpanel').parentElement],
+		show: () => [document.querySelector('.workspace-leaf.mod-active .ev-compendium .ev-cmpx-sortpanel').parentElement],
 		// The search bar, the sort panel and the top of the list: the left column only.
 		region: () => {
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			const bar = document.querySelector(`${X} .nimble-cmpx-sort`).parentElement.getBoundingClientRect();
-			const side = document.querySelector(`${X} .nimble-cmpx-sortpanel`).parentElement.getBoundingClientRect();
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			const bar = document.querySelector(`${X} .ev-cmpx-sort`).parentElement.getBoundingClientRect();
+			const side = document.querySelector(`${X} .ev-cmpx-sortpanel`).parentElement.getBoundingClientRect();
 			return { left: side.left, right: side.right, top: bar.top, bottom: bar.top + side.width * 0.95 };
 		},
 	},
@@ -1735,8 +1735,8 @@ const features = {
 		viewport: [1200, 860], bg: 'var(--background-secondary)',
 		setup: async () => {
 			await brakka();
-			await page.locator(`${R} .nimble-sheet button`, { hasText: /^\s*Item\s*$/ }).first().click();
-			await page.waitForSelector('.modal .nimble-cmpx-row[data-id]');
+			await page.locator(`${R} .ev-sheet button`, { hasText: /^\s*Item\s*$/ }).first().click();
+			await page.waitForSelector('.modal .ev-cmpx-row[data-id]');
 			await page.waitForTimeout(400);
 			await page.keyboard.type('shield');
 			await page.waitForTimeout(600);
@@ -1752,9 +1752,9 @@ const features = {
 			await brakka();
 			await o.eval((app, plugin) => {
 				document.querySelectorAll('.notice').forEach(n => n.remove());
-				plugin.rollDice('1d20+3', 'Brakka · STR save', 'check', [14]);
-				plugin.rollDice('1d8+3', 'Brakka · Battleaxe', 'attack', [8, 5]);
-				plugin.rollDice('1d8+3', 'Brakka · Battleaxe', 'attack', [1]);
+				plugin.rollDice('1d20+3', 'Brakka: STR save', 'check', [14]);
+				plugin.rollDice('1d8+3', 'Brakka: Battleaxe', 'attack', [8, 5]);
+				plugin.rollDice('1d8+3', 'Brakka: Battleaxe', 'attack', [1]);
 			});
 			await page.waitForTimeout(700);
 		},
@@ -1768,11 +1768,11 @@ const features = {
 			await open(`${CH}/Q6 Storage Vault.md`);
 			await resetTracker();
 			await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-			await page.locator(`${X} .nimble-cmpx-input`).fill('quicksilver hound');
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 5000 });
+			await page.locator(`${X} .ev-cmpx-input`).fill('quicksilver hound');
 			await page.waitForTimeout(500);
-			await page.locator(`${X} .nimble-cmpx-row[data-id]`).first().click();
+			await page.locator(`${X} .ev-cmpx-row[data-id]`).first().click();
 			await page.waitForTimeout(400);
 			await page.locator(`${X} .statblock-action-more:visible`).first().click();
 			await page.locator('.menu .menu-item', { hasText: 'Add several' }).first().click();
@@ -1796,12 +1796,12 @@ const features = {
 				nb.encounters.add(nb.index.get('Quicksilver Hound').monster, undefined, 3);
 				app.commands.executeCommandById('nimble-gm:add-monster');
 			});
-			const X = '.modal.nimble-cmpx-modal';
-			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-			await page.locator(`${X} .nimble-cmpx-input`).fill('quicksilver');
+			const X = '.modal.ev-cmpx-modal';
+			await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 5000 });
+			await page.locator(`${X} .ev-cmpx-input`).fill('quicksilver');
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.modal.nimble-cmpx-modal'],
+		show: () => ['.modal.ev-cmpx-modal'],
 	},
 	// settings.md "Party": the party editor, opened outside any campaign.
 	'guide-party-editor': {
@@ -1835,17 +1835,17 @@ const features = {
 			await layout();
 			await open(`${CH}/Q1 Entry Chamber.md`);
 			await o.eval(async (app, plugin) => { await plugin.runtime('nimble').openBestiary(); });
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 5000 });
-			await page.locator(`${X} .nimble-cmpx-seg`, { hasText: 'Classes' }).first().click();
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 5000 });
+			await page.locator(`${X} .ev-cmpx-seg`, { hasText: 'Classes' }).first().click();
 			await page.waitForTimeout(400);
-			await page.locator(`${X} .nimble-cmpx-row[data-id]`, { hasText: 'Berserker' }).first().click();
+			await page.locator(`${X} .ev-cmpx-row[data-id]`, { hasText: 'Berserker' }).first().click();
 			await page.waitForTimeout(600);
 		},
 		// The page beside the list, from its top.
 		show: () => {
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			const card = [...document.querySelectorAll(`${X} .nimble-cmpx-detail .nimble-cmp-card`)].find(n => n.getBoundingClientRect().width > 200);
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			const card = [...document.querySelectorAll(`${X} .ev-cmpx-detail .nimble-cmp-card`)].find(n => n.getBoundingClientRect().width > 200);
 			return [card];
 		},
 	},
@@ -1858,22 +1858,22 @@ const features = {
 			await writeNote('Campaigns/Sword Coast/Road Ambush.md', '# Road ambush\n');
 			await open('Campaigns/Sword Coast/Road Ambush.md');
 			await o.eval(async (app, plugin) => { for (let i = 0; i < 50 && plugin.system().id !== 'dnd5e'; i++) await new Promise(r => setTimeout(r, 100)); await plugin.openSystemCompendium(); });
-			const X = '.workspace-leaf.mod-active .nimble-compendium';
-			await page.waitForSelector(`${X} .nimble-cmpx-row[data-id]`, { timeout: 8000 });
-			await page.locator(`${X} .nimble-cmpx-seg`, { hasText: 'Spells' }).first().click();
+			const X = '.workspace-leaf.mod-active .ev-compendium';
+			await page.waitForSelector(`${X} .ev-cmpx-row[data-id]`, { timeout: 8000 });
+			await page.locator(`${X} .ev-cmpx-seg`, { hasText: 'Spells' }).first().click();
 			await page.waitForTimeout(400);
-			await page.locator(`${X} .nimble-cmpx-input`).fill('fire');
+			await page.locator(`${X} .ev-cmpx-input`).fill('fire');
 			await page.waitForTimeout(500);
-			await page.locator(`${X} .nimble-cmpx-row[data-id]`, { hasText: 'Fireball' }).first().click();
+			await page.locator(`${X} .ev-cmpx-row[data-id]`, { hasText: 'Fireball' }).first().click();
 			await page.waitForTimeout(600);
 		},
-		show: () => ['.workspace-leaf.mod-active .nimble-compendium'],
+		show: () => ['.workspace-leaf.mod-active .ev-compendium'],
 		region: () => {
-			const X = document.querySelector('.workspace-leaf.mod-active .nimble-compendium');
+			const X = document.querySelector('.workspace-leaf.mod-active .ev-compendium');
 			const b = X.getBoundingClientRect();
-			const tabs = X.querySelector('.nimble-cmpx-seg').parentElement.getBoundingClientRect();
+			const tabs = X.querySelector('.ev-cmpx-seg').parentElement.getBoundingClientRect();
 			// Down to the bottom of what the page shows (its card and buttons).
-			const shown = [...X.querySelectorAll('.nimble-cmpx-detail button, .nimble-cmpx-detail p, .nimble-cmpx-detail div')].map(n => n.getBoundingClientRect()).filter(r => r.width && r.height && r.top > b.top + 100 && r.bottom < b.bottom - 4);
+			const shown = [...X.querySelectorAll('.ev-cmpx-detail button, .ev-cmpx-detail p, .ev-cmpx-detail div')].map(n => n.getBoundingClientRect()).filter(r => r.width && r.height && r.top > b.top + 100 && r.bottom < b.bottom - 4);
 			const bottom = shown.length ? Math.max(...shown.map(r => r.bottom)) : b.bottom;
 			return { left: b.left, right: Math.min(b.right, tabs.right), top: b.top, bottom };
 		},
@@ -1895,7 +1895,7 @@ const features = {
 			].join('\n'));
 			await open('Feature Shots/Krogg.md');
 		},
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .nimble-statblock'],
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-stat-block'],
 	},
 };
 
@@ -2044,7 +2044,7 @@ try {
 			await page.setViewportSize({ width: vw, height: vh });
 			await setup();
 			await page.mouse.move(vw - 1, vh - 1); // no stray hover states (except the hover shot)
-			if (name === 'hover') await page.locator(`${R} .nimble-inline-name`, { hasText: 'Quicksilver Construct' }).first().hover();
+			if (name === 'hover') await page.locator(`${R} .ev-inline-name`, { hasText: 'Quicksilver Construct' }).first().hover();
 			await page.waitForTimeout(300);
 			const file = join(OUT, `${name}${process.env.THEME === 'dark' ? '-dark' : ''}.png`);
 			await page.screenshot({ path: file });

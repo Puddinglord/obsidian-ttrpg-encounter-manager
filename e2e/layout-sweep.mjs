@@ -18,7 +18,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = process.argv[2] || mkdtempSync(join(tmpdir(), 'nimble-layout-'));
 mkdirSync(OUT, { recursive: true });
 // Known and harmless: a pin's number is a hair wider than its round badge and is centred over it.
-const IGNORE = [/nimble-map-pin-inner/];
+const IGNORE = [/ev-map-marker-inner/];
 
 const o = await launchObsidian({ vaultDir: join(HERE, '..', 'sample-vault') });
 await o.page.setViewportSize?.({ width: 1400, height: 900 }).catch(() => {});
@@ -37,7 +37,7 @@ const scan = (rootSel) => o.page.evaluate((rootSel) => {
 		return false;
 	};
 	const seen = new Set();
-	for (const b of root.querySelectorAll('[class*="block-language-"], table, .callout, [class*="nimble-"]')) {
+	for (const b of root.querySelectorAll('[class*="block-language-"], table, .callout, [class*="nimble-"], [class^="ev-"], [class*=" ev-"]')) {
 		for (const e of [b, ...b.querySelectorAll('*')]) {
 			if (seen.has(e)) continue;
 			seen.add(e);

@@ -9,8 +9,8 @@ import type { Equipment5e, Item5e, Spell5e } from './compendium';
 import type { Dnd5eEdition } from './editions';
 import { ITEM_TYPES_5E, itemLine5e, RARITIES_5E, SPELL_CLASSES_5E } from './homebrew';
 import { ABILITIES, ABILITY_NAME } from './types';
+import { cap } from '../../core/values';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ORD = ['0th', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 
 // ----------------------------------------------------------------------------

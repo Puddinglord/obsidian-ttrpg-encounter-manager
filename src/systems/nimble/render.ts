@@ -1,6 +1,7 @@
 // The one stat block renderer, used by note code blocks, the bestiary, the
 // tracker's viewer and hover previews.
 
+import { rollLabel } from '../../core/dice-click';
 import { App, setIcon } from 'obsidian';
 import { NimbleMonster } from './types';
 import { parseMovement } from './parser';
@@ -16,17 +17,10 @@ import { NIMBLE_STORE_URL } from './bestiary';
 export type { DiceKind } from '../../core/dice-attack';
 import type { DiceKind } from '../../core/dice-attack';
 import { pill } from '../../core/pill';
-export type DiceHandler = (el: HTMLElement, expression: string, label: string, kind: DiceKind) => void;
+import type { DiceHandler } from '../../core/dice-click';
 
-export interface StatblockAction {
-	label: string;
-	icon?: string;
-	title?: string;
-	cls?: string;
-	onClick: (ev: MouseEvent) => void;
-	/** A chevron beside the button that opens more choices. */
-	menu?: (ev: MouseEvent) => void;
-}
+export type { StatblockAction } from '../../core/action-bar';
+import { renderActionBar, StatblockAction } from '../../core/action-bar';
 
 export interface RenderOptions {
 	app: App;
@@ -63,7 +57,7 @@ export interface RenderOptions {
 export function renderStatblock(container: HTMLElement, monster: NimbleMonster, opts: RenderOptions): HTMLElement {
 	if (opts.lore) return renderLoreCard(container, monster, opts);
 	const role = monsterRole(monster);
-	const block = container.createDiv({ cls: 'nimble-statblock' });
+	const block = container.createDiv({ cls: 'ev-stat-block' });
 	applyLook(block, 'nimble');
 	if (opts.variant !== 'block') block.addClass('inline');
 	if (opts.variant === 'hover') block.addClass('hover-preview');
@@ -120,25 +114,9 @@ export function renderStatblock(container: HTMLElement, monster: NimbleMonster, 
 	return block;
 }
 
-/** The buttons under a stat block or a lore card (Add, Bestiary, Open notes…), with an optional ▾ menu each. */
-function renderActionBar(block: HTMLElement, actions: StatblockAction[] | undefined): void {
-	if (!actions?.length) return;
-	const bar = block.createDiv({ cls: 'statblock-actions' });
-	for (const a of actions) {
-		const host = a.menu ? bar.createDiv({ cls: `statblock-split ${a.cls || ''}` }) : bar;
-		const b = pill(host, { tag: 'button', cls: `statblock-action ${a.cls || ''}`, icon: a.icon, text: a.label, attr: { 'aria-label': a.title || a.label } });
-		b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); a.onClick(ev); });
-		if (a.menu) {
-			const more = host.createEl('button', { cls: `statblock-action statblock-action-more ${a.cls || ''}`, attr: { 'aria-label': `More ways to ${a.label.toLowerCase()}` } });
-			setIcon(more, 'chevron-down');
-			more.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); a.menu!(ev); });
-		}
-	}
-}
-
 /** The player's view of a monster: a lore card with no stats. */
 export function renderLoreCard(container: HTMLElement, m: NimbleMonster, opts: RenderOptions): HTMLElement {
-	const block = container.createDiv({ cls: 'nimble-statblock nimble-lore-card' });
+	const block = container.createDiv({ cls: 'ev-stat-block nimble-lore-card' });
 	applyLook(block, 'nimble');
 	if (opts.variant !== 'block') block.addClass('inline');
 	if (opts.variant === 'hover') block.addClass('hover-preview');
@@ -173,7 +151,7 @@ export function renderLoreCard(container: HTMLElement, m: NimbleMonster, opts: R
 function textOpts(opts: RenderOptions, monsterName: string, what: string, kind: DiceKind | ((el: HTMLElement) => DiceKind) = 'effect'): RichTextOptions {
 	const out: RichTextOptions = {};
 	if (opts.onDice) {
-		const label = what ? `${monsterName}: ${what}` : monsterName;
+		const label = rollLabel(monsterName, what);
 		out.onDice = (el: HTMLElement, expr: string) => opts.onDice?.(el, expr, label, typeof kind === 'function' ? kind(el) : kind);
 	}
 	if (opts.keywords && opts.onKeyword) {
@@ -285,7 +263,7 @@ function abilities(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): v
 
 /**
  * A ribbon's points keep the book's angle at any height: each ribbon's height goes in `--nb-ribbon-h`, and the
- * CSS makes its pointed ends that much wider (see "Passives" in styles.css). Written a frame later, so a ribbon
+ * CSS makes its pointed ends that much wider (see "Passives" in src/styles/14-nimble-statblock.css). Written a frame later, so a ribbon
  * that rewraps doesn't loop the observer.
  */
 function followRibbonHeights(box: HTMLElement): void {
@@ -379,7 +357,7 @@ export function markDamageTypes(el: HTMLElement): void {
 		const text = n.textContent ?? '';
 		// The dice are their own element when they roll ("[2d6] fire"), or plain text when they don't.
 		const prev = n.previousSibling;
-		const afterDice = prev?.nodeType === Node.ELEMENT_NODE && (prev as Element).classList.contains('nimble-dice') ? DAMAGE_WORD.exec(text) : null;
+		const afterDice = prev?.nodeType === Node.ELEMENT_NODE && (prev as Element).classList.contains('ev-dice-roll') ? DAMAGE_WORD.exec(text) : null;
 		const hits: { at: number; word: string }[] = [];
 		if (afterDice) hits.push({ at: afterDice[1].length, word: afterDice[2] });
 		for (const m of text.matchAll(DAMAGE_AFTER_DICE)) hits.push({ at: (m.index ?? 0) + m[1].length, word: m[2] });

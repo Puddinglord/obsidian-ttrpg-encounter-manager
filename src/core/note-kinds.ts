@@ -53,6 +53,16 @@ export function fieldText(f: NoteField, v: unknown): string {
 	return s;
 }
 
+/** The monster an NPC's `statblock:` property names, in any game: "Veteran", "[[Veteran]]", "`5e:Veteran`" (the game's `prefix`). */
+export function statblockRef(v: unknown, prefix: string): string {
+	const text = fieldText({ key: 'statblock', label: '' }, v);
+	const lead = `${prefix}:`;
+	const bare = text.replace(/^`/, '').toLowerCase().startsWith(lead.toLowerCase()) ? text.replace(/^`/, '').slice(lead.length) : text;
+	return bare.replace(/`$/, '')
+		.replace(/^\[\[([^\]|]*)(?:\|[^\]]*)?\]\]$/, '$1')
+		.trim();
+}
+
 /** The stats a card shows: each field with a value, in order, without GM-only ones for players. */
 export function noteStats(fields: readonly NoteField[] | undefined, fm: Record<string, unknown>, player: boolean): { key: string; label: string; value: string }[] {
 	return (fields ?? [])

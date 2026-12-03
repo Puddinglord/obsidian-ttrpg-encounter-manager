@@ -10,7 +10,7 @@ import { App, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, normali
 import type EmberVaultPlugin from '../../../main';
 import { Encounter, EncounterCreature } from './types';
 import { fightInProgress, isDown, isHero, isMinionGroup, sameFight, shownLabel } from './encounters';
-import { confirmAction } from '../../core/touch';
+import { confirmReplaceFight as askReplace } from '../../core/tracker/replace';
 import { conditionLabel } from './rules';
 import { fmText, safeName } from '../../core/campaign-model';
 import { nimble } from './runtime';
@@ -91,12 +91,11 @@ export async function confirmReplaceFight(plugin: EmberVaultPlugin, incoming: st
 	if (plugin.settings.multipleEncounters) return true;
 	const active = nimble().encounters.active;
 	if (!active || !fightInProgress(active)) return true;
-	const round = active.paused?.round ?? active.round ?? 1;
-	const where = active.phase && active.phase !== 'setup' ? `in round ${round}` : active.paused ? `stopped at round ${round}` : 'already has damage on it';
-	const n = active.creatures.length;
-	return confirmAction(plugin.app, `Replace "${active.name}"?`,
-		`The tracker holds "${active.name}" (${n} combatant${n === 1 ? '' : 's'}), which is ${where}. Loading "${incoming}" replaces it, along with its HP, conditions and log. To keep it, cancel and save the fight to a note from the tracker first.`,
-		'Replace', true);
+	const started = !!active.phase && active.phase !== 'setup';
+	return askReplace(plugin.app, {
+		name: active.name, combatants: active.creatures.length, round: active.paused?.round ?? active.round ?? 1,
+		started, paused: !started && !!active.paused, canSave: true,
+	}, incoming);
 }
 
 export async function saveFight(plugin: EmberVaultPlugin, enc: Encounter): Promise<TFile | null> {
@@ -118,7 +117,7 @@ export async function saveFight(plugin: EmberVaultPlugin, enc: Encounter): Promi
 	const body = `${fm}\n\n\`\`\`${FIGHT_BLOCK}\n${JSON.stringify(snapshot)}\n\`\`\`\n\n${fightDigest(enc, now)}\n`;
 	try {
 		const folder = path.slice(0, path.lastIndexOf('/'));
-		if (folder && !app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
+		await plugin.campaigns.ensureFolder(folder);
 		const existing = app.vault.getFileByPath(path);
 		const file = existing ?? await app.vault.create(path, body);
 		if (existing) await app.vault.process(existing, () => body);
@@ -197,7 +196,7 @@ class FightCard extends MarkdownRenderChild {
 		const el = this.containerEl;
 		const enc = parseSnapshot(this.source.trim());
 		const card = el.createDiv({ cls: 'nimble-fight-card' });
-		if (!enc) { card.createDiv({ cls: 'nimble-error', text: 'This saved fight could not be read.' }); return; }
+		if (!enc) { card.createDiv({ cls: 'ev-error', text: 'This saved fight could not be read.' }); return; }
 		const head = card.createDiv({ cls: 'nimble-fight-head' });
 		setIcon(head.createSpan({ cls: 'nimble-fight-icon' }), 'swords');
 		const t = head.createDiv({ cls: 'nimble-fight-titles' });

@@ -57,16 +57,16 @@ export class Homebrew5e {
 	}
 }
 
-/** Your hits, then the edition's SRD hits they don't replace. */
-export function mergeHits(mine: Hit5e[], edition: Dnd5eEdition): Hit5e[] {
+/** Your hits, then the edition's SRD hits (with the note's campaign's packs) they don't replace. */
+export function mergeHits(mine: Hit5e[], edition: Dnd5eEdition, path?: string): Hit5e[] {
 	const key = (h: Hit5e) => `${h.kind}:${h.name.toLowerCase()}`;
 	const taken = new Set(mine.map(key));
-	return [...mine, ...allHits(edition).filter(h => !taken.has(key(h)))];
+	return [...mine, ...allHits(edition, path).filter(h => !taken.has(key(h)))];
 }
 
-/** A hit by name (and kind): yours first, then this edition's SRD, then the other edition's. */
-export function findIn(mine: Hit5e[], edition: Dnd5eEdition, name: string, kind?: Kind5e): Hit5e | undefined {
+/** A hit by name (and kind): yours first, then this edition's SRD, then the other edition's (each with the note's campaign's packs). */
+export function findIn(mine: Hit5e[], edition: Dnd5eEdition, name: string, kind?: Kind5e, path?: string): Hit5e | undefined {
 	const k = name.trim().toLowerCase();
 	const match = (h: Hit5e) => h.name.toLowerCase() === k && (!kind || h.kind === kind);
-	return mine.find(match) ?? allHits(edition).find(match) ?? allHits(edition === '2014' ? '2024' : '2014').find(match);
+	return mine.find(match) ?? allHits(edition, path).find(match) ?? allHits(edition === '2014' ? '2024' : '2014', path).find(match);
 }

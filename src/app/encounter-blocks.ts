@@ -33,7 +33,7 @@ class EncounterBlockHost extends MarkdownRenderChild {
 		// The system's block lives in `inner`, so a redraw unloads it (and its listeners) first.
 		const ctx: MarkdownPostProcessorContext = Object.assign(Object.create(this.ctx) as MarkdownPostProcessorContext, { addChild: (c: Component) => { inner.addChild(c); } });
 		if (system.encounterBlock) system.encounterBlock(this.plugin, parseEncounterBlock(this.source), this.containerEl, ctx, this.source);
-		else this.containerEl.createDiv({ cls: 'nimble-encounter-block', text: `${system.name} campaigns don't have encounter blocks yet.` });
+		else this.containerEl.createDiv({ cls: 'ev-encounter-block', text: `${system.name} campaigns don't have encounter blocks yet.` });
 	}
 }
 

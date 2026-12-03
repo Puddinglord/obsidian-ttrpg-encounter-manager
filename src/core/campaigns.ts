@@ -5,7 +5,7 @@ import { fieldDefaults, SHARED_NOTE_KINDS, SharedNoteKind } from './note-kinds';
 import { debounce, Events, normalizePath, Notice, TAbstractFile, TFile, TFolder } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
 import {
-	adjacentScene, buildCampaigns, Campaign, campaignOf, CampaignRole, fmTrue, canMoveInto, Chapter, chapterOf, fmText, homeFolderFor, isPlayable, joinPath, nextOrder, NoteInfo, noteKind, parentOf, safeName,
+	adjacentScene, buildCampaigns, Campaign, campaignOf, CampaignRole, fmTrue, canMoveInto, Chapter, chapterOf, fmText, freePath, homeFolderFor, isPlayable, joinPath, nextOrder, NoteInfo, noteKind, parentOf, safeName,
 } from './campaign-model';
 import {
 	blankNote, campaignHome, chapterHome, characterNote, handoutNote, locationNote, mapNote, monsterNote, npcNote, playerCampaignHome, questNote, sceneNote, sessionNote, StarterKind,
@@ -396,12 +396,19 @@ export class CampaignStore extends Events {
 	// ------------------------------------------------------------------------
 	// Creating things
 
-	private async ensureFolder(path: string): Promise<void> {
+	/**
+	 * Make a folder, and each missing folder on the way down to it, unless it's already there. The one
+	 * way the plugin makes folders for new notes (characters, copies, builders, imports, content, art).
+	 */
+	async ensureFolder(path: string): Promise<void> {
 		const p = normalizePath(path);
 		if (!p || p === '/') return;
-		const existing = this.app.vault.getAbstractFileByPath(p);
-		if (existing instanceof TFolder) return;
-		await this.app.vault.createFolder(p).catch(() => undefined);
+		if (this.app.vault.getAbstractFileByPath(p) instanceof TFolder) return;
+		let at = '';
+		for (const part of p.split('/')) {
+			at = at ? `${at}/${part}` : part;
+			if (!(this.app.vault.getAbstractFileByPath(at) instanceof TFolder)) await this.app.vault.createFolder(at).catch(() => undefined);
+		}
 	}
 
 	/**
@@ -411,17 +418,9 @@ export class CampaignStore extends Events {
 	 */
 	available(path: string, folder = false): string {
 		const p = normalizePath(path);
-		const slash = p.lastIndexOf('/');
-		const dot = p.lastIndexOf('.');
-		const hasExt = !folder && dot > slash + 1;
-		const base = hasExt ? p.slice(0, dot) : p;
-		const ext = hasExt ? p.slice(dot) : '';
 		// Most file systems Obsidian runs on ignore case, so "marta.md" clashes with "Marta.md".
 		const siblings = new Set((this.app.vault.getFolderByPath(parentOf(p)) ?? this.app.vault.getRoot()).children.map(c => c.path.toLowerCase()));
-		const taken = (x: string) => !!this.app.vault.getAbstractFileByPath(x) || siblings.has(x.toLowerCase());
-		let out = p;
-		for (let i = 2; taken(out); i++) out = `${base} ${i}${ext}`;
-		return out;
+		return freePath(p, (x) => !!this.app.vault.getAbstractFileByPath(x) || siblings.has(x.toLowerCase()), folder);
 	}
 
 	private async createNote(path: string, body: string): Promise<TFile> {

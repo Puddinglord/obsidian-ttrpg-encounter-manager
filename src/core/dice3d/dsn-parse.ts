@@ -4,6 +4,7 @@
 // that isn't plain data.
 
 import { cleanStyle, DiceStyle, Finish, FontId } from './styles';
+import { obj } from '../values';
 
 // ---------------------------------------------------------------------------
 // A small reader for JavaScript object/array literals (keys may be bare,
@@ -125,7 +126,6 @@ export interface ParsedSet {
 	styles: DiceStyle[];
 }
 
-const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {});
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /** "modules/<id>/models/d20.gltf" → "models/d20.gltf". */

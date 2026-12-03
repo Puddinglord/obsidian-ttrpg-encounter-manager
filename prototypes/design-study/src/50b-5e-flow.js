@@ -24,7 +24,7 @@ G5.row = (c, opts = {}) => {
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	if (opts.members) sub.unshift(h('span', opts.members));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		mark(isOut(c) ? 'out' : opts.acted ? 'acted' : opts.next ? 'next' : ''),
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', opts.label || c.name, c.kind === 'pc' && !opts.label ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),

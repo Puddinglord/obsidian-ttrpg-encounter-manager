@@ -5,7 +5,8 @@
 
 import { Component, MarkdownRenderer, Platform, Plugin, setIcon, TFile } from 'obsidian';
 import { isPhone, isTouch } from './touch';
-import { pill } from './pill';
+import { renderActionBar } from './action-bar';
+import { notePageText } from './note-quick-look';
 import { evIcon } from './icons';
 import { applyLook } from './look';
 
@@ -53,14 +54,14 @@ export class HoverPreview {
 		this.listening.add(doc);
 		const plugin = this.plugin;
 		plugin.registerDomEvent(doc, 'keydown', (e: KeyboardEvent) => {
-			if (e.key === 'Escape' && this.el && !this.el.doc.querySelector('.nimble-popover')) this.hide();
+			if (e.key === 'Escape' && this.el && !this.el.doc.querySelector('.ev-popover')) this.hide();
 		});
 		plugin.registerDomEvent(doc, 'scroll', (e: Event) => {
 			if (this.el && !this.pinned && !this.el.contains(e.target as Node)) this.hide();
 		}, { capture: true });
 		plugin.registerDomEvent(doc, 'pointerdown', (e: PointerEvent) => {
 			const t = e.target as HTMLElement;
-			if (!this.el || this.el.contains(t) || t.closest('.nimble-popover')) return;
+			if (!this.el || this.el.contains(t) || t.closest('.ev-popover')) return;
 			if (this.anchor && this.anchor.contains(t)) return;
 			this.hide();
 		});
@@ -127,12 +128,9 @@ export class HoverPreview {
 		this.cleanup = () => component.unload();
 		void this.plugin.app.vault.cachedRead(file).then((text) => {
 			if (!this.el || !content.isConnected) return;
-			const md = text.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
-			void MarkdownRenderer.render(this.plugin.app, md || '*Empty note*', content, file.path, component);
+			void MarkdownRenderer.render(this.plugin.app, notePageText(text), content, file.path, component);
 		});
-		const actions = card.createDiv({ cls: 'statblock-actions' });
-		const open = pill(actions, { tag: 'button', cls: 'statblock-action mod-cta', icon: 'file-symlink', text: 'Open note' });
-		open.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.hide(); void this.plugin.app.workspace.openLinkText(file.path, sourcePath, e.metaKey || e.ctrlKey); });
+		renderActionBar(card, [{ label: 'Open note', icon: 'file-symlink', cls: 'mod-cta', onClick: (e) => { this.hide(); void this.plugin.app.workspace.openLinkText(file.path, sourcePath, e.metaKey || e.ctrlKey); } }]);
 		this.finish(anchor);
 	}
 
@@ -143,8 +141,8 @@ export class HoverPreview {
 		this.pinned = pinned;
 		// In the anchor's own window, so it shows up in popouts too.
 		this.listen(anchor.doc);
-		const el = anchor.doc.body.createDiv({ cls: 'nimble-hover-preview' });
-		el.id = 'nimble-hover-preview-active';
+		const el = anchor.doc.body.createDiv({ cls: 'ev-hover-preview' });
+		el.id = 'ev-hover-preview-active';
 		el.setAttr('role', 'dialog');
 		// No aria-label: Obsidian would show it as a tooltip ("Goblin stat block") that says nothing new.
 		el.dataset.label = label;
@@ -163,7 +161,7 @@ export class HoverPreview {
 		el.addEventListener('mouseleave', (e) => {
 			const to = e.relatedTarget as Node | null;
 			if (this.pinned) return;
-			if (to && (anchor.contains(to) || (to as HTMLElement).closest?.('.nimble-popover'))) return;
+			if (to && (anchor.contains(to) || (to as HTMLElement).closest?.('.ev-popover'))) return;
 			this.scheduleHide();
 		});
 		el.addEventListener('mousedown', () => this.pin());
@@ -253,7 +251,7 @@ export class HoverPreview {
 		this.cancelHide();
 		this.hideTimer = window.setTimeout(() => {
 			// Leave it while a condition popover opened from inside is showing.
-			if (this.el && this.el.doc.querySelector('.nimble-popover') && this.el.matches(':hover')) return;
+			if (this.el && this.el.doc.querySelector('.ev-popover') && this.el.matches(':hover')) return;
 			this.hide();
 		}, 300);
 	}

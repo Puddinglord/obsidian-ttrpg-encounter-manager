@@ -86,10 +86,10 @@ function logRoll(r: Omit<RollLogEntry, 'id' | 'time'>, wait?: Promise<unknown>):
 	events.trigger('roll-log-changed');
 	const show = () => {
 		const frag = createFragment(f => {
-			const body = f.createDiv({ cls: entry.outcome ? ['nimble-roll-notice', `is-${entry.outcome}`] : 'nimble-roll-notice' });
-			body.createDiv({ cls: 'nimble-roll-notice-label', text: entry.label });
-			body.createDiv({ cls: 'nimble-roll-notice-total', text: entry.outcome === 'miss' ? 'MISS' : entry.outcome === 'crit' ? `${entry.total} CRIT!` : String(entry.total) });
-			body.createDiv({ cls: 'nimble-roll-notice-detail', text: `${entry.expression}: ${entry.detail}` });
+			const body = f.createDiv({ cls: entry.outcome ? ['ev-roll-notice', `is-${entry.outcome}`] : 'ev-roll-notice' });
+			body.createDiv({ cls: 'ev-roll-notice-label', text: entry.label });
+			body.createDiv({ cls: 'ev-roll-notice-total', text: entry.outcome === 'miss' ? 'MISS' : entry.outcome === 'crit' ? `${entry.total} CRIT!` : String(entry.total) });
+			body.createDiv({ cls: 'ev-roll-notice-detail', text: `${entry.expression}: ${entry.detail}` });
 		});
 		new Notice(frag, 6000);
 	};
@@ -176,12 +176,12 @@ plugin.encounters.on('changed', () => {
 // The scene note.
 
 function box(parent: HTMLElement, type: string, icon: string, color: string, title: string, fill: (body: HTMLElement) => void, font = 'sans'): void {
-	const el = parent.createDiv({ cls: `nimble-box box-${type} box-style-card box-font-${font}` });
+	const el = parent.createDiv({ cls: `ev-box box-${type} box-style-card box-font-${font}` });
 	el.style.setProperty('--box-color', color);
-	const head = el.createDiv({ cls: 'nimble-box-head' });
-	setIcon(head.createSpan({ cls: 'nimble-box-icon' }), icon);
-	head.createDiv({ cls: 'nimble-box-title', text: title });
-	fill(el.createDiv({ cls: 'nimble-box-body markdown-rendered' }));
+	const head = el.createDiv({ cls: 'ev-box-head' });
+	setIcon(head.createSpan({ cls: 'ev-box-icon' }), icon);
+	head.createDiv({ cls: 'ev-box-title', text: title });
+	fill(el.createDiv({ cls: 'ev-box-body markdown-rendered' }));
 }
 
 function para(parent: HTMLElement, parts: (string | { ref: string } | { text: string })[]): HTMLElement {
@@ -229,7 +229,7 @@ function stepper(parent: HTMLElement, label: string, get: () => number, set: (n:
 
 function renderEncounter(): void {
 	encounterEl.empty();
-	const card = encounterEl.createDiv({ cls: 'nimble-encounter-block' });
+	const card = encounterEl.createDiv({ cls: 'ev-encounter-block' });
 	const head = card.createDiv({ cls: 'encounter-block-head' });
 	setIcon(head.createSpan({ cls: 'encounter-block-icon' }), 'swords');
 	head.createSpan({ cls: 'encounter-block-name', text: def.name });
@@ -237,7 +237,7 @@ function renderEncounter(): void {
 	const found = def.monsters.flatMap(m => { const e = byName.get(m.name.toLowerCase()); return e ? [{ monster: shiftMonster(e.monster, m.shift ?? 0), count: m.count }] : []; });
 	const levels = partyMembers().map(p => p.level);
 	const rating = rateEncounter(found, levels);
-	const chip = head.createEl('button', { cls: `nimble-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')} is-button`, attr: { 'aria-label': 'Balance', title: 'Balance' } });
+	const chip = head.createEl('button', { cls: `ev-difficulty diff-${rating.label.toLowerCase().replace(/\s+/g, '-')} is-button`, attr: { 'aria-label': 'Balance', title: 'Balance' } });
 	chip.createSpan({ text: rating.label });
 	setIcon(chip.createSpan({ cls: 'diff-chevron' }), 'sliders-horizontal');
 	chip.addEventListener('click', (e) => {
@@ -407,18 +407,18 @@ function build(root: HTMLElement): void {
 
 	// A plain click on a monster name pins its stat block (in Obsidian it opens the quick look).
 	note.addEventListener('click', (e) => {
-		const name = (e.target as HTMLElement).closest<HTMLElement>('.nimble-inline-name');
+		const name = (e.target as HTMLElement).closest<HTMLElement>('.ev-inline-name');
 		if (!name) return;
 		e.preventDefault();
 		e.stopPropagation();
-		const ref = name.closest<HTMLElement>('.nimble-inline-ref');
+		const ref = name.closest<HTMLElement>('.ev-inline-ref');
 		const entry = byName.get((ref?.dataset.nimbleRef ?? '').toLowerCase());
 		if (entry) plugin.hover.show(name, monsterHover(plugin as never, entry, name), true);
 		markDone('hover');
 	}, true);
 
 	// Hovering (or tapping) a monster counts as trying it.
-	note.addEventListener('pointerover', (e) => { if ((e.target as HTMLElement).closest('.nimble-inline-name')) markDone('hover'); });
+	note.addEventListener('pointerover', (e) => { if ((e.target as HTMLElement).closest('.ev-inline-name')) markDone('hover'); });
 }
 
 // Touch screens can't hover: say "tap".

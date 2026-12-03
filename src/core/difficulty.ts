@@ -1,9 +1,11 @@
-// How hard a fight is, as every game shows it: the tag ("Hard · 104%") and the line in a dialog that
-// adds monsters, rating the fight as it stands and with the selected monster in it. The rules are each
-// game's own (nimble/rules.ts, dnd5e/rules.ts); this only draws what they say.
+// How hard a fight is, as every game shows it: the tag ("Hard") and the line in a dialog that adds monsters,
+// rating the fight as it stands and with the selected monster in it. The rules are each game's own
+// (nimble/rules.ts, dnd5e/rules.ts); this only asks them, against the party, and draws what they say.
 
 import { setIcon } from 'obsidian';
+import type EmberVaultPlugin from '../../main';
 import { evIcon } from './icons';
+import { partyEntered, partyLevels, partyLine } from './party-levels';
 
 /**
  * A fight's difficulty in its game's own word ("Hard", "Moderate"), and the numbers behind it in the game's own
@@ -22,7 +24,7 @@ export const ratingNote = (r: FightRating | null): string => (r ? ` · The fight
 
 /** The rating as a tag in a dialog: dark, white text, its colour as a dot. */
 export function difficultyTag(parent: HTMLElement, r: FightRating): HTMLElement {
-	return parent.createSpan({ cls: `nimble-difficulty ev-rating ${ratingCls(r)}`, text: r.label, attr: { title: r.total } });
+	return parent.createSpan({ cls: `ev-difficulty ev-rating ${ratingCls(r)}`, text: r.label, attr: { title: r.total } });
 }
 
 /**
@@ -37,11 +39,14 @@ export function foeRating(parent: HTMLElement, r: FightRating, what: string): HT
 
 /** A compendium row's: first on its line of tags and facts. */
 export function rateRow(row: HTMLElement, r: FightRating | null, what: string): void {
-	const line = row.querySelector<HTMLElement>('.nimble-cmpx-row-pills');
+	const line = row.querySelector<HTMLElement>('.ev-cmpx-row-pills');
 	if (!line || !r) return;
 	line.addClass('is-rated');
 	line.prepend(foeRating(line, r, what));
 }
+
+/** Why a monster adds nothing to the rating, in the game's measure: "no level, not counted", "no CR, not counted". */
+export const notCounted = (measure: string): string => `no ${measure}, not counted`;
 
 export interface FightStatus {
 	/** Monsters in the fight and still up. */
@@ -71,4 +76,59 @@ export function renderFightStatus(el: HTMLElement, s: FightStatus): void {
 	difficultyTag(then, s.then.rating);
 	const what = `with ${s.then.count} × ${s.then.name}${s.then.note ? `: ${s.then.note}` : ''}`;
 	then.createSpan({ cls: 'ev-fight-status-text', text: what, attr: { title: what } });
+}
+
+/** Some of one monster, as a game's rating rule takes them. */
+export interface FoeGroup<M> { monster: M; count: number }
+
+/** What a game gives for its fights to be rated everywhere: the tracker's fight, its rule, and what the rule can count. */
+export interface FightRules<M extends { name: string }, R extends FightRating> {
+	plugin: EmberVaultPlugin;
+	/** The monsters in the tracker's fight still up. */
+	fight(): FoeGroup<M>[];
+	/** The game's rule: how hard these monsters are for heroes of these levels. */
+	rate(groups: FoeGroup<M>[], levels: number[]): R;
+	/** Whether the rule can count the monster at all (it has a level, a CR…). */
+	counts(monster: M): boolean;
+	/** What the rule counts by, for "no level, not counted". */
+	measure: string;
+}
+
+export interface FightRatings<M, R> {
+	/** The current fight, with `extra` in it, against the party; null when there's nothing to rate. */
+	fightRating(extra?: FoeGroup<M>[]): R | null;
+	/** How hard `count` of a monster is on its own; null when the rule can't count it. `what` says what's rated. */
+	foeAlone(monster: M, count?: number): { rating: R; what: string } | null;
+	/** Who fights are rated against: "4 heroes, level 2" (partyLine). */
+	partyText(): string;
+	/** The Add dialog's line: the fight, and the fight with the selected monster. `close` puts the dialog away
+	 * before the party opens (a campaign's is a panel behind it). */
+	fightStatus(close: () => void, add?: { name: string } & FoeGroup<M>): FightStatus;
+}
+
+/** Everything that shows how hard a fight is, from a game's rule: each game's fight-rating.ts is its rules and this. */
+export function fightRatings<M extends { name: string }, R extends FightRating>(rules: FightRules<M, R>): FightRatings<M, R> {
+	const { plugin } = rules;
+	const partyText = () => partyLine(partyLevels(plugin), partyEntered(plugin));
+	return {
+		fightRating: (extra = []) => {
+			const groups = [...rules.fight(), ...extra];
+			return groups.length ? rules.rate(groups, partyLevels(plugin)) : null;
+		},
+		foeAlone: (monster, count = 1) => rules.counts(monster)
+			? { rating: rules.rate([{ monster, count }], partyLevels(plugin)), what: `${count} × ${monster.name} for ${partyText()}` }
+			: null,
+		partyText,
+		fightStatus: (close, add) => {
+			const groups = rules.fight();
+			const levels = partyLevels(plugin);
+			return {
+				count: groups.reduce((n, g) => n + g.count, 0),
+				now: rules.rate(groups, levels),
+				then: add ? { count: add.count, name: add.name, rating: rules.rate([...groups, add], levels), note: rules.counts(add.monster) ? undefined : notCounted(rules.measure) } : undefined,
+				party: partyText(),
+				openParty: () => { close(); plugin.openParty(); },
+			};
+		},
+	};
 }

@@ -1,6 +1,6 @@
 // The one way to draw a pill, chip or compact button with an icon and/or a
 // label: [icon] [text] on one centre line. The layout comes from `.ev-pill` in
-// styles.css (with the shared pill rule); the look (colours, border, padding,
+// src/styles/70-core-pills.css (with the shared pill rule); the look (colours, border, padding,
 // size) stays with the caller's own class. e2e/align.mjs measures the result.
 
 import { setIcon, setTooltip } from 'obsidian';

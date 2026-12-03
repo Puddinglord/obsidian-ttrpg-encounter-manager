@@ -3,9 +3,8 @@
 // Pure: no Obsidian imports.
 
 import type { CheckedRecord } from './bundle';
+import { str, cap } from '../values';
 
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `label`: what the kind is called ("Monster", "Magic item"). */
 export function recordFact(r: CheckedRecord, label: string): string {

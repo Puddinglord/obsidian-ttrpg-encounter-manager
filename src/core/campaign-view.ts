@@ -38,7 +38,7 @@ export class CampaignView extends ItemView {
 		const root = this.contentEl;
 		const scroll = root.scrollTop;
 		root.empty();
-		root.addClass('nimble-campaign-view');
+		root.addClass('ev-campaign-view');
 		const store = this.plugin.campaigns;
 		const c = store.active;
 		// The panel wears the active campaign's game: its paper, its type for the name, Continue in its accent.
@@ -110,7 +110,7 @@ export class CampaignBlock extends MarkdownRenderChild {
 	private render(): void {
 		const el = this.containerEl;
 		el.empty();
-		el.addClass('nimble-campaign-block');
+		el.addClass('ev-campaign-block');
 		const c = this.plugin.campaigns.of(this.ctx.sourcePath);
 		applyLook(el, c ? this.plugin.system(c.home.path).id : undefined);
 		if (!c) {

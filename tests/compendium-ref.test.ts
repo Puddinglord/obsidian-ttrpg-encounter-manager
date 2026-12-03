@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Compendium, nameKey } from '../src/systems/nimble/compendium';
+import { Compendium } from '../src/systems/nimble/compendium';
+import { nameKey } from '../src/core/compendium/query';
 import { formatCompendiumRef, parseCompendiumRef, refForHit, resolveCompendiumRef } from '../src/systems/nimble/compendium-ref';
 import BUNDLED from '../src/systems/nimble/data/compendium.json';
 import { FIXTURE } from './compendium-fixture';

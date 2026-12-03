@@ -1,0 +1,99 @@
+/* ============================================
+   SLASH COMMANDS AND NIMBLE CALLOUTS
+   ============================================ */
+
+.suggestion-container .suggestion-item.ev-slash-item { display: flex; align-items: center; gap: 10px; }
+/* Never wider than the window, so Obsidian doesn't push the menu off its left edge. */
+.suggestion-container .suggestion-item.ev-slash-item { max-width: calc(100vw - 32px); box-sizing: border-box; }
+/* The menu stays Obsidian's; each row carries the note's game look (core/slash.ts): its chip for the icon, its
+   accent on the chosen row, its type for names (commands stay in the interface face), its tags for badges. */
+.ev-slash-icon { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--ev-r-sm, 6px); background: var(--ev-chip-bg, var(--background-modifier-hover)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-slash-icon svg { width: 16px; height: 16px; }
+.suggestion-item.is-selected .ev-slash-icon { background: var(--ev-accent, var(--interactive-accent)); color: var(--ev-on-accent, var(--text-on-accent)); }
+.ev-slash-text { flex: 1; min-width: 0; }
+.ev-slash-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-slash-item.ev-sys-nimble .ev-slash-title:not(.is-command) { font: 700 15.5px/20px var(--ev-font-display); }
+.ev-slash-item.ev-sys-dnd5e .ev-slash-title:not(.is-command) { font: 600 16.5px/20px var(--ev-font-display); letter-spacing: 0.01em; }
+.ev-slash-detail { font-size: 0.78em; color: var(--ev-text-2, var(--text-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A badge is a tag: dark, white text; a difficulty keeps its colour as a dot, as the encounter blocks show it. */
+.ev-slash-badge { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: var(--ev-r-chip, 4px); background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); font: 700 10.5px/normal var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+/* A name too long for its row wraps; a fight's list of monsters gets a line more. */
+.ev-slash-title:not(.is-command) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.ev-slash-text.is-rated .ev-slash-title:not(.is-command) { -webkit-line-clamp: 3; }
+.ev-slash-rated { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 3px; }
+.ev-slash-rated .ev-slash-detail { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ev-slash-item.ev-sys-dnd5e .ev-slash-badge { background: var(--ev-accent); color: var(--ev-on-accent); }
+/* A muted badge says what a row is (Spell, SRD): quiet small capitals, as Omnisearch's rows say it. */
+.suggestion-item .ev-slash-badge.is-muted { padding: 0; background: transparent; color: var(--ev-text-2, var(--text-muted)); }
+
+.callout[data-callout="nimble-read"] { --callout-color: 91, 141, 239; --callout-icon: lucide-book-open-text; font-style: italic; }
+.callout[data-callout="nimble-read"] .callout-title { font-style: normal; }
+.callout[data-callout="nimble-secret"] { --callout-color: 192, 80, 77; --callout-icon: lucide-eye-off; }
+.callout[data-callout="nimble-trap"] { --callout-color: 217, 163, 60; --callout-icon: lucide-triangle-alert; }
+.callout[data-callout="nimble-npc"] { --callout-color: 63, 143, 90; --callout-icon: lucide-user-round; }
+.callout[data-callout="nimble-condition"] { --callout-color: 142, 91, 208; --callout-icon: lucide-activity; }
+.ev-slash-badge[class*="diff-"]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--diff-dot, currentColor); }
+.ev-slash-badge:is(.diff-easy, .diff-low) { --diff-dot: #6cc48a; }
+.ev-slash-badge:is(.diff-medium, .diff-moderate) { --diff-dot: #e3cd5a; }
+.ev-slash-badge:is(.diff-hard, .diff-high) { --diff-dot: #f0a05a; }
+.ev-slash-badge.diff-deadly { --diff-dot: #ff7a6b; }
+.ev-slash-badge.diff-very-deadly { --diff-dot: #f06aac; }
+.ev-slash-badge.diff-trivial { --diff-dot: var(--ev-line-strong, var(--background-modifier-border)); }
+
+/* ============================================
+   ENCOUNTER CHIPS: one pill = [− 3× +] [lvl] [name]
+   ============================================ */
+
+.ev-encounter-block .encounter-block-monsters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.encounter-chip {
+	--ref-tint: var(--interactive-accent);
+	display: inline-flex;
+	align-items: stretch;
+	height: 1.65em;
+	font-size: 0.92em;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--ref-tint) 32%, transparent);
+	background: color-mix(in srgb, var(--ref-tint) 9%, var(--background-primary));
+	overflow: hidden;
+	transition: border-color 0.12s, box-shadow 0.12s;
+}
+.encounter-chip:focus-within { border-color: color-mix(in srgb, var(--ref-tint) 60%, transparent); }
+.encounter-chip.role-legendary { --ref-tint: var(--nimble-legendary); }
+.encounter-chip.role-minion { --ref-tint: var(--nimble-minion); }
+.encounter-chip.role-unknown { --ref-tint: var(--text-faint); border-style: dashed; background: transparent; }
+
+/* The monster pill inside the chip loses its own frame. */
+.encounter-chip .ev-inline-ref {
+	height: auto;
+	font-size: 1em;
+	top: 0;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	border-left: 1px solid color-mix(in srgb, var(--ref-tint) 22%, transparent);
+}
+.encounter-chip .ev-inline-ref:hover { box-shadow: none; }
+.encounter-chip .ev-inline-ref .nimble-inline-add-btn { display: none; }
+.encounter-chip .ev-inline-name { padding-right: 0.75em; }
+
+
+/* Difficulty chip opens the balancer */
+.ev-difficulty.is-button { display: inline-flex; align-items: center; gap: 0.35rem; border: none; box-shadow: none; height: auto; cursor: pointer; font-family: inherit; }
+.ev-difficulty.is-button:hover { filter: brightness(0.95); box-shadow: 0 0 0 1px currentColor inset; }
+.ev-difficulty .diff-chevron { display: inline-flex; opacity: 0.75; }
+.ev-difficulty .diff-chevron svg { width: 12px; height: 12px; }
+.encounter-block-meta .encounter-party-link, .encounter-block-meta .encounter-party-link:hover { text-decoration: none; }
+.encounter-block-meta .encounter-party-link { color: var(--text-muted); border-bottom: 1px dotted currentColor; }
+.encounter-block-meta .encounter-party-link:hover { color: var(--text-accent); }
+
+
+/* Buttons styled as difficulty chips keep their colours over Obsidian's button styles. */
+.ev-difficulty.is-button.diff-trivial { background: var(--background-modifier-hover); color: var(--text-muted); }
+.ev-difficulty.is-button.diff-easy { background: rgba(76, 175, 109, 0.18); color: #3f9d5d; }
+.ev-difficulty.is-button.diff-medium { background: rgba(201, 182, 72, 0.2); color: #a8922a; }
+.ev-difficulty.is-button.diff-hard { background: rgba(224, 138, 65, 0.2); color: #c9702a; }
+.ev-difficulty.is-button.diff-deadly { background: rgba(224, 93, 93, 0.2); color: #d24c4c; }
+.ev-difficulty.is-button.diff-very-deadly { background: rgba(208, 64, 138, 0.2); color: #c23a82; }
+

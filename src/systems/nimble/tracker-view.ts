@@ -5,27 +5,29 @@
 // fight; the monsters' side has Next, or tap any monster. Acted rows are grey
 // and checked. Every change goes through nimble().encounters.
 
-import { App, ItemView, Menu, Modal, Notice, Setting, setIcon, setTooltip, WorkspaceLeaf } from 'obsidian';
+import { App, Menu, Modal, Notice, Setting, setIcon, setTooltip, WorkspaceLeaf } from 'obsidian';
 import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
 import { AppliedCondition, Encounter, EncounterCreature, MonsterIndexEntry } from './types';
 import {
 	actingCreature, awaitingLastStand, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, shownLabel,
 } from './encounters';
-import { conditionLabel, formatLevel, groupAttack, lastStandEffect, minionDie, monsterRole, parseHpCommand, pipStep } from './rules';
+import { formatLevel, groupAttack, lastStandEffect, minionDie, monsterRole, parseHpCommand, pipStep } from './rules';
 import { appendRichText } from '../../core/markdown';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { HeroReaction, openHpCalculator } from './hp-pad';
-import { confirmAction, isTouch, onLongPress } from '../../core/touch';
-import { holdRedraws } from '../../core/hold-redraws';
+import { isTouch, onLongPress } from '../../core/touch';
+import { confirmClearFight } from '../../core/tracker/replace';
+import { makeSortable } from '../../core/tracker/sortable';
+import { ConditionChipClasses, renderConditionChip, renderRowCondition } from '../../core/tracker/condition-chip';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { HpCommand } from './rules';
 import { openPluginSettings } from '../../core/internals';
 import { slideThumb } from '../../core/segmented';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
-import { chipSummary, triggerMark } from '../../core/tracker/effects';
-import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
-import { applyLook } from '../../core/look';
+import { cardActions, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { TrackerView } from '../../core/tracker/view';
+import { partyAddedText } from '../../core/tracker/party';
 import { evIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
 import { saveFight } from './saved-fight';
@@ -33,7 +35,9 @@ import { openRecord } from './record-modal';
 import { attachMonsterHover } from './inline-ref';
 import { nimble } from './runtime';
 
-export const ENCOUNTER_VIEW_TYPE = 'nimble-encounter-tracker';
+export { ENCOUNTER_VIEW_TYPE } from './view-types';
+import { ENCOUNTER_VIEW_TYPE } from './view-types';
+import { diceHandler } from '../../core/dice-click';
 
 export function hpClass(current: number, max: number): string {
 	const ratio = max > 0 ? current / max : 0;
@@ -80,74 +84,49 @@ function armorShield(parent: HTMLElement, armor: string): HTMLElement {
 	return el;
 }
 
-export class EncounterTrackerView extends ItemView {
+/** Nimble's class names for core's condition chip. */
+const NIMBLE_CHIP: ConditionChipClasses = { chip: 'condition-tag', mark: 'condition-mark', name: 'condition-name', rounds: 'condition-rounds', roundsIcon: 'condition-rounds-icon', remove: 'remove-condition' };
+
+export class EncounterTrackerView extends TrackerView {
 	private prompts: Prompt[] = [];
 	private flash = new Map<string, string>();
 	private logOpen = false;
 	/** Last side shown, so the side switch can slide from it. */
 	private lastTurn: number | undefined;
-	/** What Space and the footer's main button do right now. */
-	private primaryRun: (() => void) | null = null;
 	/** Pip counts as last drawn, so the one that changed animates. */
 	private pipMem = new Map<string, number>();
 
-	constructor(leaf: WorkspaceLeaf, private plugin: EmberVaultPlugin) {
-		super(leaf);
+	constructor(leaf: WorkspaceLeaf, plugin: EmberVaultPlugin) {
+		super(leaf, plugin, { system: 'nimble', cls: 'nimble-encounter-tracker' });
 	}
 
 	getViewType(): string { return ENCOUNTER_VIEW_TYPE; }
 	getDisplayText(): string { return 'Nimble Encounters'; }
 	getIcon(): string { return 'swords'; }
 
-	async onOpen(): Promise<void> {
-		// The fight redraws the tracker, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.containerEl, () => this.render());
-		this.registerEvent(nimble().encounters.on('changed', changed));
-		this.registerEvent(this.plugin.events.on('roll-log-changed', () => this.renderRollLog()));
-		this.registerEvent(this.plugin.campaigns.on('changed', () => { if (this.plugin.playerView() !== this.playerShown) this.render(); }));
-		flowKeys(this.root, {
-			select: (row) => { const enc = this.store.active; if (enc && row.dataset.flowRow) this.store.setActing(enc.id, row.dataset.flowRow); },
-			done: () => this.primaryRun?.(),
-			undo: () => { const enc = this.store.active; if (enc) this.store.back(enc.id); },
-		});
-		this.render();
+	protected watch(changed: () => void) {
+		return [nimble().encounters.on('changed', changed), this.plugin.events.on('roll-log-changed', () => this.renderRollLog())];
 	}
 
-	/** Whether the last render was the player-view placeholder. */
-	private playerShown = false;
-
-	async onClose(): Promise<void> {
-		closePopover();
+	protected keys() {
+		return {
+			select: (row: HTMLElement) => { const enc = this.store.active; if (enc && row.dataset.flowRow) this.store.setActing(enc.id, row.dataset.flowRow); },
+			undo: () => { const enc = this.store.active; if (enc) this.store.back(enc.id); },
+		};
 	}
 
 	private get store() { return nimble().encounters; }
-	private get root() { return this.containerEl.children[1] as HTMLElement; }
+	private get root() { return this.contentEl; }
 
 	render(): void {
-		const container = this.root;
-		const scrollTop = container.scrollTop;
-		const active = container.doc.activeElement as HTMLElement | null;
-		const focusedHp = active?.dataset?.hpFor;
-		const focusedRow = active?.dataset?.flowRow;
-		container.empty();
-		container.addClass('nimble-encounter-tracker', 'ev-tracker');
-		applyLook(container, 'nimble');
-		this.primaryRun = null;
-
-		// The tracker belongs to campaigns you run. Fights in progress are kept for when you switch back.
-		this.playerShown = this.plugin.playerView();
-		if (this.playerShown) {
-			const c = this.plugin.campaigns.active;
-			const empty = container.createDiv({ cls: 'empty-message tracker-player-note' });
-			empty.createEl('p', { text: `You're playing in ${c?.name ?? 'this campaign'}.` });
-			empty.createEl('p', { cls: 'empty-hint', text: 'The encounter tracker is for campaigns you run. Note who you fought with /fought in your session notes.' });
-			if (c) {
-				const b = empty.createEl('button', { text: 'Switch to GM view' });
-				b.addEventListener('click', () => void this.plugin.campaigns.setRole(c, 'gm'));
-			}
-			return;
+		super.render();
+		if (this.scrollToPrompts) {
+			this.scrollToPrompts = false;
+			this.root.querySelector('.tracker-prompt')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 		}
+	}
 
+	protected draw(container: HTMLElement): void {
 		const multiMode = this.plugin.settings.multipleEncounters;
 		const enc = this.store.ensureActive();
 
@@ -166,14 +145,6 @@ export class EncounterTrackerView extends ItemView {
 		} else if (multiMode) {
 			container.createEl('p', { text: 'Create or select an encounter to get started.', cls: 'empty-message' });
 		}
-
-		container.scrollTop = scrollTop;
-		if (this.scrollToPrompts) {
-			this.scrollToPrompts = false;
-			container.querySelector('.tracker-prompt')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-		}
-		if (focusedHp) container.querySelector<HTMLElement>(`[data-hp-for="${focusedHp}"]`)?.focus();
-		else if (focusedRow) container.querySelector<HTMLElement>(`[data-flow-row="${focusedRow}"]`)?.focus({ preventScroll: true });
 	}
 
 	// ------------------------------------------------------------------------
@@ -184,7 +155,7 @@ export class EncounterTrackerView extends ItemView {
 		const title = header.createEl('h3', { text: enc?.name || 'Encounter Tracker', cls: 'encounter-title' });
 		if (enc) title.addEventListener('click', () => this.renameEncounter(title, enc));
 		if (enc?.sourcePath) {
-			const src = this.headButton(header, 'file-symlink', 'Open the note this encounter came from', 'tracker-source');
+			const src = headButton(header, 'file-symlink', 'Open the note this encounter came from', 'tracker-source');
 			src.onclick = () => {
 				// openLinkText on a path that's gone would create an empty note there.
 				const file = this.app.vault.getFileByPath(enc.sourcePath!);
@@ -193,19 +164,13 @@ export class EncounterTrackerView extends ItemView {
 			};
 		}
 		if (enc) {
-			this.headButton(header, evIcon('plus'), 'Add monster', 'tracker-add-monster').onclick = () => nimble().openAddMonsterModal();
+			headButton(header, evIcon('plus'), 'Add monster', 'tracker-add-monster').onclick = () => nimble().openAddMonsterModal();
 			if (this.plugin.settings.party.length && !enc.creatures.some(isHero)) {
-				this.headButton(header, evIcon('users'), 'Add the party', 'quick-add-party').onclick = () => this.store.addParty(enc.id);
+				headButton(header, evIcon('users'), 'Add the party', 'quick-add-party').onclick = () => this.store.addParty(enc.id);
 			}
 		}
-		const more = this.headButton(header, evIcon('more'), 'Encounter options', 'tracker-more');
+		const more = headButton(header, evIcon('more'), 'Encounter options', 'tracker-more');
 		more.onclick = (e) => this.encounterMenu(e, enc);
-	}
-
-	private headButton(parent: HTMLElement, icon: string, label: string, cls: string): HTMLButtonElement {
-		const b = parent.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label } });
-		setIcon(b, icon);
-		return b;
 	}
 
 	private encounterMenu(e: MouseEvent, enc: Encounter | null): void {
@@ -215,10 +180,7 @@ export class EncounterTrackerView extends ItemView {
 		if (enc) {
 			const inCombat = !!enc.phase && enc.phase !== 'setup';
 			if (this.plugin.settings.party.length) {
-				menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => {
-					const n = this.store.addParty(enc.id);
-					new Notice(n ? `Added ${n} hero${n === 1 ? '' : 'es'}` : 'The whole party is already here');
-				}));
+				menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => new Notice(partyAddedText(this.store.addParty(enc.id)))));
 			}
 			menu.addItem(i => i.setTitle(this.plugin.settings.party.length ? 'Edit party…' : 'Set up your party…').setIcon('user-cog').onClick(() => this.plugin.openParty()));
 			menu.addItem(i => i.setTitle('Add monster…').setIcon('plus').onClick(() => nimble().openAddMonsterModal()));
@@ -243,8 +205,7 @@ export class EncounterTrackerView extends ItemView {
 			if (inCombat) menu.addItem(i => i.setTitle('End combat').setIcon('square').onClick(() => this.endCombat(enc)));
 			menu.addItem(i => i.setTitle('Restart (round 1, keep combatants)').setIcon('rotate-ccw').onClick(() => this.store.start(enc.id)));
 			menu.addItem(i => i.setTitle(this.plugin.settings.multipleEncounters ? 'Delete encounter' : 'Clear encounter').setIcon('trash-2').onClick(async () => {
-				const verb = this.plugin.settings.multipleEncounters ? 'Delete' : 'Clear';
-				if (!await confirmAction(this.app, `${verb} "${enc.name}"?`, 'Everyone in it and its combat log will be removed.', verb, true)) return;
+				if (!await confirmClearFight(this.app, enc.name, this.plugin.settings.multipleEncounters ? 'Delete' : 'Clear')) return;
 				this.prompts = [];
 				if (this.plugin.settings.multipleEncounters) this.store.delete(enc.id);
 				else this.store.clear(enc.id);
@@ -313,10 +274,9 @@ export class EncounterTrackerView extends ItemView {
 	private renderSetup(body: HTMLElement, enc: Encounter): void {
 		const heroes = enc.creatures.filter(isHero);
 		const monsters = enc.creatures.filter(c => !isHero(c));
-		const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 		renderTicker(body, {
 			round: enc.paused ? `Ended in round ${enc.paused.round}` : 'Setting up',
-			turn: [heroes.length ? count(heroes.length, 'hero', 'heroes') : '', monsters.length ? count(monsters.length, 'monster', 'monsters') : ''].filter(Boolean).join(', '),
+			turn: sidesText(heroes.length, monsters.length),
 		});
 		// Before the fight a tap still puts anyone on the card: set up HP, conditions, a note.
 		const cur = actingCreature(enc);
@@ -325,13 +285,13 @@ export class EncounterTrackerView extends ItemView {
 		if (heroes.length) {
 			const sec = flowSection(body, 'Initiative', { small: 'sets first-turn actions' });
 			sec.setAttr('title', '1–9: one action on the first turn. 10–19: two. 20 or a natural 20: all three. Everyone has three after that.');
-			const list = body.createDiv({ cls: 'ev-list creature-list side-hero' });
+			const list = body.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 			for (const c of heroes) if (c.id !== cur?.id) this.renderInitRow(list, enc, c);
 		}
 		const shown = monsters.filter(c => c.id !== cur?.id);
 		if (shown.length) {
 			flowSection(body, 'Monsters', { small: `${monsters.length}` });
-			const list = body.createDiv({ cls: 'ev-list creature-list side-monster' });
+			const list = body.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			for (const c of shown) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : 'todo', setup: true });
 		}
 	}
@@ -390,21 +350,21 @@ export class EncounterTrackerView extends ItemView {
 			if (heroSide) {
 				const toGo = heroes.filter(c => !c.done && c.id !== cur?.id && !isDown(c));
 				flowSection(el, 'Heroes still to act', { small: `${toGo.length} · any order` });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-hero' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 				if (toGo.length) for (const c of toGo) this.renderRow(list, enc, c, { mark: 'todo' });
 				else list.createDiv({ cls: 'ev-list-empty', text: monsters.length ? 'Every hero has gone. Next: the monsters.' : 'Every hero has gone.' });
 			}
 			const done = heroes.filter(c => (c.done || isDown(c)) && c.id !== cur?.id);
 			if (done.length) {
 				flowSection(el, heroSide ? 'Done' : 'Heroes, done this round', { small: String(done.length), acted: true });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-hero is-done-list' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero is-done-list' });
 				for (const c of done) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : 'acted', acted: true });
 			}
 			if (!heroSide) {
 				const waiting = heroes.filter(c => !c.done && !isDown(c) && c.id !== cur?.id);
 				if (waiting.length) {
 					flowSection(el, 'Heroes', { small: 'not marked done' });
-					const list = el.createDiv({ cls: 'ev-list creature-list side-hero' });
+					const list = el.createDiv({ cls: 'ev-row-list creature-list side-hero' });
 					for (const c of waiting) this.renderRow(list, enc, c, { mark: 'todo' });
 				}
 			}
@@ -415,7 +375,7 @@ export class EncounterTrackerView extends ItemView {
 				const shown = monsters.filter(c => c.id !== cur?.id);
 				if (!shown.length) return;
 				flowSection(el, 'Monsters', { small: 'their side is next' });
-				const list = el.createDiv({ cls: 'ev-list creature-list side-monster' });
+				const list = el.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 				for (const c of shown) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : c.done ? 'acted' : 'todo', acted: c.done || isDown(c) });
 				return;
 			}
@@ -423,13 +383,13 @@ export class EncounterTrackerView extends ItemView {
 			const toGo = monsters.filter(c => !c.done && !isDown(c) && !legendary(c) && c.id !== cur?.id);
 			const nxt = cur ? nextMonster(enc, cur.id) : undefined;
 			flowSection(el, 'Monsters still to act', { small: `${toGo.length} · any order` });
-			const list = el.createDiv({ cls: 'ev-list creature-list side-monster' });
+			const list = el.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			if (toGo.length) for (const c of toGo) this.renderRow(list, enc, c, { mark: c.id === nxt?.id ? 'next' : 'todo' });
 			else list.createDiv({ cls: 'ev-list-empty', text: `Everyone has acted. Next: round ${(enc.round ?? 1) + 1}.` });
 			const acted = monsters.filter(c => (c.done || isDown(c) || legendary(c)) && c.id !== cur?.id);
 			if (acted.length) {
 				flowSection(el, 'Acted', { small: String(acted.filter(c => c.done).length), acted: true });
-				const al = el.createDiv({ cls: 'ev-list creature-list side-monster is-done-list' });
+				const al = el.createDiv({ cls: 'ev-row-list creature-list side-monster is-done-list' });
 				for (const c of acted) {
 					const moment = legendary(c) && !c.done && !isDown(c);
 					this.renderRow(al, enc, c, { mark: isDown(c) ? 'out' : moment ? 'moment' : 'acted', acted: !moment, note: moment ? 'Acts after heroes' : undefined });
@@ -651,7 +611,7 @@ export class EncounterTrackerView extends ItemView {
 				el.createDiv({ cls: 'popover-title', text: `How many ${c.monster.name}s attack this target?` });
 				const all = el.createEl('button', { cls: 'mod-cta group-attack-all', text: `All ${c.alive}` });
 				all.onclick = () => { close(); roll(c.alive ?? 0); };
-				const seg = el.createDiv({ cls: 'nimble-segmented' });
+				const seg = el.createDiv({ cls: 'ev-segmented' });
 				for (let n = 1; n < (c.alive ?? 0); n++) {
 					const b = seg.createEl('button', { text: String(n) });
 					b.onclick = () => { close(); roll(n); };
@@ -700,10 +660,7 @@ export class EncounterTrackerView extends ItemView {
 
 	private hpBar(parent: HTMLElement, c: EncounterCreature, phased: boolean): void {
 		if (phased) parent = parent.createDiv({ cls: 'nimble-phased' });
-		const bar = parent.createDiv({ cls: `ev-bar creature-hp-bar${c.currentHp <= 0 ? ' is-zero' : c.maxHp > 0 && c.currentHp <= c.maxHp / 2 ? ' is-low' : ''}`, attr: { 'aria-hidden': 'true' } });
-		const scale = Math.max(1, c.maxHp, c.currentHp + (c.tempHp ?? 0));
-		bar.createEl('i', { cls: 'creature-hp-fill' }).setCssStyles({ width: `${(100 * Math.max(0, c.currentHp)) / scale}%` });
-		if (c.tempHp) bar.createEl('i', { cls: 'is-temp' }).setCssStyles({ width: `${(100 * c.tempHp) / scale}%` });
+		renderHpBar(parent, { hp: c.currentHp, maxHp: c.maxHp, tempHp: c.tempHp }, { bar: 'creature-hp-bar', fill: 'creature-hp-fill', temp: 'is-temp' });
 		if (phased && c.maxHp > 0) parent.createDiv({ cls: 'hp-half-mark', attr: { 'aria-label': 'Bloodied' } });
 	}
 
@@ -736,7 +693,10 @@ export class EncounterTrackerView extends ItemView {
 		const shown = this.nm(enc, c);
 		selectableRow(row, c.id, `${shown}: put on the card`, () => this.store.setActing(enc.id, c.id));
 		onLongPress(row, (e) => this.creatureMenu(e, enc, c));
-		this.makeDraggable(row, list, enc, c);
+		this.sortableList(list, enc);
+		// A finger drags from the grip (a mouse from anywhere on the row); Alt+↑/↓ moves the row from the keyboard.
+		setIcon(row.createDiv({ cls: 'ev-sort-handle ev-row-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
+		moveKeys(row, (by) => this.moveBy(enc, c, by, true));
 
 		turnMark(row, o.mark, {
 			cls: `turn-toggle${c.done ? ' is-done' : ''}`,
@@ -750,12 +710,7 @@ export class EncounterTrackerView extends ItemView {
 		const sub = nameBox.createDiv({ cls: 'creature-sub conditions-row' });
 		if (hero && c.monster.type) sub.createSpan({ cls: 'creature-class', text: `${c.monster.type}${c.monster.level !== undefined ? ` ${String(c.monster.level)}` : ''}` });
 		for (const name of this.autoConditions(c)) sub.createSpan({ cls: 'row-cond is-bad auto-condition', text: name });
-		for (const x of c.conditions) {
-			const s = sub.createSpan({ cls: `row-cond${triggerMark(x) ? ' is-acts' : ''}` });
-			const mark = triggerMark(x);
-			if (mark) setIcon(s.createSpan({ cls: 'row-cond-icon', attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-			s.createSpan({ text: `${conditionLabel(x)}${x.rounds ? ` · ${x.rounds} rd` : ''}` });
-		}
+		for (const x of c.conditions) renderRowCondition(sub, x, { item: 'row-cond', icon: 'row-cond-icon' });
 		const note = o.note ?? (c.conditions.length || this.autoConditions(c).length ? undefined : hero ? undefined : role === 'legendary' ? 'Acts after each hero' : role === 'minion' ? 'Die to any damage' : undefined);
 		if (note) sub.createSpan({ cls: 'row-note', text: note });
 		if (!sub.childElementCount) sub.remove();
@@ -913,14 +868,9 @@ export class EncounterTrackerView extends ItemView {
 
 	/** Rules text with clickable dice and condition names. */
 	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: () => void): void {
+		const dice = diceHandler(this.plugin, onRoll);
 		appendRichText(el, text, {
-			onDice: this.plugin.settings.clickableDice ? (span, expr) => {
-				span.addClass('is-clickable');
-				span.setAttr('role', 'button');
-				span.setAttr('tabindex', '0');
-				span.setAttr('title', `Roll ${expr}`);
-				span.onclick = (e) => { e.stopPropagation(); this.plugin.rollDice(expr, label, kind); onRoll?.(); };
-			} : undefined,
+			onDice: dice && ((span, expr) => dice(span, expr, label, kind)),
 			keywords: nimble().conditionKeywords(),
 			onKeyword: (span, word) => nimble().markWord(span, word),
 		});
@@ -971,8 +921,8 @@ export class EncounterTrackerView extends ItemView {
 		menu.addItem(i => i.setTitle('Rename').setIcon('pencil').onClick(() => this.startRename(enc, c)));
 		const side = enc.creatures.filter(x => isHero(x) === isHero(c));
 		const at = side.indexOf(c);
-		if (at > 0) menu.addItem(i => i.setTitle('Move up').setIcon('arrow-up').onClick(() => this.store.reorder(enc.id, c.id, side[at - 1].id)));
-		if (at < side.length - 1) menu.addItem(i => i.setTitle('Move down').setIcon('arrow-down').onClick(() => this.store.reorder(enc.id, c.id, side[at + 1].id)));
+		if (at > 0) menu.addItem(i => i.setTitle('Move up').setIcon('arrow-up').onClick(() => this.moveBy(enc, c, -1)));
+		if (at < side.length - 1) menu.addItem(i => i.setTitle('Move down').setIcon('arrow-down').onClick(() => this.moveBy(enc, c, 1)));
 		menu.addItem(i => i.setTitle(c.note ? 'Edit note' : 'Add note').setIcon('sticky-note').onClick(() => {
 			new NoteModal(this.app, this.nm(enc, c), c.note || '', (note) => this.store.setNote(enc.id, c.id, note)).open();
 		}));
@@ -1039,25 +989,12 @@ export class EncounterTrackerView extends ItemView {
 	}
 
 	private renderConditionChip(row: HTMLElement, enc: Encounter, c: EncounterCreature, applied: AppliedCondition): void {
-		const cond = nimble().condition(applied.name);
-		const mark = triggerMark(applied);
-		const tag = row.createSpan({ cls: `condition-tag${mark ? ' is-acts' : ''}`, attr: { role: 'button', tabindex: '0' } });
-		if (cond?.minor) tag.addClass('is-minor');
-		if (mark) setIcon(tag.createSpan({ cls: `condition-mark is-${mark}`, attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-		tag.createSpan({ cls: 'condition-name', text: conditionLabel(applied) });
-		if (applied.rounds) {
-			const t = tag.createSpan({ cls: 'condition-rounds', attr: { 'aria-label': `${applied.rounds} round${applied.rounds === 1 ? '' : 's'} left` } });
-			setIcon(t.createSpan({ cls: 'condition-rounds-icon', attr: { 'aria-hidden': 'true' } }), evIcon('hourglass'));
-			t.createSpan({ text: String(applied.rounds) });
-		}
-		const summary = chipSummary(applied, { save: 'save' });
-		if (summary) tag.setAttr('aria-label', `${conditionLabel(applied)}: ${summary}`);
-		const x = tag.createSpan({ cls: 'remove-condition', attr: { 'aria-label': `Remove ${applied.name}`, role: 'button' } });
-		setIcon(x, evIcon('x'));
-		x.onclick = (e) => { e.stopPropagation(); this.store.removeCondition(enc.id, c.id, applied.name); };
-		const open = () => openConditionDetails(tag, this.conditionOptions(enc, c), applied);
-		tag.onclick = open;
-		tag.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } else if (e.key === 'Delete' || e.key === 'Backspace') this.store.removeCondition(enc.id, c.id, applied.name); };
+		renderConditionChip(row, applied, {
+			cls: NIMBLE_CHIP,
+			extraCls: nimble().condition(applied.name)?.minor ? 'is-minor' : undefined,
+			open: (chip) => openConditionDetails(chip, this.conditionOptions(enc, c), applied),
+			remove: () => this.store.removeCondition(enc.id, c.id, applied.name),
+		});
 	}
 
 	/** Core's condition editor (core/tracker/condition-editor.ts), told Nimble's words and how to change this fight. */
@@ -1070,6 +1007,8 @@ export class EncounterTrackerView extends ItemView {
 			customNames: this.plugin.settings.customConditions.map(d => d.name),
 			applied: c.conditions,
 			others: enc.creatures.filter(x => x.id !== c.id).map(x => ({ id: x.id, label: this.nm(enc, x) })),
+			// Whoever is on the card: a condition put on mid-turn is usually theirs (the source it defaults to).
+			currentTurnId: enc.phase && enc.phase !== 'setup' ? enc.acting : undefined,
 			abilities: ['STR', 'DEX', 'INT', 'WIL'],
 			words,
 			value: { label: 'X =', ask: true },
@@ -1116,49 +1055,39 @@ export class EncounterTrackerView extends ItemView {
 		input.select();
 	}
 
-	private makeDraggable(item: HTMLElement, list: HTMLElement, enc: Encounter, c: EncounterCreature): void {
-		item.setAttr('draggable', 'true');
-		item.ondragstart = (e) => {
-			if ((e.target as HTMLElement).closest('input, button')) { e.preventDefault(); return; }
-			item.addClass('dragging');
-			e.dataTransfer?.setData('text/plain', c.id);
-		};
-		item.ondragend = () => {
-			item.removeClass('dragging');
-			list.querySelectorAll('.drag-over').forEach(el => el.removeClass('drag-over'));
-		};
-		item.ondragover = (e) => {
-			e.preventDefault();
-			const dragging = list.querySelector('.dragging');
-			if (dragging && dragging !== item) item.addClass('drag-over');
-		};
-		item.ondragleave = () => item.removeClass('drag-over');
-		item.ondrop = (e) => {
-			e.preventDefault();
-			item.removeClass('drag-over');
-			const draggedId = e.dataTransfer?.getData('text/plain');
-			if (draggedId && draggedId !== c.id) this.store.reorder(enc.id, draggedId, c.id);
-		};
+	/** One place up or down among their side (heroes, or monsters), from the menu or Alt+↑/↓. */
+	private moveBy(enc: Encounter, c: EncounterCreature, by: -1 | 1, refocus = false): void {
+		const side = enc.creatures.filter(x => isHero(x) === isHero(c));
+		const next = side[side.indexOf(c) + by];
+		if (!next) return;
+		this.store.reorder(enc.id, c.id, next.id);
+		if (refocus) this.refocusRow(c.id);
+	}
+
+	/** Drag rows to change the order (core's sortable, once per list): a mouse drags the row, a finger the grip. */
+	private sortableList(list: HTMLElement, enc: Encounter): void {
+		if (list.hasClass('ev-sortable')) return;
+		const ids = () => Array.from(list.children).filter((x): x is HTMLElement => x.instanceOf(HTMLElement) && x.matches('.nimble-row')).map(x => x.dataset.creatureId ?? '');
+		makeSortable(list, {
+			items: '.nimble-row',
+			key: (row) => row.dataset.creatureId ?? '',
+			find: (id) => list.querySelector<HTMLElement>(`:scope > .nimble-row[data-creature-id="${CSS.escape(id)}"]`),
+			ignore: 'button, input, a, .condition-tag',
+			onStart: () => { this.plugin.hover.hide(); closePopover(); },
+			onDrop: (id, to) => {
+				const order = ids().filter(x => x !== id);
+				order.splice(Math.max(0, Math.min(to, order.length)), 0, id);
+				this.store.reorderWithin(enc.id, order);
+			},
+		});
 	}
 
 	// ------------------------------------------------------------------------
 	// Logs
 
 	private renderLog(container: HTMLElement, enc: Encounter): void {
-		const log = enc.log || [];
-		if (!log.length) return;
-		const details = container.createEl('details', { cls: 'combat-log ev-fold' });
-		details.open = this.logOpen;
-		details.addEventListener('toggle', () => { this.logOpen = details.open; });
-		const sum = details.createEl('summary');
-		sum.createSpan({ cls: 'ev-fold-label', text: 'Combat log' });
-		sum.createSpan({ cls: 'ev-fold-count', text: String(log.length) });
-		const ul = details.createEl('ul');
-		for (const entry of log.slice(0, 40)) {
-			const li = ul.createEl('li');
-			li.createSpan({ cls: 'log-round', text: `R${entry.round}` });
-			li.appendText(` ${entry.text}`);
-		}
+		// The encounter keeps its log newest first.
+		renderFightLog(container, enc.log || [], { label: 'Combat log', max: 40, cls: 'combat-log', open: this.logOpen, toggle: (open) => { this.logOpen = open; } });
 	}
 
 	private renderRollLog(): void {

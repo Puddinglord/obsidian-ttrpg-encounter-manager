@@ -45,7 +45,7 @@ export function guardLinks(el: HTMLElement, app: App, sourcePath: string): void 
 
 /**
  * Links in a labelled row ("Found at", a battle's place) keep one line: their words go in a span that can end in
- * "…" when the row is short (styles.css), and a cut one shows its whole name as a tooltip. Call before the links
+ * "…" when the row is short (src/styles/46-core-npc-cards.css), and a cut one shows its whole name as a tooltip. Call before the links
  * are drawn as chips (npc-links.ts puts its icon in front of the span).
  */
 export function oneLineLinks(container: HTMLElement): void {
@@ -63,7 +63,7 @@ export function oneLineLinks(container: HTMLElement): void {
 }
 
 export function wireWikiLinks(container: HTMLElement, app: App, sourcePath: string): void {
-	container.querySelectorAll<HTMLAnchorElement>('a.nimble-wikilink').forEach((anchor) => {
+	container.querySelectorAll<HTMLAnchorElement>('a.ev-wikilink').forEach((anchor) => {
 		const target = anchor.dataset.link || anchor.textContent || '';
 		const linkpath = target.split('#')[0];
 		const resolved = app.metadataCache.getFirstLinkpathDest(linkpath, sourcePath);

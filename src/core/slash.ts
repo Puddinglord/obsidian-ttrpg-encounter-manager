@@ -12,10 +12,11 @@
 import { App, Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo, Notice, setIcon, TFile } from 'obsidian';
 import { gameIcon } from './icons';
 import type EmberVaultPlugin from '../../main';
-import type { EncounterDef } from './encounter-def';
+import { EncounterDef, encounterFence, splitCount } from './encounter-def';
+import { BattleEditOptions, BattleNotesModal } from './battle-notes';
 import { BOX_PRESETS, boxColor, newBox } from './box-def';
 import { Campaign, fmText, homeFolderFor, NoteRef, questsIn, questState, safeName } from './campaign-model';
-import { parseDice } from './dice';
+import { DiceExpression, parseDice } from './dice';
 import { insideCodeFence, placeBlock, slashQuery } from './markdown';
 import { NPC_CARD_BLOCK } from './npc-card-def';
 import { kindsOf, openBuilder } from './builder/frame';
@@ -168,22 +169,22 @@ export class SlashSuggest extends EditorSuggest<SlashItem> {
 	}
 
 	renderSuggestion(item: SlashItem, el: HTMLElement): void {
-		el.addClass('nimble-slash-item');
+		el.addClass('ev-slash-item');
 		// Each row in the note's game look (its type, its accent on the chosen row); the menu itself stays Obsidian's.
 		applyLook(el, this.plugin.system(this.context?.file?.path).id);
-		setIcon(el.createDiv({ cls: 'nimble-slash-icon' }), gameIcon(item.icon));
-		const text = el.createDiv({ cls: 'nimble-slash-text' });
-		text.createDiv({ cls: `nimble-slash-title${item.title.startsWith('/') ? ' is-command' : ''}`, text: item.title });
+		setIcon(el.createDiv({ cls: 'ev-slash-icon' }), gameIcon(item.icon));
+		const text = el.createDiv({ cls: 'ev-slash-text' });
+		text.createDiv({ cls: `ev-slash-title${item.title.startsWith('/') ? ' is-command' : ''}`, text: item.title });
 		// A rating leads the second line, so the name (a whole list of monsters, in /encounter) keeps the row's width.
 		const rated = item.badge?.inline ? item.badge : undefined;
 		if (rated) {
 			text.addClass('is-rated');
-			const line = text.createDiv({ cls: 'nimble-slash-rated' });
-			line.createSpan({ cls: `nimble-slash-badge ${rated.cls || ''}`, text: rated.text, attr: rated.title ? { title: rated.title } : {} });
-			if (item.detail) line.createSpan({ cls: 'nimble-slash-detail', text: item.detail });
-		} else if (item.detail) text.createDiv({ cls: 'nimble-slash-detail', text: item.detail });
-		if (item.badge?.color) el.createDiv({ cls: 'nimble-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
-		else if (item.badge && !rated) el.createDiv({ cls: `nimble-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
+			const line = text.createDiv({ cls: 'ev-slash-rated' });
+			line.createSpan({ cls: `ev-slash-badge ${rated.cls || ''}`, text: rated.text, attr: rated.title ? { title: rated.title } : {} });
+			if (item.detail) line.createSpan({ cls: 'ev-slash-detail', text: item.detail });
+		} else if (item.detail) text.createDiv({ cls: 'ev-slash-detail', text: item.detail });
+		if (item.badge?.color) el.createDiv({ cls: 'ev-slash-swatch', attr: { style: `background: ${item.badge.color}` } });
+		else if (item.badge && !rated) el.createDiv({ cls: `ev-slash-badge ${item.badge.cls || ''}`, text: item.badge.text });
 	}
 
 	selectSuggestion(item: SlashItem): void {
@@ -227,12 +228,106 @@ export function builderItem(plugin: EmberVaultPlugin, def?: EncounterDef): Slash
 	};
 }
 
+// ----------------------------------------------------------------------------
+// Rows both games' monster commands build the same way.
+
+/** "type:undead", "level:3": typed filters, which go to the game's compendium search instead of the name search. */
+export const TYPED_FILTER = /\b[a-z]+:\S/i;
+
+/** The foes of an encounter as one line: "3 Goblin, 2 Wolf". */
+export const foesLine = (def: EncounterDef): string => def.monsters.map(x => `${x.count} ${x.name}`).join(', ');
+
+/** /monster and /statblock rows: a reference (`nimble:Goblin`) or the whole stat block, written where the slash was. */
+export function monsterRow(mode: 'ref' | 'statblock', o: { title: string; detail: string; badge?: SlashItem['badge']; ref: string; block: () => string }): SlashItem {
+	return {
+		icon: mode === 'ref' ? 'skull' : 'scroll-text',
+		title: o.title,
+		detail: o.detail,
+		badge: o.badge,
+		run: (w) => {
+			if (mode === 'ref') w.write(`${o.ref} `);
+			else w.write(o.block(), { block: true });
+		},
+	};
+}
+
+/** What a game tells /add about its monsters. */
+export interface AddRows<T> {
+	/** The monsters the note can see that match, best first (core/name-search.ts). */
+	search: (query: string, limit: number) => T[];
+	name: (e: T) => string;
+	detail: (e: T) => string;
+	/** How hard the fight gets with them in it. */
+	badge: (e: T, count: number) => SlashItem['badge'];
+	add: (e: T, count: number) => void;
+}
+
+/** /add 3 goblin: a row per matching monster, each adding that many (MAX_COUNT at most) to the tracker. */
+export function addRows<T>(arg: string, o: AddRows<T>): SlashItem[] {
+	const { count, rest } = splitCount(arg);
+	return o.search(rest, 20).map(e => ({
+		icon: 'swords',
+		title: `Add ${count} × ${o.name(e)}`,
+		detail: o.detail(e),
+		badge: o.badge(e, count),
+		run: (w: SlashWriter) => { w.clear(); o.add(e, count); },
+	}));
+}
+
+/**
+ * /encounter rows: the block (with the game's measure of it, "4.5 of 6 budget" or
+ * "450 XP", and its rating), the same run straight away, and the encounter
+ * builder. With no foes found: an empty block.
+ */
+export function encounterRows(plugin: EmberVaultPlugin, def: EncounterDef, o: { measure: string; missing: string[]; badge: SlashItem['badge']; run: (def: EncounterDef, path: string | undefined) => void }): SlashItem[] {
+	if (!def.monsters.length) {
+		return [{ icon: 'shield-alert', title: 'Empty encounter block', detail: 'e.g. 3 goblin, 2 wolf', run: (w) => w.write(encounterFence(def), { block: true }) }, builderItem(plugin)];
+	}
+	return [
+		{
+			icon: 'shield-alert',
+			title: foesLine(def),
+			detail: `Insert encounter block · ${o.measure}${o.missing.length ? ` · not found: ${o.missing.join(', ')}` : ''}`,
+			badge: o.badge,
+			run: (w) => w.write(encounterFence(def), { block: true }),
+		},
+		{
+			icon: 'play', title: 'Insert and run it now', detail: '',
+			run: (w) => {
+				w.write(encounterFence(def), { block: true });
+				// The same as pressing Run on the block: asks before replacing a fight in progress, adds the party, opens the tracker.
+				o.run(def, w.path);
+			},
+		},
+		builderItem(plugin, def),
+	];
+}
+
+/** /fought, players' battle notes: the foes as typed, and the dialog for the rest (who, how it went, what you found). */
+export function battleNotesRows(plugin: EmberVaultPlugin, def: EncounterDef, edit: BattleEditOptions): SlashItem[] {
+	const items: SlashItem[] = [];
+	if (def.monsters.length) items.push({ icon: 'swords', title: foesLine(def), detail: 'Insert battle notes', run: (w) => w.write(encounterFence(def), { block: true }) });
+	items.push({
+		icon: 'pencil', title: def.monsters.length ? 'Fill in the rest…' : 'Battle notes…', detail: 'Pick who you fought, how it went, and what you found',
+		run: (w) => {
+			w.clear();
+			// Written where the cursor is when the dialog is saved (the note may have changed meanwhile), on lines of its own.
+			new BattleNotesModal(plugin.app, def, (d) => {
+				const at = w.editor.getCursor();
+				writeAt(w.editor, at, at, encounterFence(d), true);
+			}, edit).open();
+		},
+	});
+	return items;
+}
+
 function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 	const p = plugin;
 	return [
 		// What the note's system can build (core/builder): /new-monster, /new-spell… The block lands where the slash was.
 		...kindsOf(p.system(path).id).map((k): SlashCommand => ({
-			name: `new-${k.kind}`, aliases: [`build-${k.kind}`], icon: k.icon, desc: `Build a ${k.label.toLowerCase()} here`, side: k.kind === 'monster' ? 'gm' : undefined,
+			name: `new-${k.kind}`, aliases: [`build-${k.kind}`, ...(k.slash?.aliases ?? [])], icon: k.icon,
+			desc: k.slash?.desc ?? `Build a ${k.label.toLowerCase()} here`, side: k.kind === 'monster' ? 'gm' : undefined,
 			run: (w) => {
 				w.clear();
 				const at = { ...w.start };
@@ -291,11 +386,15 @@ function conditionItems(plugin: EmberVaultPlugin, q: string, path?: string): Sla
 		}));
 }
 
-/** /roll: a plain roll. Systems replace /roll to add their own kinds (Nimble's attack rolls, 5e's advantage). */
-export function rollItems(plugin: EmberVaultPlugin, arg: string): SlashItem[] {
-	const expr = arg.trim().replace(/\s+/g, '') || '1d20';
-	if (!parseDice(expr)) return [{ icon: 'dices', title: `Can't roll "${arg.trim()}"`, detail: 'Try 2d6+3, d20, 4d4-1' }];
-	return [plainRoll(plugin, expr)];
+/**
+ * /roll: a plain roll, and what the game adds to it (Nimble's attack roll, 5e's
+ * advantage). `expr` is the game's reading of what was typed ("+5" is 1d20+5 in 5e).
+ */
+export function rollItems(plugin: EmberVaultPlugin, arg: string, o: { expr?: string; hint?: string; more?: (expr: string, dice: DiceExpression) => SlashItem[] } = {}): SlashItem[] {
+	const expr = o.expr ?? (arg.trim().replace(/\s+/g, '') || '1d20');
+	const dice = parseDice(expr);
+	if (!dice) return [{ icon: 'dices', title: `Can't roll "${arg.trim()}"`, detail: o.hint ?? 'Try 2d6+3, d20, 4d4-1' }];
+	return [plainRoll(plugin, expr), ...(o.more?.(expr, dice) ?? [])];
 }
 
 export function plainRoll(plugin: EmberVaultPlugin, expr: string, label = `Roll ${expr}`, title = `Roll ${expr}`): SlashItem {

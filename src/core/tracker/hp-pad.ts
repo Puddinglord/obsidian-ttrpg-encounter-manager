@@ -96,7 +96,7 @@ export function openHpPad(anchor: HTMLElement, s: HpPadSpec): void {
 	const command = (): HpCommand | null => s.command ? s.command(mode, n(), crit, mod, picks) : defaultCommand(mode, n(), crit, mod);
 
 	openPopover(anchor, (el, close) => {
-		el.addClass('nimble-hp-pad');
+		el.addClass('ev-hp-pad');
 		if (s.cls) el.addClasses(s.cls.split(/\s+/).filter(Boolean));
 		// The game's look: the one asked for, else the surface the keypad was opened from.
 		const from = anchor.closest<HTMLElement>('[class*="ev-sys-"]');
@@ -293,7 +293,7 @@ export function openHpPad(anchor: HTMLElement, s: HpPadSpec): void {
 
 		refresh();
 		window.setTimeout(() => el.focus({ preventScroll: true }), 0);
-	}, { cls: 'nimble-hp-pop', placement: 'side', sideOf: s.sideOf ?? null, width: matchMedia('(pointer: coarse)').matches ? 312 : 280 });
+	}, { cls: 'ev-hp-pop', placement: 'side', sideOf: s.sideOf ?? null, width: matchMedia('(pointer: coarse)').matches ? 312 : 280 });
 }
 
 export { closePopover as closeHpPad };

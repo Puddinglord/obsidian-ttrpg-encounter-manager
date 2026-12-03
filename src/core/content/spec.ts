@@ -1,3 +1,4 @@
+import { isObj } from '../values';
 // What a content pack's entries may say, for every game system. A system
 // describes each kind it accepts (a spell, a monster, a subclass) as fields;
 // the same description checks a pack's entries (with reasons a person can act
@@ -15,6 +16,13 @@ export type FieldSpec =
 	| Base & { type: 'map' }
 	| Base & { type: 'object'; fields: Record<string, FieldSpec> }
 	| Base & { type: 'list'; of: Record<string, FieldSpec> };
+
+/** A text field. Every game describes its kinds with these three. */
+export const textField = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
+/** A whole number. */
+export const intField = (o: { min?: number; max?: number; required?: boolean; description?: string } = {}): FieldSpec => ({ type: 'number', integer: true, ...o });
+/** A kind's fields, its name first (required: references use it), then `extra`. */
+export const namedFields = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: textField('The name, as references use it.', true), ...extra });
 
 /** A kind of entry a system takes in packs. */
 export interface KindSpec {
@@ -40,7 +48,6 @@ export const IMPORT_FIELDS = ['imported', 'importId'] as const;
 /** `value` when the entry can be used; `partial` always: every field that checked out (a card can show those while the rest is fixed). */
 export interface Checked { value?: Record<string, unknown>; partial: Record<string, unknown>; errors: string[]; warnings: string[] }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const quote = (k: string) => `"${k}"`;
 
 /** One value against its spec: the value to keep (numbers from numeric text), or why not. */

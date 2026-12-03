@@ -28,7 +28,8 @@ import {
 } from '../../core/compendium/browser';
 import type { StatblockAction } from './render';
 import { nimble } from './runtime';
-import { pill } from '../../core/pill';
+import { renderActionBar } from '../../core/action-bar';
+import { notePageText } from '../../core/note-quick-look';
 import { HOMEBREW } from '../../core/content/blocks';
 import { damageIcon, evIcon } from '../../core/icons';
 
@@ -41,14 +42,16 @@ let cache: { key: string; entries: Entry[] } | null = null;
 export function invalidateCompendium(): void { cache = null; }
 
 /** Every compendium entry for the current side of the table. */
-export function compendiumEntries(plugin: EmberVaultPlugin, lore = plugin.hideStats()): Entry[] {
+/** The compendium's entries, as the note at `from` sees them (its campaign's monsters; with none, the active campaign's). */
+export function compendiumEntries(plugin: EmberVaultPlugin, lore = plugin.hideStats(), from?: string): Entry[] {
 	const noted = lore ? new Set(nimble().creatureNotes().keys()) : new Set<string>();
 	const conditions = nimble().getAllConditions();
-	const key = [lore, nimble().index.size, plugin.campaigns.npcs.length, conditions.length, plugin.settings.compendiumDrafts, contentVersion(), plugin.campaigns.active?.folder ?? '', [...noted].sort().join('|')].join('#');
+	const seenFrom = (from && plugin.campaigns.of(from)?.folder) ?? '';
+	const key = [lore, nimble().index.size, plugin.campaigns.npcs.length, conditions.length, plugin.settings.compendiumDrafts, contentVersion(), plugin.campaigns.active?.folder ?? '', seenFrom, [...noted].sort().join('|')].join('#');
 	if (cache?.key === key) return cache.entries;
 	const campaignNames = new Map(plugin.campaigns.campaigns.map(c => [c.folder, c.name]));
 	const entries = buildEntries({
-		monsters: nimble().index.all(), npcs: plugin.campaigns.npcs, compendium: bundledCompendium(), conditions, lore, noted, campaignNames,
+		monsters: nimble().index.all(from), npcs: plugin.campaigns.npcs, compendium: bundledCompendium(), conditions, lore, noted, campaignNames,
 	});
 	cache = { key, entries };
 	return entries;
@@ -83,7 +86,7 @@ export interface DetailContext {
 	/** Extra buttons under a monster's stat block (the tab's +2, Insert reference). */
 	monsterActions?: (e: Entry) => StatblockAction[];
 	/** Buttons under any other entry. */
-	actions?: (e: Entry) => { label: string; icon: string; run: () => void; cta?: boolean }[];
+	actions?: (e: Entry) => StatblockAction[];
 	/** Follow a link inside a card (a feature's class). */
 	open?: (e: Entry) => void;
 	variant?: 'inline' | 'hover';
@@ -111,8 +114,7 @@ export function renderEntryDetail(el: HTMLElement, e: Entry, ctx: DetailContext)
 		if (file instanceof TFile) {
 			void plugin.app.vault.cachedRead(file).then((text) => {
 				if (!body.isConnected) return;
-				const md = text.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
-				void MarkdownRenderer.render(plugin.app, md || '*Empty note*', body, file.path, ctx.component);
+				void MarkdownRenderer.render(plugin.app, notePageText(text), body, file.path, ctx.component);
 			});
 		}
 	} else if (e.rule) {
@@ -125,14 +127,7 @@ export function renderEntryDetail(el: HTMLElement, e: Entry, ctx: DetailContext)
 		} : undefined));
 	}
 	addArtSlot(plugin, card, e);
-	const actions = ctx.actions?.(e) ?? [];
-	if (actions.length) {
-		const row = card.createDiv({ cls: 'statblock-actions' });
-		for (const a of actions) {
-			const b = pill(row, { tag: 'button', cls: `statblock-action${a.cta ? ' mod-cta' : ''}`, icon: a.icon, text: a.label });
-			b.addEventListener('click', (ev) => { ev.preventDefault(); a.run(); });
-		}
-	}
+	renderActionBar(card, ctx.actions?.(e) ?? []);
 }
 
 /** A page's kind over its name: the icon and the word. */
@@ -231,15 +226,15 @@ export function nimbleSource(plugin: EmberVaultPlugin): CompendiumSource<Entry, 
 		snippet: (e, lore) => entrySnippet(e, lore),
 		tags(e, tags) {
 			// Yours (a block in the content folder, a ```nimble-spell) says Homebrew; a content pack's entry names its pack, as 5e's do.
-			if (e.hit?.note || e.rule?.note) { tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW }); return; }
+			if (e.hit?.note || e.rule?.note) { tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW }); return; }
 			const pack = e.monster?.pack ?? e.hit?.pack ?? e.rule?.pack;
-			if (!e.monster) { if (pack) tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-pack', text: pack }); return; }
+			if (!e.monster) { if (pack) tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-pack', text: pack }); return; }
 			const books = [...new Set((e.printings ?? [e.monster]).map(x => bookOf(x).short))];
 			for (const b of books) {
 				const from = (e.printings ?? [e.monster]).find(x => bookOf(x).short === b);
-				tags.createSpan({ cls: `nimble-cmpx-pill-tag bestiary-tag is-source is-${from?.pack ? 'pack' : b === 'Note' ? 'note' : b === 'GMG' ? 'gmg' : 'mm'}`, text: b });
+				tags.createSpan({ cls: `ev-cmpx-pill-tag bestiary-tag is-source is-${from?.pack ? 'pack' : b === 'Note' ? 'note' : b === 'GMG' ? 'gmg' : 'mm'}`, text: b });
 			}
-			if (e.noted) tags.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-noted', text: 'Notes' });
+			if (e.noted) tags.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-noted', text: 'Notes' });
 		},
 		renderDetail(el, e, ctx) {
 			renderEntryDetail(el, e, { plugin, component: ctx.component, lore: ctx.lore, monsterActions: ctx.options.monsterActions, actions: ctx.options.actions, open: ctx.open });

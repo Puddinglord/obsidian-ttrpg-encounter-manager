@@ -1,0 +1,147 @@
+/* ---------------------------------------------------------------------------
+   5e stat blocks (src/systems/dnd5e/render.ts), each edition in its own dress (design study: #5e/block).
+   2024 (SRD 5.2): a warm card with a double gold hairline, the name over an oxblood rule, AC and Initiative on
+   one line, the Mod/Save table as tinted cells (physical warm, mental cooler), small-caps section heads over a
+   rule. 2014 (SRD 5.1): the amber page between ochre bars, red tapers between the sections, "Challenge".
+   Every number rolls (a gold underline); rules words open their card. */
+.dnd5e-statblock {
+	position: relative;
+	margin: 1rem 0;
+	color: var(--ev-text);
+	font: 400 15.5px/21px var(--x5-font-book);
+}
+.dnd5e-statblock.inline { margin: 0; }
+.dnd5e-statblock .dnd5e-name { margin: 0; font: 600 30px/32px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-accent-text); overflow-wrap: anywhere; }
+.dnd5e-statblock .dnd5e-meta { font: italic 400 16px/20px var(--ev-font-display); color: var(--ev-text-2); }
+.dnd5e-statblock .dnd5e-line { padding: 1px 0; }
+.dnd5e-statblock .dnd5e-label { font-weight: 700; color: var(--x5-label); }
+.dnd5e-statblock .dnd5e-value { color: var(--ev-text); }
+.dnd5e-statblock .dnd5e-feature { margin: 7px 0; }
+.dnd5e-statblock .dnd5e-feature-name { font-weight: 700; font-style: italic; }
+.dnd5e-statblock .dnd5e-intro { margin: 7px 0; color: var(--ev-text-2); }
+.dnd5e-statblock .dnd5e-section { margin: 14px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ev-rule); font: 600 21px/24px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
+/* Every number a roll: a gold wash and underline; rules words a dotted gold line. */
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable {
+	padding: 0 2px; border-radius: 2px; cursor: pointer; font-weight: 700; white-space: nowrap; color: inherit;
+	background: color-mix(in srgb, var(--x5-gold) 13%, transparent);
+	border-bottom: 1px solid color-mix(in srgb, var(--x5-gold) 70%, transparent);
+}
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable:hover,
+.dnd5e-statblock :is(.dnd5e-roll, .ev-dice-roll).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
+.dnd5e-statblock .ev-term { border-bottom: 1.5px dotted color-mix(in srgb, var(--x5-gold) 80%, var(--ev-text-2)); }
+.dnd5e-statblock .ev-term:hover { background: none; border-bottom-color: var(--x5-gold); }
+/* Labels and headings still open their rule, but stay plain until pointed at, as the book sets them. */
+.dnd5e-statblock :is(.dnd5e-label, .dnd5e-ab24-name, .dnd5e-ability-name, .dnd5e-section) .ev-term,
+.dnd5e-statblock .ev-term:is(.dnd5e-label, .dnd5e-ab24-name) { border-bottom-color: transparent; }
+.dnd5e-statblock :is(.dnd5e-label, .dnd5e-ab24-name, .dnd5e-ability-name, .dnd5e-section) .ev-term:hover,
+.dnd5e-statblock .ev-term:is(.dnd5e-label, .dnd5e-ab24-name):hover { border-bottom-color: var(--x5-gold); }
+.dnd5e-statblock .dnd5e-bonus { white-space: nowrap; }
+.dnd5e-statblock .dnd5e-book-italic { font-style: italic; }
+.dnd5e-statblock .dnd5e-description { margin-top: 10px; color: var(--ev-text-2); }
+.dnd5e-statblock .dnd5e-description summary { cursor: pointer; font-weight: 600; }
+.dnd5e-statblock .dnd5e-lore { margin-top: 6px; }
+.dnd5e-statblock .dnd5e-lore.is-empty { color: var(--ev-text-2); font-style: italic; }
+.dnd5e-statblock .dnd5e-source { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--ev-text-2); text-align: right; }
+
+/* 2024 */
+.dnd5e-statblock.ed-2024 {
+	padding: 16px 20px 14px;
+	border-radius: 7px;
+	background: var(--ev-surface) var(--x5-glow);
+	box-shadow: inset 0 0 0 1px var(--x5-gold-soft), inset 0 0 0 4px var(--ev-surface), inset 0 0 0 5px color-mix(in srgb, var(--x5-gold-soft) 60%, transparent), var(--x5-card-shadow);
+}
+.dnd5e-statblock.ed-2024 .dnd5e-name { padding-bottom: 2px; border-bottom: 1.5px solid var(--ev-rule); }
+.dnd5e-statblock.ed-2024 .dnd5e-meta { margin: 3px 0 8px; }
+.dnd5e-statblock.ed-2024 .dnd5e-rule { display: none; }
+.dnd5e-statblock.ed-2024 :is(.dnd5e-core, .dnd5e-details) { margin: 4px 0 8px; }
+/* AC | Initiative: two columns, each label beside its value (it wraps as pairs, never stretched apart). */
+.dnd5e-statblock .dnd5e-ac-init { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 12px; }
+.dnd5e-statblock .dnd5e-pair { min-width: 0; }
+.dnd5e-statblock .dnd5e-ab24-wrap { container: dnd5e-ab / inline-size; margin: 6px 0 10px; }
+.dnd5e-statblock .dnd5e-abilities-2024 {
+	/* Each group keeps its own width (name, score, then Mod and Save the same size, as the book sets them);
+	   spare width goes only into the spacer columns between groups, so the numbers stay evenly spaced
+	   however wide the block is. Groups: columns 1–4, 6–9 and 11–14. */
+	--ab-group: minmax(2.4em, auto) minmax(1.6em, auto) minmax(2.6em, 1fr) minmax(2.6em, 1fr);
+	--ab-space: 6px;
+	display: grid;
+	grid-template-columns: var(--ab-group) var(--ab-space) var(--ab-group) var(--ab-space) var(--ab-group);
+	gap: 2px 0;
+	font: 500 14.5px/20px var(--x5-font-book);
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.dnd5e-statblock .dnd5e-ab24 {
+	grid-column: 1 / span 4;
+	display: grid;
+	grid-template-columns: subgrid;
+	align-items: stretch;
+	border-radius: 2px;
+	overflow: hidden;
+	background: var(--x5-cell);
+}
+.dnd5e-statblock .dnd5e-ab24.is-head:nth-child(2), .dnd5e-statblock .dnd5e-ab24:is(.ab-dex, .ab-wis) { grid-column: 6 / span 4; }
+.dnd5e-statblock .dnd5e-ab24.is-head:nth-child(3), .dnd5e-statblock .dnd5e-ab24:is(.ab-con, .ab-cha) { grid-column: 11 / span 4; }
+.dnd5e-statblock .dnd5e-ab24 > span { display: flex; align-items: center; justify-content: center; padding: 3px 4px; }
+/* Mod and Save on the book's darker cells; the mental abilities a cooler shade. */
+.dnd5e-statblock .dnd5e-ab24:not(.is-head) > :is(.dnd5e-ab24-mod, .dnd5e-ab24-save) { background: var(--x5-cell-2); }
+.dnd5e-statblock .dnd5e-ab24:is(.ab-int, .ab-wis, .ab-cha) { background: color-mix(in srgb, var(--x5-cell) 82%, var(--x5-cool)); }
+.dnd5e-statblock .dnd5e-ab24:is(.ab-int, .ab-wis, .ab-cha) > :is(.dnd5e-ab24-mod, .dnd5e-ab24-save) { background: color-mix(in srgb, var(--x5-cell-2) 82%, var(--x5-cool)); }
+.dnd5e-statblock .dnd5e-ab24.is-head { background: none; white-space: nowrap; }
+.dnd5e-statblock .dnd5e-ab24.is-head > span { padding-block: 0; font: 600 10.5px/14px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.1em; color: var(--ev-text-2); }
+.dnd5e-statblock .dnd5e-ab24 > .dnd5e-ab24-name { justify-content: flex-start; font: 600 15.5px/20px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--x5-label); }
+.dnd5e-statblock .dnd5e-ab24-mod,
+.dnd5e-statblock .dnd5e-ab24-save { white-space: nowrap; }
+/* In the table the cells already say "roll": the numbers go plain, the gold line shows on hover. */
+.dnd5e-statblock .dnd5e-ab24 .dnd5e-roll.is-clickable { background: none; border-bottom-color: transparent; }
+.dnd5e-statblock .dnd5e-ab24 .dnd5e-roll.is-clickable:hover { border-bottom-color: var(--x5-gold); }
+/* Narrow blocks: two groups a row (Str Dex / Con Int / Wis Cha), then one. */
+@container dnd5e-ab (max-width: 470px) {
+	.dnd5e-statblock .dnd5e-abilities-2024 { grid-template-columns: var(--ab-group) var(--ab-space) var(--ab-group); }
+	.dnd5e-statblock .dnd5e-ab24.is-head:nth-child(3) { display: none; }
+	.dnd5e-statblock .dnd5e-ab24:is(.ab-str, .ab-con, .ab-wis) { grid-column: 1 / span 4; }
+	.dnd5e-statblock .dnd5e-ab24:is(.ab-dex, .ab-int, .ab-cha) { grid-column: 6 / span 4; }
+}
+@container dnd5e-ab (max-width: 240px) {
+	/* One group: the name takes the spare width, so the score stays beside Mod. */
+	.dnd5e-statblock .dnd5e-abilities-2024 { grid-template-columns: 1fr minmax(1.6em, auto) minmax(2.6em, 3.1em) minmax(2.6em, 3.1em); }
+	.dnd5e-statblock .dnd5e-ab24.is-head:nth-child(2) { display: none; }
+	.dnd5e-statblock .dnd5e-ab24:not(.is-head) { grid-column: 1 / span 4; }
+}
+
+/* 2014: the amber page between ochre bars, red tapers between the sections. */
+.dnd5e-statblock.ed-2014 {
+	padding: 0 16px;
+	background: var(--x5-sb14-bg) var(--x5-paper);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--x5-sb14-bar-edge) 30%, transparent), 0 4px 14px -4px rgb(60 30 0 / 0.35);
+}
+.dnd5e-statblock.ed-2014::before, .dnd5e-statblock.ed-2014::after {
+	content: ""; display: block; height: 6px; margin: 0 -18px 8px;
+	background: linear-gradient(var(--x5-sb14-bar), color-mix(in srgb, var(--x5-sb14-bar) 75%, var(--x5-sb14-bar-edge)));
+	box-shadow: inset 0 0 0 1px var(--x5-sb14-bar-edge);
+}
+.dnd5e-statblock.ed-2014::after { margin: 10px -18px 0; }
+.dnd5e-statblock.ed-2014 .dnd5e-name { margin-top: 6px; font-size: 29px; color: var(--x5-sb14-name); }
+.dnd5e-statblock.ed-2014 .dnd5e-meta { font-size: 15.5px; color: var(--ev-text); }
+.dnd5e-statblock.ed-2014 .dnd5e-label { color: var(--x5-sb14-rule); }
+.dnd5e-statblock.ed-2014 .dnd5e-rule {
+	height: 5px; margin: 7px 0; background: var(--x5-sb14-rule);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 0.3 L400 2.5 L0 4.7 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 0.3 L400 2.5 L0 4.7 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.dnd5e-statblock .dnd5e-abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center; font: 400 14.5px/20px var(--x5-font-book); }
+@container dnd5e-ab (max-width: 300px) { .dnd5e-statblock .dnd5e-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; } }
+.dnd5e-statblock .dnd5e-ability-name { display: block; font: 700 14px/18px var(--x5-font-book); letter-spacing: 0.03em; color: var(--x5-sb14-rule); }
+.dnd5e-statblock .dnd5e-ability-score { white-space: nowrap; }
+.dnd5e-statblock .dnd5e-ability-score .dnd5e-roll.is-clickable { padding: 0; background: none; border-bottom-color: transparent; }
+.dnd5e-statblock .dnd5e-ability-score .dnd5e-roll.is-clickable:hover { border-bottom-color: var(--x5-gold); }
+.dnd5e-statblock.ed-2014 .dnd5e-section { margin: 12px 0 6px; padding-bottom: 1px; border-bottom-color: var(--x5-sb14-name); font-size: 23px; line-height: 26px; font-weight: 500; color: var(--x5-sb14-name); }
+
+/* Hover cards and the quick look: the same block, a size down. */
+.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock { margin: 0; font-size: 14px; line-height: 19px; }
+:is(.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock) .dnd5e-name { font-size: 24px; line-height: 28px; }
+:is(.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock) .dnd5e-section { font-size: 18px; line-height: 22px; margin-top: 10px; }
+.dnd5e-statblock.ed-2024.hover, .dnd5e-quick-look .dnd5e-statblock.ed-2024 { padding: 12px 14px 10px; box-shadow: inset 0 0 0 1px var(--x5-gold-soft); }
+:is(.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock) .dnd5e-abilities-2024 { font-size: 13px; }
+:is(.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock) .dnd5e-ab24 > span { padding: 2px 3px; }
+:is(.dnd5e-statblock.hover, .dnd5e-quick-look .dnd5e-statblock) .dnd5e-ab24 > .dnd5e-ab24-name { font-size: 14px; }
+

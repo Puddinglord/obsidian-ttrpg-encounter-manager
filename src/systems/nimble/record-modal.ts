@@ -5,7 +5,8 @@
 // turn, actions, Wounds and statuses, kept live. "Open page" goes to the note
 // when you do want it.
 
-import { App, Component, EventRef, MarkdownRenderer, Modal, Notice, setIcon, TFile } from 'obsidian';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
+import { App, Component, EventRef, Modal, Notice, setIcon, TFile } from 'obsidian';
 import { baseCreatureName } from './compendium-entries';
 import type EmberVaultPlugin from '../../../main';
 import { EncounterCreature, MonsterIndexEntry } from './types';
@@ -14,7 +15,7 @@ import { conditionLabel, formatLevel, HpCommand, monsterRole } from './rules';
 import { renderActionDots, renderMeter, renderWoundPips, VitalsMemory } from './vitals-ui';
 import { openHpCalculator } from './hp-pad';
 import { closePopover } from '../../core/popover';
-import { portraitOf, renderAvatar } from '../../core/npc-card';
+import { openNoteQuickLook, QuickLookAction, quickLookHead, renderNoteBody } from '../../core/note-quick-look';
 import { nimble } from './runtime';
 import { pill } from '../../core/pill';
 import { applyLook } from '../../core/look';
@@ -32,6 +33,8 @@ export type RecordTarget =
 export function openRecord(plugin: EmberVaultPlugin, target: RecordTarget): Modal {
 	closePopover();
 	plugin.hover.hide();
+	// A note (an NPC, a hero's page) is core's quick look, in Nimble's look.
+	if (target.kind === 'note') return openNoteQuickLook(plugin.app, { file: target.file, sourcePath: target.sourcePath, subtitle: target.subtitle, system: 'nimble' });
 	const m = new RecordModal(plugin.app, plugin, target);
 	m.open();
 	return m;
@@ -44,12 +47,12 @@ class RecordModal extends Modal {
 	/** Bars and pips as last drawn, so changes animate (shared with the character sheet). */
 	private vitals = new VitalsMemory();
 
-	constructor(app: App, private plugin: EmberVaultPlugin, private target: RecordTarget) {
+	constructor(app: App, private plugin: EmberVaultPlugin, private target: Exclude<RecordTarget, { kind: 'note' }>) {
 		super(app);
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('nimble-record-modal');
+		this.modalEl.addClass('ev-record-modal');
 		// Nimble's paper and type, like the tracker it opens over.
 		applyLook(this.modalEl, 'nimble');
 		this.component.load();
@@ -90,7 +93,6 @@ class RecordModal extends Modal {
 		const t = this.target;
 		const app = this.app;
 		if (t.kind === 'monster') return { entry: t.entry, sourcePath: t.sourcePath ?? '' };
-		if (t.kind === 'note') return { file: t.file, sourcePath: t.sourcePath ?? '' };
 		const c = this.creature();
 		if (!c) return { sourcePath: '' };
 		if (isHero(c)) {
@@ -110,32 +112,25 @@ class RecordModal extends Modal {
 		const src = this.source();
 
 		// Header: name, a line about them, and the page buttons.
-		const head = contentEl.createDiv({ cls: 'record-head' });
-		const portraitFile = src.file ?? null;
-		const portrait = portraitFile ? portraitOf(this.app, portraitFile.path) : null;
-		if (portrait) renderAvatar(head, portrait, 'record-avatar');
-		const titles = head.createDiv({ cls: 'record-titles' });
-		titles.createDiv({ cls: 'record-title', text: (c ? this.shown(c) : undefined) ?? src.entry?.name ?? src.file?.basename ?? '' });
-		const sub = this.subtitle(c, src);
-		if (sub) titles.createDiv({ cls: 'record-sub', text: sub });
-		const actions = head.createDiv({ cls: 'record-actions' });
 		const lore = !c && !!src.entry && this.plugin.hideStats(src.entry.filePath, src.sourcePath || undefined);
+		const actions: QuickLookAction[] = [];
 		if (t.kind === 'monster' && !lore) {
-			const add = pill(actions, { tag: 'button', cls: 'record-btn', icon: evIcon('plus'), text: 'Add to fight' });
-			add.onclick = (e) => { void nimble().addToEncounter(t.entry.monster, t.entry.filePath || undefined, e.shiftKey ? 2 : 1); };
+			actions.push({ label: 'Add to fight', icon: evIcon('plus'), onClick: (e) => { void nimble().addToEncounter(t.entry.monster, t.entry.filePath || undefined, e.shiftKey ? 2 : 1); } });
 		}
 		// Players keep their own notes on a creature: add them, or open them.
 		if (lore && src.entry) {
 			const name = baseCreatureName(src.entry.name);
 			const noted = !!nimble().creatureNote(name);
-			const notes = pill(actions, { tag: 'button', cls: 'record-btn', icon: evIcon(noted ? 'edit' : 'note'), text: noted ? 'Open notes' : 'Add notes' });
-			notes.onclick = () => { this.close(); void nimble().openCreatureNote(name); };
+			actions.push({ label: noted ? 'Open notes' : 'Add notes', icon: evIcon(noted ? 'edit' : 'note'), onClick: () => { this.close(); void nimble().openCreatureNote(name); } });
 		}
 		const page = this.pageAction(src);
-		if (page) {
-			const open = pill(actions, { tag: 'button', cls: 'record-btn mod-cta', icon: page.icon, text: page.label });
-			open.onclick = (e) => { this.close(); page.run(e.metaKey || e.ctrlKey); };
-		}
+		if (page) actions.push({ label: page.label, icon: page.icon, cls: 'mod-cta', onClick: (e) => { this.close(); page.run(e.metaKey || e.ctrlKey); } });
+		quickLookHead(this.app, contentEl, {
+			title: (c ? this.shown(c) : undefined) ?? src.entry?.name ?? src.file?.basename ?? '',
+			sub: this.subtitle(c, src),
+			portrait: src.file?.path,
+			actions,
+		});
 
 		// The fight, when opened from the tracker.
 		if (c) { this.strip = contentEl.createDiv({ cls: 'record-strip' }); this.renderStrip(c); }
@@ -145,9 +140,7 @@ class RecordModal extends Modal {
 			// The quick look shows the same block as the note, a size down.
 			nimble().renderStatblock(body, src.entry.monster, src.sourcePath, 'block', undefined, { lore, compact: true });
 		} else if (src.file) {
-			const text = await this.app.vault.cachedRead(src.file);
-			const md = text.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
-			await MarkdownRenderer.render(this.app, md || '*This page is empty.*', body.createDiv({ cls: 'record-note markdown-rendered' }), src.file.path, this.component);
+			await renderNoteBody(this.app, src.file, body, this.component);
 		} else if (c && isHero(c)) {
 			body.createDiv({ cls: 'record-empty', text: `${this.shown(c)} has no page in this vault. Make a note named "${c.monster.name}" to see it here.` });
 		}
@@ -155,10 +148,6 @@ class RecordModal extends Modal {
 
 	private subtitle(c: EncounterCreature | undefined, src: { entry?: MonsterIndexEntry; file?: TFile; sourcePath?: string }): string {
 		if (c && isHero(c)) return [c.monster.type, c.defense !== undefined ? `Defense ${c.defense}` : ''].filter(Boolean).join(' · ');
-		if (this.target.kind === 'note') {
-			const fm = this.app.metadataCache.getFileCache(this.target.file)?.frontmatter;
-			return this.target.subtitle ?? (typeof fm?.role === 'string' ? fm.role : '');
-		}
 		const m = c?.monster ?? src.entry?.monster;
 		if (!m) return '';
 		if (!c && src.entry && this.plugin.hideStats(src.entry.filePath, src.sourcePath || undefined)) return [m.group, m.type].filter(Boolean).join(' · ');
@@ -189,7 +178,7 @@ class RecordModal extends Modal {
 
 		// The character sheet's own pieces (HP bar, Wounds, action dots, the End-style pill, conditions),
 		// driving the fight instead of the note.
-		const sheet = strip.createDiv({ cls: 'nimble-sheet ns-embed' });
+		const sheet = strip.createDiv({ cls: 'ev-sheet ns-embed' });
 		const hpCmd = (cmd: HpCommand) => { store.applyHp(enc, c.id, cmd); };
 		const meters = sheet.createDiv({ cls: 'ns-meters' });
 		if (isMinionGroup(c)) {
@@ -203,20 +192,13 @@ class RecordModal extends Modal {
 				taps: { floor: -alive, commit: (d) => { if (d) store.setAlive(enc, c.id, alive + d); else this.renderStrip(c); } },
 			}, this.vitals);
 		} else if (c.maxHp > 0) {
-			const temp = c.tempHp ?? 0;
-			const hp = renderMeter(meters, {
-				key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: c.currentHp, max: c.maxHp, extra: temp, extraLabel: `${temp} temp`,
-				state: isDown(c) ? (isHero(c) ? 'Dead' : 'Down') : undefined,
-				bar: 'ns-hp', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${c.currentHp} of ${c.maxHp}${temp ? `, ${temp} temp` : ''}. Damage, heal, set or temp HP`,
-				minusOff: false, plusOff: c.currentHp >= c.maxHp, icons: METER_ICONS, twoTone: true,
+			// The sheet's own hit points (core's renderHpMeter); a creature in a fight can always take more.
+			const hp = renderHpMeter(meters, {
+				hp: c.currentHp, max: c.maxHp, temp: c.tempHp ?? 0, state: isDown(c) ? (isHero(c) ? 'Dead' : 'Down') : undefined,
+				bar: 'ns-hp', minusOff: false, twoTone: true,
 				onCalc: (a) => openHpCalculator(a, c, this.plugin.settings.autoArmor, hpCmd, { label: this.shown(c) }),
-				taps: {
-					floor: -(c.currentHp + temp), soak: temp,
-					commit: (d) => {
-						if (!d) { this.renderStrip(c); return; }
-						hpCmd(d < 0 ? { kind: 'damage', amount: -d, crit: false } : { kind: 'heal', amount: d });
-					},
-				},
+				change: (d) => hpCmd(d < 0 ? { kind: 'damage', amount: -d, crit: false } : { kind: 'heal', amount: d }),
+				redraw: () => this.renderStrip(c),
 			}, this.vitals);
 			if (isHero(c)) renderWoundPips(hp, { wounds: c.wounds ?? 0, max: c.maxWounds ?? 6, set: (n) => store.setWounds(enc, c.id, n) }, this.vitals);
 		}

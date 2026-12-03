@@ -10,6 +10,7 @@ import { editorInfoField, editorLivePreviewField, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../main';
 import type { NpcInfo } from './campaigns';
 import { notePill } from './npc-links';
+import { escapeRegExp as escape } from './values';
 
 /** The icon in front of a link: a person for NPCs, the kind's icon for other campaign notes. */
 class LinkIcon extends WidgetType {
@@ -22,16 +23,15 @@ class LinkIcon extends WidgetType {
 	}
 	ignoreEvent(): boolean { return false; }
 }
-const ICON = new LinkIcon('nimble-npc-lp-icon', 'user-round');
+const ICON = new LinkIcon('ev-npc-lp-icon', 'user-round');
 const NOTE_ICONS = new Map<string, LinkIcon>();
 const noteIcon = (icon: string, cls: string) => {
 	const key = `${icon} ${cls}`;
 	let w = NOTE_ICONS.get(key);
-	if (!w) NOTE_ICONS.set(key, w = new LinkIcon(`nimble-note-lp-icon ${cls}`, icon));
+	if (!w) NOTE_ICONS.set(key, w = new LinkIcon(`ev-note-lp-icon ${cls}`, icon));
 	return w;
 };
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LINK = /\[\[([^\]|#^\n]+)(?:[#^][^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/g;
 
 /** Don't decorate inside code, frontmatter or other blocks. */
@@ -89,11 +89,11 @@ export function npcLivePreview(plugin: EmberVaultPlugin) {
 						const pill = notePill(plugin.app, dest);
 						if (!pill) continue;
 						decos.push(Decoration.widget({ widget: noteIcon(pill.icon, pill.cls), side: 1 }).range(a));
-						decos.push(Decoration.mark({ class: `nimble-note-lp-link ${pill.cls}` }).range(a, b));
+						decos.push(Decoration.mark({ class: `ev-note-lp-link ${pill.cls}` }).range(a, b));
 						continue;
 					}
 					decos.push(Decoration.widget({ widget: ICON, side: 1 }).range(a));
-					decos.push(Decoration.mark({ class: 'nimble-npc-lp-link' }).range(a, b));
+					decos.push(Decoration.mark({ class: 'ev-npc-lp-link' }).range(a, b));
 				}
 				if (!mention || !plugin.settings.autoLinkNpcs) continue;
 				mention.lastIndex = 0;
@@ -103,7 +103,7 @@ export function npcLivePreview(plugin: EmberVaultPlugin) {
 					const npc = byName.get(m[2]);
 					if (!npc || npc.path === sourcePath) continue;
 					if (links.some(([x, y]) => a < y && b > x) || skippable(view, a)) continue;
-					decos.push(Decoration.mark({ class: 'nimble-npc-lp-mention', attributes: { 'data-npc': npc.path } }).range(a, b));
+					decos.push(Decoration.mark({ class: 'ev-npc-lp-mention', attributes: { 'data-npc': npc.path } }).range(a, b));
 				}
 			}
 			return Decoration.set(decos, true);

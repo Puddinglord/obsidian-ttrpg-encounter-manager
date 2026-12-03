@@ -12,8 +12,8 @@ describe('DC pills', () => {
 	it('turns numbers and dashes in a DC column into pills', () => {
 		const el = table(['Check', 'DC'], [['Climb', ' 12 '], ['Swim', '—'], ['Walk', '-']]);
 		dcPills(el);
-		expect(cells(el, 1)).toEqual(['<span class="nimble-dc">12</span>', '<span class="nimble-dc is-none">—</span>', '<span class="nimble-dc is-none">-</span>']);
-		expect(el.querySelector('thead th:nth-child(2)')!.className).toBe('nimble-dc-cell');
+		expect(cells(el, 1)).toEqual(['<span class="ev-dc">12</span>', '<span class="ev-dc is-none">—</span>', '<span class="ev-dc is-none">-</span>']);
+		expect(el.querySelector('thead th:nth-child(2)')!.className).toBe('ev-dc-cell');
 		expect(cells(el, 0)).toEqual(['Climb', 'Swim', 'Walk']);
 	});
 
@@ -22,7 +22,7 @@ describe('DC pills', () => {
 		const el = table(['Who', 'Target'], rows);
 		dcPills(el);
 		expect(cells(el, 1)).toEqual(rows.map(r => r[1]));
-		expect(el.querySelector('.nimble-dc-cell')).toBeNull();
+		expect(el.querySelector('.ev-dc-cell')).toBeNull();
 	});
 
 	it('ignores tables without a DC column and is safe to run twice', () => {
@@ -32,6 +32,6 @@ describe('DC pills', () => {
 		const el = table(['Difficulty', 'Task'], [['10', 'Easy']]);
 		dcPills(el);
 		dcPills(el);
-		expect(cells(el, 0)).toEqual(['<span class="nimble-dc">10</span>']);
+		expect(cells(el, 0)).toEqual(['<span class="ev-dc">10</span>']);
 	});
 });

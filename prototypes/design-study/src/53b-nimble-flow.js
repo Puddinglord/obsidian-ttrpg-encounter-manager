@@ -24,7 +24,7 @@ GN.row = (c, opts = {}) => {
 		: h('span.xn-mid', c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', '')), GN.armor(c.armorType));
 	const note = opts.note || (conds.length ? conds : hero ? null : c.kind === 'legendary' ? 'Acts after each hero' : c.kind === 'minions' ? 'Die to any damage' : null);
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		mark(opts.mark || (opts.acted ? 'acted' : opts.next ? 'next' : '')),
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], note)),
 		mid, right);

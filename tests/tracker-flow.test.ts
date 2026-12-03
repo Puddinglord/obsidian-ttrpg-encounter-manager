@@ -108,6 +108,17 @@ describe('damage with Nimble rules', () => {
 		store.applyHp(enc, g.id, dmg('7'));
 		expect(store.creature(enc, g.id)).toMatchObject({ currentHp: 13, tempHp: 0 });
 	});
+
+	it("temp HP don't stack: the larger is kept, and 0 clears them", () => {
+		const { store } = setup();
+		const [g] = store.add(goblin);
+		const enc = store.active!.id;
+		store.applyHp(enc, g.id, dmg('t5'));
+		store.applyHp(enc, g.id, dmg('t3'));
+		expect(store.creature(enc, g.id)!.tempHp).toBe(5);
+		store.applyHp(enc, g.id, dmg('t8'));
+		expect(store.creature(enc, g.id)!.tempHp).toBe(8);
+	});
 });
 
 describe('turns, rounds and conditions', () => {
@@ -481,5 +492,31 @@ describe('the card and the queue (Nimble)', () => {
 		store.heroHit(enc.id, aria.id, dmg('9'), { interpose: bram.id, defend: true });
 		expect(store.creature(enc.id, aria.id)!.currentHp).toBe(3);
 		expect(store.creature(enc.id, bram.id)).toMatchObject({ currentHp: 16, actions: 1 });
+	});
+});
+
+describe('conditions and order, through core', () => {
+	it('names match in any case; re-adding without timing keeps the timing', () => {
+		const { store } = setup();
+		const [g] = store.add(goblin);
+		const enc = store.active!.id;
+		store.addCondition(enc, g.id, 'Dazed', { rounds: 2 });
+		store.addCondition(enc, g.id, 'dazed', { value: 3 });
+		expect(store.creature(enc, g.id)!.conditions).toEqual([expect.objectContaining({ name: 'Dazed', rounds: 2, value: 3 })]);
+		store.removeCondition(enc, g.id, 'DAZED');
+		expect(store.creature(enc, g.id)!.conditions).toEqual([]);
+	});
+
+	it('a dragged list keeps everyone else where they are', () => {
+		const { store } = setup();
+		const [a, b, c, d] = [1, 2, 3, 4].map(() => store.add(goblin)[0]);
+		const enc = store.active!.id;
+		const ids = () => store.active!.creatures.map(x => x.id);
+		// Reorder b, d (as if they were one list) to d, b: a and c stay put.
+		store.reorderWithin(enc, [d.id, b.id]);
+		expect(ids()).toEqual([a.id, d.id, c.id, b.id]);
+		// An unknown id changes nothing.
+		store.reorderWithin(enc, ['nope', a.id]);
+		expect(ids()).toEqual([a.id, d.id, c.id, b.id]);
 	});
 });

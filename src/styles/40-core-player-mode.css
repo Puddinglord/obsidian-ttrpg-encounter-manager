@@ -1,0 +1,153 @@
+/* ============================================
+   Player mode: GM / player campaigns, lore cards, battle notes
+   ============================================ */
+
+/* Side of the table: two big cards in New campaign and Campaign settings */
+.ev-role-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.ev-role-pick .ev-role-card {
+	display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; height: auto; padding: 0.75rem 0.8rem; text-align: left;
+	white-space: normal; box-shadow: none; border: 1px solid var(--background-modifier-border); background: var(--background-primary);
+}
+.ev-role-pick .ev-role-card:hover { border-color: var(--interactive-accent); }
+.ev-role-pick .ev-role-card.is-active { border-color: var(--interactive-accent); background: color-mix(in srgb, var(--interactive-accent) 12%, transparent); }
+.ev-role-pick .ev-role-icon { display: inline-flex; color: var(--text-accent); margin-bottom: 0.15rem; }
+.ev-role-pick .ev-role-icon svg { width: 22px; height: 22px; }
+.ev-role-pick .ev-role-title { font-weight: 700; font-size: 0.95rem; }
+.ev-role-pick .ev-role-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+.ev-role-heading { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.4rem; }
+.ev-campaign-settings .setting-item-control input[type="number"] { width: 5rem; }
+
+/* The GM / Player pill in the switcher */
+.campaign-role-pill {
+	font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.05rem 0.4rem; border-radius: 999px;
+	background: var(--background-modifier-hover); color: var(--text-muted); flex-shrink: 0;
+}
+.campaign-role-pill.role-player { background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
+
+/* Campaign notes: properties as a row of tags in reading view (reading-mode.ts sets the class). Editing keeps Obsidian's form. */
+.ev-props-tags .markdown-reading-view .metadata-container { margin-bottom: 1.1rem; }
+.ev-props-tags .markdown-reading-view .metadata-properties-heading,
+.ev-props-tags .markdown-reading-view .metadata-add-button,
+.ev-props-tags .markdown-reading-view .metadata-property-key { display: none; }
+.ev-props-tags .markdown-reading-view .metadata-container.is-collapsed .metadata-content { display: block; }
+.ev-props-tags .markdown-reading-view .metadata-properties { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ev-props-tags .markdown-reading-view .metadata-property {
+	display: inline-flex; align-items: center; gap: 0.45rem; width: auto; min-height: 1.9rem; margin: 0; padding: 0.15rem 0.7rem;
+	border: 1px solid var(--background-modifier-border); border-radius: 999px; background: var(--background-secondary);
+}
+.ev-props-tags .markdown-reading-view .metadata-property:hover { border-color: var(--background-modifier-border-hover); }
+.ev-props-tags .markdown-reading-view .metadata-property::before {
+	content: attr(data-property-key); font-size: 0.64rem; font-weight: 800; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+}
+.ev-props-tags .markdown-reading-view .metadata-property[data-property-key="first_met"]::before { content: "first met"; }
+.ev-props-tags .markdown-reading-view .metadata-property-value { width: auto; min-width: 0; flex: 0 1 auto; }
+.ev-props-tags .markdown-reading-view .metadata-property-value .metadata-input-longtext { min-height: 0; padding: 0; font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+/* Number properties (level: 2) are a fixed-width input in Obsidian; size it to the number like the text values. */
+.ev-props-tags .markdown-reading-view .metadata-property-value .metadata-input-number {
+	field-sizing: content; width: auto; min-width: 1ch; height: auto; padding: 0; border: none; background: none; appearance: textfield;
+	font-size: 0.85rem; font-weight: 600; line-height: 1.3;
+}
+.ev-props-tags .markdown-reading-view .metadata-property-value .metadata-link { padding: 0; font-size: 0.85rem; }
+.ev-props-tags .markdown-reading-view .metadata-property-value .metadata-link-flair { display: none; }
+/* Bookkeeping the cards and panel already use, and anything left empty, stays out of the way. */
+.ev-props-tags .markdown-reading-view .metadata-property:is([data-property-key="nimble"], [data-property-key="portrait"], [data-property-key="portrait-position"], [data-property-key="cssclasses"], [data-property-key="title"], [data-property-key="order"]),
+.ev-props-tags .markdown-reading-view .metadata-property.ev-prop-empty,
+.ev-props-tags .markdown-reading-view .metadata-property.ev-prop-on-card,
+.ev-props-tags .markdown-reading-view .metadata-container.ev-props-none { display: none; }
+
+/* Party roster (player campaigns) */
+.campaign-roster { margin-bottom: 0.6rem; }
+.campaign-roster .campaign-roster-head { margin-top: 0; }
+.campaign-roster-list { display: flex; flex-direction: column; gap: 0.3rem; }
+.campaign-hero {
+	display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.55rem; padding: 0.35rem 0.5rem;
+	border-radius: 8px; color: var(--text-normal); text-decoration: none; border: 1px solid transparent;
+}
+.campaign-hero:hover { background: var(--background-modifier-hover); }
+.campaign-hero.is-mine { border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border)); background: color-mix(in srgb, var(--interactive-accent) 8%, transparent); padding: 0.5rem 0.6rem; }
+.campaign-hero .campaign-hero-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; }
+.campaign-hero.is-mine .campaign-hero-avatar { width: 38px; height: 38px; }
+.campaign-hero .campaign-hero-avatar.is-empty { display: inline-flex; align-items: center; justify-content: center; background: var(--background-modifier-hover); color: var(--text-muted); }
+.campaign-hero .campaign-hero-avatar.is-empty svg { width: 15px; height: 15px; }
+.campaign-hero-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.9rem; min-width: 0; }
+.campaign-hero-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-hero-you { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0 0.35rem; border-radius: 999px; background: var(--interactive-accent); color: var(--text-on-accent); flex-shrink: 0; }
+.campaign-hero-sub { font-size: 0.76rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-hero-hp { position: relative; height: 14px; margin-top: 0.25rem; border-radius: 7px; background: var(--background-modifier-border); overflow: hidden; }
+.campaign-hero-hp-fill { position: absolute; inset: 0 auto 0 0; width: var(--hp-pct, 100%); background: var(--nimble-hp, #c0392b); border-radius: 7px; }
+/* Low HP looks more urgent than healthy: the same red, darker. */
+.campaign-hero-hp-fill.is-low { background: color-mix(in srgb, var(--nimble-hp, #c0392b) 72%, #000); }
+.campaign-hero-hp-text { position: relative; display: block; text-align: center; font-size: 0.66rem; font-weight: 700; line-height: 14px; color: var(--text-normal); font-variant-numeric: tabular-nums; }
+.campaign-roster-empty { width: 100%; }
+.campaign-roster-note { margin-top: 0.35rem; font-size: 0.76rem; color: var(--text-muted); }
+.campaign-roster-list + .campaign-roster-empty { margin-top: 0.45rem; }
+.campaign-hero.is-plain { cursor: default; }
+@media (pointer: coarse) { .campaign-hero { min-height: 2.8rem; } }
+
+/* Lore card: what a hero could know about a creature */
+.nimble-lore-card .monster-meta { color: var(--text-muted); font-size: 0.85rem; }
+.nimble-lore-card .lore-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.45rem 0 0.2rem; }
+.nimble-lore-card .lore-tag { font-size: 0.72rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--background-modifier-hover); color: var(--text-muted); }
+.nimble-lore-card .lore-empty { color: var(--text-faint); font-style: italic; }
+.nimble-lore-card .lore-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.7rem; }
+.nimble-lore-card .lore-credit { font-size: 0.72rem; color: var(--text-faint); }
+/* Your notes on a creature, under its lore in the bestiary */
+.nimble-creature-notes { margin-top: 0.75rem; padding: 0.6rem 0.85rem 0.3rem; border: 1px solid var(--background-modifier-border); border-left: 3px solid var(--interactive-accent); border-radius: 8px; background: var(--background-primary); }
+.nimble-creature-notes-head { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
+.nimble-creature-notes-icon { display: inline-flex; color: var(--text-accent); }
+.nimble-creature-notes-icon svg { width: 15px; height: 15px; }
+.nimble-creature-notes-title { flex: 1; }
+.nimble-creature-notes-body { font-size: 0.88rem; }
+.nimble-creature-notes-body :is(h1, h2, h3, h4, h5, h6) { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin: 0.8rem 0 0.2rem; }
+.nimble-creature-notes-body :is(ul, ol) { margin: 0.2rem 0; }
+.nimble-creature-notes-body p { margin: 0.3rem 0; }
+.ev-bestiary .bestiary-row-line { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.ev-bestiary .bestiary-row-line .bestiary-row-meta { flex: 1; min-width: 0; }
+.nimble-creature-notes-body > :first-child { margin-top: 0.4rem; }
+.nimble-creature-notes-empty { color: var(--text-faint); font-style: italic; padding: 0.3rem 0 0.4rem; }
+.ev-bestiary .bestiary-level.bestiary-lore-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--text-faint); background: transparent; }
+.ev-bestiary .bestiary-lore-icon svg { width: 15px; height: 15px; }
+
+/* Battle notes: a player's encounter block (core/battle-notes.ts), the GM block's card in the game's look
+   (Nimble's paper, 5e's page). How it went is a tag like the GM's rating (dark, white text; 5e's red), its
+   colour on the icon; unset, a quiet outlined chip. */
+.ev-battle-notes :is(.encounter-block-head, .dnd5e-encounter-head) button.battle-outcome {
+	display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 0; border-radius: var(--ev-r-chip); box-shadow: none; cursor: pointer;
+	background: var(--ev-bar, var(--ev-accent)); color: var(--ev-on-bar, var(--ev-on-accent)); font: 700 11.5px/normal var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+	--ev-pill-icon: 13px; --ev-pill-gap: 5px;
+}
+.ev-battle-notes :is(.encounter-block-head, .dnd5e-encounter-head) button.battle-outcome:hover { background: color-mix(in srgb, var(--ev-bar, var(--ev-accent)) 88%, var(--ev-text)); }
+.ev-battle-notes .battle-outcome .ev-pill-icon { color: var(--outcome-dot, currentColor); }
+.ev-battle-notes .battle-outcome.outcome-won { --outcome-dot: #6cc48a; }
+.ev-battle-notes .battle-outcome.outcome-fled { --outcome-dot: #e3cd5a; }
+.ev-battle-notes .battle-outcome.outcome-lost { --outcome-dot: #ff7a6b; }
+.ev-battle-notes .battle-outcome.outcome-parley { --outcome-dot: #9fc3ec; }
+.ev-battle-notes :is(.encounter-block-head, .dnd5e-encounter-head) button.battle-outcome.outcome-unset { background: transparent; color: var(--ev-text-2); box-shadow: inset 0 0 0 1px var(--ev-line-strong); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ev-battle-notes :is(.encounter-block-head, .dnd5e-encounter-head) button.battle-outcome.outcome-unset:hover { background: var(--ev-surface-2); }
+.nimble-battle-notes .battle-foe { display: inline-flex; align-items: center; gap: 0.3rem; }
+.nimble-battle-notes .battle-foe-count { display: inline-flex; align-items: center; padding-left: 0.6em; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ev-text-2); }
+.nimble-battle-notes .battle-foe-name { display: inline-flex; align-items: center; padding-right: 0.75em; }
+.ev-battle-notes .battle-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; font: 500 12.5px/18px var(--ev-font-ui); color: var(--ev-text-2); }
+.ev-battle-notes .battle-fact { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.ev-battle-notes .battle-fact-icon { display: inline-flex; color: var(--ev-text-2); }
+.ev-battle-notes .battle-fact-icon svg { width: 14px; height: 14px; }
+/* 5e: the facts and notes under the roster's dotted rows, Edit at the foot like Run. */
+.dnd5e-battle-notes .battle-facts { margin-top: 0.15rem; }
+.dnd5e-battle-notes .battle-fact-icon { color: var(--ev-accent-text); }
+.dnd5e-battle-notes .dnd5e-encounter-empty { color: var(--text-faint); font-style: italic; padding: 0.22rem 0; }
+.ev-battle-modal .battle-modal-heading { margin: 4px 0 -6px; font: 700 12.5px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-battle-modal .battle-modal-foes { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.4rem; }
+.ev-battle-modal .battle-modal-foe { display: grid; grid-template-columns: auto 1.6rem auto minmax(0, 1fr) auto; align-items: center; gap: 0.3rem; }
+.ev-battle-modal .battle-modal-count { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-battle-modal .battle-modal-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-battle-modal .battle-modal-add { width: 100%; }
+.ev-battle-modal .battle-modal-outcome { display: flex; flex-wrap: wrap; }
+.ev-battle-modal .battle-modal-notes textarea { width: 100%; min-height: 5rem; }
+.ev-battle-modal .battle-modal-notes { flex-wrap: wrap; }
+.ev-battle-modal .battle-modal-notes .setting-item-control { flex: 1 1 100%; }
+.tracker-player-note button { margin-top: 0.5rem; }
+@media (max-width: 480px) {
+	.ev-role-pick { grid-template-columns: minmax(0, 1fr); }
+}
+body.is-tablet :is(.battle-outcome, .ev-role-card) { padding-left: 0.7rem; padding-right: 0.7rem; }
+

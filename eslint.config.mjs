@@ -2,6 +2,8 @@
 // Run from the project root (`npm run lint`) so manifest.json, package.json and LICENSE are checked too.
 import { defineConfig, globalIgnores } from "eslint/config";
 import obsidianmd from "eslint-plugin-obsidianmd";
+import js from "@eslint/js";
+import globals from "globals";
 import { readdirSync } from "node:fs";
 
 // Layer boundaries (see src/systems/contract.ts):
@@ -40,13 +42,32 @@ const boundaries = [
 	})),
 ];
 
+// The e2e suite, the build and maintenance scripts, and the config files at the root: plain Node ESM.
+const TOOLS = ["e2e/**/*.mjs", "scripts/**/*.mjs", "*.mjs"];
+const RELIABILITY = {
+	"no-unused-vars": ["error", { args: "after-used", argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" }],
+	"no-unreachable": "error",
+	"no-dupe-keys": "error",
+	"no-redeclare": "error",
+	"prefer-const": ["error", { destructuring: "all" }],
+	"eqeqeq": ["error", "smart"],
+	"no-constant-condition": ["error", { checkLoops: false }],
+};
+// What the functions the e2e suite hands to page.evaluate() and o.eval() use from the page they run in.
+// Named one by one (not all of globals.browser) so a stray `name` or `event` in Node code is still caught.
+const E2E_PAGE_GLOBALS = Object.fromEntries([
+	"window", "document", "activeWindow", "activeDocument", "getComputedStyle", "innerWidth", "innerHeight",
+	"matchMedia", "requestAnimationFrame", "NodeFilter", "MutationObserver", "DOMMatrix", "MouseEvent", "PointerEvent",
+].map((name) => [name, "readonly"]));
+
 export default defineConfig([
 	globalIgnores([
-		"node_modules", "main.js", "esbuild.config.mjs", "stylelint.config.mjs", "version-bump.mjs",
-		"e2e", "scripts", "prototypes", "tests", "vitest.config.mjs",
+		"node_modules", "main.js", "prototypes", "tests",
 		"src/systems/nimble/data", "sample-vault", "docs", "site", "_site",
+		"e2e/fixtures", "e2e/artifacts",
 	]),
-	...obsidianmd.configs.recommended,
+	// Obsidian's review rules are for the plugin's own code, not the tools that build and test it.
+	{ ignores: TOOLS, extends: [obsidianmd.configs.recommended] },
 	{
 		// The review bot flags these even though obsidianmd's recommended config leaves them off
 		// or only matches "command" as a whole word.
@@ -66,10 +87,25 @@ export default defineConfig([
 	},
 	...boundaries,
 	{
+		files: ["**/*.ts"],
 		languageOptions: {
-			parserOptions: {
-				projectService: { allowDefaultProject: ["eslint.config.*"] },
-			},
+			parserOptions: { projectService: true },
 		},
+	},
+	{
+		// Checked for the mistakes that break a run: undefined names, leftovers, unreachable code, loose equality.
+		files: TOOLS,
+		extends: [js.configs.recommended],
+		languageOptions: {
+			ecmaVersion: "latest",
+			sourceType: "module",
+			globals: { ...globals.node },
+		},
+		rules: RELIABILITY,
+	},
+	{
+		// Functions handed to page.evaluate() and o.eval() run inside Obsidian, where the page's globals are defined.
+		files: ["e2e/**/*.mjs"],
+		languageOptions: { globals: E2E_PAGE_GLOBALS },
 	},
 ]);

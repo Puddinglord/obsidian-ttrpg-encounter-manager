@@ -7,14 +7,17 @@
 // Actions, Features, Spells, Inventory and Notes. It wears Nimble's look
 // (.ev-sys-nimble) and Phosphor icons.
 //
-// Every change goes through app.fileManager.processFrontMatter, so the note
-// stays the source of truth; the sheet redraws when the note's metadata
+// Every change is a frontmatter edit, so the note stays the source of truth;
+// core's sheet frame (core/sheet-frame.ts) redraws it when the note's metadata
 // changes. Every roll goes through plugin.rollDice (3D dice, roll log).
 // Note text is only ever set with createEl/setText or appendRichText.
 
-import { App, Component, MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
+import { NoteSheet, SheetFrameOptions, SheetMemory, sheetBlock } from '../../core/sheet-frame';
+import { noteKind } from '../../core/campaign-model';
+import { App, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { Compendium, CompendiumHit, CompendiumKind, nameKey, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
+import { Compendium, CompendiumHit, CompendiumKind, STATS, StatKey, tierLabel, weaponDamage } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { heroCompendium } from './compendium-data';
 import { renderHitBody, renderRulesText, renderSource } from './compendium-card';
 import {
@@ -25,9 +28,8 @@ import {
 } from './character-def';
 import { openHpCalculator } from './hp-pad';
 import { defendedDamage } from './encounters';
-import { closePopover } from '../../core/popover';
 import { confirmAction, isTouch, onLongPress } from '../../core/touch';
-import { resolvePortrait } from '../../core/npc-card';
+import { fillPortrait, resolvePortrait } from '../../core/portrait';
 import type { EncounterCreature } from './types';
 import { pickFromCompendium } from './compendium-pickers';
 import { CustomFeatureModal } from './character-modals';
@@ -36,17 +38,19 @@ import { actionCost, EdgeRollResult, ExtraDice } from './roll-def';
 import { parseDice } from '../../core/dice';
 import { heldFaces, ruleOf, startsOn } from './resource-def';
 import { dieShape, inkOn } from '../../core/die-shape';
-import { iconStep, renderActionDots, renderMeter, renderWoundChain, VitalsMemory } from './vitals-ui';
+import { iconStep, renderActionDots, renderWoundChain, VitalsMemory } from './vitals-ui';
+import { renderHpMeter } from '../../core/vitals/hp-meter';
 import { applyLook } from '../../core/look';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { cluster } from '../../core/cluster';
 import { pill } from '../../core/pill';
+import { renderSheetConditions } from '../../core/sheet-conditions';
+import { rollLabel, wireDice } from '../../core/dice-click';
 import { drawSvg } from '../../core/svg';
 import { ClassPanelHost, renderClassPanel } from './class-panel';
-import { LevelUpWizard } from './character-wizard';
+import { openLevelUp } from './character-wizard';
 import { plainMod, saveTriangle } from './sheet-marks';
 import { nimble } from './runtime';
-import { holdRedraws } from '../../core/hold-redraws';
 
 export type SheetTab = 'actions' | 'features' | 'spells' | 'inventory' | 'notes';
 
@@ -81,13 +85,8 @@ interface SheetState {
 	picking?: { key: string; slot: number };
 }
 
-/** Per-note UI state, kept across redraws (a frontmatter change can re-create the block). */
-const STATE = new Map<string, SheetState>();
-function stateFor(path: string): SheetState {
-	let s = STATE.get(path);
-	if (!s) STATE.set(path, s = { tab: 'actions', editing: false, open: new Set(), propsShown: false });
-	return s;
-}
+/** Per-note UI state, kept across redraws (a frontmatter change can re-create the block) and renames. */
+const STATE = new SheetMemory<SheetState>(() => ({ tab: 'actions', editing: false, open: new Set(), propsShown: false }));
 
 const STAT_NAME: Record<StatKey, string> = { STR: 'Strength', DEX: 'Dexterity', INT: 'Intelligence', WIL: 'Will' };
 
@@ -118,85 +117,47 @@ function step(parent: HTMLElement, icon: 'minus' | 'plus' | 'x', attr: Record<st
 	return b;
 }
 
-/** The icon a condition chip shows, for the ones that have one. */
-function conditionIcon(name: string): string | undefined {
-	const k = name.toLowerCase();
-	if (/^rag(e|ing)$/.test(k)) return evIcon('flame');
-	if (/^concentrat/.test(k)) return evIcon('concentration');
-	if (/^poison/.test(k)) return evIcon('poison');
-	if (/^dying$/.test(k)) return evIcon('heart-crack');
-	return undefined;
-}
-
 /** Character notes the sheet can show: `nimble: character` in the frontmatter. */
 export function isCharacterNote(plugin: EmberVaultPlugin, file: TFile): boolean {
-	const fm = plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-	return String(fm?.nimble ?? '').toLowerCase().trim() === 'character';
+	return noteKind(plugin.app.metadataCache.getFileCache(file)?.frontmatter ?? {}) === 'character';
 }
 
-export interface SheetOptions {
-	/** Shown in the Character panel rather than inside the note: no Properties toggle, a link to the note. */
-	inPanel?: boolean;
-}
+/** Shown in the Character panel rather than inside the note (`inPanel`): no Properties toggle, a link to the note. */
+export type SheetOptions = SheetFrameOptions;
 
 /**
- * Draws the sheet for a note into `root` and keeps it current. Owned by a
- * Component (the code block's render child, or the panel), which unloads it.
+ * Draws the sheet for a note into `root` and keeps it current (core's sheet
+ * frame). Owned by a Component (the code block's, or the panel), which unloads it.
  */
-export class CharacterSheetRenderer extends Component {
+export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 	/** Bars and pips as last drawn (so changes animate), and − / + taps not applied yet. */
 	private vitals = new VitalsMemory();
 	private sheet!: CharacterSheet;
 	private fm: Frontmatter = {};
-	private state: SheetState;
 
-	constructor(private plugin: EmberVaultPlugin, private root: HTMLElement, private file: TFile, private opts: SheetOptions = {}) {
-		super();
-		this.state = stateFor(file.path);
+	constructor(private plugin: EmberVaultPlugin, root: HTMLElement, file: TFile, opts: SheetOptions = {}) {
+		super(plugin.app, root, file, STATE, opts);
 	}
 
-	private get app() { return this.plugin.app; }
 	/** The hero's content (heroCompendium): drafts stay in for a hero who plays a draft class. */
 	private get comp(): Compendium { return heroCompendium({ path: this.file.path, className: this.fm.class }); }
-
-	onload(): void {
-		this.render();
-		// A change to the note redraws the sheet, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.root, () => this.render());
-		this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (f.path === this.file.path) changed(); }));
-		this.registerEvent(this.app.vault.on('rename', (f, old) => {
-			if (old !== this.file.path || !(f instanceof TFile)) return;
-			STATE.set(f.path, this.state);
-			this.file = f;
-			this.render();
-		}));
-		this.register(() => closePopover());
-	}
 
 	// ------------------------------------------------------------------------
 	// Data
 
 	private read(): void {
-		const fm = this.app.metadataCache.getFileCache(this.file)?.frontmatter;
-		this.fm = fm ? { ...fm } : {};
+		this.fm = this.frontmatter<Frontmatter>();
 		this.sheet = readCharacter(this.fm, this.comp, this.file.basename);
 	}
 
 	/** Change the note's frontmatter. `fn` gets the frontmatter and the sheet read from it. */
 	async mutate(fn: (fm: Frontmatter, s: CharacterSheet) => void): Promise<void> {
-		try {
-			await this.app.fileManager.processFrontMatter(this.file, (fm: Frontmatter) => {
-				fn(fm, readCharacter(fm, this.comp, this.file.basename));
-			});
-		} catch (e) {
-			console.error('Ember Vault: could not update the character', e);
-			new Notice(`Couldn't update ${this.file.basename}: its properties may not be valid YAML.`);
-		}
+		await this.editNote<Frontmatter>(fm => fn(fm, readCharacter(fm, this.comp, this.file.basename)));
 	}
 
 	/** Roll through the plugin (notice, roll log, 3D dice) with a clear label. */
 	private roll(expression: string, what: string, kind: 'attack' | 'effect' = 'effect'): void {
-		this.plugin.rollDice(expression, `${this.sheet.name} · ${what}`, kind);
+		this.plugin.rollDice(expression, rollLabel(this.sheet.name, what), kind);
 	}
 
 	/**
@@ -208,14 +169,14 @@ export class CharacterSheetRenderer extends Component {
 		const save = s.saves[stat];
 		const v = s.stats[stat];
 		this.rollWith({
-			title: `${s.name} · ${stat} check`,
+			title: rollLabel(s.name, `${stat} check`),
 			dice: { count: 1, sides: 20, modifier: v },
 			attack: false,
 			mode: 'check',
 			modes: [
-				{ key: 'check', label: 'Check', title: `${s.name} · ${stat} check`, edge: 0 },
+				{ key: 'check', label: 'Check', title: rollLabel(s.name, `${stat} check`), edge: 0 },
 				{
-					key: 'save', label: 'Save', title: `${s.name} · ${stat} save`, edge: save === 'adv' ? 1 : save === 'dis' ? -1 : 0, mark: save === 'adv' ? '▲' : save === 'dis' ? '▼' : undefined,
+					key: 'save', label: 'Save', title: rollLabel(s.name, `${stat} save`), edge: save === 'adv' ? 1 : save === 'dis' ? -1 : 0, mark: save === 'adv' ? '▲' : save === 'dis' ? '▼' : undefined,
 				},
 			],
 		});
@@ -224,7 +185,7 @@ export class CharacterSheetRenderer extends Component {
 	/** A save or check: d20 + modifier, starting at advantage for a ▲ save and disadvantage for a ▼ one. */
 	rollD20(mod: number, what: string, edge: 'adv' | 'dis' | null): void {
 		this.rollWith({
-			title: `${this.sheet.name} · ${what}`,
+			title: rollLabel(this.sheet.name, what),
 			dice: { count: 1, sides: 20, modifier: mod },
 			attack: false,
 			edge: edge === 'adv' ? 1 : edge === 'dis' ? -1 : 0,
@@ -291,83 +252,20 @@ export class CharacterSheetRenderer extends Component {
 	// ------------------------------------------------------------------------
 	// Layout
 
-	render(): void {
-		// Redrawing empties the sheet for a moment; the panel or note around it mustn't scroll because of that,
-		// and the field you're typing in (edit mode saves each field as you leave it) mustn't lose focus or text.
-		const keep = this.holdScroll();
-		const focus = this.holdFocus();
-		try {
-			this.draw();
-			// What each field was drawn with, so a redraw can tell text you've typed from what the note says.
-			this.root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach(f => { f.dataset.drawn = f.value; });
-		} finally {
-			keep();
-			focus();
-		}
-	}
-
-	/**
-	 * Keep the field you're in across a redraw: its focus, the caret, and anything
-	 * typed that isn't saved yet. Fields are found again by their place among the
-	 * sheet's fields (the layout doesn't change between redraws of the same mode).
-	 */
-	private holdFocus(): () => void {
-		const root = this.root;
-		type Field = HTMLInputElement | HTMLTextAreaElement;
-		const isField = (el: Element | null): el is Field => !!el && (el.instanceOf(HTMLInputElement) || el.instanceOf(HTMLTextAreaElement));
-		const active = root.ownerDocument.activeElement;
-		if (!isField(active) || !root.contains(active)) return () => undefined;
-		const fields = (): Field[] => [...root.querySelectorAll<Field>('input, textarea')];
-		const index = fields().indexOf(active);
-		const kind = active.getAttribute('type') ?? active.tagName;
-		const typed = active.value !== (active.dataset.drawn ?? active.value) ? active.value : null;
-		const caret = safeSelection(active);
-		return () => {
-			const next = fields()[index];
-			if (!next || (next.getAttribute('type') ?? next.tagName) !== kind) return;
-			if (typed !== null) next.value = typed;
-			next.focus({ preventScroll: true });
-			if (caret) {
-				try { next.setSelectionRange(caret[0], caret[1]); } catch { /* number inputs have no caret */ }
-			}
-		};
-	}
-
-	/**
-	 * Keep whatever scrolls around the sheet where it is across a redraw: the
-	 * sheet holds its height while it's rebuilt, then the scroll position goes back.
-	 */
-	private holdScroll(): () => void {
-		const root = this.root;
-		const scrollers: { el: HTMLElement; top: number }[] = [];
-		for (let el = root.parentElement; el; el = el.parentElement) {
-			if (el.scrollTop > 0) scrollers.push({ el, top: el.scrollTop });
-		}
-		const height = root.offsetHeight;
-		if (height) root.setCssProps({ '--ns-held-height': `${height}px` });
-		return () => {
-			root.setCssProps({ '--ns-held-height': '' });
-			for (const x of scrollers) if (x.el.scrollTop !== x.top) x.el.scrollTop = x.top;
-		};
-	}
-
-	private draw(): void {
+	protected draw(): void {
 		this.read();
 		const s = this.sheet;
 		const st = this.state;
 		const root = this.root;
 		root.empty();
-		root.addClass('nimble-sheet', 'ns-sheet');
+		root.addClass('ev-sheet', 'ns-sheet');
 		applyLook(root, 'nimble');
 		root.toggleClass('is-editing', st.editing);
 		root.toggleClass('is-dying', s.dying);
 		root.toggleClass('is-dead', s.dead);
 		root.toggleClass('in-panel', !!this.opts.inPanel);
 		root.toggleClass('is-touch', isTouch());
-		this.applyProps();
 		root.setCssProps({ '--ns-class-dice': this.plugin.settings.classDice.color, '--ns-class-dice-ink': inkOn(this.plugin.settings.classDice.color) });
-		// A block is drawn before it's attached to the note; apply again once it is.
-		window.requestAnimationFrame(() => this.applyProps());
 
 		// Who they are: portrait, name, Camp and Level up.
 		this.renderHeader(root.createDiv({ cls: 'ns-hero' }));
@@ -387,12 +285,6 @@ export class CharacterSheetRenderer extends Component {
 		this.renderConditions(root.createDiv({ cls: 'ns-conds-row' }));
 		if (this.comp.isEmpty) root.createDiv({ cls: 'ns-empty-note', text: 'The compendium is empty, so classes, items and spells show as plain names.' });
 		this.renderTabs(root);
-	}
-
-	/** Character notes hide their Properties box (cssclass nimble-sheet-note); the sheet's eye button shows it. */
-	private applyProps(): void {
-		const leaf = this.root.closest('.workspace-leaf-content');
-		leaf?.querySelectorAll('.nimble-sheet-note').forEach(el => el.toggleClass('nimble-show-props', this.state.propsShown));
 	}
 
 	private iconButton(parent: HTMLElement, icon: string, label: string, onClick: (e: MouseEvent) => void, cls = ''): HTMLButtonElement {
@@ -419,22 +311,14 @@ export class CharacterSheetRenderer extends Component {
 	private renderHeader(head: HTMLElement): void {
 		const s = this.sheet;
 		const st = this.state;
-		const portrait = resolvePortrait(this.app, this.fm, this.file.path);
-		const pic = head.createDiv({ cls: 'ns-portrait' });
-		if (portrait) pic.createEl('img', { attr: { src: portrait.src, alt: '', draggable: 'false' } });
-		else pic.createSpan({ cls: 'ns-initials', text: initials(s.name) });
+		// The picture at its portrait-position, or the hero's initials (core's, as 5e's sheet and the NPC card draw them).
+		fillPortrait(head.createDiv({ cls: 'ns-portrait' }), resolvePortrait(this.app, this.fm, this.file.path), s.name, 'ns-initials');
 
 		const titles = head.createDiv({ cls: 'ns-titles' });
 		if (st.editing) {
 			this.renderDetailEditor(titles);
 		} else {
-			const name = titles.createDiv({ cls: 'ns-name', text: s.name });
-			if (this.opts.inPanel) {
-				name.addClass('is-link');
-				name.setAttr('role', 'link');
-				name.setAttr('tabindex', '0');
-				name.addEventListener('click', (e) => void this.app.workspace.openLinkText(this.file.path, '', e.metaKey || e.ctrlKey));
-			}
+			this.linkToNote(titles.createDiv({ cls: 'ns-name', text: s.name }));
 			// "Level 2" stays on one line when the line wraps.
 			const line = titles.createDiv({ cls: 'ns-line' });
 			const kind = [s.ancestry, s.className].filter(Boolean).join(' · ');
@@ -456,12 +340,8 @@ export class CharacterSheetRenderer extends Component {
 			up.addEventListener('click', (e) => { e.stopPropagation(); this.levelUp(); });
 		}
 		const tools = actions.createDiv({ cls: 'ns-head-tools' });
-		if (!this.opts.inPanel) {
-			this.iconButton(tools, evIcon('list'), st.propsShown ? 'Hide properties' : 'Show properties', () => {
-				st.propsShown = !st.propsShown;
-				this.render();
-			}, st.propsShown ? 'is-active' : '');
-		}
+		// The note's properties (core's sheet frame; none in the panel).
+		this.propsButton(tools, 'ns-icon-btn clickable-icon');
 		this.iconButton(tools, evIcon(st.editing ? 'check' : 'edit'), st.editing ? 'Done editing' : 'Edit details and stats', () => {
 			st.editing = !st.editing;
 			this.render();
@@ -472,7 +352,7 @@ export class CharacterSheetRenderer extends Component {
 
 	private levelUp(): void {
 		if (this.sheet.level >= 20) return;
-		new LevelUpWizard(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp).open();
+		openLevelUp(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp, this.file.path);
 	}
 
 	private renderDetailEditor(parent: HTMLElement): void {
@@ -598,25 +478,18 @@ export class CharacterSheetRenderer extends Component {
 		const label = box.createSpan({ cls: 'ns-hpw-label' });
 		drawSvg(label, HEART, 24, 24, 'ns-heart');
 		label.createSpan({ text: 'Hit points' });
-		renderMeter(box, {
-			key: 'hp', cls: 'is-hp', icon: evIcon('heart'), label: 'Hit points', cur: s.hp, max: s.hpMax, extra: s.tempHp, extraLabel: `${s.tempHp} temp`,
-			state: s.dying ? (s.dead ? 'Dead' : 'Dying') : undefined,
-			bar: 'ns-hp', minus: 'Take 1 damage', plus: 'Heal 1', calc: `Hit points ${s.hp} of ${s.hpMax}${s.tempHp ? `, ${s.tempHp} temp` : ''}. Damage, heal or temp HP`,
-			minusOff: s.dead, plusOff: s.hp >= s.hpMax,
-			icons: { minus: evIcon('minus'), plus: evIcon('plus'), calc: evIcon('keypad') }, twoTone: true,
+		renderHpMeter(box, {
+			hp: s.hp, max: s.hpMax, temp: s.tempHp, state: s.dying ? (s.dead ? 'Dead' : 'Dying') : undefined,
+			// − still takes damage at 0 HP: it's a Wound.
+			bar: 'ns-hp', minusOff: s.dead, twoTone: true,
 			onCalc: (a) => this.openHpPad(a),
 			// Damage from − works like the calculator: temp HP first, Wounds at 0.
-			taps: {
-				floor: -(s.hp + s.tempHp), soak: s.tempHp,
-				commit: (delta) => {
-					if (!delta) { this.render(); return; }
-					void this.mutate((fm, now) => {
-						if (delta > 0) { heal(fm, now, delta); return; }
-						const said = applyDamage(fm, now, -delta, false).filter(e => !/absorbed/.test(e));
-						if (said.length) new Notice(`${now.name} ${said.join('; ')}`);
-					});
-				},
-			},
+			change: (delta) => void this.mutate((fm, now) => {
+				if (delta > 0) { heal(fm, now, delta); return; }
+				const said = applyDamage(fm, now, -delta, false).filter(e => !/absorbed/.test(e));
+				if (said.length) new Notice(`${now.name} ${said.join('; ')}`);
+			}),
+			redraw: () => this.render(),
 		}, this.vitals);
 		const foot = box.createSpan({ cls: 'ns-hpw-foot' });
 		setIcon(foot.createSpan({ cls: 'ns-hpw-temp-icon' }), evIcon('first-aid'));
@@ -714,7 +587,7 @@ export class CharacterSheetRenderer extends Component {
 		const grid = sec.createDiv({ cls: 'ns-rcards' });
 		const melee = s.attacks.find(a => !a.ranged);
 		const runs: Record<string, (() => void) | undefined> = {
-			'Opportunity Attack': melee ? () => this.attack(melee.name, melee.expression, { edge: -1, edgeReason: 'Opportunity Attacks have disadvantage', title: `${s.name} · Opportunity Attack (${melee.name})`, actions: 0 }) : undefined,
+			'Opportunity Attack': melee ? () => this.attack(melee.name, melee.expression, { edge: -1, edgeReason: 'Opportunity Attacks have disadvantage', title: rollLabel(s.name, `Opportunity Attack (${melee.name})`), actions: 0 }) : undefined,
 		};
 		for (const r of REACTIONS) {
 			const used = s.reactionsUsed.some(x => x.toLowerCase() === r.name.toLowerCase());
@@ -749,60 +622,28 @@ export class CharacterSheetRenderer extends Component {
 
 	private renderConditions(row: HTMLElement): void {
 		const s = this.sheet;
-		row.toggleClass('has-conds', s.conditions.length > 0);
-		row.createSpan({ cls: 'ns-conds-label', text: 'Conditions' });
-		const conds = row.createDiv({ cls: 'ns-conds' });
-		for (const c of s.conditions) {
-			const tag = conds.createSpan({ cls: 'ns-cond' });
-			const name = pill(tag, { tag: 'button', cls: 'ns-cond-name', icon: conditionIcon(c), text: c });
-			name.addEventListener('click', () => nimble().showConditionInfo(name, c));
-			const x = tag.createEl('button', { cls: 'ns-cond-x', attr: { type: 'button', 'aria-label': `Remove ${c}` } });
-			setIcon(x, evIcon('x'));
-			x.addEventListener('click', () => void this.mutate(fm => removeCondition(fm, c)));
-		}
-		const add = pill(conds, { tag: 'button', cls: 'ns-cond-add', icon: evIcon('plus'), text: 'Add' });
-		add.setAttr('aria-label', 'Add a condition');
-		add.addEventListener('click', () => this.openConditionPicker());
+		renderSheetConditions(row, {
+			system: 'nimble',
+			who: s.name,
+			names: s.conditions,
+			defs: () => nimble().getAllConditions(),
+			cls: { label: 'ns-conds-label', list: 'ns-conds', chip: 'ns-cond', name: 'ns-cond-name', x: 'ns-cond-x', add: 'ns-cond-add' },
+			name: (el, c) => el.addEventListener('click', () => nimble().showConditionInfo(el, c)),
+			add: (c) => void this.mutate(fm => addCondition(fm, c)),
+			remove: (c) => void this.mutate(fm => removeCondition(fm, c)),
+		});
 	}
 
 	/** Roll `n` dice of a held pool and set them aside. */
 	private gainDice(res: Resource, n: number): void {
 		const sides = Number(res.die!.replace(/^d/i, '')) || 6;
-		const r = this.plugin.rollWithEdge({ dice: { count: n, sides, modifier: 0 }, edge: 0, attack: false }, `${this.sheet.name} · ${res.name}`);
+		const r = this.plugin.rollWithEdge({ dice: { count: n, sides, modifier: 0 }, edge: 0, attack: false }, rollLabel(this.sheet.name, res.name));
 		void this.mutate((fm, cur) => {
 			const now = cur.resources.find(y => y.name === res.name);
 			const held = heldFaces(now?.current ?? 0, now?.rolled);
 			const room = now?.max !== undefined ? Math.max(0, now.max - held.length) : r.kept.length;
 			setRolled(fm, res.name, [...held, ...r.kept.slice(0, room)]);
 		});
-	}
-
-	private openConditionPicker(): void {
-		const s = this.sheet;
-		dialog(this.app, `Conditions for ${s.name}`, (el, close) => {
-			el.addClass('condition-picker');
-			const search = el.createEl('input', { type: 'search', cls: 'condition-search', attr: { placeholder: `Condition for ${s.name}…` } });
-			const grid = el.createDiv({ cls: 'condition-grid' });
-			const draw = () => {
-				grid.empty();
-				const q = search.value.trim().toLowerCase();
-				for (const cond of nimble().getAllConditions().filter(x => !x.auto && (!q || x.name.toLowerCase().includes(q)))) {
-					const has = s.conditions.some(x => x.toLowerCase() === cond.name.toLowerCase());
-					const b = grid.createEl('button', { cls: `condition-option${has ? ' is-applied' : ''}`, text: cond.name, attr: { title: cond.description, 'aria-pressed': String(has) } });
-					b.addEventListener('click', () => { close(); void this.mutate(fm => (has ? removeCondition(fm, cond.name) : addCondition(fm, cond.name))); });
-				}
-			};
-			search.addEventListener('input', draw);
-			search.addEventListener('keydown', (e) => {
-				if (e.key !== 'Enter' || !search.value.trim()) return;
-				e.preventDefault(); // not also a click on the button focus goes back to
-				const first = grid.querySelector<HTMLButtonElement>('button');
-				if (first) first.click();
-				else { close(); void this.mutate(fm => addCondition(fm, search.value.trim())); }
-			});
-			draw();
-			if (!isTouch()) window.setTimeout(() => search.focus(), 0);
-		}, 'ns-condition-dialog');
 	}
 
 	/** A small number editor. */
@@ -941,12 +782,8 @@ export class CharacterSheetRenderer extends Component {
 
 	private richOpts() {
 		return {
-			onDice: (el: HTMLElement, expr: string) => {
-				el.addClass('is-clickable');
-				el.setAttr('role', 'button');
-				el.setAttr('tabindex', '0');
-				el.addEventListener('click', (e) => { e.stopPropagation(); this.roll(expr, el.closest('.ns-row')?.querySelector('.ns-row-name')?.textContent ?? 'Roll'); });
-			},
+			// Your own sheet's dice always roll (Clickable dice is for notes and stat blocks).
+			onDice: (el: HTMLElement, expr: string) => wireDice(el, expr, () => this.roll(expr, el.closest('.ns-row')?.querySelector('.ns-row-name')?.textContent ?? 'Roll')),
 			keywords: nimble().conditionKeywords(),
 			onKeyword: (el: HTMLElement, word: string) => nimble().markWord(el, word, this.file.path),
 		};
@@ -1048,6 +885,7 @@ export class CharacterSheetRenderer extends Component {
 		pickFromCompendium(this.plugin, {
 			kinds: ['feature', 'boon'],
 			title: `Add a feature to ${s.name}`,
+			path: this.file.path,
 			prefer: (h) => !!h.group && groups.has(nameKey(h.group)) && nameKey(h.className ?? '') === nameKey(s.className),
 			preferLabel: s.cls?.optionGroups?.[0]?.name ?? 'Your class',
 			isTaken: (h) => taken.has(nameKey(h.name)),
@@ -1109,7 +947,7 @@ export class CharacterSheetRenderer extends Component {
 		if (!dice) { this.roll(expression, name, 'attack'); return; }
 		const actions = o.actions ?? 1;
 		this.rollWith({
-			title: o.title ?? `${this.sheet.name} · ${name}`, dice, attack: true, edge: o.edge, edgeReason: o.edgeReason,
+			title: o.title ?? rollLabel(this.sheet.name, name), dice, attack: true, edge: o.edge, edgeReason: o.edgeReason,
 			cost: actions ? `${actions} action${actions === 1 ? '' : 's'}` : undefined,
 			spendables: this.spendablesFor('attack', { ranged: o.ranged }),
 		}, ({ spent }) => this.afterRoll(actions, spent));
@@ -1126,7 +964,7 @@ export class CharacterSheetRenderer extends Component {
 		if (dice) {
 			// Spells that deal damage are attacks (a 1 misses, max crits) unless the target saves for half.
 			const save = /\bsave\b/i.test(`${sp.spell?.damage ?? ''} ${sp.spell?.text ?? ''}`);
-			this.rollWith({ title: `${s.name} · ${sp.name}`, dice, attack: !save, cost, spendables: this.spendablesFor('spell', { ranged: /^range\b/i.test(sp.spell?.range ?? '') }) },
+			this.rollWith({ title: rollLabel(s.name, sp.name), dice, attack: !save, cost, spendables: this.spendablesFor('spell', { ranged: /^range\b/i.test(sp.spell?.range ?? '') }) },
 				({ spent }) => this.afterRoll(actions, spent, sp.cost));
 			return;
 		}
@@ -1322,7 +1160,7 @@ export class CharacterSheetRenderer extends Component {
 			// Level up: where you'd get to.
 			const max = s.level >= 20;
 			const level = card('is-level', evIcon('arrow-up'), 'Level up',
-				() => new LevelUpWizard(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp).open(), max);
+				() => openLevelUp(this.plugin, readCharacter(this.fm, this.comp, this.file.basename), (fn) => this.mutate(fn), this.fm, this.comp, this.file.path), max);
 			const big = level.createDiv({ cls: 'ns-camp-levels' });
 			big.createSpan({ cls: 'ns-camp-level-from', text: String(s.level) });
 			setIcon(big.createSpan({ cls: 'ns-camp-level-arrow' }), evIcon('arrow-right'));
@@ -1387,7 +1225,7 @@ export class CharacterSheetRenderer extends Component {
 			roll.addEventListener('click', () => {
 				close();
 				const str = s.stats.STR;
-				const r = this.plugin.rollDice(`${n}d${s.hitDie}`, `${s.name} · Field rest (${n} Hit ${n === 1 ? 'Die' : 'Dice'}${str ? `, ${fmtMod(str)} each` : ''})`);
+				const r = this.plugin.rollDice(`${n}d${s.hitDie}`, rollLabel(s.name, `Field rest (${n} Hit ${n === 1 ? 'Die' : 'Dice'}${str ? `, ${fmtMod(str)} each` : ''})`));
 				if (!r) return;
 				const healed = hitDiceHealing(r.detail.match(/\d+/g)?.slice(0, n).map(Number) ?? [r.total], str);
 				void this.mutate((fm, cur) => fieldRest(fm, cur, n, healed)).then(() => new Notice(`${s.name} heals ${healed} HP`));
@@ -1417,6 +1255,7 @@ export class CharacterSheetRenderer extends Component {
 		pickFromCompendium(this.plugin, {
 			kinds,
 			title: spell ? `Add a spell to ${s.name}` : `Add to ${s.name}'s inventory`,
+			path: this.file.path,
 			prefer: spell ? (h) => schools.has(nameKey((h.entry as { school?: string }).school ?? '')) : undefined,
 			preferLabel: spell ? 'Your schools' : undefined,
 			isTaken: spell ? (h) => known.has(nameKey(h.name)) : undefined,
@@ -1439,10 +1278,6 @@ export class CharacterSheetRenderer extends Component {
 // ----------------------------------------------------------------------------
 // Helpers
 
-function initials(name: string): string {
-	return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('') || '?';
-}
-
 function fakeHit(kind: CompendiumKind, name: string): CompendiumHit {
 	return { kind, name, detail: '', entry: {} };
 }
@@ -1456,38 +1291,7 @@ function isActionFeature(f: SheetFeature): boolean {
 // ----------------------------------------------------------------------------
 // The ```nimble-sheet block
 
-class SheetBlock extends MarkdownRenderChild {
-	constructor(private plugin: EmberVaultPlugin, el: HTMLElement, private source: string, private ctx: MarkdownPostProcessorContext) {
-		super(el);
-	}
-
-	onload(): void {
-		// `character: [[Other note]]` shows another note's sheet; otherwise the note's own.
-		const link = this.source.match(/^\s*(?:character|note)\s*:\s*(.+?)\s*$/im)?.[1]?.replace(/^"|"$/g, '').replace(/^\[\[|\]\]$/g, '').replace(/\|.*$/, '');
-		const file = link ? this.plugin.app.metadataCache.getFirstLinkpathDest(link, this.ctx.sourcePath) : this.plugin.app.vault.getFileByPath(this.ctx.sourcePath);
-		if (!file) {
-			const err = this.containerEl.createDiv({ cls: 'nimble-error' });
-			err.createEl('strong', { text: 'Character sheet: ' });
-			err.appendText(link ? `no note called "${link}".` : 'save this note first.');
-			return;
-		}
-		const host = this.containerEl.createDiv();
-		this.addChild(new CharacterSheetRenderer(this.plugin, host, file, { inPanel: !!link }));
-	}
-}
-
+/** ```nimble-sheet: the note's own sheet, or `character: [[Other note]]`'s (core's sheet block). */
 export function registerSheetBlock(plugin: EmberVaultPlugin): void {
-	plugin.registerMarkdownCodeBlockProcessor('nimble-sheet', (source, el, ctx) => {
-		ctx.addChild(new SheetBlock(plugin, el, source, ctx));
-	});
+	sheetBlock(plugin, 'nimble-sheet', (host, file, opts) => new CharacterSheetRenderer(plugin, host, file, opts));
 }
-
-/** Where the caret is in a field, or null for fields without one (number inputs). */
-function safeSelection(el: HTMLInputElement | HTMLTextAreaElement): [number, number] | null {
-	try {
-		return el.selectionStart !== null && el.selectionEnd !== null ? [el.selectionStart, el.selectionEnd] : null;
-	} catch {
-		return null;
-	}
-}
-

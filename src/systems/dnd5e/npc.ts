@@ -14,7 +14,7 @@
 //     - "Bell hammer: Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Bludgeoning damage."
 
 import type { NoteField } from '../../core/note-kinds';
-import { fieldText } from '../../core/note-kinds';
+import { fieldText, statblockRef } from '../../core/note-kinds';
 import { averageRoll, parseFeature, parseSaves, parseSkills } from './parser';
 import { abilityMod, pbForCr } from './rules';
 import { ABILITIES, AbilityKey, Dnd5eMonster, Feature5e } from './types';
@@ -49,12 +49,7 @@ export function readHp(v: unknown): { hp: number; formula?: string } | undefined
 }
 
 /** The `statblock:` property's monster name: "Veteran", "[[Veteran]]", "`5e:Veteran`". */
-export function statblockName(v: unknown): string {
-	return fieldText({ key: 'statblock', label: '' }, v)
-		.replace(/^`?5e:/i, '').replace(/`$/, '')
-		.replace(/^\[\[([^\]|]*)(?:\|[^\]]*)?\]\]$/, '$1')
-		.trim();
-}
+export const statblockName = (v: unknown): string => statblockRef(v, '5e');
 
 const text = (v: unknown): string => fieldText({ key: '', label: '' }, v);
 const ABILITY_WORDS: Record<string, AbilityKey> = {

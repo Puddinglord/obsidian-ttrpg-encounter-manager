@@ -1,6 +1,6 @@
 // Bundles the games' typefaces into styles.css: each one's Latin subset as a base64 woff2 @font-face,
-// between the FONTS markers. Obsidian plugins ship only main.js, manifest.json and styles.css, and must
-// not fetch fonts at run time, so they live here. All are SIL Open Font License 1.1 (see NOTICE.md).
+// between the FONTS markers in src/styles/00-fonts.css, then styles.css rebuilt from its parts. Obsidian
+// plugins ship only main.js, manifest.json and styles.css, and must not fetch fonts at run time, so they live here. All are SIL Open Font License 1.1 (see NOTICE.md).
 //
 //   node scripts/fonts/build-fonts.mjs        (needs the network; run when the list below changes)
 //
@@ -9,6 +9,7 @@
 //   EB Garamond 400–700 and italic 5e's headings and small caps (the SRD book's serif)
 //   Alegreya Sans 400/500/700 and italic 400/700  5e's book text (feature names are bold italic)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { buildStyles } from '../build-styles.mjs';
 
 const FAMILIES = [
 	'Vollkorn:ital,wght@1,800;1,900',
@@ -37,10 +38,11 @@ for (const fam of FAMILIES) {
 	}
 }
 const block = `${START}\n${faces.join('\n')}\n${END}`;
-const path = new URL('../../styles.css', import.meta.url);
+const path = new URL('../../src/styles/00-fonts.css', import.meta.url);
 let css = readFileSync(path, 'utf8');
 const a = css.indexOf(START), b = css.indexOf(END);
 css = a >= 0 && b > a ? css.slice(0, a) + block + css.slice(b + END.length) : block + '\n\n' + css;
 writeFileSync(path, css);
+buildStyles();
 const kb = [...seen.values()].reduce((n, s) => n + s.length, 0) / 1024;
 console.log(`${faces.length} faces, ${seen.size} files, ${kb.toFixed(0)} KB of base64`);

@@ -1,0 +1,176 @@
+/* ============================================
+   ENCOUNTER BUILDER (core/encounter-builder): the builder's frame with the fight beside every step. What sits on
+   the paper takes the game's tokens, so each game draws the same parts in its own type and colours.
+   ============================================ */
+
+.modal.ev-entity-builder[data-kind="encounter"] { width: min(1160px, 96vw); height: min(760px, 92vh); max-height: 92vh; }
+[data-kind="encounter"] .eb-body { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
+[data-kind="encounter"] .eb-panel { display: flex; flex-direction: column; }
+[data-kind="encounter"] .eb-panel > * { flex: none; }
+.xb-label { font: 700 12.5px/16px var(--ev-font-display, var(--font-interface)); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2, var(--text-muted)); }
+.ev-sys-dnd5e .xb-label { font: 600 15px/18px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; text-transform: none; color: var(--ev-accent-text); }
+.ev-entity-builder .xb-chip { height: 34px; padding: 0 13px; border: 1px dashed var(--ev-line-strong, var(--background-modifier-border-hover)); border-radius: 999px; background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); cursor: pointer; }
+.ev-entity-builder .xb-chip:hover { border-style: solid; background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder .xb-chip.is-on { border-style: solid; border-color: var(--ev-text, var(--text-normal)); background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder .xb-keys { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.ev-entity-builder button.xb-key { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder button.xb-key:hover { background: color-mix(in srgb, var(--ev-text, #000) 10%, var(--ev-surface-2, var(--background-secondary))); }
+.ev-entity-builder.ev-sys-dnd5e button.xb-key { background: var(--ev-bg); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.xb-key svg { display: block; width: 14px; height: 14px; }
+.xb-n, .xb-row-n { min-width: 26px; text-align: center; font: 700 18px/1 var(--ev-font-num, var(--font-interface)); font-variant-numeric: lining-nums tabular-nums; color: var(--ev-text, var(--text-normal)); }
+.xb-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px 16px; color: var(--ev-text-2, var(--text-muted)); font: 500 14px/20px var(--ev-font-ui, var(--font-interface)); }
+.xb-empty-icon { display: inline-flex; opacity: 0.45; }
+.xb-empty-icon svg { width: 34px; height: 34px; }
+
+/* A monster: its badge, name and facts, then its count. */
+.xb-foe { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.xb-foe .xb-badge { --row-badge-h: 34px; flex: none; min-width: 34px; width: auto; padding: 0 5px; }
+.xb-foe-text { flex: 1 1 auto; min-width: 0; }
+.xb-foe-name { font: 700 16px/20px var(--ev-font-name, var(--ev-font-display, var(--font-interface))); color: var(--ev-text, var(--text-normal)); overflow-wrap: anywhere; }
+.ev-sys-nimble .xb-foe-name { font: italic 800 16px/20px var(--ev-font-name); }
+.ev-sys-dnd5e .xb-foe-name { font: 600 18px/21px var(--ev-font-display); }
+.xb-foe-name.is-missing { color: var(--ev-danger-text, var(--text-error)); }
+.xb-foe-facts { font: 500 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+
+/* The eye: a monster's stat block, the same wherever one shows. On while its stat block has the side. */
+.ev-entity-builder button.xb-eye { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ev-r-md, 6px); background: transparent; color: var(--ev-text-2, var(--text-muted)); }
+.xb-eye svg { display: block; width: 17px; height: 17px; }
+.ev-entity-builder button.xb-eye:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder button.xb-eye.is-on { background: var(--eb-accent); color: var(--eb-on-accent); }
+.xb-foe.can-peek { cursor: pointer; }
+.xb-roster .xb-foe.can-peek:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.xb-roster .xb-foe.can-peek:hover button.xb-key { background: var(--ev-surface, var(--background-primary)); }
+.xb-browse .ev-cmpx-row .ev-cmpx-row-btn { opacity: 1; }
+.ev-entity-builder .xb-browse .ev-cmpx-row.is-peeked button.ev-cmpx-row-btn { background: var(--eb-accent); color: var(--eb-on-accent); }
+.xb-peek-head { position: sticky; top: -0.9rem; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; margin: -0.9rem -1rem 0; padding: 0.7rem 1rem 0.6rem; background: var(--ev-paper, var(--background-primary)); }
+.ev-entity-builder .xb-peek-back { padding-left: 9px; border-style: solid; }
+.ev-entity-builder .xb-chip.is-main { border: 0; background: var(--eb-accent); color: var(--eb-on-accent); }
+.ev-entity-builder .xb-chip.is-main:hover { background: var(--ev-accent-hover, var(--eb-accent)); color: var(--eb-on-accent); }
+.xb-peek.is-new { animation: xb-peek-in 0.18s ease-out; }
+@keyframes xb-peek-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xb-peek.is-new { animation: none; } }
+
+/* The difficulty: a word, a verdict, and a bar split into the game's difficulties. */
+[data-kind="encounter"] .xb-check { gap: 10px; }
+.xb-meter { display: flex; gap: 2px; }
+.xb-band { flex: var(--w) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.xb-band-bar { position: relative; height: 8px; overflow: hidden; background: var(--ev-track-empty, var(--background-modifier-border)); }
+.xb-band:first-child .xb-band-bar { border-radius: 2px 0 0 2px; }
+.xb-band:last-child .xb-band-bar { border-radius: 0 2px 2px 0; }
+.xb-band-bar::after { content: ""; position: absolute; inset: 0; width: var(--fill); background: var(--ev-bar, var(--ev-accent)); transition: width 0.25s ease; }
+.ev-sys-dnd5e .xb-band-bar::after { background: var(--ev-accent); }
+.xb-band-label { overflow: hidden; text-overflow: clip; white-space: nowrap; text-align: center; font: 600 11px/14px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.xb-band.is-here .xb-band-label { color: var(--ev-text, var(--text-normal)); font-weight: 750; }
+.xb-band.is-aim .xb-band-bar { box-shadow: inset 0 0 0 1.5px var(--ev-text, var(--text-normal)); }
+.xb-total { font: 500 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+/* Too narrow for every difficulty's name (a 320px phone): the one it's in, over its stretch. */
+[data-kind="encounter"] .xb-check { container-type: inline-size; }
+@container (max-width: 330px) {
+	.xb-band:not(.is-here) .xb-band-label { visibility: hidden; }
+	.xb-band.is-here .xb-band-label { align-self: center; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .xb-band-bar::after { transition: none; } }
+
+/* The fight beside the list */
+.xb-roster-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.xb-roster-n { font: 500 13px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.xb-roster { border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); }
+.xb-roster .xb-foe { padding: 9px 10px; }
+.xb-roster .xb-foe + .xb-foe { border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+
+/* Plan */
+[data-kind="encounter"] input.eb-input.xb-name { height: 52px; font-size: 22px; }
+.ev-entity-builder.ev-sys-nimble input.eb-input.xb-name[data-field="Name"] { font: italic 900 22px/normal var(--ev-font-name); }
+.ev-entity-builder.ev-sys-dnd5e input.eb-input.xb-name[data-field="Name"] { font: 600 24px/normal var(--ev-font-display); font-variant: small-caps; }
+.xb-plan .eb-field { margin-bottom: 18px; }
+.xb-aims { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px; width: 100%; }
+.ev-entity-builder button.xb-aim { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 72px; padding: 0 8px; border: 0; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder button.xb-aim:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-entity-builder button.xb-aim.is-active { background: var(--eb-accent); box-shadow: none; color: var(--eb-on-accent); }
+.xb-aim-label { font: 700 17px/20px var(--ev-font-display, var(--font-interface)); }
+.ev-sys-dnd5e .xb-aim-label { font: 600 19px/22px var(--ev-font-display); font-variant: small-caps; }
+.xb-aim-budget { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); font-variant-numeric: tabular-nums; opacity: 0.8; }
+.xb-aims.is-compact { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-entity-builder .xb-aims.is-compact button.xb-aim { flex-direction: row; height: 34px; padding: 0 14px; border-radius: 999px; }
+.xb-aims.is-compact .xb-aim-label { font: 600 13.5px/normal var(--ev-font-ui, var(--font-interface)); font-variant: normal; }
+.xb-party { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ev-entity-builder .xb-hero { height: 34px; padding: 0 12px; gap: 7px; border-radius: 999px; background: var(--ev-surface-2, var(--background-secondary)); color: var(--ev-text, var(--text-normal)); font: 600 13.5px/normal var(--ev-font-ui, var(--font-interface)); }
+.xb-hero-lvl { color: var(--ev-text-2, var(--text-muted)); font-weight: 500; }
+.xb-party-none { font: 500 14px/20px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder .xb-plan .xb-join { align-self: flex-start; margin-top: -4px; }
+.xb-plan .xb-party-field { margin-bottom: 16px; }
+
+/* Monsters: the compendium fills the step */
+.ev-entity-builder .eb-panel.xb-monsters { padding: 0; overflow: hidden; }
+.xb-monsters .xb-sources { padding: 12px 20px 0; }
+.xb-monsters > .xb-browse { flex: 1 1 auto; min-height: 0; }
+.xb-monsters > .xb-people { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 20px 20px; }
+.xb-monsters .ev-cmpx { background: transparent; background-image: none; }
+.xb-monsters .ev-cmpx-side { padding: 12px 20px 0; }
+.xb-person { padding: 10px 0; min-height: 56px; }
+.xb-person + .xb-person { border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.xb-row-in { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.xb-row-in:empty { display: none; }
+.ev-entity-builder .xb-row-in button.xb-key { background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); }
+.xb-browse .ev-cmpx-row.is-in:not(.is-selected) { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+
+/* Tune: a card a monster, then what would bring it to the aim */
+.xb-tune-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.xb-tune-card { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border)); cursor: pointer; }
+.xb-tune-card.is-chosen { box-shadow: inset 0 0 0 1.5px var(--ev-now-line, var(--eb-accent)); background: var(--ev-now, var(--ev-surface, var(--background-primary))); }
+.xb-strength { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2, var(--background-secondary)); }
+.ev-entity-builder button.xb-strength-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-width: 0; padding: 0 6px; border: 0; border-radius: calc(var(--ev-r-md, 6px) - 2px); background: transparent; color: var(--ev-text-2, var(--text-muted)); font: 600 13px/normal var(--ev-font-ui, var(--font-interface)); white-space: nowrap; }
+.ev-entity-builder button.xb-strength-btn:hover:not(.is-active) { color: var(--ev-text, var(--text-normal)); }
+.ev-entity-builder button.xb-strength-btn.is-active { background: var(--ev-surface, var(--background-primary)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px var(--ev-line, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); }
+.xb-strength-icon { display: inline-flex; }
+.xb-strength-icon svg { width: 14px; height: 14px; }
+.xb-suggest { margin-bottom: 18px; }
+.xb-suggest-list { display: grid; gap: 6px; }
+.xb-suggest-none { font: 500 13.5px/20px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-entity-builder button.xb-idea { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); text-align: left; white-space: normal; }
+.ev-entity-builder button.xb-idea:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.xb-idea-icon { display: inline-flex; color: var(--ev-text-2, var(--text-muted)); }
+.xb-idea-icon svg { width: 16px; height: 16px; }
+.xb-idea-text { min-width: 0; font: 600 14px/19px var(--ev-font-ui, var(--font-interface)); }
+.xb-idea-share { flex: none; font: 600 13px/19px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.xb-warnings { display: grid; gap: 8px; }
+.xb-warning { display: flex; align-items: flex-start; gap: 8px; max-width: 64ch; font: 500 13.5px/19px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); }
+.xb-warning-icon { display: inline-flex; flex: none; margin-top: 2px; color: var(--ev-danger-text, var(--text-warning)); }
+.xb-warning-icon svg { width: 15px; height: 15px; }
+
+/* Notes: the page is the step */
+.xb-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ev-entity-builder .xb-notes > textarea.xb-notes-area { flex: 1 1 auto; min-height: 220px; padding: 14px 16px; resize: none; border-radius: var(--ev-r-lg, 8px); font: 400 16px/25px var(--ev-font-text, var(--ev-font-ui, var(--font-text))); }
+
+/* Review: where it goes */
+.xb-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.ev-entity-builder button.xb-place { display: flex; align-items: center; justify-content: flex-start; gap: 12px; height: auto; min-height: 72px; padding: 10px 14px; border: 0; border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface, var(--background-primary)); box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text, var(--text-normal)); text-align: left; white-space: normal; }
+.ev-entity-builder button.xb-place:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-entity-builder button.xb-place.is-active { background: var(--ev-now, var(--ev-surface, var(--background-primary))); box-shadow: inset 0 0 0 2px var(--eb-accent); }
+.xb-place-icon { display: inline-flex; flex: none; color: var(--ev-text-2, var(--text-muted)); }
+.xb-place.is-active .xb-place-icon { color: var(--eb-accent); }
+.xb-place-icon svg { width: 22px; height: 22px; }
+.xb-place-text { min-width: 0; }
+.xb-place-label { font: 700 15px/19px var(--ev-font-ui, var(--font-interface)); }
+.xb-place-sub { font: 500 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); overflow-wrap: anywhere; }
+[data-kind="encounter"] .eb-preview .ev-encounter-block { margin: 0; max-width: none; }
+
+/* 5e's threshold labels hang under the budget bar: the notes start below them. */
+.dnd5e-encounter .dnd5e-encounter-budget + .ev-enc-notes { margin-top: 24px; }
+
+/* The notes in the block: a paragraph a line, bullets as a list */
+.ev-enc-notes p { margin: 0; }
+.ev-enc-notes p + p, .ev-enc-notes ul + p { margin-top: 4px; }
+.ev-enc-notes ul { margin: 2px 0; padding-left: 1.2em; }
+
+.is-phone-layout .xb-foe { flex-wrap: wrap; }
+.is-phone-layout .xb-foe-text { flex-basis: 9rem; }
+.is-phone-layout .xb-foe > .xb-keys { margin-left: auto; }
+.is-phone-layout .xb-places { grid-template-columns: minmax(0, 1fr); }
+.is-phone-layout .xb-monsters .ev-cmpx-side { padding: 10px 14px 0; }
+.is-phone-layout .xb-monsters .xb-sources { padding: 10px 14px 0; }
+.is-phone-layout .xb-aims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (pointer: coarse) {
+	.ev-entity-builder :is(button.xb-key, button.xb-eye) { width: 40px; height: 40px; }
+	.ev-entity-builder .xb-chip, .ev-entity-builder button.xb-strength-btn { height: 40px; }
+}

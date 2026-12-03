@@ -362,7 +362,7 @@ h3:not(.obs *) { font-size: 25px; font-weight: 600; letter-spacing: -0.012em; }
 .site-gate.is-burning > :not(.gate-sky) { opacity: 0; transition: opacity .25s ease; }
 .site-gate.is-burning .gate-sky, .site-gate.is-burning .ember-canvas { opacity: 0; }
 .gate-burn { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 210; pointer-events: none; }
-.js.gate-on .nimble-dice3d-overlay { z-index: 230; }
+.js.gate-on .ev-dice3d-overlay { z-index: 230; }
 .gate-sky { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(45% 40% at 50% 45%, rgba(255, 106, 31, .07), transparent 70%), radial-gradient(70% 50% at 50% 115%, rgba(255, 90, 20, .12), transparent 70%); }
 .gate-logo { position: fixed; top: 22px; left: 50%; translate: -50% 0; font-size: 24px; pointer-events: none; opacity: .85; }
 .gate-inner { position: relative; z-index: 1; width: min(760px, 100%); padding: 24px; display: grid; justify-items: center; gap: 22px; text-align: center; }

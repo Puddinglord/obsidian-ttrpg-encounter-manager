@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildDocs } from './build-docs.mjs';
 import { buildChangelog } from './build-changelog.mjs';
+import { buildStyles } from './build-styles.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
@@ -32,6 +33,7 @@ if (latest) {
 for (const f of readdirSync(join(root, 'docs/images'))) {
 	if (f.endsWith('.png')) cpSync(join(root, 'docs/images', f), join(out, 'images', f));
 }
+buildStyles(); // styles.css from src/styles/
 cpSync(join(root, 'styles.css'), join(out, 'plugin.css'));
 
 const options = {

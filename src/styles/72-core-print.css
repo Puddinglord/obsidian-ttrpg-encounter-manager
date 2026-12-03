@@ -1,0 +1,29 @@
+/* ============================================
+   PRINT / PDF EXPORT: no controls on paper
+   ============================================ */
+/* `html body :is(...):not(#nimble-pill)` outranks every screen rule for these, the shared pill rule too, so no !important. */
+@media print {
+	html body :is(.ev-stat-block .add-btn,
+	.ev-stat-block .statblock-actions,
+	.encounter-block-actions,
+	.ev-map-toolbar,
+	.ev-map-hint,
+	.ev-map-tray,
+	.ev-box-chevron,
+	.nimble-inline-add-btn,
+	.ev-npc-portrait-edit):not(#nimble-pill) { display: none; }
+}
+
+/* Narrow quick looks and sheets (the Character panel, phones) ----------------------------------------------------- */
+@container nimble-sheet (max-width: 440px) {
+	/* Actions: the dots and a short "End" pill share one row. */
+	.ev-sheet .ns-actions-card { gap: 0.5rem 0.6rem; }
+	.ev-sheet .ns-action-dots { gap: 0.4rem; }
+	.ev-sheet button.ns-action-dot { width: 1.6rem; height: 1.6rem; }
+	.ev-sheet .ns-actions-end:not(#nimble-pill) > .ns-actions-end-icon, .ev-sheet .ns-actions-end-long { display: none; }
+	.ev-sheet button.ns-actions-end { height: 1.8rem; padding: 0 0.75rem; font-size: 0.8rem; }
+	/* Weapons, items, spells: names and details wrap rather than cut off. */
+	.ev-sheet .ns-row-name, .ev-sheet .ns-row-detail { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+	.ev-sheet .ns-row-name { font-size: 0.9rem; }
+}
+

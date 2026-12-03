@@ -1,22 +1,22 @@
-// A ```nimble-encounter block in a 5e campaign: its monsters with CR and XP,
-// the difficulty against the party (the edition's rules), and Run / Add to
-// fight. Players see battle notes: who was fought and how it went, not the numbers.
+// A ```nimble-encounter block in a 5e campaign: its monsters with CR and XP, the difficulty against
+// the party (the edition's rules), and Run / Add to fight. Players see battle notes: who was fought
+// and how it went, not the numbers. Core's frame (core/encounter-block.ts) does what every game's
+// block does: redraws, the buttons, battle notes, what Run and Add say. This file is 5e's card and
+// how Run and Add load 5e's tracker.
 
-import { MarkdownPostProcessorContext, MarkdownRenderChild, Notice, setIcon } from 'obsidian';
-import { pill } from '../../core/pill';
+import { MarkdownPostProcessorContext } from 'obsidian';
 import type { EncounterDef } from '../../core/encounter-def';
-import { addHero, addMonster } from './combat';
-import type { Dnd5eRuntime } from './runtime';
+import { addMonster, addParty5e, Fight5e, heldFight5e } from './combat';
+import { confirmReplaceFight } from '../../core/tracker/replace';
+import type { Dnd5eRuntime, Fighter5e } from './runtime';
 import { ratingCls, ratingNote } from '../../core/difficulty';
 import { fightRating5e, partyText5e } from './fight-rating';
 import { rateEncounter5e, xpOf } from './rules';
-import { applyLook } from '../../core/look';
-import { evIcon } from '../../core/icons';
-import { appendRichText } from '../../core/markdown';
-import { wireWikiLinks } from '../../core/wiki-links';
-import { BattleEditOptions, battleEditButton, battleFacts, battleNotesText, outcomePill, writeEncounterBlock } from '../../core/battle-notes';
+import type { BattleEditOptions } from '../../core/battle-notes';
 import { renderEncounterNotes } from '../../core/encounter-builder/notes';
 import { rankByName } from '../../core/omnisearch-def';
+import { addFromBlock, blockCard, EncounterBlockChild, EncounterBlockGame, EncounterBlockLook, runFromBlock } from '../../core/encounter-block';
+import { splitFound } from '../../core/encounter-block-def';
 
 /** The battle notes dialog in 5e's look, the monsters a note can see suggested as you type a foe. */
 export const battleEdit5e = (rt: Dnd5eRuntime, path?: string): BattleEditOptions => ({
@@ -24,91 +24,47 @@ export const battleEdit5e = (rt: Dnd5eRuntime, path?: string): BattleEditOptions
 	suggest: (q) => rankByName(rt.index.all(rt.edition(path), path), q, e => [e.name], 20).map(e => e.name),
 });
 
-export class Dnd5eEncounterBlock extends MarkdownRenderChild {
-	constructor(private rt: Dnd5eRuntime, el: HTMLElement, private def: EncounterDef, private ctx: MarkdownPostProcessorContext, private source: string) {
-		super(el);
-	}
+/** 5e's classes for the parts every game's block has. */
+const DND5E_LOOK: EncounterBlockLook = {
+	game: 'dnd5e', card: 'ev-encounter-block dnd5e-encounter', head: 'dnd5e-encounter-head', icon: 'dnd5e-encounter-icon', name: 'dnd5e-encounter-name',
+	list: 'dnd5e-encounter-monsters', foe: 'dnd5e-encounter-row', foeCount: 'dnd5e-encounter-count', empty: 'dnd5e-encounter-empty', ref: 'dnd5e-encounter-ref',
+	notes: 'dnd5e-encounter-notes', actions: 'dnd5e-encounter-actions', button: '', battle: 'dnd5e-battle-notes',
+};
 
-	onload(): void {
-		const plugin = this.rt.plugin;
-		// Monsters fill in once the index is built; campaigns change levels and parties.
-		this.registerEvent(this.rt.index.vault.on('changed', () => this.render()));
-		this.registerEvent(plugin.campaigns.on('changed', () => this.render()));
-		this.render();
-	}
+/** 5e's part of the block, for core's frame. */
+function blockGame5e(rt: Dnd5eRuntime): EncounterBlockGame {
+	return {
+		look: DND5E_LOOK,
+		// Monsters fill in once the index is built.
+		events: (again) => [rt.index.vault.on('changed', again)],
+		draw: (el, def, path) => drawEncounter5e(rt, el, def, path),
+		run: (def, path) => runEncounter5e(rt, def, path, true),
+		add: { label: 'Add to fight', title: 'Add these monsters to the fight already in the tracker', run: (def, path) => runEncounter5e(rt, def, path, false) },
+		foeRef: (name, path) => rt.get(name, path) ? rt.createRef(name, path) : null,
+		battleEdit: (path) => battleEdit5e(rt, path),
+	};
+}
 
-	private render(): void {
-		const el = this.containerEl;
-		el.empty();
-		const path = this.ctx.sourcePath;
-		// In a campaign you play in, the same block is your battle notes.
-		if (this.rt.plugin.playerView(path)) { this.renderBattle(); return; }
-		const card = drawEncounter5e(this.rt, el, this.def, path);
-		const bar = card.createDiv({ cls: 'dnd5e-encounter-actions' });
-		const button = (label: string, icon: string, run: () => void, cta = false) => {
-			const b = pill(bar, { tag: 'button', cls: cta ? 'mod-cta' : '', icon, text: label });
-			b.onclick = run;
-		};
-		button('Run', evIcon('play'), () => void this.run(true), true);
-		button('Add to fight', evIcon('plus'), () => void this.run(false));
-		button('Edit', evIcon('edit'), () => this.rt.plugin.buildEncounter({ def: this.def, path, save: (next) => void writeEncounterBlock(this.rt.plugin.app, el, this.ctx, this.source, next) }));
-	}
-
-	/**
-	 * A player's battle notes on 5e's page: the name over its red rule with how it went, who you fought
-	 * (a monster you can know about is its lore card; anything else as you wrote it), where, when and
-	 * loot, the notes, and Edit. Core draws the parts every game shares (core/battle-notes.ts).
-	 */
-	private renderBattle(): void {
-		const app = this.rt.plugin.app;
-		const path = this.ctx.sourcePath;
-		const def = this.def;
-		const save = (next: EncounterDef) => void writeEncounterBlock(app, this.containerEl, this.ctx, this.source, next);
-		const card = this.containerEl.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter dnd5e-battle-notes ev-battle-notes' });
-		applyLook(card, 'dnd5e');
-		const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
-		setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
-		head.createDiv({ cls: 'dnd5e-encounter-name', text: def.name });
-		outcomePill(head, def, save);
-
-		const list = card.createDiv({ cls: 'dnd5e-encounter-monsters' });
-		for (const m of def.monsters) {
-			const row = list.createDiv({ cls: 'dnd5e-encounter-row battle-foe' });
-			row.createSpan({ cls: 'dnd5e-encounter-count', text: `${m.count}×` });
-			if (this.rt.get(m.name, path)) row.appendChild(this.rt.createRef(m.name, path)).addClass('dnd5e-encounter-ref');
-			else appendRichText(row.createSpan({ cls: 'battle-foe-name' }), m.written ?? m.name);
-		}
-		if (!def.monsters.length) list.createDiv({ cls: 'dnd5e-encounter-empty', text: 'No foes yet' });
-		wireWikiLinks(list, app, path);
-
-		battleFacts(card, app, def, path);
-		battleNotesText(card, app, def, path, 'dnd5e-encounter-notes');
-		const bar = card.createDiv({ cls: 'dnd5e-encounter-actions' });
-		battleEditButton(bar, app, def, save, battleEdit5e(this.rt, path), '');
-	}
-
-	private run(fresh: boolean): Promise<void> {
-		return runEncounter5e(this.rt, this.def, this.ctx.sourcePath, fresh);
+/** The block in a note of a 5e campaign (dnd5e().encounterBlock adds it). */
+export class Dnd5eEncounterBlock extends EncounterBlockChild {
+	constructor(rt: Dnd5eRuntime, el: HTMLElement, def: EncounterDef, ctx: MarkdownPostProcessorContext, source: string) {
+		super(rt.plugin, el, def, ctx, source, blockGame5e(rt));
 	}
 }
 
 /** The block's card: the name and difficulty, the roster, the budget, the notes. The builder shows it as it will look. */
 export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: EncounterDef, path: string): HTMLElement {
-	const card = el.createDiv({ cls: 'nimble-encounter-block dnd5e-encounter' });
-	applyLook(card, 'dnd5e');
-	const head = card.createDiv({ cls: 'dnd5e-encounter-head' });
-	setIcon(head.createSpan({ cls: 'dnd5e-encounter-icon' }), evIcon('swords'));
-	head.createDiv({ cls: 'dnd5e-encounter-name', text: def.name });
+	const { card, head } = blockCard(el, DND5E_LOOK, def.name);
 	// Monsters, and the campaign's NPCs with stats (as Add to fight on their card makes them).
 	const groups = def.monsters.map(m => ({ m, fighter: rt.fighter(m, path) })).map(g => ({ ...g, entry: g.fighter?.entry }));
 	const known = groups.filter(g => g.entry).map(g => ({ monster: g.entry!.monster, count: g.m.count }));
 	const levels = rt.partyLevels();
 	const edition = rt.edition(path);
 	const r = rateEncounter5e(known, levels, edition);
-	const party = partyText5e(levels);
+	const party = partyText5e(rt);
 	const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
 
-	const chip = head.createSpan({ cls: `nimble-difficulty ${ratingCls(r)}`, text: r.label });
+	const chip = head.createSpan({ cls: `ev-difficulty ${ratingCls(r)}`, text: r.label });
 	chip.setAttr('title', [
 		`${xp(r.xp)}${r.multiplier !== 1 ? ` × ${r.multiplier} = ${r.adjusted.toLocaleString('en-US')}` : ''}`,
 		`Party: ${party}`,
@@ -155,20 +111,37 @@ export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: Encounte
 	return card;
 }
 
-/** Run: a new fight with these monsters (and the party, if the block asks). Add: into the current one. */
-export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: string | undefined, fresh: boolean): Promise<void> {
+/** Run: a new fight with these monsters (and the party, if the block asks), after asking when that would lose a
+ *  fight in progress. Add: into the current one. False when nothing happened (none found, or the GM kept the fight). */
+export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: string | undefined, fresh: boolean): Promise<boolean> {
 	const store = rt.fights;
-	if (fresh) store.reset(def.name, rt.edition(path), path);
-	store.change(f => {
-		for (const m of def.monsters) {
-			const fighter = rt.fighter(m, path);
-			if (!fighter) continue;
-			const added = addMonster(f, fighter.entry.monster, m.count, { sourceFile: fighter.entry.filePath || undefined });
-			// An NPC starts from what their note says is left, as from their card.
-			if (fighter.hpNow !== undefined) for (const c of added) c.hp = fighter.hpNow;
-		}
-		if (fresh && def.party) for (const h of rt.plugin.settings.party) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
+	const { found, missing } = splitFound(def.monsters, m => rt.fighter(m, path));
+	if (!fresh) return addFromBlock({
+		name: def.name, into: 'the fight', missing,
+		add: () => found.length ? store.change(f => addFound(f, found)) : 0,
+		show: () => rt.showTracker(),
+		rating: () => ratingNote(fightRating5e(rt)),
 	});
-	if (!fresh) new Notice(`Added ${def.name}'s monsters to the fight${ratingNote(fightRating5e(rt))}`);
-	await rt.openTracker();
+	return runFromBlock(def.name, found.length, missing, async () => {
+		if (!await confirmReplaceFight(rt.plugin.app, heldFight5e(store.fight), def.name)) return false;
+		store.reset(def.name, rt.edition(path), path);
+		store.change(f => {
+			addFound(f, found);
+			if (def.party) addParty5e(f, rt.plugin.settings.party);
+		});
+		await rt.showTracker();
+		return true;
+	});
+}
+
+/** The block's monsters into a fight; how many went in. */
+function addFound(f: Fight5e, found: { m: { count: number }; fighter: Fighter5e }[]): number {
+	let n = 0;
+	for (const { m, fighter } of found) {
+		const added = addMonster(f, fighter.entry.monster, m.count, { sourceFile: fighter.entry.filePath || undefined });
+		// An NPC starts from what their note says is left, as from their card.
+		if (fighter.hpNow !== undefined) for (const c of added) c.hp = fighter.hpNow;
+		n += added.length;
+	}
+	return n;
 }

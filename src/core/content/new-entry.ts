@@ -92,7 +92,7 @@ export async function createContentNote(plugin: EmberVaultPlugin, system: string
 	try {
 		const path = plugin.campaigns.available(contentNotePath(plugin.content.folder(), blocks, kind, name));
 		const folder = path.slice(0, path.lastIndexOf('/'));
-		if (!app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
+		await plugin.campaigns.ensureFolder(folder);
 		const file = await app.vault.create(path, `${fence(blockLang(blocks.prefix, kind.kind), starterBody(kind, name.trim()))}\n`);
 		await openNew(plugin, file, 'source');
 		return file;

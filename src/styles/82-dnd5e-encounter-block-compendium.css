@@ -1,0 +1,188 @@
+/* 5e encounter blocks (src/systems/dnd5e/encounter-block.ts): a page from the book. The name in its type
+   over a tapered red rule, the roster with CR (in each reference), AC, HP and XP, the total against the
+   party's thresholds as a meter, then Run and Add to fight. */
+.dnd5e-encounter {
+	container-type: inline-size;
+	padding: 0.75rem 0.95rem 0.85rem; margin: 1rem 0;
+	border: 1px solid var(--ev-paper-edge); border-radius: var(--nimble-radius); background: var(--ev-paper);
+}
+.dnd5e-encounter-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-bottom: 0.45rem; position: relative; }
+.dnd5e-encounter-head::after {
+	content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px;
+	background: linear-gradient(90deg, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 35%, transparent) 70%, transparent);
+}
+.dnd5e-encounter-icon { display: flex; color: var(--ev-accent-text); }
+.dnd5e-encounter-icon svg { width: 1.05rem; height: 1.05rem; }
+.dnd5e-encounter-name {
+	flex: 1 1 0; min-width: 9rem;
+	font-family: var(--ev-display-font); font-variant: var(--ev-display-variant); font-weight: var(--ev-display-weight);
+	font-size: 1.2rem; line-height: 1.25; color: var(--ev-accent-text);
+}
+.dnd5e-encounter-monsters { margin: 0.55rem 0 0.35rem; display: flex; flex-direction: column; }
+.dnd5e-encounter-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.22rem 0; }
+.dnd5e-encounter-row + .dnd5e-encounter-row { border-top: 1px dotted color-mix(in srgb, var(--ev-ornament) 45%, transparent); }
+.dnd5e-encounter-count {
+	flex: 0 0 auto; min-width: 2rem; text-align: right;
+	font-family: var(--ev-display-font); font-weight: 700; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; color: var(--ev-accent-text);
+}
+.dnd5e-encounter-ref { min-width: 0; }
+.dnd5e-encounter-stats { display: flex; gap: 0.6rem; margin-left: auto; font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dnd5e-encounter-xp { margin-left: auto; min-width: 4.8rem; text-align: right; color: var(--text-normal); font-weight: 600; font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dnd5e-encounter-stats + .dnd5e-encounter-xp { margin-left: 0.4rem; }
+@container (max-width: 380px) {
+	.dnd5e-encounter-stats { display: none; }
+	.dnd5e-encounter-row { gap: 0.4rem; }
+	.dnd5e-encounter-count { min-width: 1.5rem; }
+	.dnd5e-encounter-xp,
+	.dnd5e-encounter-stats + .dnd5e-encounter-xp { min-width: 0; margin-left: auto; }
+}
+.dnd5e-encounter-total {
+	display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+	padding-top: 0.35rem; border-top: 1px solid var(--ev-paper-edge); font-size: 0.8rem; color: var(--text-muted);
+}
+.dnd5e-encounter-sum { font-weight: 700; color: var(--text-normal); font-variant-numeric: tabular-nums; }
+.dnd5e-encounter-budget { position: relative; height: 6px; margin: 0.45rem 0 1.15rem; border-radius: 3px; background: var(--background-modifier-border); }
+.dnd5e-encounter-budget-fill { height: 100%; border-radius: 3px; background: var(--color-green); }
+.dnd5e-encounter-budget.diff-moderate .dnd5e-encounter-budget-fill,
+.dnd5e-encounter-budget.diff-medium .dnd5e-encounter-budget-fill { background: var(--color-yellow); }
+.dnd5e-encounter-budget.diff-high .dnd5e-encounter-budget-fill,
+.dnd5e-encounter-budget.diff-hard .dnd5e-encounter-budget-fill { background: var(--color-orange); }
+.dnd5e-encounter-budget.diff-deadly .dnd5e-encounter-budget-fill { background: var(--color-red); }
+.dnd5e-encounter-budget.diff-trivial .dnd5e-encounter-budget-fill { background: var(--text-faint); }
+.dnd5e-encounter-budget.is-over .dnd5e-encounter-budget-fill { background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255, 255, 255, 0.3) 4px 7px); }
+.dnd5e-encounter-budget-tick { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-faint); }
+.dnd5e-encounter-budget-label {
+	position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%);
+	font-size: 0.62rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap;
+}
+.dnd5e-encounter-notes { color: var(--text-muted); font-size: 0.88rem; font-style: italic; white-space: pre-wrap; margin-top: 0.35rem; }
+.dnd5e-encounter-missing { color: var(--color-red); font-size: 0.85rem; margin-top: 0.3rem; }
+.dnd5e-encounter-actions { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+/* 2024 difficulty names, in the 2014 ones' colours. */
+.diff-low { background: rgba(76, 175, 109, 0.18); color: #3f9d5d; }
+.diff-moderate { background: rgba(201, 182, 72, 0.2); color: #a8922a; }
+.diff-high { background: rgba(224, 138, 65, 0.2); color: #c9702a; }
+
+/* 5e compendium cards (src/systems/dnd5e/cards.ts), on the game's look: the name in the book's
+   small capitals and red, a gold rule under the head, bold labels, level headings in the display type. */
+.dnd5e-card { line-height: 1.5; }
+.dnd5e-card-head { position: relative; display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.55rem; padding-bottom: 0.45rem; }
+.dnd5e-card-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--ev-ornament), transparent 90%); }
+.dnd5e-card-icon { display: inline-flex; flex: 0 0 auto; padding: 0.35rem; border-radius: 6px; background: var(--ev-tint); color: var(--ev-accent-text); }
+.dnd5e-card-name { font-family: var(--ev-display-font); font-variant: var(--ev-display-variant); font-weight: var(--ev-display-weight); font-size: 1.25rem; line-height: 1.2; letter-spacing: 0.01em; color: var(--ev-accent-text); }
+.dnd5e-card-line { color: var(--text-muted); font-style: italic; font-size: 0.9rem; }
+.dnd5e-card-facts { margin: 0.3rem 0 0.5rem; }
+.dnd5e-card-field { margin: 0.1rem 0; }
+.dnd5e-card-label { font-weight: 700; }
+.dnd5e-card-sub { font-weight: 700; margin-top: 0.6rem; }
+.dnd5e-card-level { margin-top: 0.9rem; padding-bottom: 0.1rem; border-bottom: 1px solid var(--ev-ornament); font-family: var(--ev-display-font); font-variant: var(--ev-display-variant); font-weight: var(--ev-display-weight); font-size: 1.02rem; color: var(--ev-accent-text); }
+.dnd5e-card p { margin: 0.3rem 0; }
+.dnd5e-card ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+.dnd5e-card-table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; width: 100%; }
+.dnd5e-card-table th,
+.dnd5e-card-table td { border: 1px solid var(--ev-paper-edge); padding: 0.15rem 0.35rem; text-align: left; }
+.dnd5e-card-table th { background: var(--ev-tint); font-weight: 700; }
+.dnd5e-card-table tr:nth-child(odd) td { background: color-mix(in srgb, var(--ev-paper) 55%, transparent); }
+.dnd5e-level-table td:nth-child(n+4),
+.dnd5e-level-table th:nth-child(n+4) { text-align: center; }
+.dnd5e-card .ev-dice-roll.is-clickable { cursor: pointer; border-bottom: 1px dotted currentColor; }
+.dnd5e-card-modal { width: min(720px, 94vw); }
+/* In the builder's preview, a card is a page of the book: paper, red bars. */
+.eb-preview > .dnd5e-card { padding: 0.8rem 1rem; border: 1px solid var(--ev-paper-edge); border-top: 3px solid var(--ev-accent); border-bottom: 3px solid var(--ev-accent); border-radius: var(--nimble-radius); background: var(--ev-paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+
+/* 5e compendium tab (src/systems/dnd5e/compendium-view.ts): core's browser in 5e's look, the rules edition above it
+   as a small joined switch (oxblood when chosen, small caps). */
+.workspace-leaf-content .view-content.dnd5e-compendium { display: flex; flex-direction: column; }
+.dnd5e-cmp-top { display: flex; gap: 8px; align-items: center; padding: 10px 12px 0; }
+.dnd5e-cmp-editions { display: inline-flex; border-radius: var(--ev-r-md, 6px); box-shadow: inset 0 0 0 1px var(--x5-gold-soft, var(--background-modifier-border)); overflow: hidden; }
+.dnd5e-cmp-editions button { height: 28px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ev-text-2); font: 600 15px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; cursor: pointer; }
+.dnd5e-cmp-editions button:hover { color: var(--ev-text); background: color-mix(in srgb, var(--x5-gold) 10%, transparent); }
+.dnd5e-cmp-editions button.is-active { background: var(--ev-accent); color: var(--ev-on-accent); }
+.dnd5e-compendium > .ev-cmpx-layout { flex: 1 1 auto; min-height: 0; height: auto; }
+/* The spell level badge on a sheet's spell rows. */
+.dnd5e-cmp-badge { min-width: 2.1rem; height: 1.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: var(--background-secondary); font-size: 0.75rem; font-weight: 700; }
+.dnd5e-card .dnd5e-source { margin-top: 0.6rem; font-size: 0.75em; color: var(--text-faint); text-align: right; }
+
+/* A compendium entry as the SRD sets it (cards.ts; design study: #5e/compendium), in the stat block's dress for its
+   edition: 2024 a warm card with the double gold hairline, the name over an oxblood rule; 2014 the amber page
+   between ochre bars with a red taper under the head. Garamond small caps for the name and headings, the italic
+   line under the name, Alegreya Sans for the text, labels in the book's red, run-in headings in bold italic, every
+   roll a gold wash. A class or subclass page carries its name between the class's scrollwork. */
+.dnd5e-card.dnd5e-entry { position: relative; color: var(--ev-text); font: 400 15.5px/21px var(--x5-font-book); line-height: 21px; container-type: inline-size; }
+.dnd5e-entry.ed-2024 {
+	--d5-scroll-paper: var(--ev-surface);
+	padding: 16px 20px 14px;
+	border-radius: 7px;
+	background: var(--ev-surface) var(--x5-glow);
+	box-shadow: inset 0 0 0 1px var(--x5-gold-soft), inset 0 0 0 4px var(--ev-surface), inset 0 0 0 5px color-mix(in srgb, var(--x5-gold-soft) 60%, transparent), var(--x5-card-shadow);
+}
+.dnd5e-entry.ed-2014 {
+	--d5-scroll-paper: var(--x5-sb14-bg);
+	padding: 0 16px;
+	background: var(--x5-sb14-bg) var(--x5-paper);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--x5-sb14-bar-edge) 30%, transparent), 0 4px 14px -4px rgb(60 30 0 / 0.35);
+}
+.dnd5e-entry.ed-2014::before, .dnd5e-entry.ed-2014::after {
+	content: ""; display: block; height: 6px; margin: 0 -16px 10px;
+	background: linear-gradient(var(--x5-sb14-bar), color-mix(in srgb, var(--x5-sb14-bar) 75%, var(--x5-sb14-bar-edge)));
+	box-shadow: inset 0 0 0 1px var(--x5-sb14-bar-edge);
+}
+.dnd5e-entry.ed-2014::after { margin: 12px -16px 0; }
+.dnd5e-entry .dnd5e-card-head { display: block; margin: 0 0 8px; padding: 0; }
+.dnd5e-entry .dnd5e-card-head::after { content: none; }
+.dnd5e-entry .dnd5e-card-name { margin: 0; font: 600 30px/32px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-accent-text); overflow-wrap: anywhere; }
+.dnd5e-entry.ed-2024 .dnd5e-card-name:not(.dnd5e-scroll) { padding-bottom: 2px; border-bottom: 1.5px solid var(--ev-rule); }
+.dnd5e-entry.ed-2014 .dnd5e-card-name { margin-top: 2px; font-size: 29px; color: var(--x5-sb14-name); }
+.dnd5e-entry .dnd5e-card-line { margin: 3px 0 0; font: italic 400 16px/20px var(--ev-font-display); color: var(--ev-text-2); }
+.dnd5e-entry.ed-2014 .dnd5e-card-line { font-size: 15.5px; color: var(--ev-text); }
+.dnd5e-entry.ed-2014 .dnd5e-card-head::after {
+	content: ""; position: static; display: block; height: 5px; margin: 8px 0 0; background: var(--x5-sb14-rule);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 0.3 L400 2.5 L0 4.7 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 0.3 L400 2.5 L0 4.7 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+/* The class's scrollwork carries a class page's name. */
+.dnd5e-entry .dnd5e-card-name.dnd5e-scroll { margin: 4px 0 0; color: var(--x5-gold); }
+.dnd5e-entry .dnd5e-card-scroll .dnd5e-scroll-title { flex: 0 1 auto; min-width: 0; font: 600 30px/34px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.03em; white-space: normal; text-align: center; text-wrap: balance; }
+.dnd5e-entry.ed-2014 .dnd5e-card-scroll .dnd5e-scroll-title { color: var(--x5-sb14-name); }
+.dnd5e-entry .dnd5e-card-scroll + .dnd5e-card-line { text-align: center; }
+.dnd5e-entry .dnd5e-card-facts { margin: 6px 0 8px; }
+.dnd5e-entry .dnd5e-card-field { margin: 1px 0; }
+.dnd5e-entry .dnd5e-card-label { font-weight: 700; color: var(--x5-label); }
+.dnd5e-entry.ed-2014 .dnd5e-card-label { color: var(--x5-sb14-rule); }
+.dnd5e-entry p { margin: 6px 0; }
+.dnd5e-entry ul { margin: 6px 0; padding-left: 20px; }
+.dnd5e-entry .dnd5e-card-lead { font-weight: 700; font-style: italic; }
+.dnd5e-entry .dnd5e-card-sub { margin: 12px 0 2px; font: 700 17px/21px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
+.dnd5e-entry .dnd5e-card-level { margin: 16px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ev-rule); font: 600 21px/24px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ev-accent-text); }
+.dnd5e-entry.ed-2014 :is(.dnd5e-card-sub, .dnd5e-card-level) { color: var(--x5-sb14-name); }
+.dnd5e-entry.ed-2014 .dnd5e-card-level { border-bottom-color: var(--x5-sb14-rule); }
+/* Tables as the book sets them: small-caps heads over a gold rule, rows in alternating cells; wide ones scroll. */
+.dnd5e-entry .dnd5e-table-wrap { margin: 8px 0; overflow-x: auto; }
+.dnd5e-entry .dnd5e-card-table { width: 100%; margin: 0; border-collapse: collapse; font: 400 14px/19px var(--x5-font-book); font-variant-numeric: lining-nums tabular-nums; }
+.dnd5e-entry .dnd5e-card-table :is(th, td) { padding: 3px 7px; border: 0; text-align: left; }
+.dnd5e-entry .dnd5e-card-table th { border-bottom: 1px solid var(--x5-gold-soft); background: none; font: 600 14px/18px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; color: var(--ev-text-2); white-space: nowrap; }
+.dnd5e-entry .dnd5e-card-table tr td { background: none; }
+.dnd5e-entry .dnd5e-card-table tr:nth-child(even) td { background: var(--x5-cell); }
+.dnd5e-entry .dnd5e-level-table :is(td, th):nth-child(n+4) { text-align: center; }
+/* Every roll a gold wash and underline; rules words a dotted gold line (the stat block's). */
+.dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable {
+	padding: 0 2px; border-radius: 2px; cursor: pointer; font-weight: 700; white-space: nowrap; color: inherit;
+	background: color-mix(in srgb, var(--x5-gold) 13%, transparent);
+	border-bottom: 1px solid color-mix(in srgb, var(--x5-gold) 70%, transparent);
+}
+.dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable:hover, .dnd5e-entry :is(.dnd5e-roll, .ev-dice-roll).is-clickable:focus-visible { background: color-mix(in srgb, var(--x5-gold) 26%, transparent); outline: none; }
+.dnd5e-entry .ev-term { border-bottom: 1.5px dotted color-mix(in srgb, var(--x5-gold) 80%, var(--ev-text-2)); }
+.dnd5e-entry .ev-term:hover { background: none; border-bottom-color: var(--x5-gold); }
+.dnd5e-entry .dnd5e-source { margin-top: 10px; font: 400 12px/16px var(--x5-font-book); color: var(--ev-text-2); text-align: right; }
+@container (max-width: 420px) {
+	.dnd5e-entry .dnd5e-card-name { font-size: 25px; line-height: 28px; }
+	.dnd5e-entry .dnd5e-card-scroll .dnd5e-scroll-title { font-size: 24px; line-height: 28px; }
+}
+.dnd5e-entry.ed-2024 :is(.dnd5e-table-wrap, .dnd5e-card-facts) + .dnd5e-source { margin-top: 12px; }
+/* The card is the book's page wherever it's drawn (a builder's preview too): its own frame, not a second one around it. */
+.eb-preview > .dnd5e-card.dnd5e-entry { border: 0; }
+/* The card's own dialog: the game's paper around the page. */
+.modal.dnd5e-card-modal.ev-sys-dnd5e { background: var(--ev-bg) var(--x5-paper); }
+/* The compendium page: the page, then its buttons. */
+.dnd5e-cmp-page + .statblock-actions { margin-top: 14px; }
+

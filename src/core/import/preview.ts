@@ -16,9 +16,8 @@ import { toYaml } from '../yaml-lite';
 import type { BundlePin, CheckedRecord } from './bundle';
 import { changedFields } from './facts';
 import { quietFields, quietMarkdown } from './quiet';
+import { isObj, str } from '../values';
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 export interface PreviewContext {
 	plugin: EmberVaultPlugin;
@@ -78,12 +77,12 @@ function drawNotePreview(el: HTMLElement, r: CheckedRecord, ctx: PreviewContext)
 	if (r.kind === 'location' || r.kind === 'quest') {
 		drawCampaignCard(el, r.kind, { plugin: ctx.plugin, path, fm: { ...fields, title: r.name }, text: body, player: false, extras: () => {} });
 	} else if (r.kind === 'npc') {
-		const wrap = el.createDiv({ cls: 'nimble-npc-wrap' });
-		const card = wrap.createDiv({ cls: 'nimble-npc-card' });
-		const head = card.createDiv({ cls: 'nimble-npc-head' });
-		head.createDiv({ cls: 'nimble-npc-name', text: r.name });
+		const wrap = el.createDiv({ cls: 'ev-npc-wrap' });
+		const card = wrap.createDiv({ cls: 'ev-npc-card' });
+		const head = card.createDiv({ cls: 'ev-npc-head' });
+		head.createDiv({ cls: 'ev-npc-name', text: r.name });
 		const role = str(fields.role);
-		if (role) head.createDiv({ cls: 'nimble-npc-role', text: role });
+		if (role) head.createDiv({ cls: 'ev-npc-role', text: role });
 		const facts = ['ancestry', 'pronouns', 'age', 'faction', 'location', 'status', 'attitude'].map(k => str(fields[k])).filter(Boolean);
 		if (facts.length) head.createDiv({ cls: 'ev-import-facts', text: facts.join(' · ') });
 		const ext = ctx.system ? ctx.plugin.systems.get(ctx.system)?.noteKinds?.npc : undefined;
@@ -93,11 +92,11 @@ function drawNotePreview(el: HTMLElement, r: CheckedRecord, ctx: PreviewContext)
 		const card_ = isObj(v.card) ? v.card : {};
 		const keys = Object.keys(card_);
 		if (keys.length) {
-			const rows = card.createDiv({ cls: 'nimble-npc-fields' });
+			const rows = card.createDiv({ cls: 'ev-npc-fields' });
 			for (const k of keys) {
-				const row = rows.createDiv({ cls: 'nimble-npc-field' });
-				row.createDiv({ cls: 'nimble-npc-label', text: k.charAt(0).toUpperCase() + k.slice(1) });
-				void MarkdownRenderer.render(ctx.plugin.app, quietMarkdown(String(card_[k])), row.createDiv({ cls: 'nimble-npc-value' }), ctx.sourcePath, ctx.component);
+				const row = rows.createDiv({ cls: 'ev-npc-field' });
+				row.createDiv({ cls: 'ev-npc-label', text: k.charAt(0).toUpperCase() + k.slice(1) });
+				void MarkdownRenderer.render(ctx.plugin.app, quietMarkdown(String(card_[k])), row.createDiv({ cls: 'ev-npc-value' }), ctx.sourcePath, ctx.component);
 			}
 		} else card.addClass('is-brief');
 	} else {

@@ -1,0 +1,549 @@
+/* ============================================
+   COMPENDIUM (core/compendium/browser.ts): the tab and every pre-filtered dialog, in every game
+   The browser wears its game's look (.ev-sys-<id>, named by the system's CompendiumSource), so its paper, type and
+   accent are that game's tokens (design study: #nimble/compendium, #5e/compendium). The tabs are the sheet's tabs:
+   a word each on a hairline, the chosen one underlined by a bar that slides to it. The search box is the Campaign
+   panel's; filter chips are the game's chips. Rows sit on hairlines on the game's paper, the chosen one is the
+   tracker's "now" (a full tint and outline, never an edge stripe). Facts on a row are the game's chips; what kind
+   of thing it is, and where it's from, are tags (dark, white text).
+   ============================================ */
+
+.workspace-leaf-content .view-content.ev-compendium { padding: 0; }
+.workspace-leaf-content .view-content.ev-compendium[class*="ev-sys-"] { background: var(--ev-bg); }
+.ev-cmpx-layout { height: 100%; }
+.ev-cmpx {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr);
+	height: 100%;
+	min-height: 0;
+	container: ev-cmpx / inline-size;
+}
+.ev-cmpx[class*="ev-sys-"] { background: var(--ev-bg); color: var(--ev-text); font-family: var(--ev-font-ui); }
+.ev-cmpx.ev-sys-dnd5e, .workspace-leaf-content .view-content.ev-compendium.ev-sys-dnd5e { background-image: var(--x5-paper); }
+.ev-cmpx.has-segments { grid-template-rows: auto minmax(0, 1fr); }
+/* The list gives way first (400px down to 300) so the page keeps 440px; below that a tab shows one or the other (COMPENDIUM_SPLIT_MIN). */
+.ev-cmpx.has-detail { grid-template-columns: clamp(300px, 100% - 440px, 400px) minmax(0, 1fr); }
+.ev-cmpx-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 12px; }
+.ev-cmpx.has-detail .ev-cmpx-side { border-right: 1px solid var(--ev-line, var(--background-modifier-border)); }
+.ev-cmpx-detail { min-width: 0; overflow: auto; padding: 16px 24px 32px; }
+.ev-cmpx-detail :is(.ev-stat-block, .nimble-cmpx-page, .dnd5e-statblock, .dnd5e-cmp-page) { max-width: 760px; }
+
+/* Tabs: the sheet's tabs. A word each in the game's display face on a hairline; the chosen one underlined by the
+   segmented control's thumb, drawn as a bar that slides to it (core/segmented.ts). Crowded and narrow: icons. */
+.ev-cmpx-segments {
+	--seg-pad: 0px;
+	--seg-gap: 0px;
+	grid-column: 1 / -1;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	margin: 6px 12px 0;
+	padding: 0;
+	border-bottom: 1px solid var(--ev-line-strong, var(--background-modifier-border));
+}
+.ev-cmpx-segments.has-thumb > .seg-thumb { top: auto; bottom: -1px; height: 2px; border-radius: 0; background: var(--ev-text, var(--text-normal)); box-shadow: none; }
+.ev-cmpx-segments > button.ev-cmpx-seg {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+	height: 40px;
+	padding: 0 4px;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	color: var(--ev-text-2, var(--text-muted));
+	font: 600 15px/normal var(--ev-font-display, var(--font-interface));
+	cursor: pointer;
+	transition: color 0.2s;
+}
+.ev-cmpx-segments > button.ev-cmpx-seg:hover, .ev-cmpx-segments > button.ev-cmpx-seg.is-active { color: var(--ev-text, var(--text-normal)); }
+.ev-cmpx-segments > button.ev-cmpx-seg:focus-visible { outline: 2px solid var(--ev-accent); outline-offset: -2px; }
+.ev-cmpx-seg-icon { display: flex; flex-shrink: 0; }
+.ev-cmpx-seg-icon svg { width: 16px; height: 16px; }
+.ev-cmpx-seg-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: normal; }
+/* 5e: small caps on a gold hairline; the open tab carries the oxblood bar and its diamond, as the sheet's do. */
+.ev-sys-dnd5e .ev-cmpx-segments { border-bottom-color: var(--x5-gold-soft); }
+.ev-sys-dnd5e .ev-cmpx-segments > button.ev-cmpx-seg { font: 600 17px/normal var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.04em; }
+.ev-sys-dnd5e .ev-cmpx-segments > button.ev-cmpx-seg.is-active { color: var(--ev-accent-text); }
+.ev-sys-dnd5e .ev-cmpx-segments.has-thumb > .seg-thumb { background: var(--ev-accent); }
+.ev-sys-dnd5e .ev-cmpx-segments.has-thumb > .seg-thumb::after { content: ""; position: absolute; left: 50%; top: -2.5px; width: 7px; height: 7px; margin-left: -3.5px; background: var(--ev-accent); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--ev-bg); }
+/* Room for labels but not icons too: labels; tighter still: icons. */
+@container ev-cmpx (max-width: 1180px) {
+	.ev-cmpx-segments.is-crowded .ev-cmpx-seg-icon { display: none; }
+	.ev-cmpx-segments > button.ev-cmpx-seg { font-size: 14px; }
+	.ev-sys-dnd5e .ev-cmpx-segments > button.ev-cmpx-seg { font-size: 16px; letter-spacing: 0.02em; }
+}
+@container ev-cmpx (max-width: 820px) {
+	.ev-cmpx-segments.is-crowded .ev-cmpx-seg-icon { display: flex; }
+	.ev-cmpx-segments.is-crowded .ev-cmpx-seg-label { display: none; }
+}
+
+/* A narrow dialog (a picker on a phone): every tab row gives its words the room, icons go first. */
+@container ev-cmpx (max-width: 480px) {
+	.ev-cmpx-segments:not(.is-crowded) .ev-cmpx-seg-icon { display: none; }
+	.ev-cmpx-segments:not(.is-crowded) > button.ev-cmpx-seg { font-size: 13px; letter-spacing: 0; padding-left: 4px; padding-right: 4px; }
+	.ev-sys-dnd5e .ev-cmpx-segments:not(.is-crowded) > button.ev-cmpx-seg { font-size: 12.5px; letter-spacing: 0; padding-left: 3px; padding-right: 3px; }
+}
+
+/* The search field: the Campaign panel's box, chips for filters, then the text. */
+.ev-cmpx-searchbar { display: flex; align-items: center; gap: 2px; }
+.ev-cmpx-field {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 38px;
+	padding: 3px 10px;
+	border-radius: var(--ev-r-md, 8px);
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border));
+	cursor: text;
+	transition: box-shadow 0.15s;
+}
+.ev-cmpx-field:hover { box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border-hover)); }
+.ev-cmpx-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--ev-accent), 0 0 0 3px color-mix(in srgb, var(--ev-accent) 14%, transparent); }
+.ev-cmpx-search-icon { display: flex; flex-shrink: 0; color: var(--ev-text-2, var(--text-faint)); }
+.ev-cmpx-search-icon svg { width: 16px; height: 16px; }
+.ev-cmpx-chips { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ev-cmpx-field input.ev-cmpx-input {
+	flex: 1;
+	min-width: 6rem;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--ev-text, var(--text-normal));
+	font: 500 15px/normal var(--ev-font-ui, var(--font-interface));
+}
+.ev-cmpx-field input.ev-cmpx-input::placeholder { color: var(--ev-text-2, var(--text-faint)); opacity: 0.85; }
+.ev-cmpx-field input.ev-cmpx-input:focus { box-shadow: none; }
+/* A filter chip: the game's chip, its name quiet and its value bold. */
+.ev-cmpx-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 26px;
+	padding: 0 3px 0 8px;
+	border-radius: var(--ev-r-chip, 999px);
+	background: var(--ev-chip-bg, var(--background-modifier-hover));
+	color: var(--ev-chip-text, var(--text-normal));
+	font: 500 13px/normal var(--ev-font-ui, var(--font-interface));
+	white-space: nowrap;
+}
+.ev-cmpx-chip.is-new { animation: nimble-cmpx-pop 0.16s ease-out; }
+/* A filter named but not yet given a value: the value is what's typed right after it. */
+.ev-cmpx-chip.is-pending { background: transparent; box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); padding-right: 3px; }
+.ev-cmpx-chip.is-pending .ev-cmpx-chip-key { color: var(--ev-text, var(--text-normal)); font-weight: 700; }
+.ev-cmpx-chip.is-pending + .ev-cmpx-input { min-width: 4rem; }
+/* Plain words kept aside when a filter was started after them. */
+.ev-cmpx-chip.is-words { background: color-mix(in srgb, var(--ev-text, var(--text-normal)) 6%, transparent); }
+.ev-cmpx-chip.is-words .ev-cmpx-chip-value { font-weight: 500; font-style: italic; }
+.ev-cmpx-chip.is-negated { background: var(--ev-danger-bg, color-mix(in srgb, var(--color-red) 14%, transparent)); }
+.ev-cmpx-chip.is-negated .ev-cmpx-chip-key { color: var(--ev-danger-text, var(--color-red)); }
+.ev-cmpx-chip-key { color: var(--ev-text-2, var(--text-muted)); font-weight: 500; }
+.ev-cmpx-chip-value { font-weight: 700; }
+.ev-cmpx-chip button.ev-cmpx-chip-x {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border-radius: var(--ev-r-sm, 50%);
+	background: transparent;
+	box-shadow: none;
+	color: var(--ev-text-2, var(--text-muted));
+	cursor: pointer;
+}
+.ev-cmpx-chip button.ev-cmpx-chip-x:hover { background: color-mix(in srgb, var(--ev-text, var(--text-normal)) 10%, transparent); color: var(--ev-text, var(--text-normal)); }
+.ev-cmpx-chip button.ev-cmpx-chip-x svg { width: 11px; height: 11px; }
+@keyframes nimble-cmpx-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ev-sys-dnd5e .ev-cmpx-chip { box-shadow: inset 0 0 0 1px var(--x5-gold-soft); }
+.ev-sys-dnd5e .ev-cmpx-chip.is-pending { box-shadow: inset 0 0 0 1px var(--ev-accent); }
+.ev-sys-dnd5e .ev-cmpx-chip.is-negated { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-danger-text) 45%, transparent); }
+.ev-cmpx-searchbar .clickable-icon { position: relative; flex-shrink: 0; color: var(--ev-text-2, var(--icon-color)); }
+.ev-cmpx-searchbar .clickable-icon:hover { color: var(--ev-text, var(--icon-color-hover)); background: color-mix(in srgb, var(--ev-text, var(--text-normal)) 7%, transparent); }
+.ev-cmpx-searchbar .clickable-icon svg { width: 18px; height: 18px; }
+.ev-cmpx-searchbar .clickable-icon.has-active { color: var(--ev-accent-text, var(--text-accent)); }
+.ev-cmpx-filter.has-active::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ev-accent); box-shadow: 0 0 0 1.5px var(--ev-bg, var(--background-primary)); }
+
+/* Filter and sort panels: a card on the paper; labels small and quiet, beside their values. */
+.ev-cmpx-panel, .ev-cmpx-sortpanel { display: none; }
+.ev-cmpx.panel-open .ev-cmpx-panel, .ev-cmpx.sort-open .ev-cmpx-sortpanel {
+	display: grid;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: var(--ev-r-lg, 8px);
+	background: var(--ev-surface, var(--background-secondary));
+	box-shadow: inset 0 0 0 1px var(--ev-line, var(--background-modifier-border));
+}
+.ev-cmpx.panel-open .ev-cmpx-panel { max-height: 40%; overflow: auto; }
+/* The labels' column is as wide as the longest ("Casting time"), shared by every row (subgrid), so none wraps. */
+.ev-cmpx.panel-open .ev-cmpx-panel { grid-template-columns: fit-content(9rem) minmax(0, 1fr); gap: 8px 6px; }
+.ev-cmpx-panel > * { grid-column: 1 / -1; }
+.ev-cmpx-panel-row { display: grid; grid-template-columns: subgrid; align-items: start; gap: 6px; }
+@supports not (grid-template-columns: subgrid) { .ev-cmpx-panel-row { grid-template-columns: 6.4rem minmax(0, 1fr); } }
+.ev-cmpx-panel-label, .ev-cmpx-sort-label { padding-top: 5px; font: 700 11px/16px var(--ev-font-ui, var(--font-interface)); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2, var(--text-muted)); }
+.ev-cmpx-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+button.ev-cmpx-pill {
+	height: 26px;
+	padding: 0 9px;
+	border: 1px solid var(--ev-line-strong, var(--background-modifier-border));
+	border-radius: var(--ev-r-chip, 999px);
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: none;
+	color: var(--ev-text, var(--text-muted));
+	font: 500 12.5px/normal var(--ev-font-ui, var(--font-interface));
+	cursor: pointer;
+}
+button.ev-cmpx-pill:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+button.ev-cmpx-pill.is-active { background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); font-weight: 600; }
+button.ev-cmpx-pill.is-empty { opacity: 0.45; }
+.ev-sys-dnd5e button.ev-cmpx-pill:not(.is-active) { border-color: var(--x5-gold-soft); }
+.ev-cmpx-panel-tip { font: 500 12px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-faint)); }
+.ev-cmpx-sort-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto auto; align-items: center; gap: 6px; }
+.ev-cmpx-sort-label { padding-top: 0; }
+.ev-cmpx-sort-row select.ev-cmpx-sort-key { min-width: 0; height: 30px; font-size: 13px; }
+.ev-cmpx-sortpanel button:is(.ev-cmpx-sort-dir, .ev-cmpx-sort-add, .ev-cmpx-sort-reset) {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 30px;
+	padding: 0 10px;
+	border: 1px solid var(--ev-line-strong, var(--background-modifier-border));
+	border-radius: var(--ev-r-md, 6px);
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: none;
+	color: var(--ev-text, var(--text-normal));
+	font: 500 13px/normal var(--ev-font-ui, var(--font-interface));
+	white-space: nowrap;
+}
+.ev-cmpx-sortpanel button:is(.ev-cmpx-sort-dir, .ev-cmpx-sort-add, .ev-cmpx-sort-reset):hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+.ev-cmpx-sort-dir svg, .ev-cmpx-sort-add svg { width: 14px; height: 14px; }
+.ev-cmpx-sort-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.ev-cmpx-sort-foot .ev-cmpx-panel-tip { flex: 1 1 100%; }
+
+.ev-cmpx-count { font: 500 12.5px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); }
+.ev-cmpx-count-sort { color: var(--ev-text-2, var(--text-faint)); opacity: 0.85; }
+
+/* Results: rows on hairlines on the game's paper. Hover lifts a row a little; the chosen one is the tracker's
+   "now" (its tint, outlined all round). The hairline steps aside next to either. */
+.ev-cmpx-list { flex: 1; min-height: 120px; overflow: auto; margin: 0 -6px; padding: 2px 6px 8px; scroll-padding: 44px 0 8px; }
+.ev-cmpx-row {
+	--row-badge-h: 34px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 10px;
+	border-radius: var(--ev-r-md, 8px);
+	cursor: pointer;
+	transition: background-color 0.1s, box-shadow 0.1s;
+}
+.ev-cmpx-row + .ev-cmpx-row::before { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--ev-line, var(--background-modifier-border)); }
+.ev-cmpx-row:is(:hover, .is-selected)::before, .ev-cmpx-row:is(:hover, .is-selected) + .ev-cmpx-row::before { opacity: 0; }
+.ev-cmpx-row:hover { background: color-mix(in srgb, var(--ev-surface, var(--background-primary)) 65%, transparent); }
+.ev-cmpx-row.is-selected { background: var(--ev-now, var(--background-modifier-hover)); box-shadow: inset 0 0 0 1.5px var(--ev-now-line, var(--interactive-accent)), 0 3px 10px -7px rgb(0 0 0 / 0.3); }
+.ev-cmpx-row.is-taken .ev-cmpx-row-name { color: var(--ev-text-2, var(--text-muted)); }
+.ev-cmpx-row.is-added { background: color-mix(in srgb, var(--ev-ok, var(--nimble-ok)) 16%, transparent); }
+/* The square at the left: a level, an icon or your art, centred on the row. */
+.ev-cmpx-row-badge {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: var(--row-badge-h, 34px);
+	border-radius: var(--ev-r-sm, 7px);
+	background: var(--ev-chip-bg, var(--background-modifier-hover));
+	color: var(--ev-text-2, var(--text-muted));
+	font: 700 15px/normal var(--ev-font-num, var(--font-interface));
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.ev-cmpx-row-badge svg { width: 17px; height: 17px; }
+.ev-cmpx-row-badge.is-level, .ev-cmpx-row-badge.is-tier { color: var(--ev-text, var(--text-normal)); }
+/* Nimble: a monster's level in a box with the sheet's charcoal frame; a legendary's box is charcoal, a minion's
+   frame dashed. A spell's tier in mana blue (casting is mana); a class's own things in ochre. */
+.ev-sys-nimble .ev-cmpx-row-badge.is-level { background: var(--ev-surface); box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sys-nimble .ev-cmpx-row-badge.is-level.role-legendary { background: var(--ev-bar); color: var(--ev-on-bar); box-shadow: none; }
+.ev-sys-nimble .ev-cmpx-row-badge.is-level.role-minion { box-shadow: none; outline: 1.5px dashed var(--ev-bar); outline-offset: -1.5px; }
+.ev-sys-nimble .ev-cmpx-row-badge.is-tier { background: var(--ev-mana-soft); color: var(--ev-mana); }
+.ev-sys-nimble .ev-cmpx-row-badge:is(.cmp-feature, .cmp-class, .cmp-subclass, .cmp-boon) { background: var(--ev-ochre-soft); color: var(--ev-ochre); }
+/* 5e: the stat block's cells; a CR on the page, framed in gold; numbers in Garamond, icons in the book's red. */
+.ev-sys-dnd5e .ev-cmpx-row-badge { background: var(--x5-cell); color: var(--x5-label); font: 600 16px/normal var(--ev-font-display); }
+.ev-sys-dnd5e .ev-cmpx-row-badge.is-level { background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--x5-gold-soft); color: var(--ev-text); }
+.ev-cmpx-row-text { flex: 1; min-width: 0; }
+.ev-cmpx-row-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ev-cmpx-row-head .ev-cmpx-row-name { flex: 1; min-width: 0; }
+.ev-cmpx-row-name { display: flex; align-items: center; gap: 6px; font: 700 16px/20px var(--ev-font-display, var(--font-interface)); color: var(--ev-text, var(--text-normal)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-cmpx-row-name > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ev-sys-dnd5e .ev-cmpx-row-name { font: 600 17px/21px var(--ev-font-display); letter-spacing: 0.01em; }
+.ev-sys-dnd5e .ev-cmpx-row.kind-spell .ev-cmpx-row-name { font-style: italic; font-weight: 500; }
+.nimble-cmpx-row-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ev-cmpx-row-meta { flex: 1; min-width: 0; margin-top: 1px; font: 500 12.5px/17px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nimble-cmpx-tags { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+/* A result: name, then its facts as chips and where it's from as tags, then a line of its own words. */
+.ev-cmpx-row.is-card { --row-badge-h: 38px; padding-top: 9px; padding-bottom: 9px; }
+.ev-cmpx-row.is-card .ev-cmpx-row-badge { width: 38px; height: var(--row-badge-h); }
+.ev-cmpx-row-pills { display: flex; align-items: center; gap: 4px; margin-top: 4px; min-width: 0; overflow: hidden; }
+.ev-cmpx-row-facts { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; max-height: 20px; overflow: hidden; }
+/* An empty first item holds the line, so even the first chip wraps out of sight (whole) when it doesn't fit. */
+.ev-cmpx-row-facts::before { content: ""; flex: none; width: 0; height: 20px; margin-right: -4px; }
+/* The tags keep their width, up to the row's; one that doesn't fit wraps out of sight whole rather than cut in half. */
+.ev-cmpx-row-src { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; min-width: 0; max-height: 20px; overflow: hidden; }
+.ev-cmpx-row-facts:empty, .ev-cmpx-row-src:empty { display: none; }
+.ev-cmpx-row-pills.is-empty { display: none; }
+.ev-cmpx-pill-tag {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: var(--ev-r-chip, 999px);
+	background: var(--ev-chip-bg, var(--background-modifier-hover));
+	color: var(--ev-chip-text, var(--text-muted));
+	font: 500 12px/normal var(--ev-font-ui, var(--font-interface));
+	white-space: nowrap;
+}
+.ev-cmpx-pill-tag.ev-pill { --ev-pill-icon: 13px; --ev-pill-gap: 4px; }
+.ev-cmpx-pill-tag .ev-pill-icon { color: var(--ev-text-2, var(--text-muted)); }
+/* Tags: what kind of thing it is (on All), a role worth seeing (Legendary, Minion), a playtest Draft, the book. */
+.ev-cmpx .ev-cmpx-row-src .ev-cmpx-pill-tag,
+.ev-cmpx .ev-cmpx-tag {
+	padding: 0 6px;
+	border-radius: var(--ev-r-chip, 4px);
+	background: var(--ev-bar, var(--ev-accent));
+	box-shadow: none;
+	color: var(--ev-on-bar, var(--ev-on-accent));
+	font: 700 10.5px/normal var(--ev-font-ui, var(--font-interface));
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+.ev-cmpx .ev-cmpx-tag { display: inline-flex; align-items: center; height: 20px; white-space: nowrap; }
+.ev-cmpx .ev-cmpx-tag.is-taken { background: var(--ev-ok, var(--nimble-ok)); color: #FFFFFF; }
+.ev-sys-dnd5e .ev-cmpx-pill-tag { border-radius: 2px; background: transparent; box-shadow: inset 0 0 0 1px var(--x5-gold-soft); color: var(--ev-text-2); }
+.ev-sys-dnd5e.ev-cmpx .ev-cmpx-row-src .ev-cmpx-pill-tag, .ev-sys-dnd5e.ev-cmpx .ev-cmpx-tag { border-radius: 2px; background: var(--ev-accent); color: var(--ev-on-accent); }
+.ev-cmpx-row-snippet { margin-top: 4px; font: 400 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-faint)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-sys-dnd5e .ev-cmpx-row-snippet { font: 400 14px/19px var(--x5-font-book); }
+.nimble-cmpx-infight { font: 600 12px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-accent-text, var(--text-accent)); }
+.nimble-cmpx-infight:empty { display: none; }
+.ev-cmpx-row-btn { flex-shrink: 0; opacity: 0; color: var(--ev-text-2, var(--icon-color)); }
+.ev-cmpx-row-btn svg { width: 18px; height: 18px; }
+.ev-cmpx-row:is(:hover, .is-selected) .ev-cmpx-row-btn { opacity: 1; }
+body.is-mobile .ev-cmpx-row-btn { opacity: 1; }
+/* A filter suggestion: the typed form in a monospace, its icon in the game's colour. */
+.ev-cmpx-row.is-suggestion { --row-badge-h: 30px; padding-top: 6px; padding-bottom: 6px; }
+.ev-cmpx-row.is-suggestion .ev-cmpx-row-badge { width: 30px; background: transparent; box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-accent-text, var(--text-accent)); }
+.ev-cmpx-row.is-suggestion .ev-cmpx-row-name { font: 500 14px/19px var(--font-monospace); }
+.ev-cmpx-token-key { color: var(--ev-text-2, var(--text-accent)); }
+.ev-cmpx-kbd {
+	flex-shrink: 0;
+	padding: 0 5px;
+	border-radius: 4px;
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)), inset 0 -1.5px 0 var(--ev-line-strong, var(--background-modifier-border));
+	color: var(--ev-text-2, var(--text-muted));
+	font: 600 11px/18px var(--ev-font-ui, var(--font-interface));
+}
+.ev-cmpx-divider { height: 1px; margin: 6px 10px; background: var(--ev-line-strong, var(--background-modifier-border)); }
+/* Group headings ("Tier 3", "CR 1/4") stay put while their rows scroll: Nimble's khaki ribbon, 5e's red small
+   caps over its rule. */
+.ev-cmpx-group {
+	position: sticky;
+	/* Up into the list's 2px top padding, so no row shows above a stuck heading. */
+	top: -2px;
+	z-index: 2;
+	margin: 8px 0 4px;
+	padding: 4px 10px 3px;
+	border-radius: 2px;
+	background: var(--ev-band, var(--background-primary));
+	color: var(--ev-band-text, var(--text-muted));
+	font: italic 900 14px/19px var(--ev-font-name, var(--font-interface));
+}
+.ev-cmpx-group-text { position: relative; }
+.ev-sys-nimble .ev-cmpx-group-text { top: 1px; } /* Vollkorn's capitals sit 1.3px high in their line (measured) */
+.ev-sys-dnd5e .ev-cmpx-group { margin: 6px 0 2px; padding: 8px 10px 2px; border-radius: 0; border-bottom: 1px solid var(--d5-rule); background: var(--ev-bg) var(--x5-paper); color: var(--ev-accent-text); font: 600 17px/21px var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.03em; }
+.ev-cmpx-empty { padding: 20px; color: var(--ev-text-2, var(--text-muted)); text-align: center; }
+.ev-cmpx-hints { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 12px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-faint)); }
+.ev-cmpx-hint { display: inline-flex; align-items: center; gap: 5px; }
+body.is-mobile .ev-cmpx-hints { display: none; }
+
+/* ---------- How hard a monster is on its own: quiet words after a dot (a list of dark tags would shout) ---------- */
+.ev-rate { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 20px; font: 600 12px/normal var(--ev-font-ui, var(--font-interface)); color: var(--ev-text, var(--text-normal)); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ev-rate::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--diff-dot, currentColor); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
+.ev-rate.ev-rate { background: none; color: var(--ev-text, var(--text-normal)); }
+.ev-cmpx-row-pills.is-rated { gap: 4px 8px; }
+.xb-foe-text > .xb-makes { margin-top: 2px; }
+.xb-makes:empty:not(#nimble-pill) { display: none; }
+/* No room for the rating and a fact: the rating, then the tags under it. */
+@container ev-cmpx (max-width: 360px) {
+	.ev-cmpx-row-pills.is-rated { flex-wrap: wrap; }
+	.ev-cmpx-row-pills.is-rated .ev-cmpx-row-facts { display: none; }
+}
+/* ---------- How hard the fight is: over the Add dialog's list, and in Add several ---------- */
+.ev-fight-status { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ev-fight-status-row { display: flex; align-items: center; gap: 4px 8px; min-height: 22px; min-width: 0; }
+.ev-fight-status-row .ev-difficulty { flex: none; }
+.ev-fight-status-arrow { flex: none; display: inline-flex; color: var(--ev-text-2, var(--text-muted)); }
+.ev-fight-status-arrow svg { display: block; width: 14px; height: 14px; }
+.ev-fight-status-text { min-width: 0; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/18px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.ev-fight-status a.ev-fight-status-party { color: var(--ev-text, var(--text-normal)); text-decoration: none; border-bottom: 1px solid var(--ev-line-strong, currentColor); }
+.ev-fight-status a.ev-fight-status-party:hover { border-bottom-color: currentColor; }
+/* A picker: the line over it, the tabs, the list and the page, the keys along the foot. */
+.ev-cmpx.has-foot { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.ev-cmpx.has-foot > .ev-cmpx-status { grid-column: 1 / -1; grid-row: 1; min-height: 50px; align-content: start; padding: 0 4px 6px; }
+.ev-cmpx.has-foot > .ev-cmpx-segments { grid-row: 2; }
+.ev-cmpx.has-foot > :is(.ev-cmpx-side, .ev-cmpx-detail) { grid-row: 3; }
+.ev-cmpx.has-foot > .ev-cmpx-hints { grid-column: 1 / -1; grid-row: 4; padding: 8px 4px 0; border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+@container ev-cmpx (min-width: 560px) {
+	.ev-cmpx.has-foot > .ev-cmpx-status { min-height: 28px; display: flex; align-items: center; gap: 8px; }
+	.ev-cmpx-status > .is-now { flex: none; }
+	.ev-cmpx-status > .is-then { flex: 0 1 auto; }
+}
+.ev-sys-dnd5e .ev-rating.ev-rating.ev-difficulty { background: var(--ev-accent); color: var(--ev-on-accent); }
+
+/* A page that isn't a stat block (a card, an NPC's notes) and its buttons under a rule. */
+.nimble-cmpx-note { margin-top: 12px; }
+.nimble-cmpx-page > .nimble-cmp-head { margin-bottom: 4px; }
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action {
+	--ev-pill-icon: 15px;
+	--ev-pill-gap: 6px;
+	height: 30px;
+	padding: 0 10px;
+	border: 1px solid var(--ev-line-strong, var(--background-modifier-border));
+	border-radius: var(--ev-r-md, 7px);
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: none;
+	color: var(--ev-text, var(--text-normal));
+	font: 500 13px/normal var(--ev-font-ui, var(--font-interface));
+}
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action:hover { background: var(--ev-surface-2, var(--background-modifier-hover)); }
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action.mod-cta { background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); }
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action .ev-pill-icon { color: var(--ev-text-2, var(--icon-color)); }
+:is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action.mod-cta .ev-pill-icon { color: inherit; }
+.ev-sys-dnd5e :is(.nimble-cmpx-page, .ev-cmpx-detail) > .statblock-actions .statblock-action { border-color: var(--x5-gold-soft); }
+
+/* Numbers in the list stand on the line (levels, CRs, tiers), whatever the face's default figures. */
+.ev-cmpx :is(.ev-cmpx-group, .ev-cmpx-row-badge, .nimble-art-level) { font-variant-numeric: lining-nums tabular-nums; }
+
+/* The tab: list beside the page; narrow, one or the other. */
+.ev-compendium .ev-cmpx .bestiary-back:not(#nimble-pill) { display: none; }
+.ev-cmpx-layout.is-narrow .ev-cmpx.has-detail { grid-template-columns: minmax(0, 1fr); }
+.ev-cmpx-layout.is-narrow .ev-cmpx-detail { display: none; padding: 12px; }
+.ev-cmpx-layout.is-narrow.show-detail .ev-cmpx-detail { display: block; grid-row: 2; }
+.ev-cmpx-layout.is-narrow.show-detail .ev-cmpx-side { display: none; }
+.ev-cmpx-layout.is-narrow .ev-cmpx-side { border-right: none; }
+.ev-cmpx-layout.is-narrow .ev-compendium .bestiary-back:not(#nimble-pill), .ev-cmpx-layout.is-narrow .ev-cmpx-detail .bestiary-back:not(#nimble-pill) { display: inline-flex; align-items: center; margin-bottom: 10px; color: var(--ev-text-2); --ev-pill-icon: 15px; --ev-pill-gap: 4px; }
+body.is-phone .ev-cmpx-side, body.is-phone .ev-cmpx-detail { padding-bottom: 5.5rem; }
+/* The attribution under the list (Nimble's tab). */
+.ev-cmpx .bestiary-attribution { font: 500 12px/16px var(--ev-font-ui, var(--font-interface)); color: var(--ev-text-2, var(--text-muted)); border-top-color: var(--ev-line, var(--background-modifier-border)); }
+.ev-cmpx .bestiary-attribution :is(summary, a) { color: var(--ev-text-2, var(--text-muted)); }
+
+/* The dialog: wide, the list and a preview of the selected entry, on the game's paper. */
+.modal.ev-cmpx-modal { width: min(1080px, 94vw); height: min(760px, 86vh); max-height: 86vh; display: flex; flex-direction: column; padding-bottom: 12px; }
+.modal.ev-cmpx-modal[class*="ev-sys-"] { background: var(--ev-bg); color: var(--ev-text); }
+.modal.ev-cmpx-modal .modal-title { font-size: var(--font-ui-medium); color: var(--text-muted); }
+.modal.ev-cmpx-modal.ev-sys-nimble .modal-title { font: italic 900 19px/24px var(--ev-font-name); color: var(--ev-text); }
+.modal.ev-cmpx-modal .modal-content { flex: 1; min-height: 0; }
+.ev-cmpx-modal .ev-cmpx-side { padding: 8px 4px 0; }
+.ev-cmpx-modal .ev-cmpx-segments { margin: 4px 4px 0; }
+.ev-cmpx-modal .ev-cmpx.has-detail { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); }
+.ev-cmpx-modal .ev-cmpx-detail { padding: 8px 4px 16px 16px; }
+.ev-cmpx-modal .ev-cmpx-detail .bestiary-back:not(#nimble-pill) { display: none; }
+/* Too narrow for the list and a readable page side by side (a small window, a dialog at 760px): the list alone. */
+.modal.ev-cmpx-modal .modal-content { container: ev-cmpx-modal / inline-size; }
+@container ev-cmpx-modal (max-width: 820px) {
+	.ev-cmpx-modal .ev-cmpx.has-detail { grid-template-columns: minmax(0, 1fr); }
+	.ev-cmpx-modal .ev-cmpx-detail { display: none; }
+}
+body.is-phone .modal.ev-cmpx-modal { width: 100vw; height: 100%; max-height: none; }
+body.is-phone .ev-cmpx-modal .ev-cmpx.has-detail { grid-template-columns: minmax(0, 1fr); }
+body.is-phone .ev-cmpx-modal .ev-cmpx-detail { display: none; }
+
+/* ---------- Compendium art (compendium-art.ts): a portrait beside a page's title, and the list icon ----------
+   Framed as the game frames a portrait: Nimble's charcoal, 5e's gold. Empty, a dashed square to drop art on. */
+/* Title lines in one column, centred beside the square. */
+.has-art-slot { display: flex; flex-direction: row; align-items: center; gap: 16px; }
+.nimble-art-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: inherit; }
+.nimble-cmp-head.has-art-slot .nimble-art-titles { gap: 2px; }
+.nimble-art-slot {
+	flex-shrink: 0;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 76px;
+	height: 76px;
+	border-radius: var(--ev-r-md, 16px);
+	overflow: hidden;
+	cursor: pointer;
+	background: var(--ev-surface-2, var(--background-modifier-hover));
+	transition: box-shadow 0.15s, opacity 0.15s;
+}
+.nimble-art-slot.has-art { box-shadow: 0 1px 4px rgb(0 0 0 / 0.25), 0 0 0 1px var(--ev-line, var(--background-modifier-border)); }
+.ev-sys-nimble .nimble-art-slot.has-art { box-shadow: 0 0 0 2px var(--ev-bar), 0 4px 12px -6px rgb(0 0 0 / 0.35); }
+.ev-sys-dnd5e .nimble-art-slot.has-art { box-shadow: 0 0 0 1.5px var(--x5-gold), 0 4px 12px -6px rgb(70 30 10 / 0.4); }
+.nimble-art-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nimble-art-slot:not(.has-art) { background: transparent; border: 1.5px dashed var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-text-2, var(--text-faint)); opacity: 0.75; }
+.nimble-art-slot:not(.has-art):hover, .nimble-art-slot:focus-visible { opacity: 1; border-color: var(--ev-text-2, var(--interactive-accent)); color: var(--ev-text, var(--text-accent)); }
+.nimble-art-add { display: flex; align-items: center; justify-content: center; }
+.nimble-art-add svg { display: block; width: 22px; height: 22px; }
+.nimble-art-edit {
+	position: absolute;
+	right: 5px;
+	bottom: 5px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 0.6);
+	color: #FFFFFF;
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+.nimble-art-edit svg { width: 12px; height: 12px; }
+.nimble-art-slot.has-art:is(:hover, :focus-visible) .nimble-art-edit { opacity: 1; }
+.nimble-art-slot:not(.has-art) .nimble-art-edit { display: none; }
+.nimble-art-slot.is-drop { box-shadow: 0 0 0 2px var(--ev-accent, var(--interactive-accent)); opacity: 1; }
+body.is-mobile .nimble-art-slot.has-art .nimble-art-edit { opacity: 1; }
+.ev-hover-preview .nimble-art-slot { width: 60px; height: 60px; }
+
+/* Art as the list icon: cropped to the badge's square; a monster's level rides on a chip in the badge's look. */
+.ev-cmpx-row-badge.has-art { position: relative; padding: 0; overflow: visible; background: none; box-shadow: none; }
+.ev-cmpx-row-badge.has-art .nimble-art-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; box-shadow: 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); }
+.ev-sys-nimble .ev-cmpx-row-badge.has-art .nimble-art-img { box-shadow: 0 0 0 1.5px var(--ev-bar); }
+.ev-sys-dnd5e .ev-cmpx-row-badge.has-art .nimble-art-img { box-shadow: 0 0 0 1px var(--x5-gold); }
+.nimble-art-level {
+	position: absolute;
+	right: -6px;
+	bottom: -5px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	height: 16px;
+	padding: 0 3px;
+	border-radius: var(--ev-r-sm, 5px);
+	background: var(--ev-surface, var(--background-primary));
+	box-shadow: 0 0 0 1.5px var(--ev-bar, var(--background-modifier-border));
+	color: var(--ev-text, var(--text-normal));
+	font: 700 11px/normal var(--ev-font-num, var(--font-interface));
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.nimble-art-level.role-legendary { background: var(--ev-bar, var(--background-primary)); color: var(--ev-on-bar, var(--text-normal)); }
+.nimble-art-level.role-minion { box-shadow: 0 0 0 1.5px var(--ev-line-strong, var(--background-modifier-border)); }
+
+/* Omnisearch: the compendium's chips in its box (filter-field.ts), as in the compendium. */
+.ev-omnisearch .prompt-input-container { display: flex; align-items: center; }
+.ev-omnisearch .ev-spot-chips { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ev-omnisearch .ev-spot-chips .ev-cmpx-chip { height: 26px; }
+.ev-omnisearch .ev-spot-chips > input.prompt-input { flex: 1; min-width: 8rem; }
+.ev-omnisearch .ev-spot-chips.has-chips { padding-left: 12px; }
+.ev-omnisearch .ev-spot-chips.has-chips > input.prompt-input { padding-left: 4px; }
+.ev-omnisearch .suggestion-item.is-filter .ev-spot-name { font: 600 14.5px/19px var(--ev-font-ui, var(--font-interface)); }
+.ev-omnisearch .suggestion-item.is-filter .ev-spot-icon { background: transparent; box-shadow: inset 0 0 0 1px var(--ev-line-strong, var(--background-modifier-border)); color: var(--ev-accent-text, var(--text-accent)); }
+

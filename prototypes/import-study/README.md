@@ -107,7 +107,7 @@ Prefix `ev-import-`, inside `gameDialog(this, systemId, { cls: 'ev-import' })`:
   .ev-dialog-foot                     dialogFoot(): Cancel | Import N (or Import more | Done)
 ```
 
-Pills: `.ev-import-tag`, `.ev-import-add`, `.ev-import-choose`, `.ev-import-btn`, `.ev-import-open`, `.ev-import-look-toggle` and `.ev-import-seg > button` are built with `pill()`. They go in the shared centring rule in styles.css and in `PILL_SELECTORS` in `e2e/align.mjs`, and the `pills:` test gets an Import surface. `.ev-import-tag` and `.ev-import-fetch` are there already. Map pin labels inside the preview already belong to the map's own rule.
+Pills: `.ev-import-tag`, `.ev-import-add`, `.ev-import-choose`, `.ev-import-btn`, `.ev-import-open`, `.ev-import-look-toggle` and `.ev-import-seg > button` are built with `pill()`. They go in the shared centring rule in src/styles/70-core-pills.css and in `PILL_SELECTORS` in `e2e/align.mjs`, and the `pills:` test gets an Import surface. `.ev-import-tag` and `.ev-import-fetch` are there already. Map pin labels inside the preview already belong to the map's own rule.
 
 Icons (Phosphor Bold). These need adding to `icons-data.ts`: `tray-arrow-down` (drop), `folder-simple` (choose), `clipboard-text` (pasted), `globe-simple` (link), `file-code` / `file-text` / `file-zip` (file kinds), `prohibit` (left out), `lock-simple` (yours), `code` (Source), `question` (not recognised), `circle-notch` (spinner), `arrow-square-out` (open/fetch), `caret-up`, `swap` (Changes). These are already there: `check`, `check-circle`, `warning`, `x`, `plus`, `minus`, `arrow-up`, `arrow-left`, `link`, `image`, `eye`, `scales`, `books`, `package`, `skull`, `user`, `map-pin`, `gem`, `spell`, `copy`, `magnifying-glass`.
 

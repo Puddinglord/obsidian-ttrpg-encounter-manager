@@ -4,94 +4,27 @@
 // typed filters, sorting, the page of the selected entry beside the list),
 // with the search box focused the moment it opens and Enter doing the job.
 
-import { Component, EventRef, Modal, TFile } from 'obsidian';
+import { Component, Modal, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { BrowserOptions, CompendiumBrowser, insertReference, renderEntryDetail } from './compendium-browser';
+import { CompendiumBrowser, insertReference, NimbleDetailOptions, renderEntryDetail } from './compendium-browser';
 import type { Entry, Segment } from './compendium-entries';
 import { CompendiumCardModal } from './compendium-card';
 import { openRecord } from './record-modal';
 import { applyLook } from '../../core/look';
+import { CompendiumPickerModal, PickOptions as CorePickOptions } from '../../core/compendium/modal';
 
-export interface PickOptions {
-	/** Heading over the search: "Add to the encounter", "Insert a spell". */
-	title: string;
-	segment: Segment;
-	/** More than one tab: a segmented control (e.g. /compendium). */
-	segments?: Segment[];
-	only?: (e: Entry) => boolean;
-	/** Enter. The dialog closes first, so an editor can take focus back. */
-	pick: (e: Entry, count: number, ev: KeyboardEvent | MouseEvent) => void;
-	pickLabel: string;
-	/** Cmd/Ctrl+Enter: pick and keep the dialog open (several at once). */
-	keep?: { label: string; run: (e: Entry, count: number) => void };
-	prefer?: BrowserOptions['prefer'];
-	isTaken?: BrowserOptions['isTaken'];
-	/** "Add “what you typed”" for things not in the compendium. */
-	custom?: { label: (text: string) => string; run: (text: string) => void };
-	counts?: boolean;
-	rowButton?: BrowserOptions['rowButton'];
-	decorate?: BrowserOptions['decorate'];
-	/** The line over the list, and what else redraws it. */
-	status?: { draw: NonNullable<BrowserOptions['status']>; watch: (redraw: () => void) => EventRef[] };
-	query?: string;
-	placeholder?: string;
-	/** Runs when the dialog closes without a pick (Escape). */
-	onCancel?: () => void;
-}
+/** What a Nimble picker takes: core's (core/compendium/modal.ts) over Nimble's entries. */
+export type PickOptions = CorePickOptions<Entry, Segment>;
 
-export class CompendiumModal extends Modal {
-	private browser: CompendiumBrowser | null = null;
-	private picked = false;
-
-	constructor(private plugin: EmberVaultPlugin, private o: PickOptions) {
-		super(plugin.app);
-	}
-
-	onOpen(): void {
-		this.modalEl.addClass('nimble-cmpx-modal');
-		applyLook(this.modalEl, 'nimble');
-		this.titleEl.setText(this.o.title);
-		const o = this.o;
-		const lore = this.plugin.hideStats();
-		const browser = new CompendiumBrowser(this.plugin, this.contentEl, {
-			segments: o.segments ?? [o.segment],
-			segment: o.segment,
-			only: o.only,
-			lore,
-			clickPicks: true,
-			counts: o.counts,
-			prefer: o.prefer,
-			isTaken: o.isTaken,
-			rowButton: o.rowButton,
-			decorate: o.decorate,
-			status: o.status?.draw,
-			query: o.query,
-			placeholder: o.placeholder,
-			primary: () => ({ label: o.pickLabel, run: (e, ev, n) => { this.picked = true; this.close(); o.pick(e, n, ev); } }),
-			secondary: o.keep ? () => ({ label: o.keep!.label, run: (e, _ev, n) => { o.keep!.run(e, n); window.setTimeout(() => this.browser?.update(), 250); } }) : undefined,
-			custom: o.custom ? {
-				label: o.custom.label,
-				run: (text, ev) => {
-					if (ev.metaKey || ev.ctrlKey) { o.custom!.run(text); return; }
-					this.picked = true;
-					this.close();
-					o.custom!.run(text);
-				},
-			} : undefined,
+/** Core's picker with Nimble's compendium and look; `path` decides whether creatures are lore. */
+export class CompendiumModal extends CompendiumPickerModal<Entry, Segment, NimbleDetailOptions> {
+	constructor(plugin: EmberVaultPlugin, o: PickOptions) {
+		super(plugin.app, o, () => ({
+			system: 'nimble',
+			lore: plugin.hideStats('', o.path),
+			browser: (parent, opts) => new CompendiumBrowser(plugin, parent, opts),
 			detail: {},
-		});
-		this.browser = browser;
-		browser.load();
-		for (const ref of o.status?.watch(() => browser.drawStatus()) ?? []) browser.registerEvent(ref);
-		// Focused and ready to type, whatever opened it.
-		window.setTimeout(() => browser.focus(), 0);
-	}
-
-	onClose(): void {
-		this.browser?.unload();
-		this.browser = null;
-		this.contentEl.empty();
-		if (!this.picked) this.o.onCancel?.();
+		}));
 	}
 }
 

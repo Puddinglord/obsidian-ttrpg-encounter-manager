@@ -1,0 +1,362 @@
+/* ============================================
+   CAMPAIGNS: the Campaign panel and the ```nimble-campaign dashboard
+   ============================================ */
+
+.ev-campaign-view { padding: 0.6rem 0.6rem 2rem; font-size: 0.9rem; }
+.ev-campaign-view .campaign-switcher { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.5rem; }
+.ev-campaign-view .campaign-switch-btn {
+	flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; justify-content: flex-start;
+	height: auto; padding: 0.45rem 0.55rem; border-radius: 8px; box-shadow: none;
+	background: var(--background-secondary); border: 1px solid var(--background-modifier-border);
+	font-weight: 700; font-size: 0.95rem; text-align: left;
+}
+.ev-campaign-view .campaign-switch-btn:hover { border-color: var(--interactive-accent); }
+.ev-campaign-view .campaign-switch-icon { display: inline-flex; color: var(--text-accent); }
+.ev-campaign-view .campaign-switch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-campaign-view .campaign-switch-chevron { display: inline-flex; color: var(--text-faint); }
+.ev-campaign-view .campaign-switch-btn svg, .ev-campaign-view .campaign-switcher .clickable-icon svg { width: 16px; height: 16px; }
+/* Search bar under the switcher: a button that looks like a field and opens Omnisearch */
+.ev-campaign-view .campaign-search {
+	display: flex; align-items: center; gap: 0.45rem; justify-content: flex-start; width: 100%; min-width: 0;
+	height: auto; margin-bottom: 0.5rem; padding: 0.45rem 0.55rem; border-radius: 8px; box-shadow: none;
+	background: var(--background-primary); border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted); font-weight: 400; font-size: 0.95rem; text-align: left;
+}
+.ev-campaign-view .campaign-search:hover { border-color: var(--interactive-accent); }
+.ev-campaign-view .campaign-search:focus-visible { border-color: var(--interactive-accent); outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.ev-campaign-view .campaign-search-icon { display: inline-flex; flex: none; color: var(--text-faint); }
+.ev-campaign-view .campaign-search-icon svg { width: 16px; height: 16px; }
+.ev-campaign-view .campaign-search-placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-campaign-view .campaign-search-kbd {
+	flex: none; padding: 0 0.35rem; border-radius: 4px; line-height: 1.5;
+	border: 1px solid var(--background-modifier-border); background: var(--background-secondary);
+	color: var(--text-faint); font-family: var(--font-interface); font-size: var(--font-ui-smaller); white-space: nowrap;
+}
+
+.campaign-party {
+	display: inline-flex; align-items: center; gap: 0.4rem; height: auto; padding: 0.25rem 0.6rem;
+	border-radius: 999px; box-shadow: none; background: color-mix(in srgb, var(--nimble-hero, var(--interactive-accent)) 14%, transparent);
+	border: none; color: var(--text-normal); font-size: 0.8rem; font-weight: 600; max-width: 100%;
+}
+.campaign-party:hover { background: color-mix(in srgb, var(--nimble-hero, var(--interactive-accent)) 24%, transparent); }
+.campaign-party-icon { display: inline-flex; color: var(--nimble-hero, var(--interactive-accent)); }
+.campaign-party-icon svg { width: 14px; height: 14px; }
+.campaign-party-hint { color: var(--text-accent); font-weight: 500; }
+.campaign-party-hint::before { content: "· "; color: var(--text-faint); }
+
+.campaign-continue {
+	display: flex; align-items: center; gap: 0.45rem; width: 100%; height: auto; margin: 0.6rem 0 0.2rem;
+	padding: 0.5rem 0.7rem; border-radius: 8px; justify-content: flex-start; text-align: left;
+}
+.campaign-continue svg { width: 15px; height: 15px; }
+.campaign-continue-label { font-weight: 700; }
+.campaign-continue-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9; font-weight: 500; }
+
+.campaign-heading {
+	display: flex; align-items: center; justify-content: space-between; margin: 0.9rem 0 0.2rem; padding: 0 0.2rem;
+	font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
+.campaign-heading .clickable-icon { padding: 2px; }
+.campaign-heading svg { width: 14px; height: 14px; }
+
+.campaign-group { margin: 0.1rem 0; }
+.campaign-group-head {
+	display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.25rem; border-radius: 6px; cursor: pointer; min-height: 1.9rem;
+}
+.campaign-group-head:hover { background: var(--background-modifier-hover); }
+.campaign-group-head:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--interactive-accent); }
+.campaign-chevron { display: inline-flex; color: var(--text-faint); transition: transform 0.12s; transform: rotate(90deg); }
+.campaign-group.is-collapsed .campaign-chevron { transform: none; }
+.campaign-chevron svg { width: 14px; height: 14px; }
+.campaign-group-head .clickable-icon { padding: 2px; opacity: 0.55; }
+.campaign-group-head:hover .clickable-icon, .campaign-group-head .clickable-icon:focus-visible { opacity: 1; }
+.campaign-group-head .clickable-icon svg { width: 14px; height: 14px; }
+.campaign-chapter-head.is-current .campaign-chapter-name { color: var(--text-accent); }
+.campaign-chapter-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.campaign-chapter-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-accent); }
+.campaign-chapter-name { font-weight: 700; color: var(--text-normal); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-chapter-name:hover { text-decoration: underline; }
+.campaign-section-icon { display: inline-flex; color: var(--text-muted); }
+.campaign-section-icon svg { width: 14px; height: 14px; }
+.campaign-section-name { flex: 1; min-width: 0; font-weight: 600; }
+.campaign-count { font-size: 0.7rem; color: var(--text-faint); font-variant-numeric: tabular-nums; padding: 0 0.2rem; }
+
+.campaign-group-body { padding-left: 0.95rem; margin-left: 0.4rem; border-left: 1px solid var(--background-modifier-border); }
+.campaign-note {
+	display: flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.4rem; border-radius: 5px;
+	color: var(--text-normal); text-decoration: none; min-height: 1.75rem;
+}
+.campaign-note:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.campaign-note.is-current { background: color-mix(in srgb, var(--interactive-accent) 16%, transparent); font-weight: 600; }
+.campaign-note-icon { display: inline-flex; color: var(--text-faint); flex-shrink: 0; }
+.campaign-note-icon svg { width: 14px; height: 14px; }
+.campaign-note.kind-quest .campaign-note-icon { color: var(--color-orange); }
+.campaign-note.kind-map .campaign-note-icon, .campaign-note.is-current .campaign-note-icon { color: var(--text-accent); }
+.campaign-note-area {
+	flex-shrink: 0; min-width: 2rem; text-align: center; font-size: 0.68rem; font-weight: 700; font-variant-numeric: tabular-nums;
+	padding: 0 0.25rem; border-radius: 4px; background: var(--background-modifier-hover); color: var(--text-muted);
+}
+.campaign-note-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-note.is-quest-done, .campaign-note.is-quest-failed { color: var(--text-faint); }
+.campaign-note.is-quest-done .campaign-note-icon { color: var(--color-green); }
+.campaign-note.is-quest-failed .campaign-note-title { text-decoration: line-through; }
+.campaign-note.is-quest-failed .campaign-note-icon { color: var(--text-faint); }
+.campaign-loose .campaign-note { padding-left: 0.3rem; }
+.campaign-empty { font-size: 0.8rem; color: var(--text-muted); padding: 0.3rem 0.4rem; }
+.campaign-add-inline { display: inline-block; font-size: 0.8rem; padding: 0.25rem 0.4rem; }
+
+.campaign-heading > span:first-child { flex: 1; }
+.campaign-file .campaign-note-title { color: var(--text-muted); }
+.campaign-empty .campaign-add-inline { padding: 0; }
+
+/* Open quests, each with a status dot: filled when active, a ring when it's waiting to be taken up. */
+.campaign-heading-note { font-weight: 600; text-transform: none; letter-spacing: 0; }
+.campaign-quests { display: grid; gap: 1px; }
+.campaign-quest {
+	display: flex; align-items: center; gap: 8px; min-height: 1.75rem; padding: 0.22rem 0.5rem; border-radius: 6px;
+	color: var(--text-normal); text-decoration: none;
+}
+.campaign-quest:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.campaign-quest-dot { flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ev-accent-text, var(--text-accent)); }
+.campaign-quest-dot.is-active { background: var(--ev-accent-text, var(--text-accent)); }
+.campaign-quest-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) { .campaign-quest { min-height: 2.6rem; padding: 0.4rem 0.5rem; } }
+
+/* The panel (and the home note's dashboard) in the active campaign's game look (design study: #nimble/campaign,
+   #5e/campaign): the game's paper, the campaign's name in its type, Continue in its accent, rows on its tokens. */
+.ev-campaign-view[class*="ev-sys-"] { background: var(--ev-bg); font-family: var(--ev-font-ui); }
+.ev-campaign-block[class*="ev-sys-"] { background: var(--ev-bg); border-color: var(--ev-line); font-family: var(--ev-font-ui); }
+[class*="ev-sys-"]:is(.ev-campaign-view, .ev-campaign-block) { color: var(--ev-text); }
+.ev-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search) { border: none; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line); }
+.ev-campaign-view[class*="ev-sys-"] :is(.campaign-switch-btn, .campaign-search):hover { box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-btn { padding: 9px 10px; }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-icon { color: var(--ev-accent-text); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-switch-name { font: var(--ev-display-weight) 15px/normal var(--ev-font-display); font-variant: var(--ev-display-variant); color: var(--ev-text); }
+.ev-campaign-view.ev-sys-nimble .campaign-switch-name { font: italic 900 16px/normal var(--ev-font-name); font-variant: normal; position: relative; top: 1px; } /* Vollkorn's capitals sit 1.4px high in its box (measured) */
+.ev-campaign-view.ev-sys-dnd5e .campaign-switch-name { font: 700 17px/normal var(--ev-font-display); font-variant: small-caps; color: var(--x5-sb14-name); }
+.ev-campaign-view[class*="ev-sys-"] .campaign-search { padding: 7px 10px; color: var(--ev-text-2); }
+/* The GM / Player tag: dark, white text. */
+[class*="ev-sys-"] .campaign-role-pill, [class*="ev-sys-"] .campaign-role-pill.role-player { padding: 3px 6px; border-radius: 4px; background: var(--ev-accent); color: var(--ev-on-accent); font: 700 10.5px/1 var(--ev-font-ui); letter-spacing: 0.04em; }
+[class*="ev-sys-"] .campaign-continue { margin: 10px 0 2px; padding: 9px 12px; gap: 6px; border-radius: var(--ev-r-md); font: 600 13.5px/18px var(--ev-font-ui); }
+[class*="ev-sys-"] .campaign-continue-icon { display: inline-flex; }
+[class*="ev-sys-"] .campaign-continue-label { font-weight: 500; opacity: 0.85; }
+[class*="ev-sys-"] .campaign-continue-name { font-weight: 700; opacity: 1; }
+[class*="ev-sys-"] .campaign-heading { margin: 14px 4px 2px; padding: 0; font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+[class*="ev-sys-"] .campaign-heading-note { font: 600 11px/14px var(--ev-font-ui); }
+[class*="ev-sys-"] :is(.campaign-note, .campaign-quest, .campaign-group-head) { border-radius: 6px; }
+[class*="ev-sys-"] :is(.campaign-note, .campaign-quest):hover, [class*="ev-sys-"] .campaign-group-head:hover { background: color-mix(in srgb, var(--ev-text) 6%, transparent); }
+[class*="ev-sys-"] :is(.campaign-note, .campaign-quest).is-current { background: var(--ev-now); box-shadow: inset 0 0 0 1px var(--ev-now-line); font-weight: 500; }
+[class*="ev-sys-"] :is(.campaign-note-icon, .campaign-section-icon, .campaign-chevron, .campaign-count) { color: var(--ev-text-2); }
+[class*="ev-sys-"] .campaign-note.is-current .campaign-note-icon, [class*="ev-sys-"] .campaign-note.kind-quest .campaign-note-icon { color: var(--ev-accent-text); }
+[class*="ev-sys-"] .campaign-note.is-quest-done .campaign-note-icon { color: var(--ev-ok); }
+[class*="ev-sys-"] .campaign-chapter-label { color: var(--ev-accent-text); }
+[class*="ev-sys-"] .campaign-chapter-name { color: var(--ev-text); }
+[class*="ev-sys-"] .campaign-group-body { border-left-color: var(--ev-line); }
+[class*="ev-sys-"] .campaign-note-area { background: var(--ev-chip-bg); color: var(--ev-chip-text); }
+
+/* Drag and drop: the row being dragged, and the chapter or folder it would land in */
+.campaign-note.is-dragging { opacity: 0.45; }
+.campaign-group.is-drop-target > .campaign-group-head,
+.campaign-heading.is-drop-target {
+	background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent); border-radius: 5px;
+}
+.campaign-group.is-drop-target > .campaign-group-body { border-left-color: var(--interactive-accent); }
+
+/* Campaign notes: the cards at the top of quests, locations and sessions (core/campaign-cards.ts; design study:
+   #nimble/campaign, #5e/campaign). One anatomy in every game; the game's tokens give colour, paper and type, and
+   each game adds what its books add (5e's read-aloud box, Nimble's monsters). Sections a card shows are left out
+   of the note's reading view (.ev-on-card), so nothing shows twice. */
+.markdown-preview-view.ev-cq-host > .markdown-preview-sizer > .ev-on-card { display: none; }
+/* The card carries the title: the reading view's inline title steps aside (editing keeps it, to rename the note). */
+.markdown-preview-view.ev-cq-host .inline-title { display: none; }
+.ev-note-card:is(.kind-quest, .kind-location, .kind-session) { margin: 0.25rem 0 1.2rem; }
+.ev-cq {
+	position: relative; display: grid; gap: 10px; padding: 18px 20px;
+	border-radius: var(--ev-r-lg, 12px); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line);
+	color: var(--ev-text); font: 500 14.5px/20px var(--ev-font-ui); container-type: inline-size;
+}
+.ev-cq p { margin: 0; }
+.ev-cq-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; }
+.ev-cq-kicker { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; font: 700 11.5px/16px var(--ev-font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-accent-text); }
+.ev-cq-kicker-icon { display: inline-flex; flex: none; }
+.ev-cq-kicker-icon svg { width: 13px; height: 13px; }
+.ev-cq-title { grid-column: 1; margin: 0; font: 700 30px/1.15 var(--ev-font-name, var(--ev-font-display)); color: var(--ev-text); text-wrap: balance; overflow-wrap: anywhere; }
+.ev-cq-stamp { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 5px 12px; border-radius: 999px; background: var(--ev-accent); color: var(--ev-on-accent); font: 700 12px/16px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.ev-cq-stamp.is-open { background: var(--ev-surface-2); color: var(--ev-text); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.ev-cq-stamp.is-done { background: var(--ev-text-2); color: var(--ev-surface); }
+.ev-cq-stamp.is-failed { background: var(--ev-danger-text); color: #FFFFFF; }
+/* Facts: icon, small label, value; each label stays with its value as the row wraps. */
+.ev-cq-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.ev-cq-fact { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ev-cq-fact-icon { display: inline-flex; flex: none; color: var(--ev-text-2); }
+.ev-cq-fact-icon svg { width: 14px; height: 14px; }
+.ev-cq-fact-label { flex: none; font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-cq-fact-value { min-width: 0; font: 600 14.5px/20px var(--ev-font-ui); }
+.ev-cq a.internal-link { color: var(--ev-accent-text); }
+.ev-cq a.internal-link.is-unresolved { color: var(--ev-accent-text); opacity: 0.75; }
+/* People: a portrait (or initials) and the name. */
+.ev-cq-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font: 600 14.5px/20px var(--ev-font-ui); }
+.ev-cq-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ev-now-line); }
+.ev-cq-avatar.is-initials { display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(120% 120% at 30% 20%, var(--ev-surface) 0%, var(--ev-surface-2) 70%); color: var(--ev-accent-text); font: var(--ev-display-weight) 9.5px/1 var(--ev-font-display); font-variant: var(--ev-display-variant); letter-spacing: 0.02em; }
+.ev-cq-whos .ev-cq-avatar { width: 26px; height: 26px; }
+.ev-cq-whos { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+/* Section heads inside a card; the game styles them (Nimble's khaki ribbon, 5e's red small caps over gold). */
+.ev-cq-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--ev-line); font: 700 12px/16px var(--ev-font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-cq-sec-note { font-weight: 600; text-transform: none; letter-spacing: 0; }
+/* Objectives: tick them here, and they're ticked in the note. */
+.ev-cq ul.ev-cq-objs { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.ev-cq ul.ev-cq-objs > li::marker { content: none; }
+.ev-cq ul.ev-cq-objs > li { margin: 0; padding: 0; display: flex; align-items: flex-start; gap: 10px; font: 500 15px/21px var(--ev-font-ui); }
+button.ev-cq-box { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1.5px; padding: 0; border: none; border-radius: 4px; background: var(--ev-surface); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong); color: var(--ev-on-accent); cursor: pointer; }
+button.ev-cq-box svg { width: 12px; height: 12px; }
+.ev-cq ul.ev-cq-objs > li.is-done button.ev-cq-box { background: var(--ev-accent); box-shadow: none; }
+.ev-cq ul.ev-cq-objs > li.is-done .ev-cq-obj-text { color: var(--ev-text-2); text-decoration: line-through; }
+body.is-tablet button.ev-cq-box { padding: 0; }
+.ev-cq-secret { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: var(--ev-r-md, 8px); background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-line); font: 500 14px/20px var(--ev-font-ui); }
+.ev-cq-secret-label { display: inline-flex; align-items: center; gap: 5px; font: 700 11.5px/20px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-cq-secret-icon { display: inline-flex; }
+.ev-cq-secret-icon svg { width: 13px; height: 13px; }
+.ev-cq-secret-text { display: grid; gap: 6px; }
+/* A place: its banner (its image, or a hex map and compass rose in the game's ink) and emblem; who's here; where it leads.
+   The map's ink is the banner's colour; --ev-cq-grid and --ev-cq-rose say how faint each part is, and the rose's
+   paper-coloured halves are --ev-cq-ground, the banner's own background. */
+.ev-cq-banner { --ev-cq-ground: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-surface-2)); --ev-cq-grid: 0.16; --ev-cq-rose: 0.32; position: relative; height: 92px; margin: -18px -20px 4px; overflow: hidden; border-radius: var(--ev-r-lg, 12px) var(--ev-r-lg, 12px) 0 0; background: var(--ev-cq-ground); color: var(--ev-accent); }
+.theme-dark .ev-cq-banner { --ev-cq-grid: 0.12; --ev-cq-rose: 0.24; }
+.ev-cq-banner.has-image { height: 140px; }
+.ev-cq-banner-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ev-cq-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ev-cq-map svg { overflow: visible; }
+.ev-cq-grid { opacity: var(--ev-cq-grid); }
+.ev-cq-rose { opacity: var(--ev-cq-rose); }
+.ev-cq-paper { fill: var(--ev-cq-ground); }
+.ev-cq-shade { fill-opacity: 0.4; }
+.ev-cq-rose-n { font: 600 9.5px/1 var(--ev-font-display); }
+.ev-cq-emblem { position: absolute; left: 20px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ev-surface); color: var(--ev-accent-text); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong), 0 2px 6px rgb(0 0 0 / 0.08); }
+.ev-cq-emblem svg { width: 22px; height: 22px; }
+.ev-cq-leads { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 600 14.5px/20px var(--ev-font-ui); }
+/* What a game adds: 5e's read-aloud, Nimble's monsters. */
+.ev-cq-read { display: grid; gap: 4px; padding: 12px 16px; border-radius: 4px; background: color-mix(in srgb, var(--ev-gold, var(--ev-accent)) 14%, var(--ev-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-gold, var(--ev-accent)) 45%, transparent), 0 1px 2px rgb(88 24 13 / 0.08); }
+.ev-cq-read-label { display: inline-flex; align-items: center; gap: 5px; font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-cq-read-icon { display: inline-flex; }
+.ev-cq-read-icon svg { width: 13px; height: 13px; }
+.ev-cq-read-text { margin: 0; font: italic 400 17px/1.5 var(--ev-font-display); }
+.ev-cq .ev-note-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ev-cq ul.ev-cq-recap > li { margin: 0; }
+.ev-cq-mons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ev-cq-mons-label { margin-right: 4px; font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
+/* A session: who was at the table, what happened, quests moved (tags), the loot, next time. */
+.ev-cq-at { display: grid; gap: 6px; }
+.ev-cq-at-label { font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-text-2); }
+.ev-cq ul.ev-cq-recap { display: grid; gap: 4px; margin: 0; padding-left: 20px; font: 500 15px/21px var(--ev-font-ui); }
+.ev-cq-threads { display: grid; gap: 6px; }
+.ev-cq-thread { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14.5px/20px var(--ev-font-ui); }
+.ev-cq-thread-name { min-width: 0; }
+.ev-cq-change { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--ev-accent); color: var(--ev-on-accent); font: 700 11.5px/16px var(--ev-font-ui); letter-spacing: 0.05em; text-transform: uppercase; }
+.ev-cq-change.is-new { background: var(--ev-text); color: var(--ev-surface); }
+.ev-cq-change.is-done { background: var(--ev-text-2); color: var(--ev-surface); }
+.ev-cq-change.is-failed { background: var(--ev-danger-text); color: #FFFFFF; }
+.ev-cq-loot { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-cq-loot-item { padding: 4px 10px; border-radius: 999px; background: var(--ev-chip-bg); color: var(--ev-chip-text); font: 600 13px/18px var(--ev-font-ui); }
+.ev-cq-next { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px; border-radius: var(--ev-r-md, 8px); background: var(--ev-now); box-shadow: inset 0 0 0 1px var(--ev-now-line); font: 500 14.5px/20px var(--ev-font-ui); }
+.ev-cq-next-label { font-weight: 700; color: var(--ev-accent-text); }
+@container (max-width: 460px) {
+	.ev-cq-title { font-size: 25px; }
+	.ev-cq-head { grid-template-columns: minmax(0, 1fr); }
+	.ev-cq-stamp { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
+	.ev-cq-banner { height: 78px; }
+	.ev-cq-rose, .ev-cq-halo { scale: 0.84; }
+	.ev-cq-thread { flex-wrap: wrap; }
+}
+@container (max-width: 360px) {
+	.ev-cq-secret { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* Nimble: the sheet's charcoal frame, Vollkorn, khaki ribbons for headings, charcoal stamps. */
+.ev-sys-nimble .ev-cq { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sys-nimble .ev-cq-title { font: italic 900 30px/1.12 var(--ev-font-name); }
+.ev-sys-nimble .ev-cq-sec { padding: 5px 10px 4px; border: 0; border-radius: 2px; background: var(--ev-band); color: var(--ev-band-text); font: italic 900 15px/19px var(--ev-font-name); text-transform: none; letter-spacing: 0; }
+.ev-sys-nimble .ev-cq-sec-note { font: 600 12.5px/19px var(--ev-font-ui); }
+.ev-sys-nimble .ev-cq-stamp { border-radius: 2px; background: var(--ev-bar); color: var(--ev-on-bar); }
+.ev-sys-nimble .ev-cq-stamp.is-open { background: var(--ev-surface); color: var(--ev-text); box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sys-nimble .ev-cq-stamp.is-done { background: var(--ev-text-2); color: #FFFFFF; }
+.ev-sys-nimble .ev-cq-stamp.is-failed { background: var(--ev-danger-text); color: #FFFFFF; }
+.ev-sys-nimble .ev-cq-banner { --ev-cq-ground: var(--ev-band); border-radius: 4px 4px 0 0; box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sys-nimble .ev-cq-rose-n { font: italic 800 10px/1 var(--ev-font-name); }
+.ev-sys-nimble .ev-cq-emblem { box-shadow: inset 0 0 0 2px var(--ev-bar); color: var(--ev-text); }
+.ev-sys-nimble button.ev-cq-box { border-radius: 2px; box-shadow: inset 0 0 0 2px var(--ev-bar); }
+.ev-sys-nimble .ev-cq ul.ev-cq-objs > li.is-done button.ev-cq-box { background: var(--ev-bar); color: var(--ev-on-bar); }
+.ev-sys-nimble .ev-cq-change { border-radius: 2px; background: var(--ev-bar); color: var(--ev-on-bar); }
+.ev-sys-nimble .ev-cq-change.is-done { background: var(--ev-text-2); color: #FFFFFF; }
+.ev-sys-nimble .ev-cq-change.is-failed { background: var(--ev-danger-text); color: #FFFFFF; }
+
+/* 5e: the book's red and gold, Garamond small caps, a tapered red rule under the title, a boxed read-aloud. */
+.ev-sys-dnd5e .ev-cq-title { font: 700 32px/1.1 var(--ev-font-display); font-variant: small-caps; letter-spacing: 0.01em; color: var(--x5-sb14-name); }
+.ev-sys-dnd5e .ev-cq-head { padding-bottom: 10px; background: linear-gradient(90deg, var(--x5-sb14-rule), color-mix(in srgb, var(--x5-sb14-rule) 0%, transparent)) bottom left / 100% 3px no-repeat; }
+.ev-sys-dnd5e .ev-cq-sec { border-bottom: 1.5px solid var(--x5-gold-soft); font: 700 16px/20px var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.02em; color: var(--x5-sb14-name); }
+.ev-sys-dnd5e .ev-cq-stamp { background: transparent; color: var(--x5-sb14-rule); box-shadow: inset 0 0 0 1.5px var(--x5-sb14-rule); font: 700 15px/18px var(--ev-font-display); font-variant: small-caps; text-transform: none; letter-spacing: 0.04em; }
+.ev-sys-dnd5e .ev-cq-stamp.is-done { color: var(--ev-text-2); box-shadow: inset 0 0 0 1.5px var(--ev-line-strong); }
+.ev-sys-dnd5e .ev-cq-read { background: #F1E6CF; box-shadow: inset 0 0 0 1px #D5BE95, 0 1px 2px rgb(88 24 13 / 0.08); }
+.theme-dark .ev-sys-dnd5e .ev-cq-read { background: #2C2218; box-shadow: inset 0 0 0 1px #5E4A2E; }
+.ev-sys-dnd5e .ev-cq-banner { --ev-cq-ground: #EFE0C2; --ev-cq-grid: 0.17; --ev-cq-rose: 0.34; background-image: var(--x5-paper); color: #922610; }
+.theme-dark .ev-sys-dnd5e .ev-cq-banner { --ev-cq-ground: #2C2218; --ev-cq-grid: 0.16; --ev-cq-rose: 0.3; color: #E07A5E; }
+.ev-sys-dnd5e .ev-cq-emblem { box-shadow: inset 0 0 0 1.5px var(--x5-gold-soft), 0 2px 6px rgb(0 0 0 / 0.08); }
+@container (max-width: 460px) {
+	.ev-sys-nimble .ev-cq-title { font-size: 25px; }
+	.ev-sys-dnd5e .ev-cq-title { font-size: 26px; }
+}
+
+/* New note: pick a starter, then name it */
+.ev-new-note .ev-starter-grid {
+	display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 0.4rem; margin-bottom: 0.75rem;
+}
+.ev-new-note .ev-starter {
+	display: flex; flex-direction: column; align-items: center; gap: 0.3rem; height: auto; padding: 0.6rem 0.3rem;
+	font-size: 0.82rem; box-shadow: none; border: 1px solid var(--background-modifier-border); background: var(--background-primary);
+}
+.ev-new-note .ev-starter:hover { border-color: var(--interactive-accent); }
+.ev-new-note .ev-starter.is-active {
+	border-color: var(--interactive-accent); color: var(--text-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 14%, transparent); font-weight: 600;
+}
+.ev-new-note .ev-starter-icon { display: inline-flex; }
+.ev-new-note .ev-starter-icon svg { width: 20px; height: 20px; }
+.ev-new-note .ev-name-input { width: 100%; margin-bottom: 0.5rem; }
+.ev-new-note .ev-starter-map .setting-item { border: none; padding: 0.3rem 0; }
+.ev-new-note .ev-starter-map > .setting-item-description { margin-bottom: 0.5rem; }
+.ev-new-note .ev-starter-files { font-size: 0.82rem; }
+.ev-new-note .ev-starter-dest { display: flex; align-items: center; gap: 0.4rem; margin: -0.1rem 0 0.6rem; }
+.ev-new-note .ev-starter-dest-icon { display: inline-flex; flex-shrink: 0; }
+.ev-new-note .ev-starter-dest-icon svg { width: 14px; height: 14px; }
+.ev-move-detail { display: block; color: var(--text-muted); }
+
+.campaign-welcome { text-align: center; padding: 1.5rem 0.75rem; color: var(--text-muted); }
+.campaign-welcome h4 { color: var(--text-normal); margin: 0 0 0.4rem; }
+.campaign-welcome p { font-size: 0.85rem; margin: 0 0 0.9rem; }
+
+/* The dashboard block on a campaign's home note */
+.ev-campaign-block {
+	border: 1px solid var(--background-modifier-border); border-radius: var(--nimble-radius, 8px);
+	padding: 0.7rem 0.85rem 0.6rem; background: var(--background-secondary); font-size: 0.92rem;
+}
+.ev-campaign-block .campaign-block-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ev-campaign-block .campaign-block-panel { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; height: auto; padding: 0.25rem 0.6rem; font-size: 0.8rem; box-shadow: none; }
+.ev-campaign-block .campaign-block-panel svg { width: 14px; height: 14px; }
+.ev-campaign-block .campaign-heading:first-child { margin-top: 0.6rem; }
+
+/* Dialogs */
+.ev-name-prompt .ev-name-input { width: 100%; margin-bottom: 0.5rem; }
+.ev-new-campaign .setting-item-control input[type="number"] { width: 5rem; }
+
+/* Touch: roomier rows */
+@media (pointer: coarse) {
+	.campaign-note { min-height: 2.6rem; padding: 0.4rem 0.5rem; }
+	.campaign-group-head { min-height: 2.6rem; }
+	.campaign-group-head .clickable-icon { opacity: 1; padding: 6px; }
+	.campaign-heading .clickable-icon { padding: 6px; }
+	.campaign-party { padding: 0.45rem 0.75rem; font-size: 0.85rem; }
+	.campaign-continue { padding: 0.75rem 0.85rem; }
+	.ev-campaign-view .campaign-search { min-height: 2.6rem; }
+}
+body.is-tablet :is(.campaign-party, .campaign-continue, .campaign-switch-btn, .campaign-search, .campaign-block-panel) { padding-left: 0.6rem; padding-right: 0.6rem; }
+

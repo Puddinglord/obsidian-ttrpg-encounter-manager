@@ -6,7 +6,7 @@
 
 import { normalizePath, setIcon, TFile } from 'obsidian';
 import { fence } from '../../core/builder/frame';
-import { safeFileName } from '../../core/content/blocks';
+import { safeName } from '../../core/campaign-model';
 import { contentFolderFor } from '../../core/content/new-entry';
 import { evIcon } from '../../core/icons';
 import { applyLook } from '../../core/look';
@@ -162,8 +162,8 @@ export class DdbContentChoice {
 				if (done) { out.updated++; out.files.push(old); continue; }
 			}
 			const folder = contentFolderFor(plugin, 'dnd5e', p.entry.kind);
-			if (!app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
-			const path = plugin.campaigns.available(normalizePath(`${folder}/${safeFileName(p.name)}.md`));
+			await plugin.campaigns.ensureFolder(folder);
+			const path = plugin.campaigns.available(normalizePath(`${folder}/${safeName(p.name)}.md`));
 			out.files.push(await app.vault.create(path, `${fenced}\n`));
 			out.added++;
 		}

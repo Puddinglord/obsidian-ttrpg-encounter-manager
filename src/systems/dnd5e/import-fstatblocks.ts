@@ -22,6 +22,7 @@ import { isStatblockField5e } from './parser';
 import { pbForCr, xpForCr } from './rules';
 import { ABILITIES, type AbilityKey, type Dnd5eMonster, type Feature5e } from './types';
 import { parseYamlLite } from '../../core/yaml-lite';
+import { isObj, type Obj, oneLine } from '../../core/values';
 
 export interface FsImport {
 	monster: Dnd5eMonster;
@@ -37,11 +38,6 @@ export interface FsImportOptions {
 	edition?: Dnd5eEdition;
 }
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
-
-/** One line of text: numbers as written, whitespace collapsed. */
-const line = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
 
 const num = (v: unknown): number | undefined => {
 	if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
@@ -71,7 +67,7 @@ export function fantasyStatblockCreatures(input: unknown): Obj[] {
 		} else raw = parseYamlLite(text);
 	}
 	const list = Array.isArray(raw) ? raw.filter(isObj) : isObj(raw) ? [isObj(raw.monster) ? raw.monster : raw] : [];
-	const creatures = list.filter(c => line(c.name));
+	const creatures = list.filter(c => oneLine(c.name));
 	if (!creatures.length) throw new Error('That isn’t a Fantasy Statblocks creature: it needs at least a name.');
 	return creatures;
 }
@@ -82,7 +78,7 @@ function crOf(v: unknown): string {
 		const frac: Record<string, string> = { '0.125': '1/8', '0.25': '1/4', '0.5': '1/2' };
 		return frac[String(v)] ?? (Number.isInteger(v) && v >= 0 ? String(v) : '0');
 	}
-	const s = line(v);
+	const s = oneLine(v);
 	const m = /^(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)/.exec(s);
 	if (!m) return '0';
 	return m[1].includes('.') ? crOf(Number(m[1])) : m[1].replace(/\s/g, '');
@@ -100,7 +96,7 @@ function pairs(v: unknown): [string, unknown][] {
 	if (!Array.isArray(v)) return typeof v === 'string' ? v.split(/[,;]/).map(p => { const m = /^\s*(.*?)\s*([+\-−]\s*\d+)\s*$/.exec(p); return m ? [m[1], m[2]] as [string, unknown] : null; }).filter((x): x is [string, unknown] => !!x) : [];
 	return v.flatMap((x): [string, unknown][] => {
 		if (!isObj(x)) return [];
-		if ('name' in x && ('desc' in x || 'value' in x)) return [[line(x.name), x.desc ?? x.value]];
+		if ('name' in x && ('desc' in x || 'value' in x)) return [[oneLine(x.name), x.desc ?? x.value]];
 		return Object.entries(x);
 	});
 }
@@ -132,7 +128,7 @@ function skillsOf(v: unknown): Record<string, number> | undefined {
  * (a qualified list); semicolons always split.
  */
 function damageList(v: unknown): string[] | undefined {
-	const parts = (Array.isArray(v) ? v.map(line) : [line(v)]).flatMap(s => s.split(';'));
+	const parts = (Array.isArray(v) ? v.map(oneLine) : [oneLine(v)]).flatMap(s => s.split(';'));
 	const out: string[] = [];
 	for (const p of parts) {
 		const t = p.trim();
@@ -160,7 +156,7 @@ function textOf(v: unknown): string {
 
 /** A feature's name as the block can read it back: one line, no ": ", no bold, no trailing stop. */
 function featureName(v: unknown): string {
-	let n = line(v).replace(/\*\*/g, '').replace(/:\s+/g, ' – ').replace(/[.:]+$/, '').trim();
+	let n = oneLine(v).replace(/\*\*/g, '').replace(/:\s+/g, ' – ').replace(/[.:]+$/, '').trim();
 	if (n.length > 75) n = `${n.slice(0, 74).trim()}…`;
 	return n;
 }
@@ -191,7 +187,7 @@ function features(v: unknown): Feature5e[] | undefined {
 /** The `spells` list as a Spellcasting trait: the first line, then "Level: spells". */
 function spellcasting(v: unknown, notesText: unknown): Feature5e | undefined {
 	if (!Array.isArray(v)) return undefined;
-	const lines = v.map(x => (isObj(x) ? Object.entries(x).map(([k, val]) => `${line(k)}: ${line(val)}`).join('\n') : line(x))).filter(Boolean);
+	const lines = v.map(x => (isObj(x) ? Object.entries(x).map(([k, val]) => `${oneLine(k)}: ${oneLine(val)}`).join('\n') : oneLine(x))).filter(Boolean);
 	const extra = textOf(notesText);
 	if (extra) lines.push(extra);
 	const desc = textOf(lines.join('\n'));
@@ -212,7 +208,7 @@ export function importFantasyStatblocks(input: unknown, opts: FsImportOptions = 
 
 function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 	const notes: string[] = [];
-	const name = line(c.name);
+	const name = oneLine(c.name);
 
 	// Abilities: stats [6], as numbers or "[10, 12, …]".
 	const stats = Array.isArray(c.stats) ? c.stats : typeof c.stats === 'string' ? c.stats.match(/\d+/g) ?? [] : [];
@@ -222,13 +218,13 @@ function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 	// AC: a number, "17 (natural armor)", or ac_class [{ ac, armor_type }].
 	let ac: number | undefined;
 	let acNote: string | undefined;
-	const acText = line(c.ac);
+	const acText = oneLine(c.ac);
 	const acm = /^(\d+)\s*(?:\((.*)\))?/.exec(acText);
-	if (acm) { ac = Number(acm[1]); acNote = line(acm[2]) || undefined; }
+	if (acm) { ac = Number(acm[1]); acNote = oneLine(acm[2]) || undefined; }
 	const acClass = Array.isArray(c.ac_class) ? c.ac_class.filter(isObj)[0] : isObj(c.ac_class) ? c.ac_class : undefined;
 	if (acClass) {
 		ac ??= num(acClass.ac);
-		acNote ??= line(acClass.armor_type) || undefined;
+		acNote ??= oneLine(acClass.armor_type) || undefined;
 	}
 	if (ac === undefined) { ac = 10 + Math.floor((abilities[1] - 10) / 2); notes.push(`No armor class; it is ${ac} from Dexterity.`); }
 	if (acNote) acNote = acNote.replace(/[()]/g, '');
@@ -236,9 +232,9 @@ function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 	// HP: a number or "7 (2d6)"; hit_dice is the formula.
 	let hp: number | undefined;
 	let hpFormula: string | undefined;
-	const hpm = /^(\d+)\s*(?:\((.*)\))?/.exec(line(c.hp));
-	if (hpm) { hp = Number(hpm[1]); hpFormula = line(hpm[2]) || undefined; }
-	const dice = line(c.hit_dice);
+	const hpm = /^(\d+)\s*(?:\((.*)\))?/.exec(oneLine(c.hp));
+	if (hpm) { hp = Number(hpm[1]); hpFormula = oneLine(hpm[2]) || undefined; }
+	const dice = oneLine(c.hit_dice);
 	if (dice) hpFormula = dice.replace(/[()]/g, '');
 	if (hp === undefined) {
 		const avg = /^(\d+)\s*d\s*(\d+)\s*(?:([+\-−])\s*(\d+))?$/i.exec(hpFormula ?? '');
@@ -246,26 +242,26 @@ function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 		if (!avg) notes.push('No hit points; it has 1.');
 	}
 
-	const type = line(c.type);
-	const subtype = line(c.subtype);
+	const type = oneLine(c.type);
+	const subtype = oneLine(c.subtype);
 	const cr = crOf(c.cr);
 	const m: Dnd5eMonster = { name, ac, hp, abilities, cr, xp: xpForCr(cr), pb: pbForCr(cr) };
 	if (opts.edition) m.edition = opts.edition;
 	const set = <K extends keyof Dnd5eMonster>(k: K, v: Dnd5eMonster[K] | undefined | '') => { if (v !== undefined && v !== '') m[k] = v; };
-	set('size', line(c.size));
+	set('size', oneLine(c.size));
 	set('type', subtype && type && !type.includes('(') ? `${type} (${subtype})` : type || subtype);
-	set('alignment', line(c.alignment));
+	set('alignment', oneLine(c.alignment));
 	set('acNote', acNote);
 	set('hpFormula', hpFormula);
-	set('speed', line(c.speed));
+	set('speed', oneLine(c.speed));
 	set('saves', savesOf(c.saves));
 	set('skills', skillsOf(c.skillsaves ?? c.skills));
 	set('vulnerabilities', damageList(c.damage_vulnerabilities));
 	set('resistances', damageList(c.damage_resistances));
 	set('immunities', damageList(c.damage_immunities));
 	set('conditionImmunities', damageList(c.condition_immunities));
-	set('senses', line(c.senses));
-	set('languages', line(c.languages));
+	set('senses', oneLine(c.senses));
+	set('languages', oneLine(c.languages));
 
 	const traits = features(c.traits) ?? [];
 	const spells = spellcasting(c.spells, c.spellsNotes);
@@ -276,7 +272,7 @@ function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 	set('reactions', features(c.reactions));
 	set('legendaryActions', features(c.legendary_actions));
 	// The intro sits on one line under "legendary actions:".
-	const intro = line(c.legendary_description).replace(/^[-*]\s+/, '');
+	const intro = oneLine(c.legendary_description).replace(/^[-*]\s+/, '');
 	if (m.legendaryActions && intro && !isStatblockField5e(intro)) m.legendaryIntro = intro;
 
 	// What the 5e block has no place for goes in its description.
@@ -296,7 +292,7 @@ function fromCreature(c: Obj, opts: FsImportOptions): FsImport {
 		notes.push('Lair actions, regional effects and mythic actions are in the description.');
 	}
 
-	if (line(c.creature) && !Array.isArray(c.stats)) notes.push(`It builds on “${line(c.creature)}” from your Fantasy Statblocks bestiary, which isn’t included; fill in what’s missing.`);
-	const source = Array.isArray(c.source) ? c.source.map(line).filter(Boolean).join(', ') : line(c.source);
+	if (oneLine(c.creature) && !Array.isArray(c.stats)) notes.push(`It builds on “${oneLine(c.creature)}” from your Fantasy Statblocks bestiary, which isn’t included; fill in what’s missing.`);
+	const source = Array.isArray(c.source) ? c.source.map(oneLine).filter(Boolean).join(', ') : oneLine(c.source);
 	return { monster: m, name, notes, ...(source ? { source } : {}) };
 }

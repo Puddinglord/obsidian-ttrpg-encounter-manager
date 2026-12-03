@@ -11,8 +11,9 @@ import { applyLook } from '../../core/look';
 import type EmberVaultPlugin from '../../../main';
 import {
 	Ancestry, Background, Boon, ClassEntry, ClassOption, CompendiumHit, CompendiumKind, Feature, Item, KIND_LABEL, LevelFeatures,
-	nameKey, OptionGroup, Spell, Subclass, tierLabel, weaponDamage,
+	OptionGroup, Spell, Subclass, tierLabel, weaponDamage,
 } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { bundledCompendium, fullCompendium } from './compendium-data';
 import { resolveCompendiumRef } from './compendium-ref';
 import { appendRichText } from '../../core/markdown';
@@ -20,6 +21,7 @@ import { renderArtSlot } from './compendium-art';
 import { hitArtKey } from './compendium-entries';
 import { renderClassScroll } from './class-scroll';
 import { nimble } from './runtime';
+import { diceHandler } from '../../core/dice-click';
 
 export interface CardOptions {
 	/** Roll a dice expression found in the text. */
@@ -89,7 +91,7 @@ export function renderSource(parent: HTMLElement, e: { source?: string; page?: n
 	if (!e.source && !e.page && !e.draft) return;
 	const row = parent.createDiv({ cls: 'nimble-cmp-source' });
 	if (e.source || e.page) row.createSpan({ text: [e.source, e.page ? `p. ${e.page}` : ''].filter(Boolean).join(' · ') });
-	if (e.draft) row.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft', attr: { title: 'From a playtest draft: may change before release' } });
+	if (e.draft) row.createSpan({ cls: 'ev-cmp-draft', text: 'Draft', attr: { title: 'From a playtest draft: may change before release' } });
 }
 
 /** Paragraphs of rules text ("\n\n" between paragraphs, "\n" kept as line breaks, "•" bullets as a list). */
@@ -363,7 +365,7 @@ export function renderClassPage(parent: HTMLElement, c: ClassEntry, o: CardOptio
 			const d = page.createEl('details', { cls: 'nimble-cmp-details nimble-cmp-subclass' });
 			const sum = summaryRow(d, s.name);
 			if (s.story) sum.createSpan({ cls: 'nimble-cmp-tag', text: 'Story' });
-			if (s.draft && !c.draft) sum.createSpan({ cls: 'nimble-cmp-draft', text: 'Draft' });
+			if (s.draft && !c.draft) sum.createSpan({ cls: 'ev-cmp-draft', text: 'Draft' });
 			const body = d.createDiv({ cls: 'nimble-cmp-details-body' });
 			if (s.flavor) body.createDiv({ cls: 'nimble-cmp-subclass-flavor', text: s.flavor });
 			renderSubclassBody(body, s, o, false);
@@ -458,17 +460,14 @@ export function renderCard(parent: HTMLElement, target: CardTarget, o: CardOptio
 }
 
 /**
- * Card options wired to the plugin: dice roll (labelled with `label`), condition
+ * Card options wired to the plugin: dice roll (labelled with `label`) when Clickable dice is on, condition
  * names open their rules. Pass `onOpenHit` to make class/spell names links.
  */
 export function pluginCardOptions(plugin: EmberVaultPlugin, label: string, onOpenHit?: (hit: CompendiumHit) => void): CardOptions {
+	// "Clickable dice" off: the dice stay text, as in stat blocks.
+	const dice = diceHandler(plugin);
 	return {
-		onDice: (el, expr) => {
-			el.addClass('is-clickable');
-			el.setAttr('role', 'button');
-			el.setAttr('title', `Roll ${expr}`);
-			el.addEventListener('click', (e) => { e.stopPropagation(); plugin.rollDice(expr, label); });
-		},
+		onDice: dice && ((el, expr) => dice(el, expr, label, 'effect')),
 		keywords: nimble().conditionKeywords(),
 		onKeyword: (el, word) => nimble().markWord(el, word),
 		onOpenHit,

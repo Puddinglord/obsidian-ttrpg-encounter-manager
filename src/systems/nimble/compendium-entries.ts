@@ -4,24 +4,20 @@
 // entry carries the facets the search filters on (type, level, school, die…)
 // and the values it sorts by. Pure: no Obsidian imports.
 
-import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Subclass, Ancestry, Background, Boon, tierLabel, weaponDamage, nameKey } from './compendium';
+import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Subclass, Ancestry, Background, Boon, tierLabel, weaponDamage } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import type { MonsterIndexEntry, NimbleCondition } from './types';
 import { formatLevel, levelValue, monsterRole } from './rules';
 import { HOMEBREW } from '../../core/content/blocks';
+import { priceGp } from '../../core/price';
+import type { SegmentDef as CoreSegmentDef } from '../../core/compendium/query';
+import { cap } from '../../core/values';
 
 /** The tabs of the compendium. */
 export type Segment = 'all' | 'adversaries' | 'npcs' | 'companions' | 'spells' | 'items' | 'features' | 'classes' | 'origins' | 'rules';
 
-export interface SegmentDef {
-	id: Segment;
-	label: string;
-	/** Players look creatures up; they don't fight them. */
-	playerLabel?: string;
-	/** Its tab's icon: one of ours (core/icons.ts), as `ev-<name>`. */
-	icon: string;
-	/** Typed as `in:<word>` (any of these). */
-	words: string[];
-}
+/** A tab of the compendium: core's, with Nimble's tabs. Its icon is one of ours (core/icons.ts), as `ev-<name>`. */
+export type SegmentDef = CoreSegmentDef<Segment>;
 
 export const SEGMENTS: SegmentDef[] = [
 	{ id: 'all', label: 'All', icon: 'ev-books', words: ['all', 'everything'] },
@@ -229,16 +225,8 @@ export function propertyName(p: string): string {
 	return p.replace(/\s*\(.*\)\s*$/, '').replace(/(?:\s*:\s*|\s+)\d.*$/, '').replace(/^stack of$/i, 'Stack').trim();
 }
 
-/** "12 gp" → 12, "5 sp" → 0.5, "50 cp" → 0.5. */
-export function priceGp(cost: string | undefined): number | undefined {
-	const m = cost?.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(gp|sp|cp)?/i);
-	if (!m) return undefined;
-	const n = Number(m[1]);
-	const unit = (m[2] ?? 'gp').toLowerCase();
-	return unit === 'sp' ? n / 10 : unit === 'cp' ? n / 100 : n;
-}
-
-const CAP = (s: string) => s ? s[0].toUpperCase() + s.slice(1) : s;
+/** Item prices are read the same in every game (core/price.ts). */
+export { priceGp };
 
 /** Companion features: Beastmaster's companions, the Shepherd's spirit, and anything else naming a companion. */
 function isCompanionHit(h: CompendiumHit): boolean {
@@ -281,13 +269,13 @@ function hitEntry(h: CompendiumHit, seen: Map<string, number>): Entry {
 		case 'item': {
 			const it = h.entry as Item;
 			segments = ['items'];
-			facets.category = it.category ? [CAP(it.category)] : [];
-			if (it.subcategory) facets.category.push(CAP(it.subcategory));
+			facets.category = it.category ? [cap(it.category)] : [];
+			if (it.subcategory) facets.category.push(cap(it.subcategory));
 			facets.stat = it.stat ? it.stat.split(/[/\s,]+/).filter(Boolean).map(x => x.toUpperCase()) : [];
 			facets.die = dice(it.damage);
-			facets.damage = it.damageType ? [CAP(it.damageType)] : [];
+			facets.damage = it.damageType ? [cap(it.damageType)] : [];
 			facets.prop = [...new Set((it.properties ?? []).map(propertyName).filter(Boolean))];
-			facets.rarity = it.rarity ? [CAP(it.rarity)] : [];
+			facets.rarity = it.rarity ? [cap(it.rarity)] : [];
 			const price = priceGp(it.cost);
 			if (price !== undefined) nums.price = price;
 			const req = (it.properties ?? []).join(' ').match(/Req\.\s*(\d+)\s*STR/i)?.[1] ?? (it.strength ? String(it.strength) : undefined);
@@ -318,7 +306,7 @@ function hitEntry(h: CompendiumHit, seen: Map<string, number>): Entry {
 		case 'boon': {
 			const b = h.entry as Boon;
 			segments = ['features'];
-			facets.group = b.kind ? [`${CAP(b.kind)} boon`] : ['Boon'];
+			facets.group = b.kind ? [`${cap(b.kind)} boon`] : ['Boon'];
 			flags.push('boon');
 			extra.push(b.requirement ?? '');
 			break;
@@ -348,7 +336,7 @@ function hitEntry(h: CompendiumHit, seen: Map<string, number>): Entry {
 			const a = h.entry as Ancestry;
 			segments = ['origins'];
 			facets.size = a.size ? a.size.split(/[/,]|\bor\b/).map(x => x.trim()).filter(Boolean) : [];
-			facets.rarity = a.rarity ? [CAP(a.rarity)] : [];
+			facets.rarity = a.rarity ? [cap(a.rarity)] : [];
 			extra.push(a.flavor ?? '');
 			break;
 		}
@@ -544,7 +532,7 @@ export function entryPills(e: Entry, lore = false): Pill[] {
 			}
 			case 'item': {
 				const it = h.entry as Item;
-				add(it.subcategory && it.category !== 'gear' ? `${CAP(it.category ?? '')} · ${it.subcategory}` : CAP(it.category ?? ''));
+				add(it.subcategory && it.category !== 'gear' ? `${cap(it.category ?? '')} · ${it.subcategory}` : cap(it.category ?? ''));
 				if (it.damage) add(weaponDamage(it));
 				if (it.armor) add(`${it.armor} Defense`);
 				for (const p of it.properties ?? []) add(p.replace(/\s*\(.*\)$/, ''));
@@ -566,9 +554,9 @@ export function entryPills(e: Entry, lore = false): Pill[] {
 				break;
 			}
 			case 'subclass': add(h.className); if ((h.entry as Subclass).story) add('Story'); break;
-			case 'ancestry': { const a = h.entry as Ancestry; add(a.size); add(a.rarity ? CAP(a.rarity) : ''); break; }
+			case 'ancestry': { const a = h.entry as Ancestry; add(a.size); add(a.rarity ? cap(a.rarity) : ''); break; }
 			case 'background': add((h.entry as Background).requirement); break;
-			case 'boon': { const b = h.entry as Boon; add(b.kind ? `${CAP(b.kind)} boon` : 'Boon'); add(b.requirement); break; }
+			case 'boon': { const b = h.entry as Boon; add(b.kind ? `${cap(b.kind)} boon` : 'Boon'); add(b.requirement); break; }
 		}
 	} else if (e.condition) {
 		add(e.condition.minor ? 'Minor condition' : 'Condition');

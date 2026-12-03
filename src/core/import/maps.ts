@@ -12,12 +12,9 @@
 
 import { emptyBundle, BundleFile, BundleMap, BundlePin, ImportBundle } from './bundle';
 import { baseName, extOf, IMAGE_EXTS, ImportFile, ImportInput, Importer, ImportPage, imagesOf, inputJson } from './importer';
+import { isObj, finite as num, str, objs } from '../values';
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
-const objs = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 const round = (n: number) => Math.round(n * 10) / 10;
 const pct = (v: number, of: number) => round(Math.max(0, Math.min(100, (v / of) * 100)));
 

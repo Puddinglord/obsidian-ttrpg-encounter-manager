@@ -13,7 +13,8 @@ vi.mock('obsidian', async () => ({
 	setIcon: (el: HTMLElement, icon: string) => { el.dataset.icon = icon; },
 }));
 
-import { Compendium, CompendiumHit, nameKey } from '../src/systems/nimble/compendium';
+import { Compendium, CompendiumHit } from '../src/systems/nimble/compendium';
+import { nameKey } from '../src/core/compendium/query';
 import { compendiumGlyph, renderCard, renderConditionCard, renderHitCard } from '../src/systems/nimble/compendium-card';
 import { bundledCompendium } from '../src/systems/nimble/compendium-data';
 import { resolveCompendiumRef } from '../src/systems/nimble/compendium-ref';

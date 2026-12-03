@@ -25,7 +25,7 @@ These came out of reviewing every screen. They apply to the plugin as much as to
 
 ### Alignment, with no tolerance
 
-1. **Pills, tags, chips and compact buttons are centred on their capitals.** Icon and label share one centre line, within 1px, measured on the letters and not the line box. Build pills with core's `pill()`; add a new pill class to the shared centring rule in `styles.css` and to `PILL_SELECTORS` in `e2e/align.mjs`, so the `pills:` e2e tests measure it. When a font sits high or low, nudge the label and measure again; don't eyeball it. Text snaps to whole pixels, so pick the nearer of the two positions.
+1. **Pills, tags, chips and compact buttons are centred on their capitals.** Icon and label share one centre line, within 1px, measured on the letters and not the line box. Build pills with core's `pill()`; add a new pill class to the shared centring rule in `src/styles/70-core-pills.css` and to `PILL_SELECTORS` in `e2e/align.mjs`, so the `pills:` e2e tests measure it. When a font sits high or low, nudge the label and measure again; don't eyeball it. Text snaps to whole pixels, so pick the nearer of the two positions.
 2. **A row shares one centre line.** A feature's name, its pips, its count and its buttons; a tracker row's name, shield and HP.
 3. **Boxes in a row share their top and bottom edges** (a stat's face, Armor and Initiative, Wounds' shoulders, the HP box).
 4. **Centre what's meant to be centred**: tab rows, button groups that stand alone.

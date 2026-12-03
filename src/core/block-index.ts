@@ -68,6 +68,11 @@ export class BlockIndex<T extends { name: string }> extends Events {
 		return [...this.byName.values()].flat().sort((a, b) => a.name.localeCompare(b.name) || a.filePath.localeCompare(b.filePath));
 	}
 
+	/** Whether the note at `path` defines anything here. */
+	has(path: string): boolean {
+		return this.byFile.has(path);
+	}
+
 	async update(file: TFile): Promise<void> {
 		const before = this.snapshot(file.path);
 		const gen = this.bump(file.path);

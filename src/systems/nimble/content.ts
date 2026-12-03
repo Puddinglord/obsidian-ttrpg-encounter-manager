@@ -8,21 +8,20 @@
 // the books. Pure: no Obsidian imports.
 
 import type { PackEntry } from '../../core/content/packs';
-import type { FieldSpec, KindSpec } from '../../core/content/spec';
-import { BlockSpec, HOMEBREW } from '../../core/content/blocks';
+import { intField as int, namedFields as named, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
+import { BlockSpec, contentTag, HOMEBREW } from '../../core/content/blocks';
+import { mergeLists, onTop as onTopOf, putBy, putByName } from '../../core/content/merge';
 import type { ConditionDef } from '../../core/types';
 import type { Ancestry, Background, Boon, ClassEntry, ClassOption, CompendiumData, CompendiumHit, Item, OptionGroup, Property, Spell, Subclass } from './compendium';
-import { Compendium, nameKey, STATS } from './compendium';
+import { Compendium, STATS } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { parseStatblock } from './parser';
 import { levelValue } from './rules';
 import type { ArmorType, NimbleMonster } from './types';
+import { str } from '../../core/values';
 
-const text = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
-const int = (o: { min?: number; max?: number; required?: boolean; description?: string } = {}): FieldSpec => ({ type: 'number', integer: true, ...o });
-const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: text('The name, as references use it.', true), ...extra });
 const STAT = ['STR', 'DEX', 'INT', 'WIL'] as const;
 /** Text a person wrote (or a number), trimmed; undefined for anything else. */
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 const page = int({ min: 1, description: 'The page in the book it comes from, if any.' });
 
 /** A named piece of rules text: a feature, a trait, an action. */
@@ -360,14 +359,12 @@ export function packMonster(v: Record<string, unknown>, pack: string): NimbleMon
 /** Pack entries (in order: later packs win a name) as Nimble content. */
 export function contentNimble(entries: (PackEntry & { pack: string })[]): NimbleContent {
 	const out = emptyContent();
-	const put = <T extends { name: string }>(list: T[], v: T) => {
-		const i = list.findIndex(x => nameKey(x.name) === nameKey(v.name));
-		if (i >= 0) list[i] = v; else list.push(v);
-	};
+	const put = <T extends { name: string }>(list: T[], v: T) => putByName(list, v, nameKey);
 	for (const e of entries) {
-		// Where it's from, for the card and the compendium's tag; your homebrew names its note.
-		const from: FromPack = { pack: e.pack, ...(e.file ? { note: e.file } : {}) };
-		const v = { ...e.value, source: e.pack, ...from } as Record<string, unknown>;
+		// Where it's from, for the card and the compendium's tag; your homebrew names its note, and one you imported says so.
+		const tag = contentTag(e);
+		const from: FromPack = { pack: tag, ...(e.file ? { note: e.file } : {}) };
+		const v = { ...e.value, source: tag, ...from } as Record<string, unknown>;
 		switch (e.kind) {
 			case 'monster': { const m = packMonster(e.value, e.pack); if (m) put(out.monsters, m); break; }
 			case 'spell': put(out.spells, v as unknown as Spell); break;
@@ -383,9 +380,8 @@ export function contentNimble(entries: (PackEntry & { pack: string })[]): Nimble
 			}
 			case 'subclass': {
 				const { class: className, ...sub } = v;
-				const i = out.subclasses.findIndex(s => nameKey(s.className) === nameKey(String(className)) && nameKey(s.subclass.name) === nameKey(e.name));
-				const next = { className: String(className), subclass: sub as unknown as Subclass };
-				if (i >= 0) out.subclasses[i] = next; else out.subclasses.push(next);
+				// A subclass is matched in its class: two classes may each have a "Path of Ash".
+				putBy(out.subclasses, { className: String(className), subclass: sub as unknown as Subclass }, s => `${nameKey(s.className)}|${nameKey(s.subclass.name)}`);
 				break;
 			}
 			case 'option': {
@@ -413,14 +409,12 @@ export function hasContent(c: NimbleContent | null | undefined): c is NimbleCont
 const asList = <T>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
 
 /**
- * `base` with `mine` on top: an entry of the same name is replaced where it stands, and new
- * ones go after the rest (the closest one wins, and the books keep their order).
+ * `base` with `mine` on top, as every game puts content on its books (core's onTop), with Nimble's names
+ * (`nameKey`: case and punctuation aside): an entry of the same name is replaced where it stands, and new ones go
+ * after the rest (the closest one wins, and the books keep their order).
  */
-export function onTop<T extends { name: string }>(mine: T[], base: T[]): T[] {
-	if (!mine.length) return base;
-	const byName = new Map(mine.map(x => [nameKey(x.name), x]));
-	const had = new Set(base.map(x => nameKey(x.name)));
-	return [...base.map(x => byName.get(nameKey(x.name)) ?? x), ...mine.filter(x => !had.has(nameKey(x.name)))];
+export function onTop<T extends { name: string }>(mine: readonly T[], base: readonly T[] | undefined): T[] {
+	return onTopOf(mine, base, nameKey);
 }
 
 /** An option put in its list (a new list when there's none of that name). */
@@ -455,17 +449,8 @@ export function mergeNimbleData(base: CompendiumData, add: NimbleContent): Compe
 	const rules = { ...(base.rules ?? {}) };
 	if (add.languages.length) rules.languages = onTop(add.languages, asList<{ name: string; speakers?: string }>(rules.languages));
 	if (add.rules.length) rules.packRules = onTop(add.rules, asList<PackRule>(rules.packRules));
-	return {
-		...base,
-		classes,
-		ancestries: onTop(add.ancestries, asList<Ancestry>(base.ancestries)),
-		backgrounds: onTop(add.backgrounds, asList<Background>(base.backgrounds)),
-		items: onTop(add.items, asList<Item>(base.items)),
-		spells: onTop(add.spells, asList<Spell>(base.spells)),
-		boons: onTop(add.boons, asList<Boon>(base.boons)),
-		properties: onTop(add.properties, asList<Property>(base.properties)),
-		rules,
-	};
+	const { ancestries, backgrounds, items, spells, boons, properties } = add;
+	return { ...mergeLists(base, { ancestries, backgrounds, items, spells, boons, properties }, nameKey), classes, rules };
 }
 
 // ----------------------------------------------------------------------------

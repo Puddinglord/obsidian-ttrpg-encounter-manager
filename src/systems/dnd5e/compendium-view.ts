@@ -1,18 +1,20 @@
 // The 5e compendium tab: core's compendium browser (typed filters, chips,
 // sorts, keyboard) over the 5e entries (compendium-entries.ts) for one
 // edition, chosen at the top. Monsters are the SRD's plus your ```5e blocks.
+// The tab itself (narrow layout, refresh, history, saved place) is core's
+// CompendiumTabView; the edition is 5e's part of its saved place.
 
 import { openImport } from '../../core/import/dialog';
-import { debounce, ItemView, setIcon, WorkspaceLeaf } from 'obsidian';
-import { COMPENDIUM_SPLIT_MIN, CompendiumBrowser, CompendiumSource } from '../../core/compendium/browser';
-import { copyReference, insertReference } from '../../core/compendium/refs';
+import { setIcon, WorkspaceLeaf } from 'obsidian';
+import { CompendiumBrowser, CompendiumSource } from '../../core/compendium/browser';
+import { CompendiumTabView, TabBrowserOptions } from '../../core/compendium/view';
+import { copyReference, insertReference, refActions } from '../../core/compendium/refs';
 import { renderCard5e } from './cards';
-import { contentVersion5e, Hit5e, KIND5E } from './compendium';
+import { contentKey5e, Hit5e, KIND5E } from './compendium';
 import { buildEntries5e, Entry5e, entryPills5e, entryReference5e, QUERY_5E, Segment5e, SEGMENTS_5E } from './compendium-entries';
-import type { Dnd5eEdition } from './editions';
+import { asEdition, Dnd5eEdition } from './editions';
 import type { Dnd5eRuntime } from './runtime';
-import { pill } from '../../core/pill';
-import { applyLook } from '../../core/look';
+import { renderActionBar } from '../../core/action-bar';
 import { evIcon } from '../../core/icons';
 import { HOMEBREW, IMPORTED } from '../../core/content/blocks';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
@@ -59,13 +61,6 @@ export function noteOf5e(h: Hit5e): string | undefined {
 
 /** The 5e compendium for core's browser, for one edition. */
 export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: () => string): CompendiumSource<Entry5e, Segment5e, object> {
-	const buttons = (el: HTMLElement, list: { label: string; icon: string; run: () => void }[]) => {
-		const row = el.createDiv({ cls: 'statblock-actions' });
-		for (const a of list) {
-			const b = pill(row, { tag: 'button', cls: 'statblock-action', icon: a.icon, text: a.label });
-			b.addEventListener('click', (ev) => { ev.preventDefault(); a.run(); });
-		}
-	};
 	return {
 		system: 'dnd5e',
 		query: QUERY_5E,
@@ -73,8 +68,8 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 			const ed = edition();
 			const monsters = rt.index.all(ed, path() || undefined);
 			const mine = rt.homebrew.hits(ed, path() || undefined);
-			const key = `${ed}|${lore}|${contentVersion5e()}|${monsters.length}|${monsters.filter(m => !m.bundled).map(m => m.filePath + m.name).join(',')}|${mine.map(h => `${h.filePath}${h.name}`).join(',')}`;
-			if (cache?.key !== key) cache = { key, entries: buildEntries5e(ed, monsters, lore, mine) };
+			const key = `${ed}|${lore}|${contentKey5e(ed, path() || undefined)}|${monsters.length}|${monsters.filter(m => !m.bundled).map(m => m.filePath + m.name).join(',')}|${mine.map(h => `${h.filePath}${h.name}`).join(',')}`;
+			if (cache?.key !== key) cache = { key, entries: buildEntries5e(ed, monsters, lore, mine, path() || undefined) };
 			return cache.entries;
 		},
 		panel: (seg, lore) => PANEL[seg].filter(k => !(lore && k === 'cr')),
@@ -91,45 +86,39 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 		pills: entryPills5e,
 		maxPills: e => (e.monster ? 4 : 5),
 		tags(e, el) {
-			if (e.flags.includes('pack')) { el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-pack', text: e.facets.source?.[0] ?? 'Pack' }); return; }
+			if (e.flags.includes('pack')) { el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-pack', text: e.facets.source?.[0] ?? 'Pack' }); return; }
 			if (!e.monster) {
-				if (e.flags.includes('imported')) el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-imported', text: IMPORTED });
-				else if (e.flags.includes('mine') || e.flags.includes('homebrew')) el.createSpan({ cls: 'nimble-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW });
+				if (e.flags.includes('imported')) el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-imported', text: IMPORTED });
+				else if (e.flags.includes('mine') || e.flags.includes('homebrew')) el.createSpan({ cls: 'ev-cmpx-pill-tag bestiary-tag is-source is-homebrew', text: HOMEBREW });
 				return;
 			}
-			el.createSpan({ cls: `nimble-cmpx-pill-tag bestiary-tag is-source is-${e.monster.bundled ? 'mm' : 'note'}`, text: e.monster.bundled ? 'SRD' : 'Note' });
+			el.createSpan({ cls: `ev-cmpx-pill-tag bestiary-tag is-source is-${e.monster.bundled ? 'mm' : 'note'}`, text: e.monster.bundled ? 'SRD' : 'Note' });
 		},
 		renderDetail(el, e) {
 			const at = path();
 			const ref = entryReference5e(e);
-			const refs = [
-				{ label: 'Copy reference', icon: 'copy', run: () => copyReference(ref, e.name) },
-				{ label: 'Insert in note', icon: 'at-sign', run: () => insertReference(rt.plugin.app, ref, e.name) },
-			];
+			const refs = refActions(rt.plugin.app, ref, e.name);
 			if (e.monster) {
-				const actions = [...rt.actions(e.monster, at), ...refs.map(r => ({ label: r.label, icon: r.icon, onClick: r.run }))];
+				const actions = [...rt.actions(e.monster, at), ...refs];
 				rt.render(el, e.monster.monster, { sourcePath: at, variant: 'block', edition: edition(), actions, lore: rt.plugin.hideStats(e.monster.filePath, at || undefined) });
 				return;
 			}
 			renderCard5e(el.createDiv({ cls: 'dnd5e-cmp-page' }), e.hit!, rt.cardOptions(at));
 			// Yours: the note it's written in, to change it.
 			const note = noteOf5e(e.hit!);
-			buttons(el, [...(note ? [{ label: 'Open note', icon: 'file-symlink', run: () => void rt.plugin.app.workspace.openLinkText(note, '', 'tab') }] : []), ...refs]);
+			renderActionBar(el, [...(note ? [{ label: 'Open note', icon: 'file-symlink', onClick: () => void rt.plugin.app.workspace.openLinkText(note, '', 'tab') }] : []), ...refs]);
 		},
 	};
 }
 
-export class Dnd5eCompendiumView extends ItemView {
+export class Dnd5eCompendiumView extends CompendiumTabView<Entry5e, Segment5e, object> {
+	protected readonly look = 'dnd5e';
+	protected readonly defaultSegment: Segment5e = 'all';
+	protected readonly rootClasses = ['dnd5e-compendium'];
 	private edition: Dnd5eEdition;
-	private tab: Segment5e = 'all';
-	private query = '';
-	private browser: CompendiumBrowser<Entry5e, Segment5e, object> | null = null;
-	private layout: HTMLElement | null = null;
-	private narrow = false;
-	private lore = false;
 
 	constructor(leaf: WorkspaceLeaf, private rt: Dnd5eRuntime) {
-		super(leaf);
+		super(leaf, rt.plugin);
 		this.edition = rt.edition(rt.plugin.campaigns.active?.home.path);
 	}
 
@@ -137,58 +126,43 @@ export class Dnd5eCompendiumView extends ItemView {
 	getDisplayText(): string { return '5e compendium'; }
 	getIcon(): string { return 'book-open'; }
 
-	async onOpen(): Promise<void> {
-		const refresh = debounce(() => { cache = null; this.browser?.update(); }, 300, true);
+	protected invalidate(): void { cache = null; }
+
+	protected watch(refresh: () => void): void {
 		for (const i of [this.rt.index.vault, ...this.rt.homebrew.indexes]) this.registerEvent(i.on('changed', refresh));
-		this.registerEvent(this.rt.plugin.campaigns.on('changed', () => { if (this.rt.plugin.hideStats() !== this.lore) this.build(); }));
-		this.build();
-		const ro = new ResizeObserver(() => {
-			const narrow = this.containerEl.clientWidth > 0 && this.containerEl.clientWidth < COMPENDIUM_SPLIT_MIN;
-			if (narrow === this.narrow) return;
-			this.narrow = narrow;
-			this.layout?.toggleClass('is-narrow', narrow);
-		});
-		ro.observe(this.containerEl);
-		this.register(() => ro.disconnect());
 	}
 
-	async onClose(): Promise<void> {
-		if (this.browser) this.removeChild(this.browser);
-		this.browser = null;
+	/** The edition shown is part of the tab's place: back/forward and a reloaded workspace come back to it. */
+	protected extraState(): Record<string, unknown> { return { edition: this.edition }; }
+
+	protected applyExtraState(state: Record<string, unknown>): boolean {
+		const saved = state.edition;
+		if (typeof saved !== 'string' && typeof saved !== 'number') return false;
+		const ed = asEdition(saved);
+		if (ed === this.edition) return false;
+		this.edition = ed;
+		return true;
 	}
 
-	/** Show an edition and a tab, with a search typed in. */
+	/** Show an edition (where the tab was: its search and place kept), and a tab with a search typed in when asked. */
 	show(o: { edition?: Dnd5eEdition; tab?: Tab; query?: string }): void {
-		if (o.edition) this.edition = o.edition;
-		if (o.tab) this.tab = o.tab;
-		if (o.query !== undefined) this.query = o.query;
-		this.build();
+		if (o.edition && o.edition !== this.edition) { this.edition = o.edition; this.rebuildInPlace(); }
+		if (o.tab || o.query !== undefined) this.search(o.tab, o.query);
 	}
 
-	/** Show one entry ("spell:Fireball"). */
-	select(id: string): void {
-		this.browser?.select(id);
-	}
-
-	private build(): void {
-		const root = this.contentEl;
-		root.empty();
-		root.addClass('nimble-bestiary', 'nimble-compendium', 'dnd5e-compendium');
-		applyLook(root, 'dnd5e');
-		if (this.browser) { this.tab = this.browser.currentSegment; this.removeChild(this.browser); }
-		const plugin = this.rt.plugin;
-		const lore = this.lore = plugin.hideStats();
-		root.toggleClass('is-lore', lore);
-
+	/** The edition picker over the list. */
+	protected drawTop(root: HTMLElement): void {
 		const top = root.createDiv({ cls: 'dnd5e-cmp-top' });
 		const eds = top.createDiv({ cls: 'dnd5e-cmp-editions', attr: { role: 'radiogroup', 'aria-label': 'Rules' } });
 		for (const e of ['2024', '2014'] as Dnd5eEdition[]) {
 			const b = eds.createEl('button', { text: `${e} rules`, cls: e === this.edition ? 'is-active' : '', attr: { role: 'radio', 'aria-checked': String(e === this.edition) } });
-			b.onclick = () => { if (e === this.edition) return; this.edition = e; this.query = ''; this.build(); };
+			b.onclick = () => { if (e === this.edition) return; this.edition = e; this.build(); };
 		}
+	}
 
-		const layout = this.layout = root.createDiv({ cls: 'nimble-cmpx-layout' });
-		layout.toggleClass('is-narrow', this.narrow);
+	protected createBrowser(layout: HTMLElement, o: TabBrowserOptions<Segment5e>): CompendiumBrowser<Entry5e, Segment5e, object> {
+		const plugin = this.plugin;
+		const lore = o.lore;
 		const path = () => plugin.campaigns.active?.home.path ?? '';
 		const rt = this.rt;
 		const fight = (e: Entry5e, n: number) => {
@@ -197,11 +171,9 @@ export class Dnd5eCompendiumView extends ItemView {
 		const insert = (e: Entry5e) => insertReference(plugin.app, entryReference5e(e), e.name);
 		// Players make heroes' things, not monsters.
 		const newKinds = (seg: Segment5e) => NEW_KINDS[seg].filter(k => !(lore && k === 'monster'));
-		const browser = this.browser = new CompendiumBrowser<Entry5e, Segment5e, object>(layout, source5e(rt, () => this.edition, path), {
+		return new CompendiumBrowser<Entry5e, Segment5e, object>(layout, source5e(rt, () => this.edition, path), {
+			...o,
 			segments: SEGMENTS_5E.map(s => s.id),
-			segment: this.tab,
-			lore,
-			query: this.query || undefined,
 			primary: (e) => (e.monster && !lore
 				? { label: 'Add to fight', run: (x, _ev, n) => fight(x, n) }
 				: { label: 'Insert reference', run: (x) => insert(x) }),
@@ -216,12 +188,6 @@ export class Dnd5eCompendiumView extends ItemView {
 			more: (m) => m.addItem(i => i.setTitle('Import…').setIcon(evIcon('tray-arrow-down')).onClick(() => openImport(rt.plugin))),
 			// Equipment is made in the item builder; its button says what it makes there.
 			newLabel: (seg) => (seg === 'equipment' && newKinds(seg).length ? 'New equipment' : newButtonLabel(rt.plugin, 'dnd5e', newKinds(seg))),
-			onNarrowShow: (d) => {
-				layout.toggleClass('show-detail', d && this.narrow);
-				if (d) layout.querySelector('.nimble-cmpx-detail')?.scrollTo({ top: 0 });
-			},
 		});
-		this.addChild(browser);
-		browser.focus();
 	}
 }

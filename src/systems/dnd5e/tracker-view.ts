@@ -8,39 +8,39 @@
 // initiative and one row, and the card steps through them one at a time.
 // Every change goes through the store (rt.fights.change), which saves and redraws.
 
+import { rollLabel } from '../../core/dice-click';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
-import { ItemView, Menu, Notice, setIcon, WorkspaceLeaf } from 'obsidian';
+import { Menu, Notice, setIcon, WorkspaceLeaf } from 'obsidian';
 import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
 import { onLongPress } from '../../core/touch';
-import { holdRedraws } from '../../core/hold-redraws';
+import { confirmClearFight } from '../../core/tracker/replace';
+import { chipRemoveButton, ConditionChipClasses, renderConditionChip, renderRowCondition } from '../../core/tracker/condition-chip';
 import { addPlaceItems } from '../../core/tracker/follow';
 import { openGameSettings } from '../../core/settings-ui';
 import { isSheetMember, type AppliedCondition, type PartyMember } from '../../core/types';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
-import { showEffectPrompts } from '../../core/tracker/effect-prompts';
-import { chipSummary, triggerMark } from '../../core/tracker/effects';
-import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { cardActions, flowFold, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { TrackerView } from '../../core/tracker/view';
+import { partyAddedText } from '../../core/tracker/party';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
-	actedIds, activate, addCondition, addHero, addMonster, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, effectDamage, end, Fight5e, groupOf,
-	hpState, isDefeated, isRunning, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative, saveBonus5e,
+	actedIds, activate, addCondition, addMonster, addParty5e, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, end, Fight5e, groupOf,
+	hpState, isDefeated, isRunning, logFight, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative,
 	setConcentration, setDeathSaves5e, setInitiative, startCombat, TurnStep5e, updateCondition, upNext, useLegendary, useResistance,
 } from './combat';
 import { ABILITY_NAME, ABILITIES } from './types';
 import { DAMAGE_TYPES } from './builder-model';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry } from './types';
-import type { Entry5e } from './compendium-entries';
-import { pickMonster5e } from './compendium-modal';
+import { pickMonsterToAdd5e } from './actions';
 import { formatMod } from './rules';
-import { rateRow, renderFightStatus } from '../../core/difficulty';
-import { fightStatus5e, foeAlone5e } from './fight-rating';
 import { applyLook } from '../../core/look';
 import { makeSortable } from '../../core/tracker/sortable';
+import { acShield } from './sheet-parts';
 
 export const DND5E_TRACKER_VIEW = 'nimble-dnd5e-tracker';
 
@@ -58,31 +58,10 @@ function memberLabel(c: Combatant5e, i: number): string {
 	return n ? `${short} ${n}` : c.label;
 }
 
-/** A heater-shield path inside a w × h box, inset i (the book's AC shield). */
-function shieldPath(w: number, h: number, i: number): string {
-	const x0 = i, x1 = w - i, y0 = i, y1 = h - i, W = x1 - x0, H = y1 - y0, cx = w / 2, r = W * 0.1;
-	const f = (n: number) => n.toFixed(2);
-	return `M${f(x0)} ${f(y0 + r)}Q${f(x0)} ${f(y0)} ${f(x0 + r)} ${f(y0)}H${f(x1 - r)}Q${f(x1)} ${f(y0)} ${f(x1)} ${f(y0 + r)}V${f(y0 + H * 0.46)}C${f(x1)} ${f(y0 + H * 0.78)} ${f(cx + W * 0.24)} ${f(y0 + H * 0.92)} ${f(cx)} ${f(y1)}C${f(cx - W * 0.24)} ${f(y0 + H * 0.92)} ${f(x0)} ${f(y0 + H * 0.78)} ${f(x0)} ${f(y0 + H * 0.46)}Z`;
-}
-
-/** AC in a gold-rimmed heater shield; the big one has a tinted chief with "AC" in it. */
+/** AC in a gold-rimmed heater shield (the sheet's, sheet-parts.ts); the big one has a tinted chief with "AC" in it. */
 function renderAc(parent: HTMLElement, ac: number, size: number): HTMLElement {
 	const big = size >= 38;
-	const w = size, h = Math.round(size * (big ? 1.2 : 1.16));
-	const el = parent.createSpan({ cls: `dnd5e-ac dnd5e-shield${big ? ' is-lg' : ' is-sm'}`, attr: { 'aria-label': `AC ${ac}` } });
-	el.setCssStyles({ width: `${w}px`, height: `${h}px` });
-	const rim = big ? 2.4 : 1.3;
-	const svg = el.createSvg('svg', { attr: { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' } });
-	svg.createSvg('path', { cls: 'rim', attr: { d: shieldPath(w, h, 0.4) } });
-	svg.createSvg('path', { cls: 'face', attr: { d: shieldPath(w, h, rim) } });
-	if (big) {
-		const i2 = rim + 0.5, r = (w - 2 * i2) * 0.1, band = h * 0.25;
-		svg.createSvg('path', { cls: 'band', attr: { d: `M${i2} ${i2 + r}Q${i2} ${i2} ${i2 + r} ${i2}H${w - i2 - r}Q${w - i2} ${i2} ${w - i2} ${i2 + r}V${i2 + band}H${i2}Z` } });
-		svg.createSvg('path', { cls: 'edge', attr: { d: shieldPath(w, h, rim + 2.2) } });
-		el.createEl('small', { text: 'AC' });
-	}
-	el.createEl('b', { text: String(ac) });
-	return el;
+	return acShield(parent, ac, size, undefined, { label: `AC ${ac}`, cls: big ? 'dnd5e-ac is-lg' : 'dnd5e-ac', rim: big ? 2.4 : 1.3 });
 }
 
 /** Initiative: a faceted gem with a gold rim. */
@@ -106,45 +85,39 @@ function renderTaper(parent: HTMLElement): void {
 	t.createSvg('path', { attr: { d: 'M0 0.6 L312 2.5 L0 4.4 Z', fill: 'currentColor' } });
 }
 
-export class Dnd5eTrackerView extends ItemView {
+/** 5e's class names for core's condition chip. */
+const DND5E_CHIP: ConditionChipClasses = { chip: 'dnd5e-condition', mark: 'dnd5e-condition-mark', name: 'dnd5e-condition-name', rounds: 'dnd5e-condition-rounds', roundsIcon: 'dnd5e-condition-rounds-icon', remove: 'dnd5e-condition-x' };
+
+export class Dnd5eTrackerView extends TrackerView {
 	/** Folded sections stay as they were across redraws. */
 	private defeatedOpen = false;
 	private logOpen = false;
 	/** The legendary-action strip, put away until the turn changes ("Not now"). */
 	private momentDismissed = '';
-	private primaryRun: (() => void) | null = null;
 
 	constructor(leaf: WorkspaceLeaf, private rt: Dnd5eRuntime) {
-		super(leaf);
+		super(leaf, rt.plugin, { system: 'dnd5e', cls: 'dnd5e-tracker' });
 	}
 
 	getViewType(): string { return DND5E_TRACKER_VIEW; }
 	getDisplayText(): string { return '5e combat'; }
 	getIcon(): string { return 'swords'; }
 
-	async onOpen(): Promise<void> {
-		// The fight redraws the tracker, but not under a finger that's down (it would lose the tap).
-		const changed = holdRedraws(this, this.containerEl, () => this.render());
-		this.registerEvent(this.rt.fights.on('changed', changed));
-		flowKeys(this.contentEl, {
-			select: (row) => { const id = row.dataset.flowRow; if (id && isRunning(this.fight)) this.turn(f => activate(f, id)); },
-			done: () => this.primaryRun?.(),
+	protected watch(changed: () => void) {
+		return [this.rt.fights.on('changed', changed)];
+	}
+
+	protected keys() {
+		return {
+			select: (row: HTMLElement) => { const id = row.dataset.flowRow; if (id && isRunning(this.fight)) this.turn(f => activate(f, id)); },
 			undo: () => { if (isRunning(this.fight)) this.change(x => previous(x)); },
-		});
-		this.render();
+		};
 	}
 
 	private get fight(): Fight5e { return this.rt.fights.fight; }
 	private change<T>(fn: (f: Fight5e) => T): T { return this.rt.fights.change(fn); }
 
-	render(): void {
-		const root = this.contentEl;
-		const scroll = root.scrollTop;
-		const focused = (root.doc.activeElement as HTMLElement | null)?.dataset?.flowRow;
-		root.empty();
-		root.addClass('dnd5e-tracker', 'ev-tracker');
-		applyLook(root, 'dnd5e');
-		this.primaryRun = null;
+	protected draw(root: HTMLElement): void {
 		const f = this.fight;
 		const running = isRunning(f);
 		const cur = current(f);
@@ -157,33 +130,14 @@ export class Dnd5eTrackerView extends ItemView {
 
 		const defeated = order(f).filter(c => !isActiveRow(c));
 		if (defeated.length) {
-			const box = body.createEl('details', { cls: 'dnd5e-tracker-defeated ev-fold' });
-			box.open = this.defeatedOpen;
-			box.addEventListener('toggle', () => { this.defeatedOpen = box.open; });
-			const sum = box.createEl('summary');
-			sum.createSpan({ cls: 'ev-fold-label', text: 'Defeated' });
-			sum.createSpan({ cls: 'ev-fold-count dnd5e-tracker-fold-count', text: String(defeated.length) });
-			const dl = box.createDiv({ cls: 'dnd5e-tracker-list ev-list is-defeated' });
+			const box = flowFold(body, 'Defeated', defeated.length, { cls: 'dnd5e-tracker-defeated', countCls: 'dnd5e-tracker-fold-count', open: this.defeatedOpen, toggle: (open) => { this.defeatedOpen = open; } });
+			const dl = box.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-defeated' });
 			for (const c of defeated) this.renderRow(dl, c, { mark: 'out', compact: true });
 		}
 
-		if (f.log.length) {
-			const log = body.createEl('details', { cls: 'dnd5e-tracker-log ev-fold' });
-			log.open = this.logOpen;
-			log.addEventListener('toggle', () => { this.logOpen = log.open; });
-			const sum = log.createEl('summary');
-			sum.createSpan({ cls: 'ev-fold-label', text: 'Log' });
-			sum.createSpan({ cls: 'ev-fold-count dnd5e-tracker-fold-count', text: String(f.log.length) });
-			const lines = log.createDiv({ cls: 'dnd5e-tracker-log-lines' });
-			for (const l of f.log.slice(-20).reverse()) {
-				const line = lines.createDiv({ cls: 'dnd5e-tracker-log-line' });
-				line.createSpan({ cls: 'dnd5e-tracker-log-round', text: l.round ? `R${l.round}` : '–' });
-				line.createSpan({ text: l.text });
-			}
-		}
+		// The fight keeps its log oldest first.
+		renderFightLog(body, [...f.log].reverse(), { label: 'Log', max: 20, cls: 'dnd5e-tracker-log', countCls: 'dnd5e-tracker-fold-count', open: this.logOpen, toggle: (open) => { this.logOpen = open; } });
 		this.renderFoot(root, f, cur);
-		root.scrollTop = scroll;
-		if (focused) root.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 	}
 
 	// ------------------------------------------------------------------------
@@ -192,12 +146,7 @@ export class Dnd5eTrackerView extends ItemView {
 	private renderHead(root: HTMLElement, f: Fight5e): void {
 		const head = root.createDiv({ cls: 'dnd5e-tracker-head ev-tracker-head' });
 		head.createEl('h3', { cls: 'dnd5e-tracker-title encounter-title', text: f.name });
-		const btn = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => {
-			const b = head.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label } });
-			setIcon(b, icon);
-			b.onclick = run;
-			return b;
-		};
+		const btn = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => { headButton(head, icon, label, cls).onclick = run; };
 		if (f.sourcePath) btn('file-symlink', 'Open the note this fight came from', 'dnd5e-tracker-source', (e) => void this.app.workspace.openLinkText(f.sourcePath ?? '', '', e.metaKey || e.ctrlKey));
 		btn(evIcon('plus'), 'Add monster', 'dnd5e-tracker-add', () => this.pickMonster());
 		btn(evIcon('users'), 'Add the party', 'dnd5e-tracker-party', () => this.addParty());
@@ -213,10 +162,7 @@ export class Dnd5eTrackerView extends ItemView {
 			return;
 		}
 		const active = order(f).filter(isActiveRow);
-		const monsters = active.filter(c => c.side === 'monster').length;
-		const heroes = active.filter(c => c.side === 'hero').length;
-		const parts = [heroes ? `${heroes} hero${heroes === 1 ? '' : 'es'}` : '', monsters ? `${monsters} monster${monsters === 1 ? '' : 's'}` : ''].filter(Boolean);
-		const t = renderTicker(body, { round: 'Setting up', turn: parts.join(', '), cls: 'dnd5e-tracker-status x5-tick' });
+		const t = renderTicker(body, { round: 'Setting up', turn: sidesText(active.filter(c => c.side === 'hero').length, active.filter(c => c.side === 'monster').length), cls: 'dnd5e-tracker-status x5-tick' });
 		t.querySelector('.ev-ticker-round')?.addClass('dnd5e-tracker-round');
 	}
 
@@ -231,7 +177,7 @@ export class Dnd5eTrackerView extends ItemView {
 		if (heroes.length) {
 			const h = body.createDiv({ cls: 'dnd5e-setup-h' });
 			h.createSpan({ cls: 'dnd5e-setup-h-title', text: 'Party' });
-			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list dnd5e-setup-list' });
+			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list dnd5e-setup-list' });
 			for (const c of heroes) this.renderSetupRow(list, [c]);
 		}
 		if (monsters.length) {
@@ -239,7 +185,7 @@ export class Dnd5eTrackerView extends ItemView {
 			h.createSpan({ cls: 'dnd5e-setup-h-title', text: 'Monsters' });
 			const roll = pill(h, { tag: 'button', icon: evIcon('dice'), text: 'Roll all', cls: 'dnd5e-roll-all', attr: { 'aria-label': 'Roll initiative' } });
 			roll.onclick = () => this.change(x => rollInitiative(x));
-			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list dnd5e-setup-list' });
+			const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list dnd5e-setup-list' });
 			// Identical monsters on one roll: one row, "×3".
 			const seen = new Set<string>();
 			for (const c of monsters) {
@@ -295,14 +241,14 @@ export class Dnd5eTrackerView extends ItemView {
 		const nxt = upNext(f);
 
 		flowSection(body, 'Still to act', { small: `${toAct.length} this round` });
-		const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-list is-to-act' });
+		const list = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-to-act' });
 		if (toAct.length) for (const e of toAct) this.renderRow(list, e.c, { mark: e.members.some(m => m.id === nxt?.id) ? 'next' : 'todo', members: e.members });
 		else list.createDiv({ cls: 'ev-list-empty dnd5e-round-next', text: `Round ${f.round + 1} next` });
 		this.sortable(list, toAct.map(e => e.members));
 
 		if (done.length) {
 			flowSection(body, 'Acted this round', { small: String(done.length), acted: true });
-			const al = body.createDiv({ cls: 'dnd5e-tracker-list ev-list is-acted-list' });
+			const al = body.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-acted-list' });
 			for (const e of done) this.renderRow(al, e.c, { mark: 'acted', acted: true, members: e.members });
 			this.sortable(al, done.map(e => e.members));
 		}
@@ -454,10 +400,7 @@ export class Dnd5eTrackerView extends ItemView {
 	}
 
 	private bar(parent: HTMLElement, c: Combatant5e): void {
-		const bar = parent.createDiv({ cls: `ev-bar dnd5e-hp-bar${c.hp <= 0 ? ' is-zero' : c.hp <= c.maxHp / 2 ? ' is-low' : ''}`, attr: { 'aria-hidden': 'true' } });
-		const scale = Math.max(1, c.maxHp, c.hp + c.tempHp);
-		bar.createEl('i', { cls: 'dnd5e-hp-fill' }).setCssStyles({ width: `${(100 * Math.max(0, c.hp)) / scale}%` });
-		if (c.tempHp) bar.createEl('i', { cls: 'dnd5e-hp-temp' }).setCssStyles({ width: `${(100 * c.tempHp) / scale}%` });
+		renderHpBar(parent, c, { bar: 'dnd5e-hp-bar', fill: 'dnd5e-hp-fill', temp: 'dnd5e-hp-temp' });
 	}
 
 	/** After another creature's turn, a legendary monster may act: one quiet strip, one tap per action, never in the way of Next. */
@@ -480,7 +423,7 @@ export class Dnd5eTrackerView extends ItemView {
 			const label = a.name.replace(/\s*\(costs?\s+\d+\s+actions?\)/i, '');
 			const b = acts.createEl('button', { cls: 'ev-moment-btn', text: label, attr: { title: a.desc } });
 			b.disabled = cost > left;
-			b.onclick = () => this.change(x => { useLegendary(x, boss.id, cost); x.log.push({ round: x.round, text: `${boss.label}: ${label}`, time: Date.now() }); });
+			b.onclick = () => this.change(x => { useLegendary(x, boss.id, cost); logFight(x, `${boss.label}: ${label}`); });
 		}
 		const x = m.createEl('button', { cls: 'clickable-icon ev-moment-x', attr: { 'aria-label': 'Not now' } });
 		setIcon(x, evIcon('x'));
@@ -510,23 +453,9 @@ export class Dnd5eTrackerView extends ItemView {
 		this.primaryRun = next;
 	}
 
-	/** A turn changes: run it, then ask what conditions call for (damage, saves; reminders as notices). */
+	/** A turn changes: the store runs it, and what conditions call for (damage, saves; reminders as notices) is asked from its event. */
 	private turn(step: (f: Fight5e) => TurnStep5e): void {
-		const r = this.change(step);
-		if (r.prompts.length) showEffectPrompts(this.rt.plugin, r.prompts, this.effectHandlers());
-	}
-
-	/** How the prompts reach this fight: damage by 5e's HP rules and the stat block's resistances, a monster's saves. */
-	private effectHandlers() {
-		return {
-			system: 'dnd5e',
-			words: { save: 'save' },
-			label: (id: string) => this.fight.combatants.find(c => c.id === id)?.label ?? '?',
-			damage: (id: string, amount: number, type?: string) => this.change(f => effectDamage(f, id, amount, type)),
-			saveBonus: (id: string, ability?: string) => saveBonus5e(this.fight, id, ability),
-			endCondition: (id: string, name: string) => this.change(f => removeCondition(f, id, name)),
-			log: (text: string) => this.change(f => { f.log.push({ round: f.round, text, time: Date.now() }); }),
-		};
+		this.rt.fights.turn(step);
 	}
 
 	private renderEmpty(root: HTMLElement): void {
@@ -556,12 +485,8 @@ export class Dnd5eTrackerView extends ItemView {
 		row.toggleClass('is-group', group);
 		if (!o.compact) selectableRow(row, c.id, `${group ? plural(c.name) : c.label}: make active`, () => this.turn(x => activate(x, c.id)));
 		onLongPress(row, (e) => this.rowMenu(e, c));
-		if (!o.compact) setIcon(row.createDiv({ cls: 'ev-sort-handle dnd5e-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
-		row.addEventListener('keydown', (e) => {
-			if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-			e.preventDefault();
-			this.moveBy(c, e.key === 'ArrowUp' ? -1 : 1, true);
-		});
+		if (!o.compact) setIcon(row.createDiv({ cls: 'ev-sort-handle ev-row-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
+		moveKeys(row, (by) => this.moveBy(c, by, true));
 
 		turnMark(row, o.mark, { cls: 'dnd5e-mark' });
 		this.renderInit(row, c, members);
@@ -580,12 +505,7 @@ export class Dnd5eTrackerView extends ItemView {
 		}
 		if (!group) {
 			if (c.concentrating) sub.createSpan({ text: 'Concentrating' });
-			for (const x of c.conditions) {
-				const mark = triggerMark(x);
-				const s = sub.createSpan({ cls: mark ? 'is-acts' : '' });
-				if (mark) setIcon(s.createSpan({ cls: 'dnd5e-row-cond-icon', attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-				s.createSpan({ text: `${x.name}${x.value ? ` ${x.value}` : ''}${x.rounds !== undefined ? ` · ${x.rounds} rd` : ''}` });
-			}
+			for (const x of c.conditions) renderRowCondition(sub, x, { item: '', icon: 'dnd5e-row-cond-icon' });
 		}
 		if (!sub.childElementCount) sub.remove();
 
@@ -617,7 +537,7 @@ export class Dnd5eTrackerView extends ItemView {
 	}
 
 	/** Move a combatant up or down the turn order by one place (the row menu, Alt+↑/↓). */
-	private moveBy(c: Combatant5e, by: number, refocus = false): void {
+	private moveBy(c: Combatant5e, by: -1 | 1, refocus = false): void {
 		// One row up or down: a group (one initiative) moves as one, and is passed as one.
 		const f = this.fight;
 		const unit = groupOf(f, c.id).filter(isActiveRow);
@@ -636,7 +556,7 @@ export class Dnd5eTrackerView extends ItemView {
 				moveCombatant(x, unit[k].id, rows.findIndex(m => m.id === unit[k - 1].id) + 1, isActiveRow);
 			}
 		});
-		if (refocus) this.contentEl.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(c.id)}"]`)?.focus();
+		if (refocus) this.refocusRow(c.id);
 	}
 
 	/** The rows in the turn order (not the defeated): what Move up/down count in. */
@@ -679,7 +599,7 @@ export class Dnd5eTrackerView extends ItemView {
 
 	/** d20 + bonus through the plugin's dice (the 3D dice and the roll log); a group shares the roll. */
 	private rollInit(c: Combatant5e, group: Combatant5e[] = [c]): void {
-		const entry = this.rt.plugin.rollDice(`1d20${formatMod(c.initBonus)}`, `${group.length > 1 ? plural(c.name) : c.label}: initiative`, 'effect');
+		const entry = this.rt.plugin.rollDice(`1d20${formatMod(c.initBonus)}`, rollLabel(group.length > 1 ? plural(c.name) : c.label, 'initiative'), 'effect');
 		if (entry?.total !== undefined) this.change(f => { for (const m of group) setInitiative(f, m.id, entry.total); });
 	}
 
@@ -692,8 +612,10 @@ export class Dnd5eTrackerView extends ItemView {
 
 	private partyMember(c: Combatant5e): PartyMember | undefined {
 		if (c.side !== 'hero') return undefined;
+		const party = this.rt.plugin.settings.party;
+		if (c.heroId) return party.find(h => h.id === c.heroId);
 		const key = c.name.toLowerCase();
-		return this.rt.plugin.settings.party.find(h => h.name.toLowerCase() === key);
+		return party.find(h => h.name.toLowerCase() === key);
 	}
 
 	private entryFor(c: Combatant5e): Dnd5eEntry | undefined {
@@ -736,37 +658,18 @@ export class Dnd5eTrackerView extends ItemView {
 	// Conditions and concentration
 
 	private renderCondition(parent: HTMLElement, c: Combatant5e, x: AppliedCondition): void {
-		const mark = triggerMark(x);
-		const chip = parent.createSpan({ cls: `dnd5e-condition${mark ? ' is-acts' : ''}`, attr: { role: 'button', tabindex: '0', 'aria-haspopup': 'dialog' } });
-		if (mark) setIcon(chip.createSpan({ cls: `dnd5e-condition-mark is-${mark}`, attr: { 'aria-hidden': 'true' } }), mark === 'damage' ? evIcon('flame') : mark === 'save' ? evIcon('save') : evIcon('clock'));
-		chip.createSpan({ cls: 'dnd5e-condition-name', text: `${x.name}${x.value ? ` ${x.value}` : ''}` });
-		if (x.rounds !== undefined) {
-			const t = chip.createSpan({ cls: 'dnd5e-condition-rounds', attr: { 'aria-label': `${x.rounds} round${x.rounds === 1 ? '' : 's'} left` } });
-			setIcon(t.createSpan({ cls: 'dnd5e-condition-rounds-icon', attr: { 'aria-hidden': 'true' } }), evIcon('hourglass'));
-			t.createSpan({ text: String(x.rounds) });
-		}
-		const summary = chipSummary(x, { save: 'save' });
-		if (summary) chip.setAttr('aria-label', `${x.name}: ${summary}`);
-		this.chipRemove(chip, `Remove ${x.name}`, () => this.change(f => removeCondition(f, c.id, x.name)));
-		const open = () => openConditionDetails(chip, this.conditionOptions(c), x);
-		chip.onclick = open;
-		chip.onkeydown = (e) => {
-			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); }
-			else if (e.key === 'Delete' || e.key === 'Backspace') this.change(f => removeCondition(f, c.id, x.name));
-		};
+		renderConditionChip(parent, x, {
+			cls: DND5E_CHIP,
+			open: (chip) => openConditionDetails(chip, this.conditionOptions(c), x),
+			remove: () => this.change(f => removeCondition(f, c.id, x.name)),
+		});
 	}
 
 	private renderConcentration(parent: HTMLElement, c: Combatant5e): void {
 		const chip = parent.createSpan({ cls: 'dnd5e-condition is-concentration', attr: { 'aria-label': 'Concentrating: damage calls for a Constitution save' } });
 		setIcon(chip.createSpan({ cls: 'dnd5e-condition-icon' }), evIcon('concentration'));
 		chip.createSpan({ cls: 'dnd5e-condition-name', text: 'Concentrating' });
-		this.chipRemove(chip, 'Stop concentrating', () => this.change(f => setConcentration(f, c.id, false)));
-	}
-
-	private chipRemove(chip: HTMLElement, label: string, run: () => void): void {
-		const x = chip.createSpan({ cls: 'dnd5e-condition-x', attr: { role: 'button', 'aria-label': label } });
-		setIcon(x, evIcon('x'));
-		x.onclick = (e) => { e.stopPropagation(); run(); };
+		chipRemoveButton(chip, DND5E_CHIP.remove, 'Stop concentrating', () => this.change(f => setConcentration(f, c.id, false)));
 	}
 
 	private conditionDefs() {
@@ -856,19 +759,18 @@ export class Dnd5eTrackerView extends ItemView {
 
 	/** A d20 for a death save, through the plugin's dice (3D, roll log): 10+ succeeds, a 1 is two failures, a 20 is 1 HP. */
 	private rollDeathSave(c: Combatant5e): void {
-		const entry = this.rt.plugin.rollDice('1d20', `${c.label}: death save`, 'effect');
+		const entry = this.rt.plugin.rollDice('1d20', rollLabel(c.label, 'death save'), 'effect');
 		const n = entry?.total;
 		if (n === undefined) return;
 		this.change(f => deathSave(f, c.id, n === 20 ? 'nat20' : n === 1 ? 'nat1' : n >= 10 ? 'success' : 'failure'));
 	}
 
 	/** Every hero in the party, with their HP and AC (Defense in the party editor). */
-	private addParty(): void {
+	private addParty(say = false): void {
 		const party = this.rt.plugin.settings.party;
 		if (!party.length) { this.rt.plugin.openParty(); return; }
-		this.change(f => {
-			for (const h of party) if (!f.combatants.some(c => c.side === 'hero' && c.name === h.name)) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
-		});
+		const n = this.change(f => addParty5e(f, party));
+		if (say) new Notice(partyAddedText(n));
 	}
 
 	private fightMenu(e: MouseEvent): void {
@@ -876,7 +778,7 @@ export class Dnd5eTrackerView extends ItemView {
 		const menu = new Menu();
 		addPlaceItems(menu, this.rt.plugin, this.leaf, DND5E_TRACKER_VIEW);
 		menu.addSeparator();
-		menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => this.addParty()));
+		menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => this.addParty(true)));
 		menu.addItem(i => i.setTitle('Add monster…').setIcon('plus').onClick(() => this.pickMonster()));
 		if (f.combatants.some(c => c.side === 'monster')) menu.addItem(i => i.setTitle('Roll initiative').setIcon('dices').onClick(() => this.change(x => rollInitiative(x))));
 		menu.addItem(i => i.setTitle('Open compendium').setIcon('book-open').onClick(() => void this.rt.openCompendium({ path: f.sourcePath })));
@@ -884,27 +786,16 @@ export class Dnd5eTrackerView extends ItemView {
 		if (f.combatants.length) {
 			menu.addSeparator();
 			if (isRunning(f)) menu.addItem(i => i.setTitle('End combat').setIcon('square').onClick(() => this.change(x => end(x))));
-			menu.addItem(i => i.setTitle('Clear the fight').setIcon('trash-2').onClick(() => this.rt.fights.reset('Encounter', f.edition)));
+			menu.addItem(i => i.setTitle('Clear the fight').setIcon('trash-2').onClick(async () => {
+				if (f.combatants.length && !await confirmClearFight(this.app, f.name)) return;
+				this.rt.fights.reset('Encounter', f.edition);
+			}));
 		}
 		menu.showAtMouseEvent(e);
 	}
 
 	/** Add monsters from the compendium: "3 goblin" for three, Cmd/Ctrl+Enter to add and keep going. */
 	private pickMonster(): void {
-		const add = (e: Entry5e, n: number) => this.change(f => addMonster(f, e.monster!.monster, n, { sourceFile: e.monster!.filePath || undefined }));
-		const modal = pickMonster5e(this.rt, {
-			title: 'Add to the fight', pickLabel: 'Add and close', path: this.fight.sourcePath, edition: this.fight.edition, counts: true,
-			placeholder: 'Search monsters… try 3 goblin, type:undead cr:1-4',
-			pick: (e, n) => void this.rt.addToFight(e.monster!, n),
-			keep: { label: 'Add and keep open', run: (e, n) => add(e, n) },
-			decorate: (e, row, n) => {
-				const alone = e.monster ? foeAlone5e(this.rt, e.monster.monster, this.rt.fightEdition(), n) : null;
-				if (alone) rateRow(row, alone.rating, alone.what);
-			},
-			status: {
-				draw: (el, e, n) => renderFightStatus(el, fightStatus5e(this.rt, () => modal.close(), e?.monster ? { name: e.name, monster: e.monster.monster, count: n } : undefined)),
-				watch: (redraw) => [this.rt.fights.on('changed', redraw), this.rt.plugin.events.on('party-changed', redraw)],
-			},
-		});
+		pickMonsterToAdd5e(this.rt);
 	}
 }

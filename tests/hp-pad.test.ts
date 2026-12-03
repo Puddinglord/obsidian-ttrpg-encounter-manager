@@ -16,7 +16,7 @@ const brakka: EncounterCreature = {
 	id: 'b', side: 'hero', label: 'Brakka', monster: { name: 'Brakka', armor: 'none', hp: 28, movement: '6' }, currentHp: 21, maxHp: 28, conditions: [], defense: 4, wounds: 0, maxWounds: 6,
 };
 
-const pad = () => document.querySelector<HTMLElement>('.nimble-hp-pad')!;
+const pad = () => document.querySelector<HTMLElement>('.ev-hp-pad')!;
 const buttons = (sel: string) => Array.from(pad().querySelectorAll<HTMLButtonElement>(sel));
 const press = (...keys: string[]) => { for (const k of keys) buttons('.hp-pad-keys button').find(b => b.textContent === k)!.click(); };
 const tap = (sel: string, text: string) => buttons(sel).find(b => b.textContent!.startsWith(text))!.click();

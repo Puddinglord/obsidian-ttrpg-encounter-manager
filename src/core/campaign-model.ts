@@ -13,6 +13,8 @@
 //     than run; the plugin shows player tools for it (see prototypes/PLAYER-MODE.md).
 // Nothing else is required. Drop a note into a chapter folder and it shows up.
 
+import { noteBasename, num, str } from './values';
+
 export type NoteKind = 'campaign' | 'chapter' | 'scene' | 'map' | 'npc' | 'location' | 'quest' | 'session' | 'monster' | 'handout' | 'combat' | 'character' | 'creature' | 'note';
 
 /** Which side of the screen you're on: running the game, or playing in it. */
@@ -109,13 +111,8 @@ export function linkPill(fm: Record<string, unknown> | undefined): { kind: NoteK
 
 const KINDS: NoteKind[] = ['campaign', 'chapter', 'scene', 'map', 'npc', 'location', 'quest', 'session', 'monster', 'handout', 'combat', 'character', 'creature', 'note'];
 
-const basename = (path: string) => path.replace(/^.*\//, '').replace(/\.md$/i, '');
+const basename = noteBasename;
 export const parentOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
-const num = (v: unknown): number | undefined => {
-	const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
-	return Number.isFinite(n) ? n : undefined;
-};
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 /** String(v) for a frontmatter value (lists joined with commas); '' for missing values and objects. */
 export function fmText(v: unknown): string {
@@ -413,10 +410,48 @@ export function homeFolderFor(c: Campaign, kind: NoteKind, from: string): string
 	if (kind === 'map' && inChapter) return from; // a chapter keeps its own maps
 	const fallback = HOME_SECTION[kind];
 	if (!fallback && kind !== 'map') return from; // scenes and plain notes stay put
+	return sectionFor(c, kind) ?? (fallback ? joinPath(c.folder, fallback) : from);
+}
+
+/**
+ * The folder the campaign already keeps `kind` in: the section named for it (NPCs, Party…), else
+ * one renamed for it (Characters, Heroes, PCs, Bestiary…); undefined when it has none yet.
+ */
+export function sectionFor(c: Campaign, kind: NoteKind): string | undefined {
 	const named = c.sections.filter(s => defaultKindFor(s.name) === kind);
-	const existing = named.find(s => s.name === fallback) ?? named[0];
-	if (existing) return existing.folder;
-	return fallback ? joinPath(c.folder, fallback) : from;
+	return (named.find(s => s.name === HOME_SECTION[kind]) ?? named[0])?.folder;
+}
+
+/** Where a new character note goes: the campaign's party folder (Party, Heroes, PCs…), else the vault root. */
+export function characterFolder(c: Campaign | undefined): string {
+	return c ? homeFolderFor(c, 'character', c.folder) : '';
+}
+
+/** What a note is called: its `title:`, else its file name. */
+/**
+ * The `title:` a new note needs so it shows the name as typed: the name when its file isn't called that
+ * (a character a file name can't hold, or "Ash 2" beside another Ash), else nothing.
+ */
+export function titleFor(name: string, path: string): string | undefined {
+	const t = name.replace(/\s+/g, ' ').trim();
+	return t && t !== basename(path) ? t : undefined;
+}
+
+export function noteTitle(path: string, fm: Record<string, unknown>): string {
+	return fmText(fm.title).trim() || basename(path);
+}
+
+/**
+ * Where a new note goes that belongs to a campaign's `sub` folder (Monsters, Homebrew, Maps…): in a GM's
+ * campaign, the folder it already has for that kind of note (a renamed "Bestiary" for monsters), else
+ * `<campaign>/<sub>`; in no campaign (or one you play in), the vault-level `vaultFolder`. The builders,
+ * Import and Copy to vault all file notes this way.
+ */
+export function campaignFolderFor(c: Campaign | undefined, sub: string, vaultFolder: string): string {
+	if (!c || c.role === 'player') return vaultFolder;
+	const kind = defaultKindFor(sub);
+	if (HOME_SECTION[kind]) return homeFolderFor(c, kind, c.folder);
+	return joinPath(c.folder, sub);
 }
 
 /** Folders that hold files rather than notes; their + adds files from disk. */
@@ -444,7 +479,27 @@ export function nextOrder(items: { order?: number }[]): number {
 	return orders.length ? Math.floor(Math.max(...orders)) + 1 : items.length + 1;
 }
 
-/** A file name that's safe on every platform Obsidian runs on. */
-export function safeName(name: string): string {
-	return name.replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '') || 'Untitled';
+/**
+ * `path`, or `path` with " 2", " 3"… before the extension while `taken` says it's in use
+ * (a folder's path has no extension). Pure: CampaignStore.available supplies `taken`.
+ */
+export function freePath(path: string, taken: (p: string) => boolean, folder = false): string {
+	const slash = path.lastIndexOf('/');
+	const dot = path.lastIndexOf('.');
+	const hasExt = !folder && dot > slash + 1;
+	const base = hasExt ? path.slice(0, dot) : path;
+	const ext = hasExt ? path.slice(dot) : '';
+	let out = path;
+	for (let i = 2; taken(out); i++) out = `${base} ${i}${ext}`;
+	return out;
+}
+
+/**
+ * A file name that's safe on every platform Obsidian runs on: each character a file system or a
+ * wikilink can't take becomes "-", runs of spaces one space, no leading dots; `fallback` when
+ * nothing's left. Every note the plugin names (campaign notes, characters, copied monsters,
+ * builder, import and content notes) is named through here.
+ */
+export function safeName(name: string, fallback = 'Untitled'): string {
+	return name.replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '') || fallback;
 }

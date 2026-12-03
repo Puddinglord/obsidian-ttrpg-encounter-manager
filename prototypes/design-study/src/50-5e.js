@@ -101,7 +101,7 @@ G5.row = (c, opts = {}) => {
 	for (const x of (c.conds || [])) sub.push(h('span' + (x.trigger ? '.acts' : ''), x.trigger ? icon(x.trigger === 'damage' ? 'flame' : 'save', 12) : null, x.name + (x.value ? ' ' + x.value : '') + (x.rounds ? ` · ${x.rounds} rd` : '')));
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', c.name, c.kind === 'pc' ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),
 		G5.shield(c.ac, 24),
@@ -259,7 +259,7 @@ G5.states = () => {
 	const wrap = el => h('div.x5-q', { style: { padding: 0 } }, el);
 	return [
 		['Default', wrap(G5.row(base))],
-		['Hover (touch: always shows the grip on long-press)', wrap(G5.row(base, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', wrap(G5.row(base, { state: 'hovered' }))],
 		['Up next', wrap(G5.row(low, { next: true }))],
 		['Selected (quick look open)', wrap(G5.row(base, { state: 'selected' }))],
 		['Dragging', wrap(h('div', G5.row(base, { state: 'dragging' }), h('div.ev-drop-line', { style: { marginTop: '6px' } })))],

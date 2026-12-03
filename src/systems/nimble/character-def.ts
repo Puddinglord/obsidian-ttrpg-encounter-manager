@@ -14,11 +14,14 @@
 // point of INT.
 
 import {
-	Ancestry, Background, ClassEntry, ClassOption, Compendium, Feature, Item, nameKey, ResolvedFeature, Spell, STATS, StatKey,
+	Ancestry, Background, ClassEntry, ClassOption, Compendium, Feature, Item, ResolvedFeature, Spell, STATS, StatKey,
 } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { heroDamage } from './rules';
 import { fmTrue } from '../../core/campaign-model';
 import { dieAt, resourceRule, ResourceRule, ruleFromData, ruleOf } from './resource-def';
+import { escapeRegExp, isObj } from '../../core/values';
+import { dropConditionName, putConditionName } from '../../core/condition-list';
 
 export type Frontmatter = Record<string, unknown>;
 
@@ -215,7 +218,6 @@ function statKey(v: unknown): StatKey | null {
 	return (STATS as string[]).includes(s) ? s as StatKey : null;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Signed number in rules text: "+2", "–1", "−1". */
 const signed = (s: string): number => Number(s.replace(/[–−]/, '-'));
@@ -601,7 +603,7 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 		const own = ruleFromData(r);
 		const rule = own ?? resourceRule(r.name);
 		// "+1 max Combat Dice", chosen instead of an ability (Commander's Fit for Any Battlefield), once per pick.
-		const extra = features.filter(f => new RegExp(`^\\+(\\d+) max ${r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/s$/i, '')}s?\\b`, 'i').test(f.name))
+		const extra = features.filter(f => new RegExp(`^\\+(\\d+) max ${escapeRegExp(r.name).replace(/s$/i, '')}s?\\b`, 'i').test(f.name))
 			.reduce((n, f) => n + Number(/^\+(\d+)/.exec(f.name)?.[1] ?? 0), 0);
 		const formulaMax = rule?.maxAt ? rule.maxAt(level, text(fm.subclass)) : evalFormula(r.max, vars);
 		// More held from a level (or for a subclass), when the class's dice say so.
@@ -610,7 +612,7 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 		// Dice that grow with level: "Your Fury Dice are now d6s."
 		let die = r.die;
 		for (const f of classFeatures) {
-			const m = f.text.match(new RegExp(`${r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} are now (d\\d+)`, 'i'));
+			const m = f.text.match(new RegExp(`${escapeRegExp(r.name)} are now (d\\d+)`, 'i'));
 			if (m) die = m[1];
 		}
 		die = dieAt(rule, level, own ? die : undefined) ?? die;
@@ -956,9 +958,9 @@ export function setSave(fm: Frontmatter, which: 'adv' | 'dis', stat: StatKey | '
 	if (stat === undefined) delete fm[key]; else fm[key] = stat;
 }
 
+/** Put a condition on the hero (core's list, the same in every game). */
 export function addCondition(fm: Frontmatter, name: string): void {
-	const l = nameList(fm, 'conditions');
-	if (!l.some(v => text(v).toLowerCase() === name.toLowerCase())) l.push(name);
+	putConditionName(fm, name);
 }
 
 // ----------------------------------------------------------------------------
@@ -999,9 +1001,9 @@ export function setQuarry(fm: Frontmatter, name: string): void {
 	else delete fm.quarry;
 }
 
+/** End a condition; `conditions:` goes with the last. */
 export function removeCondition(fm: Frontmatter, name: string): void {
-	const l = nameList(fm, 'conditions').filter(v => text(v).toLowerCase() !== name.toLowerCase());
-	if (l.length) fm.conditions = l; else delete fm.conditions;
+	dropConditionName(fm, name);
 }
 
 export function setCoins(fm: Frontmatter, coin: 'gp' | 'sp' | 'cp', value: number): void {

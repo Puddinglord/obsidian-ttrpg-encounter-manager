@@ -9,6 +9,7 @@
 // each other one was left out. Pure: no Obsidian imports.
 
 import { checkEntry, KindSpec } from './spec';
+import { isObj } from '../values';
 
 export interface PackEntry {
 	kind: string;
@@ -46,7 +47,6 @@ export interface LoadedPack {
 /** What a system takes in packs (from its `content` member), by any of its names. */
 export type KindsFor = (system: string) => { id: string; name: string; kinds: readonly KindSpec[]; editions?: readonly string[] } | null | 'no-packs';
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** Text for a value a person wrote (a number, a word), never "[object Object]". */
 const said = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v) ?? '');
 
@@ -129,4 +129,9 @@ export function packSummary(p: LoadedPack, plural: (kind: string, n: number) => 
 	const parts = [...counts.entries()].map(([k, n]) => plural(k, n));
 	const n = p.entries.length;
 	return `${n} ${n === 1 ? 'entry' : 'entries'}${parts.length ? `: ${parts.join(', ')}` : ''}${p.rejected.length ? ` · ${p.rejected.length} left out` : ''}`;
+}
+
+/** Every entry of these packs, in order (a later pack wins a name when a game reads them), each with its pack's name. */
+export function packEntries(packs: readonly LoadedPack[]): (PackEntry & { pack: string })[] {
+	return packs.flatMap(p => p.entries.map(e => ({ ...e, pack: p.name })));
 }

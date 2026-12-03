@@ -6559,7 +6559,7 @@ G5.row = (c, opts = {}) => {
 	for (const x of (c.conds || [])) sub.push(h('span' + (x.trigger ? '.acts' : ''), x.trigger ? icon(x.trigger === 'damage' ? 'flame' : 'save', 12) : null, x.name + (x.value ? ' ' + x.value : '') + (x.rounds ? ` · ${x.rounds} rd` : '')));
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', c.name, c.kind === 'pc' ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),
 		G5.shield(c.ac, 24),
@@ -6717,7 +6717,7 @@ G5.states = () => {
 	const wrap = el => h('div.x5-q', { style: { padding: 0 } }, el);
 	return [
 		['Default', wrap(G5.row(base))],
-		['Hover (touch: always shows the grip on long-press)', wrap(G5.row(base, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', wrap(G5.row(base, { state: 'hovered' }))],
 		['Up next', wrap(G5.row(low, { next: true }))],
 		['Selected (quick look open)', wrap(G5.row(base, { state: 'selected' }))],
 		['Dragging', wrap(h('div', G5.row(base, { state: 'dragging' }), h('div.ev-drop-line', { style: { marginTop: '6px' } })))],
@@ -6754,7 +6754,7 @@ G5.row = (c, opts = {}) => {
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	if (opts.members) sub.unshift(h('span', opts.members));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		mark(isOut(c) ? 'out' : opts.acted ? 'acted' : opts.next ? 'next' : ''),
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', opts.label || c.name, c.kind === 'pc' && !opts.label ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),
@@ -7206,7 +7206,7 @@ GN.row = (c, opts = {}) => {
 	else right = h('span.hp', h('b', String(c.hp.value)), h('small', `/${c.hp.max}`), bar({ value: c.hp.value, max: c.hp.max }));
 	const mid = hero ? GN.acts(c.actions.max, opts.done ? 0 : c.actions.left) : c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', ''));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		lead,
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], conds.length ? conds : (hero ? null : c.kind === 'legendary' ? 'Bloodied at 48 · then Last Stand' : c.kind === 'minions' ? 'Die to any damage · d6 each' : null))),
 		hero && c.wounds && c.wounds.on ? h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } }, mid) : mid,
@@ -7314,7 +7314,7 @@ GN.states = () => {
 	const w = el => h('div.xn-list', { style: { margin: 0 } }, el);
 	return [
 		['Hero, ready (three actions)', w(GN.row(hero))],
-		['Hover (touch: long-press for the menu)', w(GN.row(hero, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', w(GN.row(hero, { state: 'hovered' }))],
 		['Hero, done', w(GN.row(byId(FIGHT_NIMBLE, 'tamsin'), { done: true }))],
 		['Selected', w(GN.row(hurt, { state: 'selected' }))],
 		['Dragging (order within a side)', w(h('div', GN.row(hero, { state: 'dragging' }), h('div.ev-drop-line')))],
@@ -7351,7 +7351,7 @@ GN.row = (c, opts = {}) => {
 		: h('span.xn-mid', c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', '')), GN.armor(c.armorType));
 	const note = opts.note || (conds.length ? conds : hero ? null : c.kind === 'legendary' ? 'Acts after each hero' : c.kind === 'minions' ? 'Die to any damage' : null);
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		mark(opts.mark || (opts.acted ? 'acted' : opts.next ? 'next' : '')),
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], note)),
 		mid, right);
@@ -8896,8 +8896,8 @@ G5S.spells = (justCast) => h('div.x5s-tab',
 
 G5S.sheet = (state = 'full', opts = {}) => {
 	const c = clone(ILSE);
-	let conds = [{ name: 'Concentrating', icon: 'target', note: 'Hold Person' }, { name: 'Poisoned', rounds: 2 }];
-	if (state === 'dying') { c.hp = { value: 0, max: 32, temp: 0 }; conds = [{ name: 'Unconscious', bad: true }]; }
+	let conds = [{ name: 'Concentrating', icon: 'concentration', note: 'Hold Person' }, { name: 'Poisoned', icon: 'poison' }];
+	if (state === 'dying') { c.hp = { value: 0, max: 32, temp: 0 }; conds = [{ name: 'Unconscious', icon: 'moon', bad: true }]; }
 	if (state === 'spells') return h('div.x5s',
 		h('div.x5s-mini', portrait(c.name, 34), h('b', c.name), h('span.ac', G5.shield(c.ac, 28)), h('span.hp', meter({ value: c.hp.value, max: c.hp.max, temp: c.hp.temp, label: 'HP' }))),
 		G5S.conds(conds), G5S.tabs('Spells'), G5S.spells(true), rollToast('Scorching Ray, ray 1', 'd20 + 7', 19, 'Hits AC 15: roll 2d6 fire'));
@@ -9529,7 +9529,7 @@ GNS.sheet = (c, state = 'full', opts = {}) => {
 		h('div.xns-turn', h('span.l', 'Actions'), GN.acts(3, c.actions, true), h('small', state === 'dying' ? '1 while Dying' : `${c.actions} left this turn`), btn({ size: 'sm', icon: 'undo', text: 'End turn' }), h('span.sep'),
 			h('span.hds', h('span.hd', h('span.l', 'Speed'), h('b.ev-num', String(c.speed))), h('span.hd', h('span.l', 'Hit dice'), h('b.ev-num', `${c.hd.left}`), h('i'), h('b.ev-num', `${c.hd.max}${c.hd.die}`)))),
 		GNS.classPanel(c),
-		h('div.xns-conds', h('span.l', 'Conditions'), h('div.ev-chips', state === 'mana' ? chip({ name: 'Concentrating', icon: 'concentration' }) : chip({ name: 'Raging', icon: 'flame' }), h('span.ev-chip.is-add', icon('plus', 13), 'Add'))),
+		h('div.xns-conds', h('span.l', 'Conditions'), h('div.ev-chips', state === 'mana' ? chip({ name: 'Concentrating', icon: 'concentration' }) : chip({ name: 'Raging', icon: 'zap' }), h('span.ev-chip.is-add', icon('plus', 13), 'Add'))),
 		h('div.x5s-tabs.xns-tabs', ['Actions', 'Abilities', 'Spells', 'Inventory 6/13', 'Notes'].map(t => h('span' + (t === (state === 'mana' ? 'Spells' : 'Actions') ? '.on' : ''), t))),
 		state === 'mana' ? GNS.spells() : GNS.actionsTab(),
 		state === 'mana' ? rollToast('Forked Spark', '2d8: 8, 8, 5 (exploded)', 21) : null);
@@ -11610,7 +11610,7 @@ DEFS.nimble.tools = {
 		'<b>Content blocks</b> (```nimble-class, ```nimble-ancestry…) are the same card. One that isn’t finished still draws what’s there, and lists what to fix under it in a box outlined in the error colour (never a stripe), its title saying how many things.',
 		'<b>The builder.</b> Kinds, steps and controls draw Phosphor Bold (<code>gameIcon()</code> maps the Lucide names a system passes). Step headings and the check’s value are set in Vollkorn heavy italic, field labels in the sheet’s condensed capitals. The verdict is a dark tag with its tone as a dot; each meter’s label sits beside its value, and HP’s bar is red. Help that repeated a field’s placeholder is gone.',
 		'<b>A hero’s content in the builder.</b> Class, subclass, option, ancestry, background and boon have a kind bar of their own (apart from monsters, spells and items). The class sets its key stats and saves on the sheet’s stat boxes and triangles, picks a motif from the book classes’ (ochre on parchment), and gives each level its features; what a feature grants (a choice from a list, an increase, spells, uses, a tier, a boon) is an ochre sub-card with its own remove. The check is “Level up asks”: each level’s grants as tags, ochre for the class’s things, mana blue for magic, the subclass level a full ochre tag. The level heading is the sheet’s khaki ribbon.',
-		'<b>Character wizard.</b> New character and Level up are one carousel in a game dialog: step chips along the top (charcoal for the one on show, a green tick when done), one decision a step, and Back | Next in the keypad’s footer. Stats draw the sheet’s own boxes and save triangles; KEY is ochre, the class’s colour, and so is the subclass you choose. HP is red, schools and spells blue, everything else charcoal. Names are Vollkorn, labels the condensed capitals; nothing explains a label or prints a formula.',
+		'<b>Character wizard.</b> New character and Level up run on the builder’s frame, as 5e’s do: the title and its line (who, the class, the level from → to) where the kind bar would be, step chips along the top (charcoal for the one on show, a green tick when its decision is made), one decision a step, and Back | Create now | Next in the builder’s footer. Beside the steps, the hero as they’ll be: the name on a charcoal band, the sheet’s own stat boxes, HP, Hit Dice, Armor and Speed as tiles, then skills, features and spells as chips (on a phone, a sheet behind the eye). Level up waits on Hit points before going past them, and ends on its celebration. Stats draw the sheet’s own boxes and save triangles; KEY is ochre, the class’s colour, and so is the subclass you choose. HP is red, schools and spells blue, everything else charcoal. Names are Vollkorn, labels the condensed capitals; nothing explains a label or prints a formula.',
 		'<b>Party editor.</b> A game dialog in the look of the game being played: column heads as labels, names in Vollkorn, numbers in the figures, Add hero and Level up as the dialog’s buttons. The settings page keeps Obsidian’s own look.',
 		'<b>Maps.</b> The map wears its campaign’s game: the toolbar as pill buttons (the one that’s on a full charcoal tint), charcoal pins with red for encounters and danger and ochre for treasure, labels as dark tags in the condensed face. Monsters are charcoal discs with white initials, heroes sit on parchment, a legendary monster’s ring is ochre; the tray’s names are in Vollkorn.',
 		'<b>Import….</b> A wizard like the builders (their step chips: Choose, Review, Done; Back and Next in the footer), one full-size frame for everything from elsewhere (designed first as its own study, <code>prototypes/import-study</code>): what was given as chips (a dungeon’s JSON and its picture share one, with a link glyph), what it was read as on one line, then the records grouped by what will happen (New, Updates, Already imported, Already yours, Left out; status by group and glyph, never a stripe) beside a preview drawn by the vault’s own renderers: a monster’s stat block, an NPC’s card, a place’s card, a map with its pins. Changes, Original and Source are the preview’s tabs; what to check is a tinted note, a line each. Narrow, the preview is pushed over the list. After Import the frame lists what it wrote, with Open. A converted note keeps its original under its stat block as one quiet folded line; Convert again is behind its ⋯, never up front.',
@@ -11644,9 +11644,9 @@ DEFS.nimble.tools = {
 		TOOL_SHOT('nimble-builder-class', 1080, 'New class: Levels', 'The ladder of levels (khaki where there are features, ochre for the subclass level, charcoal for the one open); a feature’s grant as an ochre sub-card; beside it, what each level grants as tags and the class page with its motif.'),
 		TOOL_SHOT('nimble-builder-class-phone', 320, 'New class on a 320px phone: Stats', 'The sheet’s stat boxes: KEY in ochre with an ochre ring, the save triangles filled; what’s picked as dark tags under them.'),
 		TOOL_SHOT('party-editor', 812, 'Party editor', 'A game dialog: names in Vollkorn, numbers in the figures, Add hero and Level up as its buttons.'),
-		TOOL_SHOT('nimble-new-character', 852, 'New character: Stats', 'The sheet’s own stat boxes and save triangles; the array starts where the class puts it, KEY in ochre under the key stats, and two taps swap a pair (the first tapped lifts in an ochre ring).'),
-		TOOL_SHOT('nimble-new-character-phone', 390, 'New character on a phone', 'The same boxes four across; step chips scroll sideways and the steps swipe.'),
-		TOOL_SHOT('nimble-level-up', 852, 'Level up: the subclass', 'Each subclass on a charcoal band, its name in Vollkorn; the one chosen gets an ochre ring and its levels in this run an ochre tint. No stripes, no rainbow.'),
+		TOOL_SHOT('nimble-new-character', 1080, 'New character: Stats', 'The sheet’s own stat boxes and save triangles; the array starts where the class puts it, KEY in ochre under the key stats, and two taps swap a pair (the first tapped lifts in an ochre ring). Beside them, the hero as they’ll be.'),
+		TOOL_SHOT('nimble-new-character-phone', 390, 'New character on a phone', 'The same boxes four across; step chips scroll sideways, the steps swipe, and the hero is a sheet behind the eye.'),
+		TOOL_SHOT('nimble-level-up', 1080, 'Level up: the subclass', 'Each subclass on a charcoal band, its name in Vollkorn; the one chosen gets an ochre ring and its levels in this run an ochre tint. No stripes, no rainbow. Beside it, what the level brings.'),
 		TOOL_SHOT('nimble-map', 716, 'A GM map with the encounter as tokens', 'Charcoal pins, red for encounters and danger; monsters as charcoal discs, the tray’s names in Vollkorn.'),
 	],
 };

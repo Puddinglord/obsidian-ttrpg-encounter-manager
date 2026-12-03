@@ -1,3 +1,4 @@
+import { isObj as isPlainObject } from './values';
 // Enough YAML for what people type by hand and what other plugins write,
 // without a dependency (Obsidian's parseYaml isn't available in pure modules):
 // a 5e stat block written for Fantasy Statblocks, and our own content blocks
@@ -382,7 +383,6 @@ function stringText(s: string, indent: number): string {
 	return JSON.stringify(s);
 }
 
-const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** Fits in a flow list: [Strength, Constitution]. */
 const flowSafe = (v: unknown) => typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && plainSafe(v) && !/[,[\]{}]/.test(v));
 

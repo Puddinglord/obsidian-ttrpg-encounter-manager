@@ -5,6 +5,8 @@
 // *italic* (and the underscore forms), [[wikilinks|with aliases]] and,
 // optionally, dice expressions like 2d6+3.
 
+import { escapeRegExp } from './values';
+
 export interface RichTextOptions {
 	/** Called for every dice expression found; return nothing. */
 	onDice?: (el: HTMLElement, expression: string) => void;
@@ -58,7 +60,7 @@ const RULES: Rule[] = [
 		re: /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/,
 		build: (m, parent) => {
 			parent.createEl('a', {
-				cls: 'nimble-wikilink internal-link',
+				cls: 'ev-wikilink internal-link',
 				text: (m[2] ?? m[1]).trim(),
 				attr: { 'data-link': m[1].trim() },
 			});
@@ -77,7 +79,7 @@ const DICE_RULE: Rule = {
 	lead: true,
 	build: (m, parent, opts) => {
 		const expression = m[0].replace(/\s+/g, '').replace('−', '-');
-		const span = parent.createSpan({ cls: 'nimble-dice', text: m[0], attr: { 'data-dice': expression } });
+		const span = parent.createSpan({ cls: 'ev-dice-roll', text: m[0], attr: { 'data-dice': expression } });
 		opts.onDice?.(span, expression);
 	},
 };
@@ -87,7 +89,7 @@ function keywordRule(re: RegExp): Rule {
 		re,
 		lead: true,
 		build: (m, parent, opts) => {
-			const span = parent.createSpan({ cls: 'nimble-keyword', text: m[0] });
+			const span = parent.createSpan({ cls: 'ev-keyword', text: m[0] });
 			opts.onKeyword?.(span, m[0]);
 		},
 	};
@@ -96,7 +98,7 @@ function keywordRule(re: RegExp): Rule {
 /** Builds a whole-word, case-sensitive matcher for a list of terms (longest first). Group 1 is leading context. */
 export function keywordPattern(words: string[]): RegExp | undefined {
 	const list = [...new Set(words.filter(Boolean))].sort((a, b) => b.length - a.length)
-		.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+		.map(escapeRegExp);
 	return list.length ? new RegExp(`(^|[^\\w-])(?:${list.join('|')})(?![\\w-])`) : undefined;
 }
 

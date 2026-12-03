@@ -4,27 +4,29 @@
 // for typed filters ("school:fire", "tier:cantrip").
 
 import type EmberVaultPlugin from '../../../main';
-import { compendiumFilters, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
+import { addingRows, compendiumFilters, entryRow as coreEntryRow, monsterRow as coreMonsterRow, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
 import { CompendiumHit, KIND_LABEL } from './compendium';
 import { compendiumEntries } from './compendium-browser';
 import { CompendiumCardModal, compendiumGlyph, CONDITION_GLYPH } from './compendium-card';
 import { evIcon } from '../../core/icons';
 import { Entry, ENTRY_KIND_LABEL } from './compendium-entries';
 import { openCompendiumSearch, openEntry } from './compendium-modal';
-import { fuzzyRank, NIMBLE_QUERY, search } from './compendium-query';
+import { NIMBLE_QUERY, search } from './compendium-query';
+import { rankNames } from '../../core/name-search';
 import { fightRating, foeAlone } from './fight-rating';
 import { openRecord } from './record-modal';
 import { formatLevel, monsterRole } from './rules';
 import { nimble } from './runtime';
-import { describeMonster } from './suggest';
+import { describeMonster, MONSTER_TEXTS } from './suggest';
 import type { MonsterIndexEntry } from './types';
 
 export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
-	// Players look monsters up; they don't add them to fights.
-	const player = plugin.playerView();
+	// Players look monsters up; they don't add them to fights. Omnisearch is the active campaign's, as in 5e.
+	const player = plugin.playerView(plugin.campaigns.active?.home.path);
 	const add = (e: MonsterIndexEntry, count: number) => void nimble().addToEncounter(e.monster, e.filePath || undefined, count);
 
-	const monsterRow = (entry: MonsterIndexEntry, count: number, adding: boolean): OmnisearchRow => {
+	/** A monster: core's row (core/omnisearch-source.ts) in Nimble's look. */
+	const monsterRow = (entry: MonsterIndexEntry, adding?: number): OmnisearchRow => {
 		const m = entry.monster;
 		const look: OmnisearchRow['look'] = plugin.hideStats(entry.filePath)
 			// Player view: what a hero could know, no level.
@@ -33,19 +35,17 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 				meta: [m.group, [m.size !== 'Medium' ? m.size : '', m.type].filter(Boolean).join(' '), m.habitat].filter(Boolean).join(' · '),
 			}
 			: {
-				kind: 'monster', iconClass: ['nimble-spot-level', `role-${monsterRole(m)}`], badge: formatLevel(m.level) || '–',
-				title: adding ? `Add ${count} × ${entry.name}` : entry.name,
+				kind: 'monster', iconClass: ['ev-spot-level', `role-${monsterRole(m)}`], badge: formatLevel(m.level) || '–', title: entry.name,
 				meta: `${describeMonster(entry)}${entry.pack ? ` · ${entry.pack}` : entry.bundled ? (m.source ? ` · ${m.source}` : '') : ' · your note'}`,
-				tag: adding ? 'Add to encounter' : 'Adversary',
-				alone: adding || player ? undefined : foeAlone(plugin, m) ?? undefined,
-				rating: adding ? fightRating(plugin, [{ monster: m, count }]) ?? undefined : undefined,
+				tag: 'Adversary',
+				alone: player ? undefined : foeAlone(plugin, m) ?? undefined,
 			};
-		return {
-			look, names: [entry.name], others: [m.group ?? ''], order: 0,
-			open: () => (adding ? add(entry, count) : openRecord(plugin, { kind: 'monster', entry })),
-			// Add and keep searching, to build a fight in one go.
-			alt: player ? undefined : () => add(entry, count),
-		};
+		return coreMonsterRow({
+			name: entry.name, others: MONSTER_TEXTS.others!(entry), look, player,
+			adding: adding === undefined ? undefined : { count: adding, tag: 'Add to encounter', rating: fightRating(plugin, [{ monster: m, count: adding }]) ?? undefined },
+			quickLook: () => openRecord(plugin, { kind: 'monster', entry }),
+			add: (count) => add(entry, count),
+		});
 	};
 
 	const hitRow = (e: Entry, h: CompendiumHit): OmnisearchRow => ({
@@ -58,25 +58,26 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 		},
 	});
 
-	/** An entry of the compendium's search (with filters): monsters, NPCs, spells, rules… */
+	/** An entry of the compendium's search (with filters): monsters, NPCs, spells, rules… core's row in Nimble's look. */
 	const entryRow = (e: Entry): OmnisearchRow => {
 		const look: OmnisearchRow['look'] = { kind: 'entry', title: e.name, meta: e.detail, tag: ENTRY_KIND_LABEL[e.kind] };
 		if (e.monster && !plugin.hideStats(e.monster.filePath)) {
-			look.iconClass = ['nimble-spot-level', `role-${monsterRole(e.monster.monster)}`];
+			look.iconClass = ['ev-spot-level', `role-${monsterRole(e.monster.monster)}`];
 			look.badge = e.badge ?? '–';
 			if (!player) look.alone = foeAlone(plugin, e.monster.monster) ?? undefined;
 		} else if (e.hit) {
 			look.iconClass = [`cmp-${e.hit.kind}`];
 			look.icon = compendiumGlyph(e.hit);
 		} else look.icon = e.monster ? evIcon('paw-print') : e.npc ? evIcon('user') : e.condition ? CONDITION_GLYPH : evIcon('scales');
-		return { look, names: [e.name], order: 4, open: () => openEntry(plugin, e) };
+		const monster = e.monster;
+		return coreEntryRow({ name: e.name, look, open: () => openEntry(plugin, e), monster: monster && { player, add: () => add(monster, 1) } });
 	};
 
 	return {
 		results(q, input) {
 			// Typo matches ("zombieq") are kept: Omnisearch shows them only when nothing matches outright.
-			const mons = fuzzyRank(nimble().index.all(), q.text, e => [e.name, e.monster.group ?? ''], q.counted ? 20 : 8, true);
-			const rows = mons.map(x => monsterRow(x.item, q.count, false));
+			const mons = rankNames(nimble().index.all(), q.text, MONSTER_TEXTS, q.counted ? 20 : 8, true);
+			const rows = mons.map(x => monsterRow(x.item));
 			// Spells, items, class features…: the compendium's own search (typo-tolerant, typed filters).
 			const cmp = search(compendiumEntries(plugin), input.trim(), { segment: 'all', only: e => !!e.hit, limit: 8 });
 			const hits = cmp.entries.map(e => hitRow(e, e.hit!));
@@ -84,13 +85,7 @@ export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 			if (cmp.parsed.filters.length || cmp.parsed.segment) return { rows: hits, only: true };
 			return { rows: [...rows, ...hits] };
 		},
-		adding(q) {
-			if (player) return undefined;
-			// "3 goblin" is about adding monsters: the names that match, else the closest typos.
-			const mons = fuzzyRank(nimble().index.all(), q.text, e => [e.name, e.monster.group ?? ''], 20, true);
-			const named = mons.filter(x => !x.fuzzy).map(x => x.item);
-			return (named.length ? named : mons.map(x => x.item).slice(0, 5)).map(e => monsterRow(e, q.count, true));
-		},
+		adding: (q) => addingRows({ q, player, monsters: nimble().index.all(), texts: MONSTER_TEXTS, row: monsterRow }),
 		filters: compendiumFilters({ query: NIMBLE_QUERY, all: 'all', entries: () => compendiumEntries(plugin), row: entryRow }),
 		lookup: (query) => openCompendiumSearch(plugin, query),
 	};

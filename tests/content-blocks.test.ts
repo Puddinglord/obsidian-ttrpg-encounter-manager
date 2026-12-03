@@ -208,7 +208,7 @@ describe('starters and where New puts a note', () => {
 	});
 	it('notes go under the content folder, by game and kind', () => {
 		expect(contentNotePath('Ember Vault/Content', BLOCKS_5E, kindOf(KINDS_5E, 'class'), 'Hearth Warden')).toBe('Ember Vault/Content/5e/Classes/Hearth Warden.md');
-		expect(contentNotePath('Ember Vault/Content', BLOCKS_5E, kindOf(KINDS_5E, 'species'), 'Ember: Kin?')).toBe('Ember Vault/Content/5e/Species/Ember Kin.md');
+		expect(contentNotePath('Ember Vault/Content', BLOCKS_5E, kindOf(KINDS_5E, 'species'), 'Ember: Kin?')).toBe('Ember Vault/Content/5e/Species/Ember- Kin-.md');
 		expect(contentNotePath('Ember Vault/Content', NIMBLE_BLOCKS, kindOf(KINDS_NIMBLE, 'option'), 'Cleave')).toBe('Ember Vault/Content/Nimble/Class options/Cleave.md');
 		expect(contentNotePath('Homebrew', NIMBLE_BLOCKS, kindOf(KINDS_NIMBLE, 'ancestry'), 'Emberkin')).toBe('Homebrew/Nimble/Ancestries/Emberkin.md');
 		expect(contentNotePath('Homebrew', NIMBLE_BLOCKS, kindOf(KINDS_NIMBLE, 'property'), 'Brittle')).toBe('Homebrew/Nimble/Weapon properties/Brittle.md');

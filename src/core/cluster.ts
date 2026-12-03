@@ -1,6 +1,6 @@
 // Buttons that belong together sit in one cluster: Damage | Heal, Roll | Spend, Condition and the
 // stat block. A cluster never wraps into a ragged row; clusters wrap as whole units instead.
-// The look is `.ev-cluster` in styles.css; each button keeps its own class for colours.
+// The look is `.ev-cluster` in src/styles/70-core-pills.css; each button keeps its own class for colours.
 
 export interface ClusterOptions {
 	/** One joined control: shared borders, rounded only at the ends. */

@@ -3,22 +3,24 @@
 // the SRD data (compendium.ts, types.ts). A monster can also be given as a
 // `statblock`: the text of a ```5e block. Pure: no Obsidian imports.
 
-import type { PackEntry } from '../../core/content/packs';
-import type { FieldSpec, KindSpec } from '../../core/content/spec';
-import { IMPORTED, type BlockSpec } from '../../core/content/blocks';
+import { packEntries, type LoadedPack, type PackEntry } from '../../core/content/packs';
+import type { Dnd5eEdition } from './editions';
+import { namedFields, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
+import { contentTag, type BlockSpec } from '../../core/content/blocks';
+import { mergeLists, onTop, putByName } from '../../core/content/merge';
 import type { Background5e, Class5e, Compendium5e, Equipment5e, Feat5e, Item5e, Species5e, Spell5e, Subclass5e } from './compendium';
 import { SCHOOLS_5E } from './homebrew';
 import { parseStatblock5e } from './parser';
 import { crValue } from './rules';
 import type { Dnd5eMonster } from './types';
 
-const text = (description?: string, required = false): FieldSpec => ({ type: 'string', required, description });
 /** Where an imported entry came from, and that app's id for it: importing again finds it by these (import-ddb-content.ts). */
 const imported: Record<string, FieldSpec> = {
 	imported: text('Where it was imported from: "D&D Beyond". Your note of it is tagged Imported.'),
 	ddbId: { type: 'number', integer: true, description: 'D&D Beyond\'s id for it, so importing again updates this entry.' },
 };
-const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => ({ name: text('The name, as references use it.', true), ...imported, ...extra });
+/** A kind's fields (core's namedFields) with 5e's import fields after the name. */
+const named = (extra: Record<string, FieldSpec> = {}): Record<string, FieldSpec> => namedFields({ ...imported, ...extra });
 const feature = { name: text(undefined, true), desc: text('The text. Markdown is fine.', true) };
 const levelFeature = {
 	level: { type: 'number', integer: true, min: 1, max: 20, required: true } as FieldSpec, ...feature,
@@ -195,13 +197,11 @@ export interface Content5e {
 export function content5e(entries: (PackEntry & { pack: string })[]): Content5e {
 	const out: Content5e = { compendium: {}, subclasses: [], monsters: [] };
 	const put = <K extends keyof Content5e['compendium']>(k: K, v: NonNullable<Content5e['compendium'][K]>[number] & { name: string }) => {
-		const list = (out.compendium[k] ??= [] as never) as { name: string }[];
-		const i = list.findIndex(x => x.name.toLowerCase() === v.name.toLowerCase());
-		if (i >= 0) list[i] = v; else list.push(v);
+		putByName((out.compendium[k] ??= [] as never) as { name: string }[], v);
 	};
 	for (const e of entries) {
 		// Where it's from, for the card and the compendium's tag; your homebrew names its note, and one you imported says so.
-		const from = e.file && typeof e.value.imported === 'string' && e.value.imported ? IMPORTED : e.pack;
+		const from = contentTag(e);
 		const v = e.kind === 'monster' ? e.value : { ...e.value, source: from, ...(e.file ? { note: e.file } : {}) };
 		switch (e.kind) {
 			case 'monster': {
@@ -222,25 +222,31 @@ export function content5e(entries: (PackEntry & { pack: string })[]): Content5e 
 	return out;
 }
 
-/** An edition's compendium with content on top: a pack's entry replaces the SRD's of the same name, and subclasses join their class. */
+/**
+ * One campaign's packs as 5e content, each edition's on its own (a pack can be for one edition): what core's
+ * content layer (core/content/layers.ts) keeps per campaign. Each edition's is made once, when first asked for.
+ */
+export function packsByEdition5e(packs: readonly LoadedPack[]): (edition: Dnd5eEdition) => Content5e | null {
+	const made = new Map<Dnd5eEdition, Content5e | null>();
+	return (edition) => {
+		if (!made.has(edition)) {
+			const mine = packs.filter(p => !p.edition || p.edition === edition);
+			made.set(edition, mine.length ? content5e(packEntries(mine)) : null);
+		}
+		return made.get(edition) ?? null;
+	};
+}
+
+/**
+ * An edition's compendium with content on top (core's mergeLists): a pack's entry replaces the SRD's of the same
+ * name where it stands, new ones follow, and subclasses join their class the same way.
+ */
 export function mergeCompendium5e(base: Compendium5e, add: Content5e): Compendium5e {
-	const merge = <T extends { name: string }>(a: T[], b: T[] | undefined): T[] => {
-		if (!b?.length) return a;
-		const names = new Set(b.map(x => x.name.toLowerCase()));
-		return [...a.filter(x => !names.has(x.name.toLowerCase())), ...b];
-	};
-	const classes = merge(base.classes, add.compendium.classes).map(c => {
+	const m = mergeLists(base, add.compendium);
+	if (!add.subclasses.length) return m;
+	const classes = m.classes.map(c => {
 		const subs = add.subclasses.filter(s => s.className.toLowerCase() === c.name.toLowerCase()).map(s => s.subclass);
-		return subs.length ? { ...c, subclasses: merge(c.subclasses, subs) } : c;
+		return subs.length ? { ...c, subclasses: onTop(subs, c.subclasses) } : c;
 	});
-	return {
-		...base,
-		spells: merge(base.spells, add.compendium.spells),
-		items: merge(base.items, add.compendium.items),
-		equipment: merge(base.equipment, add.compendium.equipment),
-		feats: merge(base.feats, add.compendium.feats),
-		backgrounds: merge(base.backgrounds, add.compendium.backgrounds),
-		species: merge(base.species, add.compendium.species),
-		classes,
-	};
+	return { ...m, classes };
 }

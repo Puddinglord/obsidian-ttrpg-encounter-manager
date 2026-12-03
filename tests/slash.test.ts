@@ -3,9 +3,11 @@
 // the menu order. Then each shipped system's commands, and 5e's helpers.
 import { describe, expect, it } from 'vitest';
 import type EmberVaultPlugin from '../main';
-import { commandsFor, SLASH_ORDER, SlashCommand, slashItems } from '../src/core/slash';
+import { addRows, battleNotesRows, commandsFor, encounterRows, SLASH_ORDER, SlashCommand, slashItems, SlashWriter } from '../src/core/slash';
 import { SHIPPED_SYSTEMS } from '../src/app/systems';
-import { parseEncounterArg, rollExpression5e } from '../src/systems/dnd5e/slash';
+import { rollExpression5e } from '../src/systems/dnd5e/slash';
+import { parseEncounterArg } from '../src/core/encounter-def';
+import { registerKind } from '../src/core/builder/frame';
 
 /** Just enough plugin for the menu: a system per note and a player-view switch. */
 function fakePlugin(o: { commands?: SlashCommand[]; player?: boolean } = {}): EmberVaultPlugin {
@@ -47,6 +49,19 @@ describe('slash engine', () => {
 		expect(player).toContain('notes-pl');
 		expect(player).not.toContain('secret-gm');
 		expect(player).not.toContain('tracker');
+	});
+
+	it('offers /new-<kind> for each kind the system builds, in the words the kind gives', () => {
+		registerKind('x', 'monster', { label: 'Monster', icon: 'skull', slash: { aliases: ['template'], desc: 'Build one my way' } }, () => null as never);
+		registerKind('x', 'spell', { label: 'Spell', icon: 'wand-2' }, () => null as never);
+		registerKind('x', 'character', { label: 'Character', icon: 'user-round', hidden: true }, () => null as never);
+		const cs = commandsFor(fakePlugin(), 'note.md');
+		const monster = cs.find(c => c.name === 'new-monster');
+		expect(monster).toMatchObject({ aliases: ['build-monster', 'template'], desc: 'Build one my way', icon: 'skull', side: 'gm' });
+		expect(cs.find(c => c.name === 'new-spell')).toMatchObject({ aliases: ['build-spell'], desc: 'Build a spell here' });
+		expect(names(cs)).not.toContain('new-character');
+		expect(titles(fakePlugin(), 'template')).toEqual(['/new-monster']);
+		expect(names(commandsFor(fakePlugin({ player: true }), 'note.md'))).not.toContain('new-monster');
 	});
 
 	it('orders the bare menu by SLASH_ORDER, wherever a command was defined', () => {
@@ -117,5 +132,51 @@ describe('5e slash helpers', () => {
 		});
 		expect(parseEncounterArg('2 strange thing', find, true).monsters).toEqual([{ name: 'strange thing', count: 2 }]);
 		expect(parseEncounterArg('', find)).toEqual({ monsters: [], missing: [] });
+	});
+});
+
+describe('the monster rows both games share', () => {
+	/** A writer that records what a row writes. */
+	const writer = () => {
+		const out: { text: string; block?: boolean }[] = [];
+		const w = { editor: {}, start: { line: 0, ch: 0 }, end: { line: 0, ch: 0 }, path: 'Camp/Scene.md', write: (text: string, o?: { block?: boolean }) => out.push({ text, block: o?.block }), clear: () => out.push({ text: '' }) } as unknown as SlashWriter;
+		return { w, out };
+	};
+	const def = { name: 'New encounter', party: true, monsters: [{ name: 'Goblin', count: 3 }, { name: 'Wolf', count: 2 }] };
+	const FENCE = '```nimble-encounter\nname: New encounter\nparty: true\nmonsters:\n- 3 Goblin\n- 2 Wolf\n```';
+
+	it('/encounter: the block with the game\'s measure, run it now, the builder', () => {
+		const ran: unknown[] = [];
+		const rows = encounterRows(fakePlugin(), def, { measure: '450 XP', missing: ['tarrasque'], badge: { text: 'Hard' }, run: (d, at) => ran.push([d, at]) });
+		expect(rows.map(r => r.title)).toEqual(['3 Goblin, 2 Wolf', 'Insert and run it now', 'Open the encounter builder…']);
+		expect(rows[0].detail).toBe('Insert encounter block · 450 XP · not found: tarrasque');
+		const a = writer();
+		rows[0].run!(a.w);
+		expect(a.out).toEqual([{ text: FENCE, block: true }]);
+		const b = writer();
+		rows[1].run!(b.w);
+		expect(b.out).toEqual([{ text: FENCE, block: true }]);
+		expect(ran).toEqual([[def, 'Camp/Scene.md']]);
+		const empty = encounterRows(fakePlugin(), { ...def, monsters: [] }, { measure: '', missing: [], badge: undefined, run: () => {} });
+		expect(empty.map(r => r.title)).toEqual(['Empty encounter block', 'Open the encounter builder…']);
+	});
+
+	it('/fought: the battle notes as typed, then the dialog', () => {
+		const battle = { name: 'Battle', party: false, monsters: [{ name: 'Goblin', count: 4 }], extra: ['outcome: won'] };
+		const rows = battleNotesRows(fakePlugin(), battle, { system: 'x', suggest: () => [] });
+		expect(rows.map(r => r.title)).toEqual(['4 Goblin', 'Fill in the rest…']);
+		const a = writer();
+		rows[0].run!(a.w);
+		expect(a.out).toEqual([{ text: '```nimble-encounter\nname: Battle\noutcome: won\nmonsters:\n- 4 Goblin\n```', block: true }]);
+		expect(battleNotesRows(fakePlugin(), { ...battle, monsters: [] }, { system: 'x', suggest: () => [] }).map(r => r.title)).toEqual(['Battle notes…']);
+	});
+
+	it('/add: a row per match, the count capped at 50', () => {
+		const added: unknown[] = [];
+		const o = { search: (q: string) => ['Goblin', 'Goblin Boss'].filter(n => n.toLowerCase().includes(q)), name: (e: string) => e, detail: () => '', badge: () => undefined, add: (e: string, n: number) => added.push([e, n]) };
+		expect(addRows('3 goblin', o).map(r => r.title)).toEqual(['Add 3 × Goblin', 'Add 3 × Goblin Boss']);
+		expect(addRows('99x goblin', o)[0].title).toBe('Add 50 × Goblin');
+		addRows('goblin', o)[1].run!(writer().w);
+		expect(added).toEqual([['Goblin Boss', 1]]);
 	});
 });
