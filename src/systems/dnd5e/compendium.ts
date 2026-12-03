@@ -9,6 +9,7 @@ import c2024 from './data/compendium-2024.json?gz';
 import { conditionsFor } from './conditions';
 import { Content5e, content5e, mergeCompendium5e } from './content';
 import { HOMEBREW } from '../../core/content/blocks';
+import { onTop } from '../../core/content/merge';
 import type { Dnd5eEdition } from './editions';
 import type { Feature5e } from './types';
 
@@ -146,15 +147,11 @@ export function setSpellLibrary5e(fn: (() => Spell5e[]) | null): void {
 }
 
 /**
- * An edition's spells to pick from: your ```5e-spell blocks first (one replaces the SRD's or a pack's of the same
- * name), then the compendium's (the SRD's and the campaign's packs').
+ * An edition's spells to pick from: the compendium's (the SRD's and the campaign's packs'), with your ```5e-spell
+ * blocks on top, as any content is (core's onTop): one replaces the SRD's or a pack's of the same name.
  */
 export function spellsFor5e(edition: Dnd5eEdition): Spell5e[] {
-	const own = (spellLibrary?.() ?? []).filter(s => s?.name);
-	const base = compendium5e(edition).spells;
-	if (!own.length) return base;
-	const names = new Set(own.map(s => s.name.toLowerCase()));
-	return [...own, ...base.filter(s => !names.has(s.name.toLowerCase()))];
+	return onTop((spellLibrary?.() ?? []).filter(s => s?.name), compendium5e(edition).spells);
 }
 
 /** An edition's compendium: the SRD, with any content packs on top. */

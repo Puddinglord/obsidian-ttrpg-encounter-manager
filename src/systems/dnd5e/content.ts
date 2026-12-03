@@ -6,6 +6,7 @@
 import type { PackEntry } from '../../core/content/packs';
 import type { FieldSpec, KindSpec } from '../../core/content/spec';
 import { IMPORTED, type BlockSpec } from '../../core/content/blocks';
+import { mergeLists, onTop, putByName } from '../../core/content/merge';
 import type { Background5e, Class5e, Compendium5e, Equipment5e, Feat5e, Item5e, Species5e, Spell5e, Subclass5e } from './compendium';
 import { SCHOOLS_5E } from './homebrew';
 import { parseStatblock5e } from './parser';
@@ -195,9 +196,7 @@ export interface Content5e {
 export function content5e(entries: (PackEntry & { pack: string })[]): Content5e {
 	const out: Content5e = { compendium: {}, subclasses: [], monsters: [] };
 	const put = <K extends keyof Content5e['compendium']>(k: K, v: NonNullable<Content5e['compendium'][K]>[number] & { name: string }) => {
-		const list = (out.compendium[k] ??= [] as never) as { name: string }[];
-		const i = list.findIndex(x => x.name.toLowerCase() === v.name.toLowerCase());
-		if (i >= 0) list[i] = v; else list.push(v);
+		putByName((out.compendium[k] ??= [] as never) as { name: string }[], v);
 	};
 	for (const e of entries) {
 		// Where it's from, for the card and the compendium's tag; your homebrew names its note, and one you imported says so.
@@ -222,25 +221,16 @@ export function content5e(entries: (PackEntry & { pack: string })[]): Content5e 
 	return out;
 }
 
-/** An edition's compendium with content on top: a pack's entry replaces the SRD's of the same name, and subclasses join their class. */
+/**
+ * An edition's compendium with content on top (core's mergeLists): a pack's entry replaces the SRD's of the same
+ * name where it stands, new ones follow, and subclasses join their class the same way.
+ */
 export function mergeCompendium5e(base: Compendium5e, add: Content5e): Compendium5e {
-	const merge = <T extends { name: string }>(a: T[], b: T[] | undefined): T[] => {
-		if (!b?.length) return a;
-		const names = new Set(b.map(x => x.name.toLowerCase()));
-		return [...a.filter(x => !names.has(x.name.toLowerCase())), ...b];
-	};
-	const classes = merge(base.classes, add.compendium.classes).map(c => {
+	const m = mergeLists(base, add.compendium);
+	if (!add.subclasses.length) return m;
+	const classes = m.classes.map(c => {
 		const subs = add.subclasses.filter(s => s.className.toLowerCase() === c.name.toLowerCase()).map(s => s.subclass);
-		return subs.length ? { ...c, subclasses: merge(c.subclasses, subs) } : c;
+		return subs.length ? { ...c, subclasses: onTop(subs, c.subclasses) } : c;
 	});
-	return {
-		...base,
-		spells: merge(base.spells, add.compendium.spells),
-		items: merge(base.items, add.compendium.items),
-		equipment: merge(base.equipment, add.compendium.equipment),
-		feats: merge(base.feats, add.compendium.feats),
-		backgrounds: merge(base.backgrounds, add.compendium.backgrounds),
-		species: merge(base.species, add.compendium.species),
-		classes,
-	};
+	return { ...m, classes };
 }
