@@ -59,9 +59,9 @@ export function equipGroups(list: StartingEquipment5e[]): EquipGroup5e[] {
 }
 
 /** What a new character of a class starts with: the class's own (a pack's, yours), else the SRD's. */
-export function classCreation(edition: Dnd5eEdition, name: string): ClassCreation5e | undefined {
+export function classCreation(edition: Dnd5eEdition, name: string, path?: string): ClassCreation5e | undefined {
 	const srd = findIn(CREATION[edition].classes, name);
-	const own = classOf(edition, name);
+	const own = classOf(edition, name, path);
 	if (!own?.startingEquipment && !own?.toolChoices) return srd;
 	return {
 		...(srd ?? { equipment: [] }),
@@ -73,18 +73,18 @@ export function classCreation(edition: Dnd5eEdition, name: string): ClassCreatio
  * What a new character of a species, subspecies or lineage gets and chooses: the entry's own (a pack's, yours) on
  * top of the SRD's.
  */
-export function speciesCreation(edition: Dnd5eEdition, name: string): SpeciesCreation5e | undefined {
+export function speciesCreation(edition: Dnd5eEdition, name: string, path?: string): SpeciesCreation5e | undefined {
 	if (!name) return undefined;
 	const srd = findIn(CREATION[edition].species, name);
-	const own = ownOrigin(edition, name);
+	const own = ownOrigin(edition, name, path);
 	return own ? { ...srd, ...own } : srd;
 }
 
 const ALL_ABILITIES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 
 /** A species' or subspecies' own choices (its fields), or nothing when it says none. */
-function ownOrigin(edition: Dnd5eEdition, name: string): SpeciesCreation5e | undefined {
-	const c = compendium5e(edition);
+function ownOrigin(edition: Dnd5eEdition, name: string, path?: string): SpeciesCreation5e | undefined {
+	const c = compendium5e(edition, path);
 	const sp = c.species.find(s => same(s.name, name));
 	const o: (OriginChoices5e & { abilityBonuses?: string; abilityChoices?: Species5e['abilityChoices'] }) | undefined = sp ?? c.species.flatMap(s => s.subspecies).find(s => same(s.name, name));
 	if (!o) return undefined;
@@ -102,9 +102,9 @@ function ownOrigin(edition: Dnd5eEdition, name: string): SpeciesCreation5e | und
 	return Object.keys(out).length ? out : undefined;
 }
 /** What a new character with a background starts with: the background's own (a pack's, yours), else the SRD's. */
-export function backgroundCreation(edition: Dnd5eEdition, name: string): BackgroundCreation5e | undefined {
+export function backgroundCreation(edition: Dnd5eEdition, name: string, path?: string): BackgroundCreation5e | undefined {
 	const srd = findIn(CREATION[edition].backgrounds, name);
-	const own = compendium5e(edition).backgrounds.find(b => same(b.name, name));
+	const own = compendium5e(edition, path).backgrounds.find(b => same(b.name, name));
 	if (!own?.startingEquipment && !own?.tools && !own?.toolChoices && !own?.languages && !own?.languageChoices) return srd;
 	return {
 		...(srd ?? { equipment: [] }),
@@ -116,8 +116,9 @@ export function backgroundCreation(edition: Dnd5eEdition, name: string): Backgro
 	};
 }
 
-export function classOf(edition: Dnd5eEdition, name: string): Class5e | undefined {
-	return compendium5e(edition).classes.find(c => same(c.name, name));
+/** A class by name, as a note's campaign sees them (the SRD's, its content packs', yours). */
+export function classOf(edition: Dnd5eEdition, name: string, path?: string): Class5e | undefined {
+	return compendium5e(edition, path).classes.find(c => same(c.name, name));
 }
 
 /** "Choose two from A, B, and C" (2014), "Choose 2: A, B, or C" (2024), "Choose any 3" → how many, from which. */
@@ -171,14 +172,14 @@ export function spellsAt(cls: Class5e | undefined, level: number): { cantrips: n
  * their tables), prepared (2024's Prepared Spells column; 2014 Clerics and Druids, Wis + level; 2014 Paladins, Cha +
  * half their level), or a Wizard's spellbook (six, and two more each level). Null for a class without spells.
  */
-export function spellCount(edition: Dnd5eEdition, cls: Class5e | undefined, level: number, scores: Partial<Record<AbilityKey, number>>): { count: number; kind: 'known' | 'prepared' | 'spellbook' } | null {
+export function spellCount(edition: Dnd5eEdition, cls: Class5e | undefined, level: number, scores: Partial<Record<AbilityKey, number>>, path?: string): { count: number; kind: 'known' | 'prepared' | 'spellbook' } | null {
 	if (!cls || !spellsAt(cls, level).maxLevel) return null;
 	// A class that keeps a spellbook (its level 1 features say so): six spells, and two more each level.
 	if (cls.features.some(f => f.level === 1 && /spellbook/i.test(f.desc))) return { count: 6 + 2 * (level - 1), kind: 'spellbook' };
 	// The class table's own column (a content pack's), then the SRD's (creation.json).
 	const own = cls.levels.find(l => l.level === level)?.prepared;
 	if (typeof own === 'number' && own > 0) return { count: own, kind: 'prepared' };
-	const c = classCreation(edition, cls.name);
+	const c = classCreation(edition, cls.name, path);
 	if (c?.prepared?.[level - 1]) return { count: c.prepared[level - 1], kind: 'prepared' };
 	if (c?.known?.[level - 1]) return { count: c.known[level - 1], kind: 'known' };
 	// 2014's prepared casters: the spellcasting modifier plus the caster's level (half a level for a half caster,
@@ -194,9 +195,9 @@ export function spellCount(edition: Dnd5eEdition, cls: Class5e | undefined, leve
  * The class's spells up to a level (0: cantrips only): those naming the class or the list it borrows (`spellList`),
  * from the SRD, the campaign's packs and your own ```5e-spell blocks (homebrew or imported).
  */
-export function classSpells(edition: Dnd5eEdition, cls: string, upTo: number, cantrips: boolean): string[] {
-	const lists = uniq([cls, classOf(edition, cls)?.spellList ?? ''].filter(Boolean));
-	return uniq(spellsFor5e(edition).filter(s => (s.classes ?? []).some(c => lists.some(l => same(c, l))) && (cantrips ? s.level === 0 : s.level >= 1 && s.level <= upTo)).map(s => s.name)).sort();
+export function classSpells(edition: Dnd5eEdition, cls: string, upTo: number, cantrips: boolean, path?: string): string[] {
+	const lists = uniq([cls, classOf(edition, cls, path)?.spellList ?? ''].filter(Boolean));
+	return uniq(spellsFor5e(edition, path).filter(s => (s.classes ?? []).some(c => lists.some(l => same(c, l))) && (cantrips ? s.level === 0 : s.level >= 1 && s.level <= upTo)).map(s => s.name)).sort();
 }
 
 /** Expertise picks a class grants at exactly this level (its table): two for each Expertise, one for 2024's Deft Explorer. */
@@ -206,21 +207,21 @@ export function expertiseAt(cls: Class5e | undefined, level: number): number {
 }
 
 /** 2024: how many kinds of weapons a class masters at a level (0 without Weapon Mastery). */
-export function masteryCount(edition: Dnd5eEdition, cls: Class5e | undefined, level: number): number {
+export function masteryCount(edition: Dnd5eEdition, cls: Class5e | undefined, level: number, path?: string): number {
 	if (edition !== '2024' || !cls?.features.some(f => f.name === 'Weapon Mastery' && f.level <= level)) return 0;
 	const own = cls.levels.find(l => l.level === level)?.extra?.weapon_mastery;
-	return typeof own === 'number' ? own : classCreation(edition, cls.name)?.mastery?.[level - 1] ?? 2;
+	return typeof own === 'number' ? own : classCreation(edition, cls.name, path)?.mastery?.[level - 1] ?? 2;
 }
 
 /**
  * 2024: the weapons a class can master: each with a mastery property, among the weapons the class is proficient with
  * (Simple, Martial, or named ones such as Rapiers), melee only when its Weapon Mastery says "Melee weapons".
  */
-export function masteryWeapons(edition: Dnd5eEdition, cls: string): string[] {
-	const k = classOf(edition, cls);
+export function masteryWeapons(edition: Dnd5eEdition, cls: string, path?: string): string[] {
+	const k = classOf(edition, cls, path);
 	const profs = (k?.proficiencies ?? []).map(p => p.toLowerCase());
 	const melee = /martial melee weapons|melee weapons of your choice/i.test(k?.features.find(f => f.name === 'Weapon Mastery')?.desc ?? '');
-	return compendium5e(edition).equipment.filter(e => e.mastery && e.damage).filter(e => {
+	return compendium5e(edition, path).equipment.filter(e => e.mastery && e.damage).filter(e => {
 		const cat = `${e.category} ${(e.tags ?? []).join(' ')}`;
 		const named = profs.some(p => same(p.replace(/s$/, ''), e.name));
 		const ok = !k || named || (/simple/i.test(cat) && profs.some(p => /simple weapons/.test(p))) || (/martial/i.test(cat) && profs.some(p => /martial weapons/.test(p)));
@@ -294,6 +295,8 @@ export interface Increase5e { level: number; take: 'plus2' | 'plus1' | 'feat'; a
 
 export interface Character5eDraft extends Draft {
 	edition: Dnd5eEdition;
+	/** The note it's made from or for: its campaign's content packs are what it picks from. */
+	path?: string;
 	name: string;
 	className: string;
 	level?: number;
@@ -344,14 +347,15 @@ export interface Character5eDraft extends Draft {
 }
 
 /** A new character with the standard array set out for the class (its saves first). */
-export function newCharacter5e(edition: Dnd5eEdition, o: { name?: string; level?: number; mine?: boolean } = {}): Character5eDraft {
-	const c = compendium5e(edition);
+export function newCharacter5e(edition: Dnd5eEdition, o: { name?: string; level?: number; mine?: boolean; path?: string } = {}): Character5eDraft {
+	const c = compendium5e(edition, o.path);
 	const cls = c.classes[0];
 	const d: Character5eDraft = {
 		edition, name: o.name ?? '', className: cls?.name ?? '', level: Math.max(1, o.level ?? 1), species: c.species[0]?.name ?? '', subspecies: '',
 		background: c.backgrounds[0]?.name ?? '', method: 'array', spread: '21', plus2: '', plus1: '', raceUp: [], skills: [], speciesSkills: [], expertise: [], tools: [], languages: [],
 		subclass: '', choices: [], masteries: [], increases: [], cantrips: [], spells: [], equip: {}, equipPicks: {}, mine: o.mine ?? true,
 	};
+	if (o.path) d.path = o.path;
 	return withArray(d);
 }
 
@@ -367,7 +371,7 @@ const CLASS_PRIORITY: Record<string, AbilityKey[]> = {
  */
 function priority(d: Character5eDraft): AbilityKey[] {
 	const known = CLASS_PRIORITY[d.className.toLowerCase()];
-	const cls = classOf(d.edition, d.className);
+	const cls = classOf(d.edition, d.className, d.path);
 	const named = (text: string | undefined) => ABILITIES.filter(a => new RegExp(`\\b(${a}|${ABILITY_NAME[a]})\\b`, 'i').test(text ?? ''));
 	const fromData = [...named(cls?.primary), ...named(cls?.spellcasting), ...(cls?.saves.map(s => ABILITY_OF[s.toUpperCase()]).filter(Boolean) ?? [])];
 	return uniq([...(known ?? fromData), 'con', 'dex', 'str', 'wis', 'int', 'cha'] as AbilityKey[]);
@@ -400,17 +404,17 @@ export function swapScores(d: Character5eDraft, a: AbilityKey, b: AbilityKey): v
 }
 
 export function speciesOf(d: Character5eDraft): Species5e | undefined {
-	return compendium5e(d.edition).species.find(s => same(s.name, d.species));
+	return compendium5e(d.edition, d.path).species.find(s => same(s.name, d.species));
 }
 
 export function backgroundOf(d: Character5eDraft): Background5e | undefined {
-	return compendium5e(d.edition).backgrounds.find(b => same(b.name, d.background));
+	return compendium5e(d.edition, d.path).backgrounds.find(b => same(b.name, d.background));
 }
 
 /** The species' and subspecies' creation data (their choices, 2014 subraces' bonuses). */
 export function speciesChoices(d: Character5eDraft): SpeciesCreation5e {
-	const a = speciesCreation(d.edition, d.species) ?? {};
-	const b = speciesCreation(d.edition, d.subspecies) ?? {};
+	const a = speciesCreation(d.edition, d.species, d.path) ?? {};
+	const b = speciesCreation(d.edition, d.subspecies, d.path) ?? {};
 	return { ...a, ...b, languages: uniq([...(a.languages ?? []), ...(b.languages ?? [])]), skills: uniq([...(a.skills ?? []), ...(b.skills ?? [])]) };
 }
 
@@ -426,7 +430,7 @@ export function bonuses(d: Character5eDraft): Partial<Record<AbilityKey, number>
 	if (d.edition === '2014') {
 		const sp = speciesOf(d);
 		for (const [k, v] of Object.entries(speciesBonuses(sp?.abilityBonuses)) as [AbilityKey, number][]) add(k, v);
-		const sub = speciesCreation(d.edition, d.subspecies)?.abilityBonuses;
+		const sub = speciesCreation(d.edition, d.subspecies, d.path)?.abilityBonuses;
 		for (const [k, v] of Object.entries(speciesBonuses(sub)) as [AbilityKey, number][]) add(k, v);
 		const choice = speciesChoices(d).abilityChoices;
 		if (choice) for (const a of (d.raceUp ?? []).slice(0, choice.count)) add(ABILITY_OF[a.toUpperCase()], choice.bonus);
@@ -460,7 +464,7 @@ export function startScores(d: Character5eDraft): Record<AbilityKey, number> {
 
 /** The increases the character's levels give (2024's Epic Boon at 19 is one). */
 export function increaseLevels(d: Character5eDraft): number[] {
-	return asiLevels(classOf(d.edition, d.className)).filter(l => l <= (d.level ?? 1));
+	return asiLevels(classOf(d.edition, d.className, d.path)).filter(l => l <= (d.level ?? 1));
 }
 
 /** Keep one increase per level the character starts past, the best abilities first for a new one. */
@@ -496,7 +500,7 @@ export function allSkills(d: Character5eDraft): string[] {
 
 /** Expertise picks up to the character's level. */
 export function expertiseCount(d: Character5eDraft): number {
-	const cls = classOf(d.edition, d.className);
+	const cls = classOf(d.edition, d.className, d.path);
 	let n = 0;
 	for (let lv = 1; lv <= (d.level ?? 1); lv++) n += expertiseAt(cls, lv);
 	return n;
@@ -504,17 +508,17 @@ export function expertiseCount(d: Character5eDraft): number {
 
 /** Languages the character knows without choosing: 2014 the race's, 2024 Common; and any the background gives. */
 export function givenLanguages(d: Character5eDraft): string[] {
-	const bg = backgroundCreation(d.edition, d.background)?.languages ?? [];
+	const bg = backgroundCreation(d.edition, d.background, d.path)?.languages ?? [];
 	return uniq([...(d.edition === '2024' ? ['Common'] : speciesChoices(d).languages ?? []), ...bg]);
 }
 
 /** How many languages to choose, and from which: 2024's two standard languages; 2014's race, subrace and background choices. */
 export function languageChoice(d: Character5eDraft): Choice5e {
-	const all = (compendium5e(d.edition).languages ?? []).filter(l => !/druidic|thieves/i.test(l.name));
+	const all = (compendium5e(d.edition, d.path).languages ?? []).filter(l => !/druidic|thieves/i.test(l.name));
 	const known = givenLanguages(d);
 	const extra = d.edition === '2024' ? speciesChoices(d).languageChoices?.count ?? 0 : 0;
-	if (d.edition === '2024') return { count: 2 + extra + (backgroundCreation(d.edition, d.background)?.languageChoices?.count ?? 0), from: all.filter(l => l.type === 'Standard' && !known.includes(l.name)).map(l => l.name) };
-	const choices = [speciesChoices(d).languageChoices, backgroundCreation(d.edition, d.background)?.languageChoices].filter((c): c is Choice5e => !!c?.count);
+	if (d.edition === '2024') return { count: 2 + extra + (backgroundCreation(d.edition, d.background, d.path)?.languageChoices?.count ?? 0), from: all.filter(l => l.type === 'Standard' && !known.includes(l.name)).map(l => l.name) };
+	const choices = [speciesChoices(d).languageChoices, backgroundCreation(d.edition, d.background, d.path)?.languageChoices].filter((c): c is Choice5e => !!c?.count);
 	const count = choices.reduce((n, c) => n + c.count, 0);
 	// Each choice's own list when every one has one (a homebrew race's "Elvish or Sylvan"); else any language.
 	const from = choices.length && choices.every(c => c.from.length) ? uniq(choices.flatMap(c => c.from)) : all.map(l => l.name);
@@ -522,27 +526,27 @@ export function languageChoice(d: Character5eDraft): Choice5e {
 }
 
 /** A proficiency that's a tool: "Tool: Lute", anything ending in kit, tools or supplies, or a tool or instrument the compendium has. */
-export function toolOf(edition: Dnd5eEdition, p: string): string {
+export function toolOf(edition: Dnd5eEdition, p: string, path?: string): string {
 	const named = /^Tools?:\s*(.+)$/i.exec(p)?.[1];
 	if (named) return named.trim();
 	if (/(kit|tools|supplies)$/i.test(p)) return p;
-	return compendium5e(edition).equipment.some(e => same(e.name, p) && /tools|instrument|gaming set/i.test(`${e.category} ${(e.tags ?? []).join(' ')}`)) ? p : '';
+	return compendium5e(edition, path).equipment.some(e => same(e.name, p) && /tools|instrument|gaming set/i.test(`${e.category} ${(e.tags ?? []).join(' ')}`)) ? p : '';
 }
 
 /** Tools the character has without choosing (the class's, the background's, a rock gnome's tinker's tools). */
 export function givenTools(d: Character5eDraft): string[] {
-	const fromClass = (classOf(d.edition, d.className)?.proficiencies ?? []).map(p => toolOf(d.edition, p)).filter(Boolean);
-	return uniq([...fromClass, ...(backgroundCreation(d.edition, d.background)?.tools ?? [])]);
+	const fromClass = (classOf(d.edition, d.className, d.path)?.proficiencies ?? []).map(p => toolOf(d.edition, p, d.path)).filter(Boolean);
+	return uniq([...fromClass, ...(backgroundCreation(d.edition, d.background, d.path)?.tools ?? [])]);
 }
 
 /** Tool choices: the class's (a bard's three instruments), the species' (a dwarf's artisan's tools), the background's (a soldier's gaming set). */
 export function toolChoices(d: Character5eDraft): (Choice5e & { label: string })[] {
 	const out: (Choice5e & { label: string })[] = [];
-	const c = classCreation(d.edition, d.className)?.tools;
+	const c = classCreation(d.edition, d.className, d.path)?.tools;
 	if (c) out.push({ ...c, label: d.className });
 	const s = speciesChoices(d).toolChoices;
 	if (s) out.push({ ...s, label: d.subspecies || d.species });
-	const b = backgroundCreation(d.edition, d.background)?.toolChoices;
+	const b = backgroundCreation(d.edition, d.background, d.path)?.toolChoices;
 	if (b) out.push({ ...b, label: d.background });
 	return out;
 }
@@ -578,8 +582,8 @@ export function startingEquipment(d: Character5eDraft): { items: { name: string;
 			});
 		});
 	};
-	take('c', classCreation(d.edition, d.className)?.items, classCreation(d.edition, d.className)?.equipment ?? []);
-	const bg = backgroundCreation(d.edition, d.background);
+	take('c', classCreation(d.edition, d.className, d.path)?.items, classCreation(d.edition, d.className, d.path)?.equipment ?? []);
+	const bg = backgroundCreation(d.edition, d.background, d.path);
 	take('b', bg?.items, bg?.equipment ?? []);
 	gold += bg?.gold ?? 0;
 	return { items, gold };
@@ -594,7 +598,7 @@ export function alwaysPrepared(cls: Class5e | undefined, subclass: string, level
 /** What the character still needs before it can be made, or null. */
 export function characterMissing(d: Character5eDraft): string | null {
 	if (!d.name.trim()) return 'Name your character first.';
-	if (!classOf(d.edition, d.className)) return 'Pick a class.';
+	if (!classOf(d.edition, d.className, d.path)) return 'Pick a class.';
 	if (d.method === 'pointbuy' && pointsSpent(d) > 27) return `That's ${pointsSpent(d)} points: point buy allows 27.`;
 	return null;
 }
@@ -605,9 +609,9 @@ export function characterFm(d: Character5eDraft): Frontmatter {
 	const species = d.edition === '2014' && d.subspecies ? d.subspecies : d.species;
 	settleIncreases(d);
 	const scores = finalScores(d);
-	const fm = newCharacterFm({ name: d.name.trim(), className: d.className, level, species, background: d.background, scores, mine: d.mine, edition: d.edition });
+	const fm = newCharacterFm({ name: d.name.trim(), className: d.className, level, species, background: d.background, scores, mine: d.mine, edition: d.edition, path: d.path });
 	if (d.edition === '2024' && d.subspecies) fm.lineage = d.subspecies;
-	const cls = classOf(d.edition, d.className);
+	const cls = classOf(d.edition, d.className, d.path);
 	const skills = allSkills(d);
 	fm.skills = skills;
 	const expertise = (d.expertise ?? []).filter(s => skills.includes(s)).slice(0, expertiseCount(d));
@@ -624,14 +628,14 @@ export function characterFm(d: Character5eDraft): Frontmatter {
 		...(d.increases ?? []).filter(i => i.take === 'feat' && i.feat).map(i => i.feat),
 	];
 	if (feats.length) fm.feats = uniq(feats);
-	const masteries = (d.masteries ?? []).slice(0, masteryCount(d.edition, cls, level));
+	const masteries = (d.masteries ?? []).slice(0, masteryCount(d.edition, cls, level, d.path));
 	if (masteries.length) fm.masteries = masteries;
 	const tools = uniq([...givenTools(d), ...(d.tools ?? [])]);
 	if (tools.length) fm.tools = tools;
 	const languages = uniq([...givenLanguages(d), ...(d.languages ?? []).slice(0, languageChoice(d).count)]);
 	if (languages.length) fm.languages = languages;
 	const { cantrips, maxLevel } = spellsAt(cls, level);
-	const count = spellCount(d.edition, cls, level, scores)?.count ?? 0;
+	const count = spellCount(d.edition, cls, level, scores, d.path)?.count ?? 0;
 	const mi = magicInitiate(d) ? [...(d.miCantrips ?? []).slice(0, 2), ...(d.miSpell ?? []).slice(0, 1)] : [];
 	fm.spells = uniq([
 		...d.cantrips.slice(0, cantrips || d.cantrips.length),
@@ -641,7 +645,7 @@ export function characterFm(d: Character5eDraft): Frontmatter {
 		...alwaysPrepared(cls, fm.subclass ? d.subclass : '', level),
 	]);
 	const { items, gold } = startingEquipment(d);
-	const eq = compendium5e(d.edition).equipment;
+	const eq = compendium5e(d.edition, d.path).equipment;
 	// Armor, a shield and weapons go on equipped (the sheet's AC and attacks follow them); the first armor only.
 	let armored = false;
 	fm.inventory = items.map(i => {
@@ -660,6 +664,8 @@ export function characterFm(d: Character5eDraft): Frontmatter {
 
 export interface LevelUp5eDraft extends Draft {
 	edition: Dnd5eEdition;
+	/** The character's note: its campaign's content packs are what it picks from. */
+	path?: string;
 	name: string;
 	className: string;
 	/** The level being reached. */
@@ -703,13 +709,13 @@ export interface LevelUp5eDraft extends Draft {
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v.trim() ? v.split(',').map(s => s.trim()) : []);
 
 /** A level up for a character's properties. */
-export function newLevelUp5e(fm: Frontmatter, edition: Dnd5eEdition, name = 'Hero'): LevelUp5eDraft {
-	const s = readSheet5e(fm, edition, name);
-	const cls = classOf(edition, s.className ?? '');
+export function newLevelUp5e(fm: Frontmatter, edition: Dnd5eEdition, name = 'Hero', path?: string): LevelUp5eDraft {
+	const s = readSheet5e(fm, edition, name, {}, path);
+	const cls = classOf(edition, s.className ?? '', path);
 	const scores = Object.fromEntries(ABILITIES.map(a => [a, s.scores[a]])) as Record<AbilityKey, number>;
 	const best = [...ABILITIES].sort((x, y) => scores[y] - scores[x]).filter(a => scores[a] < 20);
 	return {
-		edition, name: s.name, className: s.className ?? '', level: Math.min(20, s.level + 1), hitDie: cls?.hitDie ?? s.hitDie, conMod: abilityMod(scores.con),
+		edition, ...(path ? { path } : {}), name: s.name, className: s.className ?? '', level: Math.min(20, s.level + 1), hitDie: cls?.hitDie ?? s.hitDie, conMod: abilityMod(scores.con),
 		hasSubclass: !!s.subclass, subclassNow: s.subclass, hp: 'average', subclass: '', asi: 'plus2', a1: best[0] ?? 'str', a2: best[1] ?? 'dex', feat: '', featUp: '',
 		cantrips: [], spells: [], swapOut: '', swapIn: '', expertise: [], choices: [], styleFeat: '', masteries: [], scores, hpMax: s.hpMax,
 		known: listOf(fm.spells), skillsNow: s.skills.filter(k => k.proficient).map(k => k.name), expertiseNow: listOf(fm.expertise), choicesNow: listOf(fm.choices), masteriesNow: listOf(fm.masteries),
@@ -717,19 +723,19 @@ export function newLevelUp5e(fm: Frontmatter, edition: Dnd5eEdition, name = 'Her
 }
 
 export const averageGain = (d: LevelUp5eDraft) => Math.max(1, Math.floor(d.hitDie / 2) + 1 + d.conMod);
-export const needsSubclass = (d: LevelUp5eDraft) => !d.hasSubclass && (classOf(d.edition, d.className)?.subclasses.length ?? 0) > 0 && d.level >= subclassLevel(classOf(d.edition, d.className));
-export const hasAsi = (d: LevelUp5eDraft) => asiLevels(classOf(d.edition, d.className)).includes(d.level);
-export const newSpellLevel = (d: LevelUp5eDraft) => spellsAt(classOf(d.edition, d.className), d.level).maxLevel;
+export const needsSubclass = (d: LevelUp5eDraft) => !d.hasSubclass && (classOf(d.edition, d.className, d.path)?.subclasses.length ?? 0) > 0 && d.level >= subclassLevel(classOf(d.edition, d.className, d.path));
+export const hasAsi = (d: LevelUp5eDraft) => asiLevels(classOf(d.edition, d.className, d.path)).includes(d.level);
+export const newSpellLevel = (d: LevelUp5eDraft) => spellsAt(classOf(d.edition, d.className, d.path), d.level).maxLevel;
 /** New cantrips at this level. */
 export const newCantrips = (d: LevelUp5eDraft) => {
-	const cls = classOf(d.edition, d.className);
+	const cls = classOf(d.edition, d.className, d.path);
 	return Math.max(0, spellsAt(cls, d.level).cantrips - spellsAt(cls, d.level - 1).cantrips);
 };
 /** New spells known, prepared or in a spellbook at this level. */
 export const newSpellCount = (d: LevelUp5eDraft) => {
-	const cls = classOf(d.edition, d.className);
-	const now = spellCount(d.edition, cls, d.level, d.scores)?.count ?? 0;
-	const was = spellCount(d.edition, cls, d.level - 1, d.scores)?.count ?? 0;
+	const cls = classOf(d.edition, d.className, d.path);
+	const now = spellCount(d.edition, cls, d.level, d.scores, d.path)?.count ?? 0;
+	const was = spellCount(d.edition, cls, d.level - 1, d.scores, d.path)?.count ?? 0;
 	return Math.max(0, now - was);
 };
 /**
@@ -739,33 +745,33 @@ export const newSpellCount = (d: LevelUp5eDraft) => {
  * Not before the class has spells.
  */
 export function canSwapSpell(d: LevelUp5eDraft): boolean {
-	const cls = classOf(d.edition, d.className);
-	const kind = spellCount(d.edition, cls, d.level, d.scores)?.kind;
+	const cls = classOf(d.edition, d.className, d.path);
+	const kind = spellCount(d.edition, cls, d.level, d.scores, d.path)?.kind;
 	if (!kind || kind === 'spellbook' || !spellsAt(cls, d.level - 1).maxLevel) return false;
 	if (d.edition === '2014') return kind === 'known';
 	return !!cls?.features.some(f => /gain an? [\w' -]+ level, you can replace one spell/i.test(f.desc));
 }
 /** The spells known that can be swapped out: the class's own (not a subclass's always-prepared ones, nor cantrips). */
 export function swappable(d: LevelUp5eDraft): string[] {
-	const mine = new Set(classSpells(d.edition, d.className, 9, false).map(n => n.toLowerCase()));
-	const always = new Set(alwaysPrepared(classOf(d.edition, d.className), d.subclassNow, d.level - 1).map(n => n.toLowerCase()));
+	const mine = new Set(classSpells(d.edition, d.className, 9, false, d.path).map(n => n.toLowerCase()));
+	const always = new Set(alwaysPrepared(classOf(d.edition, d.className, d.path), d.subclassNow, d.level - 1).map(n => n.toLowerCase()));
 	return d.known.filter(n => mine.has(n.toLowerCase()) && !always.has(n.toLowerCase()));
 }
 /** What a swapped-out spell can become: the class's spells of a level it has slots for, not known or picked now. */
 export const swapChoices = (d: LevelUp5eDraft): string[] =>
-	classSpells(d.edition, d.className, spellsAt(classOf(d.edition, d.className), d.level).maxLevel, false).filter(n => !d.known.some(k => same(k, n)) && !d.spells.some(k => same(k, n)));
+	classSpells(d.edition, d.className, spellsAt(classOf(d.edition, d.className, d.path), d.level).maxLevel, false, d.path).filter(n => !d.known.some(k => same(k, n)) && !d.spells.some(k => same(k, n)));
 
 /** The subclass this level counts with: the one chosen now, or the one the character has. */
 const subclassFor = (d: LevelUp5eDraft) => (needsSubclass(d) ? d.subclass : d.subclassNow);
-export const levelOptions = (d: LevelUp5eDraft) => optionGroups(classOf(d.edition, d.className), subclassFor(d), d.level, d.level - 1)
+export const levelOptions = (d: LevelUp5eDraft) => optionGroups(classOf(d.edition, d.className, d.path), subclassFor(d), d.level, d.level - 1)
 	.map(g => ({ ...g, from: g.from.filter(f => !d.choicesNow.includes(f)) }));
 export const newMasteries = (d: LevelUp5eDraft) => {
-	const cls = classOf(d.edition, d.className);
-	return Math.max(0, masteryCount(d.edition, cls, d.level) - masteryCount(d.edition, cls, d.level - 1));
+	const cls = classOf(d.edition, d.className, d.path);
+	return Math.max(0, masteryCount(d.edition, cls, d.level, d.path) - masteryCount(d.edition, cls, d.level - 1, d.path));
 };
 /** 2024: what a feat's own increase allows ("Strength or Dexterity", "one ability score of your choice"), or none. */
-export function featIncrease(edition: Dnd5eEdition, feat: string): AbilityKey[] {
-	const f = compendium5e(edition).feats.find(x => same(x.name, feat));
+export function featIncrease(edition: Dnd5eEdition, feat: string, path?: string): AbilityKey[] {
+	const f = compendium5e(edition, path).feats.find(x => same(x.name, feat));
 	// The feat's own data (a pack's, yours), else its words.
 	if (f?.increase?.length) return f.increase.map(a => ABILITY_OF[a.toUpperCase()] ?? ABILITIES.find(k => same(ABILITY_NAME[k], a))).filter((a): a is AbilityKey => !!a);
 	const m = /Ability Score Increase\.\*{0,2}\s*Increase (?:your )?(.*?) score/i.exec(f?.desc ?? '');
@@ -775,15 +781,15 @@ export function featIncrease(edition: Dnd5eEdition, feat: string): AbilityKey[] 
 }
 
 /** The ability a level up's feat raises by 1: the one picked, or the feat's only one (nothing to pick). */
-export function featUpOf(d: Pick<LevelUp5eDraft, 'edition' | 'feat' | 'featUp'>): AbilityKey | '' {
-	const options = featIncrease(d.edition, d.feat);
+export function featUpOf(d: Pick<LevelUp5eDraft, 'edition' | 'path' | 'feat' | 'featUp'>): AbilityKey | '' {
+	const options = featIncrease(d.edition, d.feat, d.path);
 	if (d.featUp && options.includes(d.featUp as AbilityKey)) return d.featUp as AbilityKey;
 	return options.length === 1 ? options[0] : '';
 }
 
 /** The class's and subclass's features at the level being reached. */
 export function featuresGained(d: LevelUp5eDraft): string[] {
-	const cls = classOf(d.edition, d.className);
+	const cls = classOf(d.edition, d.className, d.path);
 	const sub = cls?.subclasses.find(s => same(s.name, subclassFor(d)));
 	const plain = (list: ClassFeature5e[]) => list.filter(f => f.level === d.level && !optionGroupOf(f.name, list)).map(f => f.name);
 	return uniq([...plain(cls?.features ?? []), ...plain(sub?.features ?? [])]);
@@ -791,7 +797,7 @@ export function featuresGained(d: LevelUp5eDraft): string[] {
 
 /** Apply a level up to a character's properties; `rolled` is the hit die rolled (for `roll`). */
 export function applyLevelUp5e(fm: Frontmatter, d: LevelUp5eDraft, rolled?: number): void {
-	const s = readSheet5e(fm, d.edition, d.name);
+	const s = readSheet5e(fm, d.edition, d.name, {}, d.path);
 	if (s.level >= 20) return;
 	const die = d.hp === 'manual' ? (d.manual ?? Math.floor(d.hitDie / 2) + 1) : d.hp === 'roll' ? (rolled ?? Math.floor(d.hitDie / 2) + 1) : Math.floor(d.hitDie / 2) + 1;
 	const gain = Math.max(1, die + d.conMod);
@@ -799,7 +805,7 @@ export function applyLevelUp5e(fm: Frontmatter, d: LevelUp5eDraft, rolled?: numb
 	fm.hp_max = s.hpMax + gain;
 	fm.hp = s.hp + gain;
 	if (needsSubclass(d) && d.subclass) fm.subclass = d.subclass;
-	const cap = (feat: string) => (compendium5e(d.edition).feats.find(f => same(f.name, feat))?.type === 'epic-boon' ? 30 : 20);
+	const cap = (feat: string) => (compendium5e(d.edition, d.path).feats.find(f => same(f.name, feat))?.type === 'epic-boon' ? 30 : 20);
 	const bump = (a: string, n: number, max = 20) => { const k = ABILITY_OF[a.toUpperCase()] ?? (a as AbilityKey); if (ABILITIES.includes(k)) fm[k] = Math.min(max, Number(fm[k] ?? 10) + n); };
 	const feats = listOf(fm.feats);
 	if (hasAsi(d)) {
@@ -810,13 +816,13 @@ export function applyLevelUp5e(fm: Frontmatter, d: LevelUp5eDraft, rolled?: numb
 		} else if (d.asi === 'plus2') bump(d.a1, 2);
 		else { bump(d.a1, 1); if (d.a2 !== d.a1) bump(d.a2, 1); else bump(d.a1, 1); }
 	}
-	if (fightingStyleAt(d.edition, classOf(d.edition, d.className), d.level, d.level - 1) && d.styleFeat && !feats.includes(d.styleFeat)) feats.push(d.styleFeat);
+	if (fightingStyleAt(d.edition, classOf(d.edition, d.className, d.path), d.level, d.level - 1) && d.styleFeat && !feats.includes(d.styleFeat)) feats.push(d.styleFeat);
 	if (feats.length) fm.feats = feats;
 	// A higher Constitution raises the maximum by one per level, this one included.
 	const conGain = abilityMod(Number(fm.con ?? 10)) - d.conMod;
 	if (conGain > 0) { fm.hp_max = Number(fm.hp_max) + conGain * (s.level + 1); fm.hp = Number(fm.hp) + conGain * (s.level + 1); }
 	// A subclass's always-prepared spells: all of them up to this level when it's chosen now, else this level's.
-	const always = alwaysPrepared(classOf(d.edition, d.className), subclassFor(d), d.level, needsSubclass(d) ? 0 : d.level - 1);
+	const always = alwaysPrepared(classOf(d.edition, d.className, d.path), subclassFor(d), d.level, needsSubclass(d) ? 0 : d.level - 1);
 	const picked = [...d.cantrips.slice(0, newCantrips(d)), ...d.spells, ...always];
 	if (picked.length) {
 		const now = listOf(fm.spells);
@@ -827,7 +833,7 @@ export function applyLevelUp5e(fm: Frontmatter, d: LevelUp5eDraft, rolled?: numb
 		const now = listOf(fm.spells);
 		fm.spells = now.map(x => (same(x, d.swapOut) ? d.swapIn : x)).filter((x, i, all) => all.indexOf(x) === i);
 	}
-	const exp = d.expertise.filter(x => d.skillsNow.includes(x)).slice(0, expertiseAt(classOf(d.edition, d.className), d.level));
+	const exp = d.expertise.filter(x => d.skillsNow.includes(x)).slice(0, expertiseAt(classOf(d.edition, d.className, d.path), d.level));
 	if (exp.length) fm.expertise = uniq([...listOf(fm.expertise), ...exp]);
 	const groups = levelOptions(d);
 	const choices = groups.flatMap(g => d.choices.filter(c => g.from.includes(c)).slice(0, g.count));

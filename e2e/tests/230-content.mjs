@@ -62,6 +62,86 @@ test('content packs: a pack in the content folder adds a 5e spell, subclass and 
 	}
 });
 
+test('content packs: each 5e campaign sees its own packs, whichever campaign is active (references, the compendium dialog)', async (o) => {
+	const N = 'Campaigns/Pack North';
+	const S = 'Campaigns/Pack South';
+	const F = 'Ember Vault/Content';
+	const hearth = readFileSync(join(ROOT, 'docs/content/examples/5e-hearth-and-cinder.json'), 'utf8');
+	const brine = JSON.stringify({ pack: 'Brine Deep', system: '5e', entries: [{ kind: 'monster', name: 'Brine Imp', statblock: 'name: Brine Imp\nsize: Tiny\ntype: fiend\nac: 13\nhp: 10 (4d4)\nspeed: 20 ft., swim 40 ft.\nstr: 6\ndex: 16\ncon: 10\nint: 10\nwis: 12\ncha: 12\ncr: 1/2\nactions:\n- Sting: Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Piercing damage.' }] });
+	const REFS = 'A `5e:Cinder Hound` and a `5e:Brine Imp` circle the camp.\n';
+	/** Which of the two pills resolve in the open note. */
+	const resolved = () => o.page.evaluate((R) => ['Cinder Hound', 'Brine Imp'].filter(n => [...document.querySelectorAll(`${R} .dnd5e-ref`)].some(el => el.textContent.includes(n) && !el.querySelector('.ev-inline-unknown'))), R);
+	const pills = () => o.page.locator(`${R} .dnd5e-ref`).count();
+	const setActive = (folder) => o.eval(async (app, plugin, folder) => { await plugin.campaigns.setActive(folder); plugin.rerenderNotes(); }, folder);
+	/** The Add to the fight dialog for a fight from `note`: which of the two monsters it finds. */
+	const picker = async (note) => {
+		await o.eval((app, plugin, note) => {
+			const rt = plugin.runtime('dnd5e');
+			rt.fights.change(f => { f.sourcePath = note; });
+			plugin.system(note).actions?.(plugin)?.addMonster?.();
+		}, note);
+		const M = '.modal.dnd5e-cmpx-modal';
+		await o.page.locator(`${M} .ev-cmpx-input`).waitFor({ timeout: 3000 });
+		const found = [];
+		for (const name of ['Cinder Hound', 'Brine Imp']) {
+			await o.page.locator(`${M} .ev-cmpx-input`).fill(name);
+			await o.page.waitForTimeout(250);
+			if ((await cmpNames(o, M)).includes(name)) found.push(name);
+		}
+		await o.eval(() => document.querySelectorAll('.modal-container').forEach(n => n.remove()));
+		return found;
+	};
+	await resetEncounter(o);
+	const was = await o.eval((app, plugin) => plugin.runtime('dnd5e').fights.fight.sourcePath ?? null);
+	try {
+		await o.eval(async (app, plugin, [N, S, F]) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			for (const p of [N, S, F]) { const old = app.vault.getAbstractFileByPath(p); if (old) await app.vault.delete(old, true); }
+			await plugin.campaigns.createCampaign({ name: 'Pack North', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
+			await plugin.campaigns.createCampaign({ name: 'Pack South', level: 3, heroes: 4, starter: false, system: '5e', edition: '2024' });
+		}, [N, S, F]);
+		await o.waitFor(async () => (await o.eval((app, plugin, [N, S]) => [N, S].every(C => plugin.campaigns.campaigns.some(c => c.folder === C)), [N, S])), { what: 'both campaigns' });
+		await o.eval(async (app, plugin, [N, S, F, hearth, brine, REFS]) => {
+			for (const [C, packs] of [[N, ['Hearth and Cinder']], [S, ['Brine Deep']]]) {
+				const home = plugin.campaigns.campaigns.find(c => c.folder === C).home.path;
+				await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(home), (fm) => { fm.packs = packs; });
+				await app.vault.create(`${C}/Refs.md`, REFS);
+			}
+			await app.vault.createFolder(F);
+			await app.vault.create(`${F}/hearth.json`, hearth);
+			await app.vault.create(`${F}/brine.json`, brine);
+		}, [N, S, F, hearth, brine, REFS]);
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.content.all().map(p => p.name).join())) === 'Brine Deep,Hearth and Cinder', { what: 'both packs loaded' });
+
+		// North's note: its pack's monster, not South's; still so while South is the active campaign.
+		await o.openFile(`${N}/Refs.md`, 'preview');
+		await o.waitFor(async () => (await pills()) === 2 && (await resolved()).join() === 'Cinder Hound', { what: 'North sees Cinder Hound only' });
+		await setActive(S);
+		await o.page.waitForTimeout(300);
+		await o.waitFor(async () => (await pills()) === 2 && (await resolved()).join() === 'Cinder Hound', { what: 'North still sees Cinder Hound only with South active' });
+
+		// And the other way round.
+		await o.openFile(`${S}/Refs.md`, 'preview');
+		await o.waitFor(async () => (await pills()) === 2 && (await resolved()).join() === 'Brine Imp', { what: 'South sees Brine Imp only' });
+		await setActive(N);
+		await o.page.waitForTimeout(300);
+		await o.waitFor(async () => (await pills()) === 2 && (await resolved()).join() === 'Brine Imp', { what: 'South still sees Brine Imp only with North active' });
+
+		// The compendium dialog for a fight from a note lists that note's campaign's pack monsters, whichever is active.
+		assert.deepEqual(await picker(`${S}/Refs.md`), ['Brine Imp'], 'South\'s fight, North active');
+		await setActive(S);
+		assert.deepEqual(await picker(`${N}/Refs.md`), ['Cinder Hound'], 'North\'s fight, South active');
+	} finally {
+		await o.eval(async (app, plugin, [N, S, F]) => {
+			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());
+			for (const p of [N, S, F]) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
+			await plugin.campaigns.setActive(null);
+		}, [N, S, F]);
+		await o.eval((app, plugin, was) => plugin.runtime('dnd5e').fights.change(f => { f.sourcePath = was ?? undefined; }), was);
+		await resetEncounter(o);
+	}
+});
+
 test('content packs: Import content takes a Nimble pack and says what it left out; its class is in the compendium, makes a hero who levels into its subclass, and its monster joins a fight', async (o) => {
 	const F = 'Ember Vault/Content';
 	const example = JSON.parse(readFileSync(join(ROOT, 'docs/content/examples/nimble-lantern-road.json'), 'utf8'));

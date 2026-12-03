@@ -55,10 +55,10 @@ export const dnd5eSystem: GameSystem = {
 	settings: DND5E_SETTINGS,
 	actions: () => dnd5eActions(dnd5e()),
 	settingsSections: settingsSections5e,
-	ruleTerms: (_plugin, path) => ruleTerms(ruleTerms5e(dnd5e().edition(path))),
+	ruleTerms: (_plugin, path) => ruleTerms(ruleTerms5e(dnd5e().edition(path), path)),
 	ruleTermPage(_plugin, term, path) {
 		const rt = dnd5e();
-		const hit = termPage5e(rt.edition(path), term);
+		const hit = termPage5e(rt.edition(path), term, path);
 		return hit ? () => { rt.openCard(hit, path ?? ''); } : undefined;
 	},
 	noteKinds: {
@@ -85,7 +85,7 @@ export const dnd5eSystem: GameSystem = {
 		},
 		partyMember(plugin, fm, file) {
 			const edition = fm.edition !== undefined ? asEdition(fm.edition as string) : dnd5e().edition(file.path);
-			const s = readSheet5e(fm, edition, file.basename, dnd5e().homebrew.library(file.path));
+			const s = readSheet5e(fm, edition, file.basename, dnd5e().homebrew.library(file.path), file.path);
 			return { id: `sheet:${file.path}`, name: s.name, level: s.level, maxHp: s.hpMax, defense: s.ac, ...(s.className ? { className: s.className } : {}) };
 		},
 	},

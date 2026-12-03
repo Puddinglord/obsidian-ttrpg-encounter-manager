@@ -7,7 +7,7 @@
 // Pure: no Obsidian imports.
 
 import { CompendiumEntry, createCompendiumQuery, QuerySchema, SegmentDef, SortDef } from '../../core/compendium/query';
-import { allHits, contentVersion5e, Hit5e, KIND5E, Kind5e } from './compendium';
+import { allHits, contentKey5e, Hit5e, KIND5E, Kind5e } from './compendium';
 import { IMPORTED } from '../../core/content/blocks';
 import { priceGp } from '../../core/price';
 import type { Dnd5eEdition } from './editions';
@@ -244,13 +244,14 @@ const hitCache = new Map<string, Entry5e[]>();
 
 /**
  * Every entry for an edition: the monsters a note can see, your spells and
- * items (`mine`, which replace the SRD's of the same name), then the compendium.
+ * items (`mine`, which replace the SRD's of the same name), then the compendium
+ * with the note's campaign's content packs (`path`; none: the active campaign's).
  */
-export function buildEntries5e(edition: Dnd5eEdition, monsters: Dnd5eEntry[], lore = false, mine: Hit5e[] = []): Entry5e[] {
-	// Content packs change what's in the compendium: the version keeps the cache honest.
-	const key = `${edition}:${contentVersion5e()}`;
+export function buildEntries5e(edition: Dnd5eEdition, monsters: Dnd5eEntry[], lore = false, mine: Hit5e[] = [], path?: string): Entry5e[] {
+	// Content packs change what's in the compendium: the key names the campaign's packs, so the cache stays honest.
+	const key = contentKey5e(edition, path);
 	let hits = hitCache.get(key);
-	if (!hits) { hitCache.clear(); hitCache.set(key, hits = allHits(edition).map(hitEntry)); }
+	if (!hits) { if (hitCache.size > 4) hitCache.clear(); hitCache.set(key, hits = allHits(edition, path).map(hitEntry)); }
 	// Yours, never a pack's: the list tags them Homebrew (or Imported), and `source:` finds them as "Your notes".
 	const yours = mine.map(h => {
 		const e = hitEntry(h);

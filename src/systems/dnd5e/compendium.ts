@@ -108,59 +108,65 @@ export interface Compendium5e {
 }
 
 // ----------------------------------------------------------------------------
-// Content packs on top (the runtime sets the layer for the active campaign's packs)
+// Content packs on top: each note sees its campaign's packs (the runtime sets the layer, core/content/layers.ts)
 
-let layer: ((edition: Dnd5eEdition) => Content5e | null) | null = null;
+/** What the packs a note's campaign (else the active one) uses add for an edition; null for none. */
+export type ContentLayer5e = (edition: Dnd5eEdition, path?: string) => Content5e | null;
+let layer: ContentLayer5e | null = null;
 let version = 0;
-const merged = new Map<Dnd5eEdition, Compendium5e>();
-const added = new Map<Dnd5eEdition, Content5e | null>();
+/** Built from each pack content, by edition: campaigns that share packs share these. */
+let merged = new WeakMap<Content5e, Map<Dnd5eEdition, Compendium5e>>();
+const ids = new WeakMap<Content5e, number>();
+let nextId = 1;
 
 /** Put content packs' entries on top of the SRD (null: none). Everything built from the compendium is rebuilt. */
-export function setContentLayer5e(fn: ((edition: Dnd5eEdition) => Content5e | null) | null): void {
+export function setContentLayer5e(fn: ContentLayer5e | null): void {
 	layer = fn;
 	version++;
-	merged.clear();
-	added.clear();
-	cache.clear();
+	merged = new WeakMap();
+	cache = new WeakMap();
 }
 
-/** Changes whenever the layer does (for caches built from the compendium). */
-export function contentVersion5e(): number {
-	return version;
+/** Names what a note's compendium holds for an edition: changes with its campaign's packs (for caches built from the compendium). */
+export function contentKey5e(edition: Dnd5eEdition, path?: string): string {
+	const add = packContent5e(edition, path);
+	let id = add ? ids.get(add) : 0;
+	if (id === undefined) ids.set(add!, id = nextId++);
+	return `${edition}:${version}:${id}`;
 }
 
-/** What the packs add for an edition. */
-export function packContent5e(edition: Dnd5eEdition): Content5e | null {
-	if (!layer) return null;
-	if (!added.has(edition)) added.set(edition, layer(edition));
-	return added.get(edition) ?? null;
+/** What the packs a note's campaign (else the active one) uses add for an edition. */
+export function packContent5e(edition: Dnd5eEdition, path?: string): Content5e | null {
+	return layer?.(edition, path) ?? null;
 }
 
 // ----------------------------------------------------------------------------
 // Your ```5e-spell blocks, for the wizards' spell picks (the runtime sets where they come from)
 
-let spellLibrary: (() => Spell5e[]) | null = null;
+let spellLibrary: ((path?: string) => Spell5e[]) | null = null;
 
-/** Where your own spells come from (```5e-spell blocks: homebrew, imported), or null for none. */
-export function setSpellLibrary5e(fn: (() => Spell5e[]) | null): void {
+/** Where your own spells come from (```5e-spell blocks: homebrew, imported) as a note sees them, or null for none. */
+export function setSpellLibrary5e(fn: ((path?: string) => Spell5e[]) | null): void {
 	spellLibrary = fn;
 }
 
 /**
- * An edition's spells to pick from: the compendium's (the SRD's and the campaign's packs'), with your ```5e-spell
+ * An edition's spells to pick from: the compendium's (the SRD's and the note's campaign's packs'), with your ```5e-spell
  * blocks on top, as any content is (core's onTop): one replaces the SRD's or a pack's of the same name.
  */
-export function spellsFor5e(edition: Dnd5eEdition): Spell5e[] {
-	return onTop((spellLibrary?.() ?? []).filter(s => s?.name), compendium5e(edition).spells);
+export function spellsFor5e(edition: Dnd5eEdition, path?: string): Spell5e[] {
+	return onTop((spellLibrary?.(path) ?? []).filter(s => s?.name), compendium5e(edition, path).spells);
 }
 
-/** An edition's compendium: the SRD, with any content packs on top. */
-export function compendium5e(edition: Dnd5eEdition): Compendium5e {
+/** An edition's compendium: the SRD, with the content packs a note's campaign (else the active one) uses on top. */
+export function compendium5e(edition: Dnd5eEdition, path?: string): Compendium5e {
 	const base = (edition === '2014' ? c2014 : c2024)() as Compendium5e;
-	const add = packContent5e(edition);
+	const add = packContent5e(edition, path);
 	if (!add) return base;
-	let m = merged.get(edition);
-	if (!m) merged.set(edition, m = mergeCompendium5e(base, add));
+	let byEdition = merged.get(add);
+	if (!byEdition) merged.set(add, byEdition = new Map<Dnd5eEdition, Compendium5e>());
+	let m = byEdition.get(edition);
+	if (!m) byEdition.set(edition, m = mergeCompendium5e(base, add));
 	return m;
 }
 
@@ -222,17 +228,19 @@ export function equipmentLine(e: Equipment5e): string {
 	return [kind, e.damage, ac, e.cost].filter(Boolean).join(' · ');
 }
 
-const cache = new Map<Dnd5eEdition, Hit5e[]>();
+/** Hits by the compendium they're from (each is one edition's). */
+let cache = new WeakMap<Compendium5e, Hit5e[]>();
 
-/** Everything in an edition's compendium, by kind then name. */
-export function allHits(edition: Dnd5eEdition): Hit5e[] {
-	let list = cache.get(edition);
+/** Everything in an edition's compendium as a note's campaign (else the active one) sees it, by kind then name. */
+export function allHits(edition: Dnd5eEdition, path?: string): Hit5e[] {
+	const c = compendium5e(edition, path);
+	let list = cache.get(c);
 	if (list) return list;
 	list = [
-		...compendiumHits(compendium5e(edition), edition),
+		...compendiumHits(c, edition),
 		...conditionsFor(edition).map((cond): Hit5e => ({ kind: 'condition', name: cond.name, edition, detail: 'Condition', desc: cond.description })),
 	];
-	cache.set(edition, list);
+	cache.set(c, list);
 	return list;
 }
 
@@ -310,9 +318,9 @@ export function languageText(l: Language5e): string {
 	return lines.join('\n');
 }
 
-/** A hit by name (and kind, when given), in an edition, else the other one. */
-export function findHit(edition: Dnd5eEdition, name: string, kind?: Kind5e): Hit5e | undefined {
+/** A hit by name (and kind, when given), in an edition, else the other one, as a note's campaign sees them. */
+export function findHit(edition: Dnd5eEdition, name: string, kind?: Kind5e, path?: string): Hit5e | undefined {
 	const key = name.trim().toLowerCase();
 	const match = (h: Hit5e) => h.name.toLowerCase() === key && (!kind || h.kind === kind);
-	return allHits(edition).find(match) ?? allHits(edition === '2014' ? '2024' : '2014').find(match);
+	return allHits(edition, path).find(match) ?? allHits(edition === '2014' ? '2024' : '2014', path).find(match);
 }

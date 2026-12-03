@@ -10,7 +10,7 @@ import { CompendiumBrowser, CompendiumSource } from '../../core/compendium/brows
 import { CompendiumTabView, TabBrowserOptions } from '../../core/compendium/view';
 import { copyReference, insertReference } from '../../core/compendium/refs';
 import { renderCard5e } from './cards';
-import { contentVersion5e, Hit5e, KIND5E } from './compendium';
+import { contentKey5e, Hit5e, KIND5E } from './compendium';
 import { buildEntries5e, Entry5e, entryPills5e, entryReference5e, QUERY_5E, Segment5e, SEGMENTS_5E } from './compendium-entries';
 import { asEdition, Dnd5eEdition } from './editions';
 import type { Dnd5eRuntime } from './runtime';
@@ -68,8 +68,8 @@ export function source5e(rt: Dnd5eRuntime, edition: () => Dnd5eEdition, path: ()
 			const ed = edition();
 			const monsters = rt.index.all(ed, path() || undefined);
 			const mine = rt.homebrew.hits(ed, path() || undefined);
-			const key = `${ed}|${lore}|${contentVersion5e()}|${monsters.length}|${monsters.filter(m => !m.bundled).map(m => m.filePath + m.name).join(',')}|${mine.map(h => `${h.filePath}${h.name}`).join(',')}`;
-			if (cache?.key !== key) cache = { key, entries: buildEntries5e(ed, monsters, lore, mine) };
+			const key = `${ed}|${lore}|${contentKey5e(ed, path() || undefined)}|${monsters.length}|${monsters.filter(m => !m.bundled).map(m => m.filePath + m.name).join(',')}|${mine.map(h => `${h.filePath}${h.name}`).join(',')}`;
+			if (cache?.key !== key) cache = { key, entries: buildEntries5e(ed, monsters, lore, mine, path() || undefined) };
 			return cache.entries;
 		},
 		panel: (seg, lore) => PANEL[seg].filter(k => !(lore && k === 'cr')),

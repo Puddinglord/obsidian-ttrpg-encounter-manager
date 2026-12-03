@@ -34,20 +34,20 @@ const titleCase = (a: string) => a.charAt(0).toUpperCase() + a.slice(1).toLowerC
 const optionName = (v: string) => v.replace(/^[^:]+:\s*/, '');
 
 /** A class's spells up to a level, under their levels' headings. */
-function spellGroups(edition: Dnd5eEdition, cls: string, upTo: number, without: string[] = []): { label: string; options: string[] }[] {
-	const all = new Set(classSpells(edition, cls, upTo, false).filter(n => !without.some(k => same(k, n))));
+function spellGroups(edition: Dnd5eEdition, cls: string, upTo: number, without: string[] = [], path?: string): { label: string; options: string[] }[] {
+	const all = new Set(classSpells(edition, cls, upTo, false, path).filter(n => !without.some(k => same(k, n))));
 	const levels = new Map<number, string[]>();
-	for (const sp of spellsFor5e(edition)) if (all.has(sp.name)) levels.set(sp.level, [...(levels.get(sp.level) ?? []), sp.name]);
+	for (const sp of spellsFor5e(edition, path)) if (all.has(sp.name)) levels.set(sp.level, [...(levels.get(sp.level) ?? []), sp.name]);
 	return [...levels.keys()].sort((x, y) => x - y).map(l => ({ label: spellLevelLabel(l, edition), options: [...new Set(levels.get(l))].sort() }));
 }
 
 /** Feats a level's increase can take instead: 2024's general feats (and Epic Boons at 19), the SRD's one feat in 2014. */
-function featsAt(edition: Dnd5eEdition, level: number): string[] {
-	return compendium5e(edition).feats
+function featsAt(edition: Dnd5eEdition, level: number, path?: string): string[] {
+	return compendium5e(edition, path).feats
 		.filter(f => f.type !== 'origin' && f.type !== 'fighting-style' && f.name !== 'Ability Score Improvement' && (f.type !== 'epic-boon' || level >= 19))
 		.map(f => f.name);
 }
-const featsOfType = (edition: Dnd5eEdition, type: string) => compendium5e(edition).feats.filter(f => f.type === type).map(f => f.name);
+const featsOfType = (edition: Dnd5eEdition, type: string, path?: string) => compendium5e(edition, path).feats.filter(f => f.type === type).map(f => f.name);
 const spellWord = (kind: string | undefined) => (kind === 'spellbook' ? 'Spellbook' : kind === 'known' ? 'Spells known' : 'Prepared spells');
 
 // ----------------------------------------------------------------------------
@@ -74,7 +74,7 @@ export function settle(d: Character5eDraft): Character5eDraft {
 	if (sp && d.subspecies && !sp.subspecies.some(x => same(x.name, d.subspecies))) d.subspecies = '';
 	const ch = speciesChoices(d);
 	d.raceUp = (d.raceUp ?? []).filter(a => ch.abilityChoices?.from.some(x => same(x, a))).slice(0, ch.abilityChoices?.count ?? 0);
-	const sc = skillChoice(classOf(d.edition, d.className)?.skillChoice ?? '');
+	const sc = skillChoice(classOf(d.edition, d.className, d.path)?.skillChoice ?? '');
 	const fixed = [...backgroundSkills(backgroundOf(d)), ...(ch.skills ?? [])];
 	d.skills = d.skills.filter(s => sc.from.includes(s) && !fixed.includes(s)).slice(0, sc.count);
 	d.speciesSkills = (d.speciesSkills ?? []).filter(s => ch.skillChoices?.from.includes(s) && !fixed.includes(s) && !d.skills.includes(s)).slice(0, ch.skillChoices?.count ?? 0);
@@ -90,17 +90,17 @@ export function settle(d: Character5eDraft): Character5eDraft {
 }
 
 export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft & { folder?: string }> {
-	const comp = (d: { edition: Dnd5eEdition }) => compendium5e(d.edition);
-	const cls = (x: Character5eDraft) => classOf(x.edition, x.className);
+	const comp = (d: { edition: Dnd5eEdition; path?: string }) => compendium5e(d.edition, d.path);
+	const cls = (x: Character5eDraft) => classOf(x.edition, x.className, x.path);
 	const lv = (x: Character5eDraft) => x.level ?? 1;
 	return {
 		kind: 'character', noun: 'character', icon: 'user-round',
-		blank: (_p, path) => newCharacter5e(rt.edition(path), { mine: rt.plugin.campaigns.newHeroIsMine((path ? rt.plugin.campaigns.of(path) : undefined) ?? rt.plugin.campaigns.active) }),
+		blank: (_p, path) => newCharacter5e(rt.edition(path), { path, mine: rt.plugin.campaigns.newHeroIsMine((path ? rt.plugin.campaigns.of(path) : undefined) ?? rt.plugin.campaigns.active) }),
 		seed: (seed, _p, path) => {
 			const r = (seed as { request?: NewCharacterRequest } | undefined)?.request;
 			if (!r) return undefined;
 			const ed = rt.edition(r.folder ?? path);
-			return { ...newCharacter5e(ed, { name: r.name, level: r.level, mine: r.mine }), folder: r.folder };
+			return { ...newCharacter5e(ed, { name: r.name, level: r.level, mine: r.mine, path: r.folder ?? path }), folder: r.folder };
 		},
 		steps: d => {
 			settle(d);
@@ -108,7 +108,7 @@ export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft
 			const k = cls(d);
 			const options = optionGroups(k, lv(d) >= subclassLevel(k) ? d.subclass : '', lv(d));
 			const mi = magicInitiate(d);
-			const count = spellCount(d.edition, k, lv(d), d);
+			const count = spellCount(d.edition, k, lv(d), d, d.path);
 			return [
 				{
 					id: 'who', label: 'Who', icon: 'user-round', title: 'Who are they?', sub: `${d.edition} rules`,
@@ -194,38 +194,38 @@ export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft
 							type: 'custom' as const, wide: true, key: 'choices', label: 'Features',
 							draw: (el: HTMLElement, x: Character5eDraft, ui: Parameters<typeof groupChips>[4]) => groupChips(el, x, 'choices', options.map(g => ({ label: g.group, count: g.count, from: g.from, name: optionName })), ui),
 						}] : []),
-						...(fightingStyleAt(d.edition, k, lv(d)) ? [{ type: 'choice' as const, key: 'styleFeat', label: 'Fighting Style', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'fighting-style').map(f => ({ value: f, label: f }))] }] : []),
-						...(hasVersatile(d) ? [{ type: 'choice' as const, rebuilds: true, key: 'originFeat', label: 'Origin feat', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'origin').map(f => ({ value: f, label: f }))] }] : []),
+						...(fightingStyleAt(d.edition, k, lv(d)) ? [{ type: 'choice' as const, key: 'styleFeat', label: 'Fighting Style', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'fighting-style', d.path).map(f => ({ value: f, label: f }))] }] : []),
+						...(hasVersatile(d) ? [{ type: 'choice' as const, rebuilds: true, key: 'originFeat', label: 'Origin feat', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'origin', d.path).map(f => ({ value: f, label: f }))] }] : []),
 						...(mi ? [
 							...(/^Magic Initiate$/i.test(d.originFeat ?? '') && !/^Magic Initiate/i.test(backgroundOf(d)?.feat ?? '') ? [{ type: 'choice' as const, rebuilds: true, key: 'miClass', label: 'Magic Initiate list', options: () => ['Cleric', 'Druid', 'Wizard'].map(c => ({ value: c, label: c })) }] : []),
-							{ type: 'chips' as const, key: 'miCantrips', label: `Magic Initiate cantrips (${mi})`, options: (x: Character5eDraft) => classSpells(x.edition, mi, 0, true).filter(n => !x.cantrips.includes(n)), max: () => 2, hint: (x: Character5eDraft) => `${(x.miCantrips ?? []).length} of 2` },
-							{ type: 'chips' as const, key: 'miSpell', label: `Magic Initiate spell (${mi})`, options: (x: Character5eDraft) => classSpells(x.edition, mi, 1, false).filter(n => !x.spells.includes(n)), max: () => 1 },
+							{ type: 'chips' as const, key: 'miCantrips', label: `Magic Initiate cantrips (${mi})`, options: (x: Character5eDraft) => classSpells(x.edition, mi, 0, true, x.path).filter(n => !x.cantrips.includes(n)), max: () => 2, hint: (x: Character5eDraft) => `${(x.miCantrips ?? []).length} of 2` },
+							{ type: 'chips' as const, key: 'miSpell', label: `Magic Initiate spell (${mi})`, options: (x: Character5eDraft) => classSpells(x.edition, mi, 1, false, x.path).filter(n => !x.spells.includes(n)), max: () => 1 },
 						] : []),
 						...(ch.cantripChoices ? [{ type: 'choice' as const, key: 'raceCantrip', label: 'Race cantrip', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...ch.cantripChoices!.from.map(v => ({ value: v, label: v }))] }] : []),
-						...(masteryCount(d.edition, k, lv(d)) ? [{
-							type: 'chips' as const, key: 'masteries', label: 'Weapon Mastery', options: (x: Character5eDraft) => masteryWeapons(x.edition, x.className), max: (x: Character5eDraft) => masteryCount(x.edition, cls(x), lv(x)),
-							hint: (x: Character5eDraft) => `${(x.masteries ?? []).length} of ${masteryCount(x.edition, cls(x), lv(x))}`,
+						...(masteryCount(d.edition, k, lv(d), d.path) ? [{
+							type: 'chips' as const, key: 'masteries', label: 'Weapon Mastery', options: (x: Character5eDraft) => masteryWeapons(x.edition, x.className, x.path), max: (x: Character5eDraft) => masteryCount(x.edition, cls(x), lv(x), x.path),
+							hint: (x: Character5eDraft) => `${(x.masteries ?? []).length} of ${masteryCount(x.edition, cls(x), lv(x), x.path)}`,
 						}] : []),
-						{ type: 'chips', key: 'cantrips', label: 'Cantrips', show: x => spellsAt(cls(x), lv(x)).cantrips > 0, options: x => classSpells(x.edition, x.className, 0, true), max: x => spellsAt(cls(x), lv(x)).cantrips, hint: x => `${x.cantrips.length} of ${spellsAt(cls(x), lv(x)).cantrips}` },
+						{ type: 'chips', key: 'cantrips', label: 'Cantrips', show: x => spellsAt(cls(x), lv(x)).cantrips > 0, options: x => classSpells(x.edition, x.className, 0, true, x.path), max: x => spellsAt(cls(x), lv(x)).cantrips, hint: x => `${x.cantrips.length} of ${spellsAt(cls(x), lv(x)).cantrips}` },
 						{
 							type: 'chips', key: 'spells', label: spellWord(count?.kind), show: x => spellsAt(cls(x), lv(x)).maxLevel > 0,
-							options: x => classSpells(x.edition, x.className, spellsAt(cls(x), lv(x)).maxLevel, false),
-							groups: x => spellGroups(x.edition, x.className, spellsAt(cls(x), lv(x)).maxLevel),
-							max: x => spellCount(x.edition, cls(x), lv(x), settledScores(x))?.count ?? 99,
-							hint: x => `${x.spells.length} of ${spellCount(x.edition, cls(x), lv(x), settledScores(x))?.count ?? 0}`,
+							options: x => classSpells(x.edition, x.className, spellsAt(cls(x), lv(x)).maxLevel, false, x.path),
+							groups: x => spellGroups(x.edition, x.className, spellsAt(cls(x), lv(x)).maxLevel, [], x.path),
+							max: x => spellCount(x.edition, cls(x), lv(x), settledScores(x), x.path)?.count ?? 99,
+							hint: x => `${x.spells.length} of ${spellCount(x.edition, cls(x), lv(x), settledScores(x), x.path)?.count ?? 0}`,
 						},
 					],
 				},
 				...(increaseLevels(d).length ? [{
 					id: 'increases', label: 'Increases', icon: 'trending-up', title: 'Ability score increases',
-					rows: [{ type: 'custom' as const, wide: true, key: 'increases', label: 'Levels', draw: (el: HTMLElement, x: Character5eDraft, ui: Parameters<typeof groupChips>[4]) => increaseCards(el, x, ui, l => featsAt(x.edition, l)) }],
+					rows: [{ type: 'custom' as const, wide: true, key: 'increases', label: 'Levels', draw: (el: HTMLElement, x: Character5eDraft, ui: Parameters<typeof groupChips>[4]) => increaseCards(el, x, ui, l => featsAt(x.edition, l, x.path)) }],
 				}] : []),
 				{
 					id: 'equipment', label: 'Equipment', icon: 'backpack', title: 'Starting equipment',
 					rows: [{
 						type: 'custom', wide: true, key: 'equipment', label: 'Gold', hint: x => `${startingEquipment(x).gold} gp`,
 						draw: (el, x, ui) => {
-							const c = classCreation(x.edition, x.className), b = backgroundCreation(x.edition, x.background);
+							const c = classCreation(x.edition, x.className, x.path), b = backgroundCreation(x.edition, x.background, x.path);
 							equipmentGroups(el, x, ui, x.className, 'c', c?.equipment ?? [], c?.items ?? []);
 							equipmentGroups(el, x, ui, x.background, 'b', b?.equipment ?? [], [...(b?.items ?? []), ...(b?.gold ? [{ name: `${b.gold} GP`, qty: 1 }] : [])]);
 						},
@@ -236,7 +236,7 @@ export function characterSchema(rt: Dnd5eRuntime): EntitySchema<Character5eDraft
 		preview(el, d) {
 			settle(d);
 			const fm = characterFm({ ...d, name: d.name || 'New hero' });
-			const s = readSheet5e(fm, d.edition, d.name || 'New hero');
+			const s = readSheet5e(fm, d.edition, d.name || 'New hero', {}, d.path);
 			const eq = startingEquipment(d);
 			sheetBrief(el, s, `Level ${s.level} ${[d.edition === '2014' && d.subspecies ? d.subspecies : d.species, d.className].filter(Boolean).join(' ')}${s.subclass ? ` (${s.subclass})` : ''}${d.background ? ` · ${d.background}` : ''}`, eq);
 		},
@@ -259,26 +259,26 @@ const settledScores = (d: Character5eDraft): Record<AbilityKey, number> => final
 // Level up
 
 export function levelUpSchema(rt: Dnd5eRuntime): EntitySchema<LevelUp5eDraft> {
-	const cls = (x: LevelUp5eDraft) => classOf(x.edition, x.className);
+	const cls = (x: LevelUp5eDraft) => classOf(x.edition, x.className, x.path);
 	return {
 		kind: 'level-up', noun: 'level up', icon: 'trending-up',
-		blank: (_p, path) => newLevelUp5e({}, rt.edition(path)),
-		seed: (seed) => {
+		blank: (_p, path) => newLevelUp5e({}, rt.edition(path), 'Hero', path),
+		seed: (seed, _p, path) => {
 			const s = seed as { fm?: Frontmatter; edition?: Dnd5eEdition; name?: string } | undefined;
-			return s?.fm ? newLevelUp5e(s.fm, s.edition ?? '2024', s.name) : undefined;
+			return s?.fm ? newLevelUp5e(s.fm, s.edition ?? '2024', s.name, path || undefined) : undefined;
 		},
 		steps: d => {
 			const options = levelOptions(d);
 			const expert = expertiseAt(cls(d), d.level);
-			const featUps = d.asi === 'feat' ? featIncrease(d.edition, d.feat) : [];
+			const featUps = d.asi === 'feat' ? featIncrease(d.edition, d.feat, d.path) : [];
 			const choiceRows: (FieldDef<LevelUp5eDraft> | FieldDef<LevelUp5eDraft>[])[] = [
 				...(options.length ? [{
 					type: 'custom' as const, wide: true, key: 'choices', label: 'Features',
 					draw: (el: HTMLElement, x: LevelUp5eDraft, ui: Parameters<typeof groupChips>[4]) => groupChips(el, x, 'choices', options.map(g => ({ label: g.group, count: g.count, from: g.from, name: optionName })), ui),
 				}] : []),
-				...(fightingStyleAt(d.edition, cls(d), d.level, d.level - 1) ? [{ type: 'choice' as const, key: 'styleFeat', label: 'Fighting Style', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'fighting-style').map(f => ({ value: f, label: f }))] }] : []),
+				...(fightingStyleAt(d.edition, cls(d), d.level, d.level - 1) ? [{ type: 'choice' as const, key: 'styleFeat', label: 'Fighting Style', dropdown: true, options: () => [{ value: '', label: 'Choose' }, ...featsOfType(d.edition, 'fighting-style', d.path).map(f => ({ value: f, label: f }))] }] : []),
 				...(expert ? [{ type: 'chips' as const, key: 'expertise', label: 'Expertise', options: (x: LevelUp5eDraft) => x.skillsNow.filter(s => !x.expertiseNow.includes(s)), max: () => expert, hint: (x: LevelUp5eDraft) => `${x.expertise.length} of ${expert}` }] : []),
-				...(newMasteries(d) ? [{ type: 'chips' as const, key: 'masteries', label: 'Weapon Mastery', options: (x: LevelUp5eDraft) => masteryWeapons(x.edition, x.className).filter(w => !x.masteriesNow.includes(w)), max: () => newMasteries(d), hint: (x: LevelUp5eDraft) => `${x.masteries.length} of ${newMasteries(d)}` }] : []),
+				...(newMasteries(d) ? [{ type: 'chips' as const, key: 'masteries', label: 'Weapon Mastery', options: (x: LevelUp5eDraft) => masteryWeapons(x.edition, x.className, x.path).filter(w => !x.masteriesNow.includes(w)), max: () => newMasteries(d), hint: (x: LevelUp5eDraft) => `${x.masteries.length} of ${newMasteries(d)}` }] : []),
 			];
 			return [
 				{
@@ -300,7 +300,7 @@ export function levelUpSchema(rt: Dnd5eRuntime): EntitySchema<LevelUp5eDraft> {
 							{ type: 'choice' as const, key: 'a1', label: 'Ability', dropdown: true, show: (x: LevelUp5eDraft) => x.asi !== 'feat', options: (x: LevelUp5eDraft) => ABILITIES.map(a => ({ value: a, label: `${ABILITY_NAME[a]} (${x.scores[a]})` })) },
 							{ type: 'choice' as const, key: 'a2', label: 'And', dropdown: true, show: (x: LevelUp5eDraft) => x.asi === 'plus1', options: (x: LevelUp5eDraft) => ABILITIES.map(a => ({ value: a, label: `${ABILITY_NAME[a]} (${x.scores[a]})` })) },
 						],
-						{ type: 'choice' as const, rebuilds: true, key: 'feat', label: 'Feat', dropdown: true, show: (x: LevelUp5eDraft) => x.asi === 'feat', options: (x: LevelUp5eDraft) => [{ value: '', label: '—' }, ...featsAt(x.edition, x.level).map(f => ({ value: f, label: f }))] },
+						{ type: 'choice' as const, rebuilds: true, key: 'feat', label: 'Feat', dropdown: true, show: (x: LevelUp5eDraft) => x.asi === 'feat', options: (x: LevelUp5eDraft) => [{ value: '', label: '—' }, ...featsAt(x.edition, x.level, x.path).map(f => ({ value: f, label: f }))] },
 						...(featUps.length ? [{ type: 'choice' as const, key: 'featUp', label: '+1 to', dropdown: true, options: (x: LevelUp5eDraft) => [...(featUps.length > 1 ? [{ value: '', label: 'Choose' }] : []), ...featUps.map(a => ({ value: a, label: `${ABILITY_NAME[a]} (${x.scores[a]})` }))] }] : []),
 					],
 				}] : []),
@@ -308,12 +308,12 @@ export function levelUpSchema(rt: Dnd5eRuntime): EntitySchema<LevelUp5eDraft> {
 				...((newSpellLevel(d) > 0 && newSpellCount(d) > 0) || newCantrips(d) > 0 || (canSwapSpell(d) && swappable(d).length) ? [{
 					id: 'spells', label: 'Spells', icon: 'wand-2', title: 'New spells',
 					rows: [
-						...(newCantrips(d) ? [{ type: 'chips' as const, key: 'cantrips', label: 'Cantrips', options: (x: LevelUp5eDraft) => classSpells(x.edition, x.className, 0, true).filter(n => !x.known.some(k => same(k, n))), max: () => newCantrips(d), hint: (x: LevelUp5eDraft) => `${x.cantrips.length} of ${newCantrips(d)}` }] : []),
+						...(newCantrips(d) ? [{ type: 'chips' as const, key: 'cantrips', label: 'Cantrips', options: (x: LevelUp5eDraft) => classSpells(x.edition, x.className, 0, true, x.path).filter(n => !x.known.some(k => same(k, n))), max: () => newCantrips(d), hint: (x: LevelUp5eDraft) => `${x.cantrips.length} of ${newCantrips(d)}` }] : []),
 						...(newSpellLevel(d) > 0 && newSpellCount(d) > 0 ? [{
-							type: 'chips' as const, key: 'spells', label: spellWord(spellCount(d.edition, cls(d), d.level, d.scores)?.kind), max: () => newSpellCount(d),
+							type: 'chips' as const, key: 'spells', label: spellWord(spellCount(d.edition, cls(d), d.level, d.scores, d.path)?.kind), max: () => newSpellCount(d),
 							hint: (x: LevelUp5eDraft) => (newSpellCount(x) ? `${x.spells.length} of ${newSpellCount(x)}` : `${x.spells.length} picked`),
-							options: (x: LevelUp5eDraft) => classSpells(x.edition, x.className, newSpellLevel(x), false).filter(n => !x.known.some(k => same(k, n))),
-							groups: (x: LevelUp5eDraft) => spellGroups(x.edition, x.className, newSpellLevel(x), x.known),
+							options: (x: LevelUp5eDraft) => classSpells(x.edition, x.className, newSpellLevel(x), false, x.path).filter(n => !x.known.some(k => same(k, n))),
+							groups: (x: LevelUp5eDraft) => spellGroups(x.edition, x.className, newSpellLevel(x), x.known, x.path),
 						}] : []),
 						// One spell known can be swapped for another of the class's.
 						...(canSwapSpell(d) && swappable(d).length ? [[

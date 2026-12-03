@@ -75,7 +75,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 	private sheet(): Sheet5e {
 		const fm = this.fm;
 		const edition = fm.edition !== undefined ? asEdition(fm.edition as string) : this.rt.edition(this.path);
-		return readSheet5e(fm, edition, this.file.basename, this.rt.homebrew.library(this.path));
+		return readSheet5e(fm, edition, this.file.basename, this.rt.homebrew.library(this.path), this.path);
 	}
 
 	/** Change the note's frontmatter; the 'changed' event redraws. */
@@ -559,7 +559,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 		if (!s.inventory.length) list.createDiv({ cls: 'dnd5e-sheet-empty', text: 'Nothing carried yet.' });
 		for (const it of s.inventory) this.renderItem(list, it);
 		const add = pill(panel, { tag: 'button', icon: evIcon('plus'), text: 'Add item', cls: 'dnd5e-sheet-add' });
-		add.onclick = (e) => { e.preventDefault(); this.pick('item', s, (hit) => this.edit(fm => addItem(fm, hit.name, { equipped: equipsWhenAdded(hit, s.edition, this.rt.homebrew.library(this.path)) }))); };
+		add.onclick = (e) => { e.preventDefault(); this.pick('item', s, (hit) => this.edit(fm => addItem(fm, hit.name, { equipped: equipsWhenAdded(hit, s.edition, this.rt.homebrew.library(this.path), this.path) }))); };
 	}
 
 	private renderItem(list: HTMLElement, it: SheetItem): void {

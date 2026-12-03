@@ -27,9 +27,9 @@ import { Dnd5eEncounterBlock } from './encounter-block';
 import type { EncounterDef } from '../../core/encounter-def';
 import { equipmentLine, Hit5e, KIND5E, Kind5e, kindFromWord, spellLine } from './compendium';
 import { findIn, Homebrew5e, mergeHits } from './homebrew-index';
-import { setContentLayer5e, setSpellLibrary5e } from './compendium';
-import { content5e } from './content';
-import { packEntries, type LoadedPack } from '../../core/content/packs';
+import { contentKey5e, setContentLayer5e, setSpellLibrary5e } from './compendium';
+import { packsByEdition5e } from './content';
+import { campaignLayers } from '../../core/content/layers';
 import { homebrewSource, ITEM_LANG, parseEquipment5e, parseItem5e, parseSpell5e, SPELL_LANG } from './homebrew';
 import { registerBuilders5e } from './builders';
 import { registerWizards5e } from './character-wizard';
@@ -165,23 +165,21 @@ export class Dnd5eRuntime {
 		watchEffectPrompts(plugin, this.fights, (fightId) => effectHandlers5e(this.fights, fightId));
 		plugin.registerView(DND5E_COMPENDIUM_VIEW, (leaf) => new Dnd5eCompendiumView(leaf, this));
 
-		// Content packs the active campaign uses go on top of the SRD (a note still beats them).
-		let applied: LoadedPack[] = [];
-		const applyPacks = () => {
-			const packs = plugin.content.enabled('dnd5e', plugin.campaigns.active?.home.path);
-			if (packs.length === applied.length && packs.every((p, i) => p === applied[i])) return;
-			applied = packs;
-			const forEdition = (ed: Dnd5eEdition) => {
-				const mine = packs.filter(p => !p.edition || p.edition === ed);
-				return mine.length ? content5e(packEntries(mine)) : null;
-			};
-			setContentLayer5e(packs.length ? forEdition : null);
+		// The content packs a note's campaign uses go on top of the SRD for that note (a note still beats them);
+		// with no note, the active campaign's. Kept per campaign by core (core/content/layers.ts).
+		const layers = campaignLayers(plugin, 'dnd5e', packsByEdition5e, () => {
+			setContentLayer5e((ed, path) => layers.for(path)?.(ed) ?? null);
 			this.index.vault.trigger('changed');
-		};
-		plugin.registerEvent(plugin.content.on('changed', applyPacks));
-		// Your ```5e-spell blocks (homebrew, imported) join the wizards' spell picks, as the active campaign sees them.
-		setSpellLibrary5e(() => this.homebrew.library(plugin.campaigns.active?.home.path).spells);
-		plugin.registerEvent(plugin.campaigns.on('changed', applyPacks));
+		});
+		setContentLayer5e((ed, path) => layers.for(path)?.(ed) ?? null);
+		// Your ```5e-spell blocks (homebrew, imported) join the wizards' spell picks, as the note's campaign sees them.
+		setSpellLibrary5e((path) => this.homebrew.library(path ?? plugin.campaigns.active?.home.path).spells);
+		// What shows the active campaign's compendium redraws when another campaign with other packs becomes active.
+		let shown = '';
+		plugin.registerEvent(plugin.campaigns.on('changed', () => {
+			const now = `${contentKey5e('2024')}|${contentKey5e('2014')}`;
+			if (now !== shown) { shown = now; this.index.vault.trigger('changed'); }
+		}));
 
 		// The indexes follow the vault and the campaigns (core/index-watch.ts).
 		watchIndexes(plugin, [this.index.vault, ...this.homebrew.indexes]);
@@ -287,13 +285,13 @@ export class Dnd5eRuntime {
 
 	/** Every compendium hit a note can see: your spells and items, then the edition's SRD. */
 	hits(edition: Dnd5eEdition, from?: string): Hit5e[] {
-		return mergeHits(this.homebrew.hits(edition, from), edition);
+		return mergeHits(this.homebrew.hits(edition, from), edition, from);
 	}
 
 	/** A compendium hit by name: yours first, then the SRD's. */
 	findHit(name: string, sourcePath: string, kind?: Kind5e): Hit5e | undefined {
 		const edition = this.edition(sourcePath);
-		return findIn(this.homebrew.hits(edition, sourcePath || undefined), edition, name, kind);
+		return findIn(this.homebrew.hits(edition, sourcePath || undefined), edition, name, kind, sourcePath || undefined);
 	}
 
 	/**
