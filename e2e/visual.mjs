@@ -16,7 +16,7 @@
 // (340 too with --full).
 //
 // Out: e2e/artifacts/visual/<game>/<surface>/<width>-<theme>.png, a copy with the problems
-// outlined (…​.issues.png), report.json, report.md (worst first) and index.html (a gallery).
+// outlined (….issues.png), report.json, report.md (worst first) and index.html (a gallery).
 // Exits 1 if anything is left after the ignore list below, so it can gate a release.
 
 import { spawn } from 'node:child_process';

@@ -297,10 +297,10 @@ test('import: a preview loads nothing, the same record twice is written once, an
 	}, [C, D]);
 	try {
 		await clean();
-		await o.eval(async (app, plugin, D) => {
+		await o.eval(async (app, plugin) => {
 			await plugin.campaigns.createCampaign({ name: 'Loud Vale', level: 3, heroes: 4, starter: false });
 			await plugin.campaigns.createCampaign({ name: 'Quiet Vale', level: 3, heroes: 4, starter: false });
-		}, D);
+		});
 		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.campaigns.active?.folder)) === C, { what: 'the campaign active' });
 		o.page.on('request', onReq);
 		await o.eval((app) => { app.commands.executeCommandById('nimble-gm:import-content'); });

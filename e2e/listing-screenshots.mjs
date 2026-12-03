@@ -120,13 +120,6 @@ async function resetTracker() {
 
 const row = (label) => page.locator(`${T} .creature-item`).filter({ has: page.locator('.creature-label', { hasText: label }) }).first();
 
-async function typeHp(label, text) {
-	await row(label).locator('.hp-display').click();
-	await page.keyboard.type(text);
-	await page.keyboard.press('Enter');
-	await page.waitForTimeout(250);
-}
-
 /** Start the hounds fight in Q6 with some damage dealt, via the API (works on both layouts). */
 async function houndsFight() {
 	await resetTracker();

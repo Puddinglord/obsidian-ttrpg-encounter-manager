@@ -84,7 +84,7 @@ test('5e slash commands: /monster, /spell, /encounter rated by 2024 XP, /statblo
 		await o.waitFor(async () => (await titles())[0] === '/party-table', { what: '/party-table' });
 		await o.page.keyboard.press('Enter');
 		await o.page.waitForTimeout(300);
-		assert.match(await o.eval((app) => app.workspace.activeEditor.editor.getValue()), /\| Hero \| Class \| Level \| HP \| AC \|\n[^\n]*\n\| Ilse \|  \| 3 \| 24 \| 16 \|/);
+		assert.match(await o.eval((app) => app.workspace.activeEditor.editor.getValue()), /\| Hero \| Class \| Level \| HP \| AC \|\n[^\n]*\n\| Ilse \| {2}\| 3 \| 24 \| 16 \|/);
 	} finally {
 		await o.eval(async (app, plugin, C) => {
 			document.querySelectorAll('.menu, .modal-container').forEach(n => n.remove());

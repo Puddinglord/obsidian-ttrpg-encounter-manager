@@ -56,8 +56,7 @@ function register(test, h) {
 			if (old) await app.vault.delete(old, true);
 			plugin.settings.party = [];
 			await plugin.campaigns.createCampaign({ ...opts, system: '5e', firstChapter: 'Chapter 1' });
-			let c;
-			for (let i = 0; i < 60 && !(c = plugin.campaigns.campaigns.find(x => x.folder === folder && x.system)); i++) await new Promise(r => setTimeout(r, 100));
+			for (let i = 0; i < 60 && !plugin.campaigns.campaigns.find(x => x.folder === folder && x.system); i++) await new Promise(r => setTimeout(r, 100));
 			await plugin.campaigns.setActive(folder);
 			await plugin.openCampaignView();
 		}, [folder, { name, edition, role, starter, level, heroes, character }]);

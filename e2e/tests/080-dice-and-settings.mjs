@@ -116,7 +116,7 @@ test('tracker: the ribbon opens it as a page in a tab; its menu opens it in a ta
 		await p.locator('.side-dock-ribbon-action[aria-label="Encounter tracker"]').click();
 		await p.locator(TAB).waitFor();
 		assert.deepEqual(await where(), ['tab']);
-		assert.equal(await o.eval((app, _p, TYPE) => app.workspace.getActiveViewOfType ? app.workspace.activeLeaf?.view.getViewType() : null, TYPE), TYPE, 'the tab is in front');
+		assert.equal(await o.eval((app) => app.workspace.getActiveViewOfType ? app.workspace.activeLeaf?.view.getViewType() : null), TYPE, 'the tab is in front');
 		// Its menu offers the sidebar; that opens a second tracker beside your notes, showing the same fight.
 		const tabItems = await menuItems(TAB);
 		assert.ok(tabItems.includes('Open in the sidebar') && !tabItems.includes('Open in a tab'), `the tab's menu: ${tabItems.join(', ')}`);

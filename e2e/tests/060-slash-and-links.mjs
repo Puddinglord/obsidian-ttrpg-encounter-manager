@@ -274,7 +274,7 @@ test('boxes: /treasure inserts one, the icon editor restyles and saves; NPCs lin
 	await o.page.keyboard.press('Enter');
 	await o.page.keyboard.type('A silver key', { delay: 10 });
 	await o.page.waitForTimeout(200);
-	let text = await o.eval((app) => app.workspace.activeEditor.editor.getValue());
+	const text = await o.eval((app) => app.workspace.activeEditor.editor.getValue());
 	assert.match(text, /```box treasure\nA silver key\n```/, 'cursor lands inside the new box');
 
 	// Reading view: restyle through the icon popover, then check the fence line.

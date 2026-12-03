@@ -380,7 +380,7 @@ const nimble = [
 	},
 	{
 		name: 'tracker-groups', mode: 'sidebar', side: 'right', root: T,
-		setup: (c) => nimbleFight(c, [['Goblin Minion', 4], ['Goblin Taskmaster', 1]], (st, enc, by) => {
+		setup: (c) => nimbleFight(c, [['Goblin Minion', 4], ['Goblin Taskmaster', 1]], (st, enc) => {
 			const g = enc.creatures.find(x => x.label.startsWith('Goblin Minion'));
 			st.setAlive(enc.id, g.id, 3);
 			st.setActing(enc.id, g.id);

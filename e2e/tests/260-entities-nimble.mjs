@@ -1134,7 +1134,7 @@ function register(test, h) {
 			const warden = (gate) => `---\nnimble: npc\n---\n\`\`\`nimble-npc\nknows: The way into [[${gate}]]\n\`\`\`\n`;
 			await write(o, N, warden('Lower Gate'));
 			await crow(o, L).waitFor();
-			const before = await o.eval((app, _p, p) => app.vault.getMarkdownFiles().length, F);
+			const before = await o.eval((app) => app.vault.getMarkdownFiles().length);
 
 			// Renamed from the panel (Obsidian asks, Just once): every link in our blocks follows; Lower Gatehouse doesn't.
 			await renameFromPanel(o, L, 'The Lower Gate');
@@ -1187,7 +1187,7 @@ function register(test, h) {
 			await o.waitFor(async () => (await notices(o)).filter(n => /No note called "Lower Gatehouse"/.test(n)).length >= 1, { what: 'the box\'s notice' });
 			await o.page.waitForTimeout(400);
 			assert.equal(await o.eval((app) => app.vault.getMarkdownFiles().filter(f => ['The Mill', 'Lower Gatehouse'].includes(f.basename)).length), 0, 'no stray notes');
-			assert.equal(await o.eval((app, _p, F) => app.vault.getMarkdownFiles().length, F), before, 'no notes made');
+			assert.equal(await o.eval((app) => app.vault.getMarkdownFiles().length), before, 'no notes made');
 		} finally {
 			await o.eval((app, _p, v) => app.vault.setConfig('alwaysUpdateLinks', v), updateLinks ?? false);
 			await done(o, [F]);
