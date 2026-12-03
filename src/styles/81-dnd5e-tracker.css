@@ -191,9 +191,7 @@
 .dnd5e-tracker .ev-list-empty.dnd5e-round-next::after { content: ""; flex: 1; height: 1px; background: var(--x5-gold-soft); }
 
 /* Drag to change the order: the grip on the left (a finger drags from it; a mouse drags the row) */
-.dnd5e-tracker .dnd5e-grip { position: absolute; left: -9px; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ev-text-2); opacity: 0; transition: opacity 0.15s ease; }
-.dnd5e-tracker .dnd5e-grip svg { width: 13px; height: 13px; }
-.dnd5e-tracker .dnd5e-row:is(:hover, :focus-within) > .dnd5e-grip { opacity: 0.7; }
+.dnd5e-tracker .ev-row-grip { left: -9px; }
 .dnd5e-tracker .ev-sortable > .dnd5e-row:not(.ev-sort-lifted) { cursor: grab; }
 .dnd5e-tracker .ev-sortable > .dnd5e-row.ev-sort-lifted { background: var(--ev-surface); box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.35), 0 0 0 1px var(--ev-line-strong); }
 body.ev-is-sorting .dnd5e-tracker .dnd5e-row:hover { background: transparent; box-shadow: none; }
@@ -218,9 +216,9 @@ body.ev-is-sorting .dnd5e-tracker .dnd5e-row:hover { background: transparent; bo
 .dnd5e-tracker .ev-fold > summary::before { content: "›"; display: inline-block; width: 0.6rem; transition: transform 0.15s ease; }
 .dnd5e-tracker .ev-fold[open] > summary::before { transform: rotate(90deg); }
 .dnd5e-tracker .ev-row-list.is-defeated { margin: 6px 0 0; }
-.dnd5e-tracker .dnd5e-tracker-log-lines { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 12.5px; color: var(--ev-text-2); }
-.dnd5e-tracker .dnd5e-tracker-log-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 6px; }
-.dnd5e-tracker .dnd5e-tracker-log-round { color: var(--ev-text-2); opacity: 0.8; font-variant-numeric: tabular-nums; }
+.dnd5e-tracker .ev-log-lines { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; max-height: none; overflow: visible; font-size: 12.5px; color: var(--ev-text-2); }
+.dnd5e-tracker .ev-log-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 6px; padding: 0; border-bottom: none; }
+.dnd5e-tracker .ev-log-round { font-weight: inherit; color: var(--ev-text-2); opacity: 0.8; font-variant-numeric: tabular-nums; }
 .dnd5e-tracker .dnd5e-death-stable, .dnd5e-tracker .dnd5e-death-dead { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font: 700 10.5px/normal var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
 .dnd5e-tracker .dnd5e-death-stable { color: var(--ev-ok); background: color-mix(in srgb, var(--ev-ok) 14%, transparent); }
 .dnd5e-tracker .dnd5e-death-dead { color: var(--ev-danger-text); background: var(--ev-danger-bg); }
@@ -257,7 +255,6 @@ body.ev-is-sorting .dnd5e-tracker .dnd5e-row:hover { background: transparent; bo
 	.dnd5e-tracker .dnd5e-setup-bonus { display: none; }
 }
 @media (pointer: coarse) {
-	.dnd5e-tracker .dnd5e-grip { opacity: 0.55; }
 	.dnd5e-tracker .dnd5e-condition { height: 30px; }
 	.dnd5e-tracker .dnd5e-condition-x { width: 26px; height: 26px; }
 	.dnd5e-tracker button.dnd5e-init:where(:not(.dnd5e-gem)) { height: 34px; }

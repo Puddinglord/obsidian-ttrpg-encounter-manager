@@ -24,7 +24,7 @@ import { isSheetMember, type AppliedCondition, type PartyMember } from '../../co
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
 import { triggerMark } from '../../core/tracker/effects';
-import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { cardActions, flowFold, flowKeys, flowSection, MarkState, renderFightLog, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
@@ -162,30 +162,13 @@ export class Dnd5eTrackerView extends ItemView {
 
 		const defeated = order(f).filter(c => !isActiveRow(c));
 		if (defeated.length) {
-			const box = body.createEl('details', { cls: 'dnd5e-tracker-defeated ev-fold' });
-			box.open = this.defeatedOpen;
-			box.addEventListener('toggle', () => { this.defeatedOpen = box.open; });
-			const sum = box.createEl('summary');
-			sum.createSpan({ cls: 'ev-fold-label', text: 'Defeated' });
-			sum.createSpan({ cls: 'ev-fold-count dnd5e-tracker-fold-count', text: String(defeated.length) });
+			const box = flowFold(body, 'Defeated', defeated.length, { cls: 'dnd5e-tracker-defeated', countCls: 'dnd5e-tracker-fold-count', open: this.defeatedOpen, toggle: (open) => { this.defeatedOpen = open; } });
 			const dl = box.createDiv({ cls: 'dnd5e-tracker-list ev-row-list is-defeated' });
 			for (const c of defeated) this.renderRow(dl, c, { mark: 'out', compact: true });
 		}
 
-		if (f.log.length) {
-			const log = body.createEl('details', { cls: 'dnd5e-tracker-log ev-fold' });
-			log.open = this.logOpen;
-			log.addEventListener('toggle', () => { this.logOpen = log.open; });
-			const sum = log.createEl('summary');
-			sum.createSpan({ cls: 'ev-fold-label', text: 'Log' });
-			sum.createSpan({ cls: 'ev-fold-count dnd5e-tracker-fold-count', text: String(f.log.length) });
-			const lines = log.createDiv({ cls: 'dnd5e-tracker-log-lines' });
-			for (const l of f.log.slice(-20).reverse()) {
-				const line = lines.createDiv({ cls: 'dnd5e-tracker-log-line' });
-				line.createSpan({ cls: 'dnd5e-tracker-log-round', text: l.round ? `R${l.round}` : '–' });
-				line.createSpan({ text: l.text });
-			}
-		}
+		// The fight keeps its log oldest first.
+		renderFightLog(body, [...f.log].reverse(), { label: 'Log', max: 20, cls: 'dnd5e-tracker-log', countCls: 'dnd5e-tracker-fold-count', open: this.logOpen, toggle: (open) => { this.logOpen = open; } });
 		this.renderFoot(root, f, cur);
 		root.scrollTop = scroll;
 		if (focused) root.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
@@ -561,7 +544,7 @@ export class Dnd5eTrackerView extends ItemView {
 		row.toggleClass('is-group', group);
 		if (!o.compact) selectableRow(row, c.id, `${group ? plural(c.name) : c.label}: make active`, () => this.turn(x => activate(x, c.id)));
 		onLongPress(row, (e) => this.rowMenu(e, c));
-		if (!o.compact) setIcon(row.createDiv({ cls: 'ev-sort-handle dnd5e-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
+		if (!o.compact) setIcon(row.createDiv({ cls: 'ev-sort-handle ev-row-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
 		row.addEventListener('keydown', (e) => {
 			if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
 			e.preventDefault();

@@ -86,7 +86,7 @@ GN.row = (c, opts = {}) => {
 	else right = h('span.hp', h('b', String(c.hp.value)), h('small', `/${c.hp.max}`), bar({ value: c.hp.value, max: c.hp.max }));
 	const mid = hero ? GN.acts(c.actions.max, opts.done ? 0 : c.actions.left) : c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', ''));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		lead,
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], conds.length ? conds : (hero ? null : c.kind === 'legendary' ? 'Bloodied at 48 · then Last Stand' : c.kind === 'minions' ? 'Die to any damage · d6 each' : null))),
 		hero && c.wounds && c.wounds.on ? h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } }, mid) : mid,
@@ -194,7 +194,7 @@ GN.states = () => {
 	const w = el => h('div.xn-list', { style: { margin: 0 } }, el);
 	return [
 		['Hero, ready (three actions)', w(GN.row(hero))],
-		['Hover (touch: long-press for the menu)', w(GN.row(hero, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', w(GN.row(hero, { state: 'hovered' }))],
 		['Hero, done', w(GN.row(byId(FIGHT_NIMBLE, 'tamsin'), { done: true }))],
 		['Selected', w(GN.row(hurt, { state: 'selected' }))],
 		['Dragging (order within a side)', w(h('div', GN.row(hero, { state: 'dragging' }), h('div.ev-drop-line')))],

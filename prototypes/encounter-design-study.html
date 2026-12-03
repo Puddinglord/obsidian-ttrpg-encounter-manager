@@ -6559,7 +6559,7 @@ G5.row = (c, opts = {}) => {
 	for (const x of (c.conds || [])) sub.push(h('span' + (x.trigger ? '.acts' : ''), x.trigger ? icon(x.trigger === 'damage' ? 'flame' : 'save', 12) : null, x.name + (x.value ? ' ' + x.value : '') + (x.rounds ? ` · ${x.rounds} rd` : '')));
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', c.name, c.kind === 'pc' ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),
 		G5.shield(c.ac, 24),
@@ -6717,7 +6717,7 @@ G5.states = () => {
 	const wrap = el => h('div.x5-q', { style: { padding: 0 } }, el);
 	return [
 		['Default', wrap(G5.row(base))],
-		['Hover (touch: always shows the grip on long-press)', wrap(G5.row(base, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', wrap(G5.row(base, { state: 'hovered' }))],
 		['Up next', wrap(G5.row(low, { next: true }))],
 		['Selected (quick look open)', wrap(G5.row(base, { state: 'selected' }))],
 		['Dragging', wrap(h('div', G5.row(base, { state: 'dragging' }), h('div.ev-drop-line', { style: { marginTop: '6px' } })))],
@@ -6754,7 +6754,7 @@ G5.row = (c, opts = {}) => {
 	if (zero && c.kind === 'pc') sub.unshift(h('span', { style: { color: 'var(--g-danger-text)', fontWeight: 600 } }, `Dying · ${c.death ? c.death.ok : 0}✓ ${c.death ? c.death.fail : 0}✗`));
 	if (opts.members) sub.unshift(h('span', opts.members));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 16)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 16)) : null,
 		mark(isOut(c) ? 'out' : opts.acted ? 'acted' : opts.next ? 'next' : ''),
 		h('span.i', String(c.order.value)),
 		h('span.n', h('b', opts.label || c.name, c.kind === 'pc' && !opts.label ? h('small', c.meta.split(' ')[0]) : null), sub.length ? h('span.sub', sub) : null),
@@ -7206,7 +7206,7 @@ GN.row = (c, opts = {}) => {
 	else right = h('span.hp', h('b', String(c.hp.value)), h('small', `/${c.hp.max}`), bar({ value: c.hp.value, max: c.hp.max }));
 	const mid = hero ? GN.acts(c.actions.max, opts.done ? 0 : c.actions.left) : c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', ''));
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		lead,
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], conds.length ? conds : (hero ? null : c.kind === 'legendary' ? 'Bloodied at 48 · then Last Stand' : c.kind === 'minions' ? 'Die to any damage · d6 each' : null))),
 		hero && c.wounds && c.wounds.on ? h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } }, mid) : mid,
@@ -7314,7 +7314,7 @@ GN.states = () => {
 	const w = el => h('div.xn-list', { style: { margin: 0 } }, el);
 	return [
 		['Hero, ready (three actions)', w(GN.row(hero))],
-		['Hover (touch: long-press for the menu)', w(GN.row(hero, { state: 'hovered' }))],
+		['Hover: the grip a finger drags by (always shown on touch); long-press for the menu', w(GN.row(hero, { state: 'hovered' }))],
 		['Hero, done', w(GN.row(byId(FIGHT_NIMBLE, 'tamsin'), { done: true }))],
 		['Selected', w(GN.row(hurt, { state: 'selected' }))],
 		['Dragging (order within a side)', w(h('div', GN.row(hero, { state: 'dragging' }), h('div.ev-drop-line')))],
@@ -7351,7 +7351,7 @@ GN.row = (c, opts = {}) => {
 		: h('span.xn-mid', c.group ? h('span.lvl', `${c.group.alive} left`) : h('span.lvl', c.meta.replace('Level ', 'L').replace('Legendary · ', '')), GN.armor(c.armorType));
 	const note = opts.note || (conds.length ? conds : hero ? null : c.kind === 'legendary' ? 'Acts after each hero' : c.kind === 'minions' ? 'Die to any damage' : null);
 	return h('div.' + cls.join('.'),
-		opts.state === 'dragging' ? h('span.grip', icon('grip', 14)) : null,
+		(opts.state === 'dragging' || opts.state === 'hovered') ? h('span.grip', icon('grip', 14)) : null,
 		mark(opts.mark || (opts.acted ? 'acted' : opts.next ? 'next' : '')),
 		h('span.nm', h('b', c.name), h('small', hero ? [c.meta] : [], note)),
 		mid, right);

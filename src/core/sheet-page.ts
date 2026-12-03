@@ -9,6 +9,8 @@
 const PAGE = 'ev-sheet-page';
 const SHOWN = 'ev-show-props';
 const HOST = 'ev-sheet-host';
+/** The cssclass character notes are written with (saved in users' notes: never rename). */
+const LEGACY_NOTE = 'nimble-sheet-note';
 
 /** Mark the note view around `host` as a sheet's page. Call on every draw (the block may not be attached on the first). */
 export function markSheetPage(host: HTMLElement, propsShown: boolean): HTMLElement | null {
@@ -17,6 +19,9 @@ export function markSheetPage(host: HTMLElement, propsShown: boolean): HTMLEleme
 	if (!view) return null;
 	view.addClass(PAGE);
 	view.toggleClass(SHOWN, propsShown);
+	// Character notes of every game are written with `cssclasses: [nimble-sheet-note]` (a saved name), which
+	// hides the properties in both the reading and editing views of the tab: show or hide them in both.
+	view.closest('.workspace-leaf-content')?.querySelectorAll(`.${LEGACY_NOTE}`).forEach(el => el.toggleClass(SHOWN, propsShown));
 	return view;
 }
 

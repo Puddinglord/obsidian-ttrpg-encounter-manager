@@ -12,6 +12,7 @@
 // changes. Every roll goes through plugin.rollDice (3D dice, roll log).
 // Note text is only ever set with createEl/setText or appendRichText.
 
+import { markSheetPage, unmarkSheetPage } from '../../core/sheet-page';
 import { editFrontmatter } from '../../core/edit-frontmatter';
 import { App, Component, MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
@@ -383,10 +384,17 @@ export class CharacterSheetRenderer extends Component {
 		this.renderTabs(root);
 	}
 
-	/** Character notes hide their Properties box (cssclass nimble-sheet-note); the sheet's eye button shows it. */
+	/** The sheet is the page (core/sheet-page.ts, as 5e's): the note's title and Properties box step aside; the eye button shows them. */
 	private applyProps(): void {
-		const leaf = this.root.closest('.workspace-leaf-content');
-		leaf?.querySelectorAll('.nimble-sheet-note').forEach(el => el.toggleClass('ev-show-props', this.state.propsShown));
+		if (this.opts.inPanel) return;
+		this.pageView = markSheetPage(this.root, this.state.propsShown) ?? this.pageView;
+	}
+
+	/** The note view this sheet marked as its page, to unmark when the sheet goes. */
+	private pageView: HTMLElement | null = null;
+
+	onunload(): void {
+		if (!this.opts.inPanel) unmarkSheetPage(this.root, this.pageView);
 	}
 
 	private iconButton(parent: HTMLElement, icon: string, label: string, onClick: (e: MouseEvent) => void, cls = ''): HTMLButtonElement {

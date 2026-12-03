@@ -27,7 +27,7 @@ import { openPluginSettings } from '../../core/internals';
 import { slideThumb } from '../../core/segmented';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
 import { triggerMark } from '../../core/tracker/effects';
-import { cardActions, flowKeys, flowSection, MarkState, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
+import { cardActions, flowKeys, flowSection, MarkState, renderFightLog, renderTicker, selectableRow, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
@@ -743,6 +743,13 @@ export class EncounterTrackerView extends ItemView {
 		selectableRow(row, c.id, `${shown}: put on the card`, () => this.store.setActing(enc.id, c.id));
 		onLongPress(row, (e) => this.creatureMenu(e, enc, c));
 		this.sortableList(list, enc);
+		// A finger drags from the grip (a mouse from anywhere on the row); Alt+↑/↓ moves the row from the keyboard.
+		setIcon(row.createDiv({ cls: 'ev-sort-handle ev-row-grip', attr: { 'aria-hidden': 'true' } }), evIcon('grip'));
+		row.addEventListener('keydown', (e) => {
+			if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+			e.preventDefault();
+			this.moveBy(enc, c, e.key === 'ArrowUp' ? -1 : 1, true);
+		});
 
 		turnMark(row, o.mark, {
 			cls: `turn-toggle${c.done ? ' is-done' : ''}`,
@@ -977,8 +984,8 @@ export class EncounterTrackerView extends ItemView {
 		menu.addItem(i => i.setTitle('Rename').setIcon('pencil').onClick(() => this.startRename(enc, c)));
 		const side = enc.creatures.filter(x => isHero(x) === isHero(c));
 		const at = side.indexOf(c);
-		if (at > 0) menu.addItem(i => i.setTitle('Move up').setIcon('arrow-up').onClick(() => this.store.reorder(enc.id, c.id, side[at - 1].id)));
-		if (at < side.length - 1) menu.addItem(i => i.setTitle('Move down').setIcon('arrow-down').onClick(() => this.store.reorder(enc.id, c.id, side[at + 1].id)));
+		if (at > 0) menu.addItem(i => i.setTitle('Move up').setIcon('arrow-up').onClick(() => this.moveBy(enc, c, -1)));
+		if (at < side.length - 1) menu.addItem(i => i.setTitle('Move down').setIcon('arrow-down').onClick(() => this.moveBy(enc, c, 1)));
 		menu.addItem(i => i.setTitle(c.note ? 'Edit note' : 'Add note').setIcon('sticky-note').onClick(() => {
 			new NoteModal(this.app, this.nm(enc, c), c.note || '', (note) => this.store.setNote(enc.id, c.id, note)).open();
 		}));
@@ -1110,7 +1117,16 @@ export class EncounterTrackerView extends ItemView {
 		input.select();
 	}
 
-	/** Drag rows to change the order (core's sortable, once per list): a mouse drags the row. */
+	/** One place up or down among their side (heroes, or monsters), from the menu or Alt+↑/↓. */
+	private moveBy(enc: Encounter, c: EncounterCreature, by: -1 | 1, refocus = false): void {
+		const side = enc.creatures.filter(x => isHero(x) === isHero(c));
+		const next = side[side.indexOf(c) + by];
+		if (!next) return;
+		this.store.reorder(enc.id, c.id, next.id);
+		if (refocus) activeWindow.requestAnimationFrame(() => this.root.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(c.id)}"]`)?.focus());
+	}
+
+	/** Drag rows to change the order (core's sortable, once per list): a mouse drags the row, a finger the grip. */
 	private sortableList(list: HTMLElement, enc: Encounter): void {
 		if (list.hasClass('ev-sortable')) return;
 		const ids = () => Array.from(list.children).filter((x): x is HTMLElement => x.instanceOf(HTMLElement) && x.matches('.nimble-row')).map(x => x.dataset.creatureId ?? '');
@@ -1132,20 +1148,8 @@ export class EncounterTrackerView extends ItemView {
 	// Logs
 
 	private renderLog(container: HTMLElement, enc: Encounter): void {
-		const log = enc.log || [];
-		if (!log.length) return;
-		const details = container.createEl('details', { cls: 'combat-log ev-fold' });
-		details.open = this.logOpen;
-		details.addEventListener('toggle', () => { this.logOpen = details.open; });
-		const sum = details.createEl('summary');
-		sum.createSpan({ cls: 'ev-fold-label', text: 'Combat log' });
-		sum.createSpan({ cls: 'ev-fold-count', text: String(log.length) });
-		const ul = details.createEl('ul');
-		for (const entry of log.slice(0, 40)) {
-			const li = ul.createEl('li');
-			li.createSpan({ cls: 'log-round', text: `R${entry.round}` });
-			li.appendText(` ${entry.text}`);
-		}
+		// The encounter keeps its log newest first.
+		renderFightLog(container, enc.log || [], { label: 'Combat log', max: 40, cls: 'combat-log', open: this.logOpen, toggle: (open) => { this.logOpen = open; } });
 	}
 
 	private renderRollLog(): void {

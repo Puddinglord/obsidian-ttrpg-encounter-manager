@@ -186,3 +186,30 @@ export function selectableRow(row: HTMLElement, id: string, label: string, selec
 		select();
 	});
 }
+
+/**
+ * A fold under the queue ("Defeated · 2", "Combat log · 14"): a <details> that remembers whether it was
+ * open through `open` and `toggle`. Returns the details; put the content in it.
+ */
+export function flowFold(parent: HTMLElement, label: string, count: number, o: { cls?: string; countCls?: string; open: boolean; toggle: (open: boolean) => void }): HTMLDetailsElement {
+	const box = parent.createEl('details', { cls: ['ev-fold', ...(o.cls ? o.cls.split(/\s+/) : [])] });
+	box.open = o.open;
+	box.addEventListener('toggle', () => o.toggle(box.open));
+	const sum = box.createEl('summary');
+	sum.createSpan({ cls: 'ev-fold-label', text: label });
+	sum.createSpan({ cls: ['ev-fold-count', ...(o.countCls ? [o.countCls] : [])], text: String(count) });
+	return box;
+}
+
+/** A fight's log as a fold: the newest `max` lines first, each with its round ("R2", or "–" before round 1). */
+export function renderFightLog(parent: HTMLElement, newestFirst: readonly { round?: number; text: string }[], o: { label: string; max: number; cls?: string; countCls?: string; open: boolean; toggle: (open: boolean) => void }): void {
+	if (!newestFirst.length) return;
+	const box = flowFold(parent, o.label, newestFirst.length, { cls: ['ev-log', o.cls].filter(Boolean).join(' '), countCls: o.countCls, open: o.open, toggle: o.toggle });
+	const lines = box.createDiv({ cls: 'ev-log-lines' });
+	for (const l of newestFirst.slice(0, o.max)) {
+		const line = lines.createDiv({ cls: 'ev-log-line' });
+		line.createSpan({ cls: 'ev-log-round', text: l.round ? `R${l.round}` : '–' });
+		line.appendText(' ');
+		line.createSpan({ cls: 'ev-log-text', text: l.text });
+	}
+}

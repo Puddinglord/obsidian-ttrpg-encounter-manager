@@ -95,6 +95,11 @@
 .ev-tracker .ev-row.is-acted :is(.creature-label, .creature-sub) { color: var(--ev-text-2); }
 .ev-tracker .ev-row.is-down { opacity: 0.5; }
 .ev-tracker .ev-row.is-down .creature-label { text-decoration: line-through; }
+/* The grip a finger drags a row by (core/tracker/sortable.ts's handle): shown on hover and focus, always on touch. */
+.ev-tracker .ev-row-grip { position: absolute; left: -1px; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ev-text-2); opacity: 0; transition: opacity 0.15s ease; }
+.ev-tracker .ev-row-grip svg { width: 13px; height: 13px; }
+.ev-tracker .ev-row:is(:hover, :focus-within) > .ev-row-grip { opacity: 0.7; }
+@media (pointer: coarse) { .ev-tracker .ev-row-grip { opacity: 0.55; } }
 /* Rows dragged into a new order (core/tracker/sortable.ts): a mouse drags the row, which lifts off the list. */
 .ev-tracker .ev-sortable > .ev-row:not(.ev-sort-lifted) { cursor: grab; }
 .ev-tracker .ev-sortable > .ev-row.ev-sort-lifted { background: var(--ev-surface); box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.35), 0 0 0 1px var(--ev-line-strong); }
@@ -138,9 +143,10 @@
 .ev-tracker .ev-fold, .ev-tracker .roll-log { margin: 16px var(--ev-pad) 0; font-size: 12.5px; }
 .ev-tracker .ev-fold summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ev-text-2); font-weight: 600; }
 .ev-tracker .ev-fold-count { font-weight: 500; font-variant-numeric: tabular-nums; }
-.ev-tracker .combat-log ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; }
-.ev-tracker .combat-log li { padding: 4px 0; border-bottom: 1px solid var(--ev-line); }
-.ev-tracker .log-round { font-weight: 700; color: var(--ev-text-2); }
+/* A fight's log (core/tracker/flow.ts renderFightLog): newest first, each line with its round. */
+.ev-tracker .ev-log-lines { margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; }
+.ev-tracker .ev-log-line { padding: 4px 0; border-bottom: 1px solid var(--ev-line); }
+.ev-tracker .ev-log-round { font-weight: 700; color: var(--ev-text-2); }
 .ev-tracker .roll-log-header { display: flex; align-items: center; justify-content: space-between; }
 .ev-tracker .roll-log-header h4 { margin: 0; font-size: 12.5px; color: var(--ev-text-2); }
 .ev-tracker .roll-log-list { list-style: none; margin: 4px 0 0; padding: 0; }
