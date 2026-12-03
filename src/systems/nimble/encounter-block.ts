@@ -1,11 +1,13 @@
-// ```nimble-encounter blocks: a prepared encounter in a note, with live
-// difficulty against the party and one click to run it in the tracker.
+// ```nimble-encounter blocks in a Nimble campaign: a prepared encounter in a note, with live
+// difficulty against the party and one click to run it in the tracker. Core's frame
+// (core/encounter-block.ts) does what every game's block does: redraws, the buttons, battle notes,
+// what Run and Add say. This file is Nimble's card: the Balance chip, the counts and their editor,
+// the budget, and how Run and Add load Nimble's tracker.
 
 import { confirmReplaceFight, resumeSavedFight, savedFightsFor } from './saved-fight';
-import { debounce, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, setIcon } from 'obsidian';
+import { MarkdownPostProcessorContext, Notice, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { EncounterDef } from '../../core/encounter-def';
-import { writeEncounterBlock } from '../../core/battle-notes';
 import { budgetPhrase, monsterRole, rateEncounter, shiftLabel, shiftMonster } from './rules';
 import { createInlineRef, createNpcRef } from './inline-ref';
 import { fighterFor } from './fighters';
@@ -14,84 +16,93 @@ import { renderEncounterNotes } from '../../core/encounter-builder/notes';
 import { EncounterTemplate } from './encounters';
 import { renderBalance } from './balance-ui';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
-import { renderBattleNotes } from './battle-notes';
+import { nimbleBattleEdit } from './battle-notes';
 import { nimble } from './runtime';
-import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
-import { pill } from '../../core/pill';
 import { ratingCls, ratingNote } from '../../core/difficulty';
 import { fightRating, partyText } from './fight-rating';
+import { addFromBlock, blockCard, EncounterBlockChild, EncounterBlockGame, EncounterBlockLook, runFromBlock } from '../../core/encounter-block';
+import { splitFound } from '../../core/encounter-block-def';
 
 /** Resolve a definition against the index: what can be run, and what's unknown. */
 export function resolveDef(plugin: EmberVaultPlugin, def: EncounterDef, from?: string) {
-	const found: EncounterTemplate['monsters'] = [];
-	const missing: string[] = [];
-	for (const m of def.monsters) {
-		const e = fighterFor(plugin, m, from)?.entry;
-		if (e) found.push({ monster: shiftMonster(e.monster, m.shift ?? 0), count: m.count, sourceFile: e.filePath || undefined });
-		else missing.push(m.name);
-	}
-	return { found, missing };
+	const { found, missing } = splitFound(def.monsters, m => fighterFor(plugin, m, from)?.entry);
+	const monsters: EncounterTemplate['monsters'] = found.map(({ m, fighter: e }) => ({ monster: shiftMonster(e.monster, m.shift ?? 0), count: m.count, sourceFile: e.filePath || undefined }));
+	return { found: monsters, missing };
 }
 
 /** Load an encounter into the tracker. False when nothing was loaded (no monsters found, or the GM kept the fight in progress). */
 export async function runEncounter(plugin: EmberVaultPlugin, def: EncounterDef, sourcePath?: string): Promise<boolean> {
 	const { found, missing } = resolveDef(plugin, def, sourcePath);
-	if (!found.length) { new Notice('None of these monsters are in the bestiary or your notes yet.'); return false; }
-	if (!await confirmReplaceFight(plugin, def.name)) return false;
-	nimble().encounters.loadTemplate({ name: def.name, monsters: found, withParty: def.party && plugin.settings.party.length > 0 }, sourcePath);
-	await nimble().activateEncounterView(false);
-	await nimble().showTracker();
-	new Notice(`${def.name} is in the tracker${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`);
-	return true;
+	return runFromBlock(def.name, found.length, missing, async () => {
+		if (!await confirmReplaceFight(plugin, def.name)) return false;
+		nimble().encounters.loadTemplate({ name: def.name, monsters: found, withParty: def.party && plugin.settings.party.length > 0 }, sourcePath);
+		await nimble().activateEncounterView(false);
+		await nimble().showTracker();
+		return true;
+	});
+}
+
+/** Add an encounter's monsters to the one in the tracker. False when nothing was added. */
+export async function addEncounter(plugin: EmberVaultPlugin, def: EncounterDef, sourcePath?: string): Promise<boolean> {
+	if (plugin.settings.multipleEncounters && !nimble().encounters.active) {
+		new Notice('Create or select an encounter first');
+		await nimble().activateEncounterView();
+		return false;
+	}
+	const { found, missing } = resolveDef(plugin, def, sourcePath);
+	return addFromBlock({
+		name: def.name, into: 'the current encounter', missing,
+		add: () => found.reduce((n, f) => n + nimble().encounters.add(f.monster, f.sourceFile, f.count).length, 0),
+		show: () => nimble().showTracker(),
+		rating: () => ratingNote(fightRating(plugin)),
+	});
+}
+
+/** Nimble's classes for the parts every game's block has. */
+const NIMBLE_LOOK: EncounterBlockLook = {
+	game: 'nimble', card: 'ev-encounter-block', head: 'encounter-block-head', icon: 'encounter-block-icon', name: 'encounter-block-name',
+	list: 'encounter-block-monsters', foe: 'encounter-chip', foeCount: 'encounter-count-n battle-foe-count', empty: 'encounter-block-empty',
+	notes: 'encounter-block-notes', actions: 'encounter-block-actions', button: 'encounter-block-btn', battle: 'nimble-battle-notes',
+};
+
+/** Nimble's part of the block, for core's frame. */
+function nimbleBlockGame(plugin: EmberVaultPlugin): EncounterBlockGame {
+	return {
+		look: NIMBLE_LOOK,
+		// Monsters fill in once the vault is indexed; the fight changes what Add makes of it.
+		events: (again) => [nimble().index.on('changed', again), nimble().encounters.on('changed', again)],
+		// Don't yank the block out from under an open count editor or balance popover.
+		holdWhileFocused: '.encounter-count, .ev-difficulty',
+		draw: (el, def, path, save) => drawNimbleCard(plugin, el, def, path, save),
+		run: (def, path) => runEncounter(plugin, def, path),
+		add: { label: 'Add to current', title: 'Add these monsters to the encounter already in the tracker', run: (def, path) => addEncounter(plugin, def, path) },
+		// A fight saved from this block can be picked up where it stopped.
+		more: (button, def, path) => {
+			const saved = savedFightsFor(plugin.app, path, def.name)[0];
+			if (saved) button({ text: `Resume round ${saved.round}`, icon: evIcon('undo'), cls: 'encounter-resume mod-warning', title: `Saved ${saved.saved.replace('T', ' ')}`, onClick: () => void resumeSavedFight(plugin, saved.file, path) });
+		},
+		// In the bestiary or the player's notes: a lore card on hover.
+		foeRef: (name, path) => nimble().index.get(name, path) ? createInlineRef(plugin, name, path) : null,
+		battleEdit: () => nimbleBattleEdit(),
+	};
 }
 
 /** A ```nimble-encounter block in a Nimble campaign (app/encounter-blocks.ts picks the system). */
 export function nimbleEncounterBlock(plugin: EmberVaultPlugin, def: EncounterDef, el: HTMLElement, ctx: MarkdownPostProcessorContext, source: string): void {
-	ctx.addChild(new EncounterBlockChild(plugin, el, def, ctx, source));
-}
-
-/**
- * Re-renders when what it depends on changes: monsters (the vault index fills
- * in after startup), the campaign (its level and party) and the party itself.
- */
-class EncounterBlockChild extends MarkdownRenderChild {
-	constructor(private plugin: EmberVaultPlugin, el: HTMLElement, private def: EncounterDef, private ctx: MarkdownPostProcessorContext, private source: string) {
-		super(el);
-	}
-
-	onload(): void {
-		this.render();
-		const again = debounce(() => this.render(), 150, true);
-		this.registerEvent(nimble().index.on('changed', again));
-		this.registerEvent(this.plugin.campaigns.on('changed', again));
-		this.registerEvent(nimble().encounters.on('changed', again));
-	}
-
-	private render(): void {
-		// Don't yank the block out from under an open count editor or balance popover.
-		if (this.containerEl.querySelector('.encounter-count:focus, .ev-difficulty:focus')) return;
-		this.containerEl.empty();
-		renderEncounterBlock(this.plugin, this.containerEl, this.def, this.ctx, this.source);
-	}
+	ctx.addChild(new EncounterBlockChild(plugin, el, def, ctx, source, nimbleBlockGame(plugin)));
 }
 
 /** The block as it will look, for the builder: what's in it, with nothing to press. */
 export function previewEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, sourcePath: string): void {
-	renderEncounterBlock(plugin, el, def, { sourcePath } as MarkdownPostProcessorContext, '', true);
+	drawNimbleCard(plugin, el, def, sourcePath, () => {}, true);
 }
 
-function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, ctx: MarkdownPostProcessorContext, source: string, preview = false): void {
-	const save = (next: EncounterDef) => void writeEncounterBlock(plugin.app, el, ctx, source, next);
-	// In a campaign you play in, the same block is your battle notes.
-	if (!preview && plugin.playerView(ctx.sourcePath)) { renderBattleNotes(plugin, el, def, ctx, save); return; }
-	const card = el.createDiv({ cls: 'ev-encounter-block' });
-	applyLook(card, 'nimble');
-	const head = card.createDiv({ cls: 'encounter-block-head' });
-	setIcon(head.createSpan({ cls: 'encounter-block-icon' }), evIcon('swords'));
-	head.createSpan({ cls: 'encounter-block-name', text: def.name });
+/** Nimble's card: the name and its Balance chip, the counts (each opens its editor), the budget against the party, warnings, notes. */
+function drawNimbleCard(plugin: EmberVaultPlugin, el: HTMLElement, def: EncounterDef, path: string, save: (next: EncounterDef) => void, preview = false): HTMLElement {
+	const { card, head } = blockCard(el, NIMBLE_LOOK, def.name);
 
-	const { found, missing } = resolveDef(plugin, def, ctx.sourcePath);
+	const { found, missing } = resolveDef(plugin, def, path);
 	const levels = partyLevels(plugin);
 	const rating = rateEncounter(found.map(f => ({ monster: f.monster, count: f.count })), levels);
 	if (found.length && preview) {
@@ -107,13 +118,13 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 			e.preventDefault();
 			e.stopPropagation();
 			if (isPopoverOpenFor(chip)) { closePopover(); return; }
-			openPopover(chip, (pop, close) => renderBalance(pop, plugin, def, (next) => { close(); save(next); }, { from: ctx.sourcePath }), { width: 340, cls: 'balance-popover ev-sys-nimble' });
+			openPopover(chip, (pop, close) => renderBalance(pop, plugin, def, (next) => { close(); save(next); }, { from: path }), { width: 340, cls: 'balance-popover ev-sys-nimble' });
 		});
 	}
 
 	const list = card.createDiv({ cls: 'encounter-block-monsters' });
 	def.monsters.forEach((m, i) => {
-		const fighter = fighterFor(plugin, m, ctx.sourcePath);
+		const fighter = fighterFor(plugin, m, path);
 		const entry = fighter?.entry;
 		const chip = list.createDiv({ cls: `encounter-chip role-${entry ? monsterRole(entry.monster) : 'unknown'}` });
 		// The count is a button: click it to change how many, make them tougher or weaker, or remove them.
@@ -176,7 +187,7 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 			});
 		});
 		// An NPC under their own name, with their level; a click is their quick look.
-		chip.appendChild(fighter?.npc ? createNpcRef(plugin, fighter.entry, ctx.sourcePath, fighter.npc.role) : createInlineRef(plugin, m.name, ctx.sourcePath));
+		chip.appendChild(fighter?.npc ? createNpcRef(plugin, fighter.entry, path, fighter.npc.role) : createInlineRef(plugin, m.name, path));
 	});
 	if (!def.monsters.length) list.createDiv({ cls: 'encounter-block-empty', text: 'No monsters yet.' });
 
@@ -187,36 +198,7 @@ function renderEncounterBlock(plugin: EmberVaultPlugin, el: HTMLElement, def: En
 	party?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); plugin.openParty(); });
 	for (const w of rating.warnings) card.createDiv({ cls: 'encounter-block-warning', text: w });
 	if (missing.length) card.createDiv({ cls: 'encounter-block-warning', text: `Not found: ${missing.join(', ')}` });
-	renderEncounterNotes(card, plugin.app, def.notes, ctx.sourcePath, 'encounter-block-notes');
+	renderEncounterNotes(card, plugin.app, def.notes, path, 'encounter-block-notes');
 
-	if (preview) return;
-	const bar = card.createDiv({ cls: 'encounter-block-actions' });
-	const btn = (text: string, icon: string, cls: string, onClick: () => void, title?: string) => {
-		const b = pill(bar, { tag: 'button', icon, text, cls: `encounter-block-btn ${cls}`, attr: { 'aria-label': title || text } });
-		b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); onClick(); });
-		return b;
-	};
-	btn('Run', evIcon('play'), 'mod-cta', () => void runEncounter(plugin, def, ctx.sourcePath), 'Load this encounter into the tracker');
-	btn('Add to current', evIcon('plus'), '', () => void (async () => {
-		if (plugin.settings.multipleEncounters && !nimble().encounters.active) {
-			new Notice('Create or select an encounter first');
-			await nimble().activateEncounterView();
-			return;
-		}
-		let added = 0;
-		for (const f of found) added += nimble().encounters.add(f.monster, f.sourceFile, f.count).length;
-		if (!added) {
-			new Notice(missing.length ? `Nothing added. Not found: ${missing.join(', ')}` : 'Nothing added: this encounter has no monsters yet.');
-			return;
-		}
-		await nimble().showTracker();
-		new Notice(`Added ${def.name}'s monsters to the current encounter${ratingNote(fightRating(plugin))}${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`);
-	})(), 'Add these monsters to the encounter already in the tracker');
-	btn('Edit', evIcon('edit'), '', () => plugin.buildEncounter({ def, path: ctx.sourcePath, save }), 'Edit in the encounter builder');
-	// A fight saved from this block can be picked up where it stopped.
-	const saved = savedFightsFor(plugin.app, ctx.sourcePath, def.name)[0];
-	if (saved) {
-		const b = btn(`Resume round ${saved.round}`, evIcon('undo'), 'encounter-resume', () => void resumeSavedFight(plugin, saved.file, ctx.sourcePath), `Saved ${saved.saved.replace('T', ' ')}`);
-		b.addClass('mod-warning');
-	}
+	return card;
 }
