@@ -2,6 +2,7 @@
 // and quick look, the monster index, and Copy to vault. Created once by the
 // system's register(); everything else in dnd5e reaches it through dnd5e().
 
+import { watchIndexes } from '../../core/index-watch';
 import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
@@ -69,7 +70,6 @@ export class Dnd5eRuntime {
 		this.index = new Dnd5eIndex(plugin.app);
 		this.fights = new FightStore(plugin);
 		this.homebrew = new Homebrew5e(plugin.app);
-		for (const i of [this.index.vault, ...this.homebrew.indexes]) i.setScope((filePath, from) => plugin.canSee(filePath, from));
 	}
 
 	/** Which rules a note plays by: its campaign's 5e edition, else 2024. */
@@ -188,24 +188,8 @@ export class Dnd5eRuntime {
 		setSpellLibrary5e(() => this.homebrew.library(plugin.campaigns.active?.home.path).spells);
 		plugin.registerEvent(plugin.campaigns.on('changed', applyPacks));
 
-		const indexes = [this.index.vault, ...this.homebrew.indexes];
-		for (const index of indexes) {
-			plugin.registerEvent(index.on('changed', () => plugin.refsChanged()));
-			// Campaigns moving, switching sides or editions change what a reference sees.
-			plugin.registerEvent(plugin.campaigns.on('changed', () => index.trigger('changed')));
-		}
-		plugin.app.workspace.onLayoutReady(async () => {
-			await Promise.all(indexes.map(i => i.build()));
-			plugin.registerEvent(plugin.app.vault.on('modify', f => { if (f instanceof TFile) for (const i of indexes) void i.update(f); }));
-			plugin.registerEvent(plugin.app.vault.on('create', f => { if (f instanceof TFile) for (const i of indexes) void i.update(f); }));
-			plugin.registerEvent(plugin.app.vault.on('delete', f => { for (const i of indexes) i.remove(f.path); }));
-			plugin.registerEvent(plugin.app.vault.on('rename', (f, oldPath) => {
-				for (const i of indexes) {
-					i.remove(oldPath, false);
-					if (f instanceof TFile) void i.update(f);
-				}
-			}));
-		});
+		// The indexes follow the vault and the campaigns (core/index-watch.ts).
+		watchIndexes(plugin, [this.index.vault, ...this.homebrew.indexes]);
 	}
 
 	/** The heroes' levels for encounter maths: the party, else the campaign's starting level and hero count. */

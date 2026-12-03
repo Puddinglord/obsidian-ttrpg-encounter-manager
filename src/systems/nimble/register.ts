@@ -3,7 +3,8 @@
 // homebrew and saved-fight blocks, character features, and its monster index
 // kept current. main.ts only sets up what every game shares.
 
-import { Notice, TFile } from 'obsidian';
+import { watchIndexes } from '../../core/index-watch';
+import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
 import type { EffectPrompt } from '../../core/tracker/effects';
@@ -95,30 +96,9 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 	plugin.registerEvent(plugin.events.on('party-changed', () => nb.encounters.trigger('changed')));
 	plugin.registerEvent(plugin.events.on('active-campaign-changed', () => nb.loadBundledBestiary()));
 	// Campaigns keep their monsters to themselves: a name in Brakka's Journal never opens the GM's
-	// Quicksilver Construct. A monster written in a campaign's notes is seen only from that campaign;
-	// one in a loose note, from campaigns you run (and notes outside any). The bestiary is seen everywhere.
-	nb.index.setScope((filePath, from) => plugin.canSee(filePath, from));
-	// Which monsters a lookup sees follows the active campaign and the campaigns' folders and roles.
-	let scope = '';
-	plugin.registerEvent(plugin.campaigns.on('changed', () => {
-		const next = JSON.stringify([plugin.campaigns.active?.folder ?? null, plugin.campaigns.campaigns.map(c => [c.folder, c.role])]);
-		if (next === scope) return;
-		scope = next;
-		nb.index.trigger('changed');
-	}));
-
-	plugin.registerEvent(nb.index.on('changed', () => plugin.refsChanged()));
-	plugin.app.workspace.onLayoutReady(async () => {
-		await nb.index.build();
-		plugin.registerEvent(plugin.app.vault.on('modify', f => { if (f instanceof TFile) void nb.index.update(f); }));
-		plugin.registerEvent(plugin.app.vault.on('create', f => { if (f instanceof TFile) void nb.index.update(f); }));
-		plugin.registerEvent(plugin.app.vault.on('delete', f => nb.index.remove(f.path)));
-		plugin.registerEvent(plugin.app.vault.on('rename', (f, oldPath) => {
-			nb.index.remove(oldPath, false);
-			if (f instanceof TFile) void nb.index.update(f);
-			renameSourceFile(plugin, oldPath, f.path);
-		}));
-	});
+	// Quicksilver Construct; the bestiary is seen everywhere. The index follows the vault and the
+	// campaigns (core/index-watch.ts), and a fight's monsters follow their note's rename.
+	watchIndexes(plugin, [nb.index], { renamed: (oldPath, path) => renameSourceFile(plugin, oldPath, path) });
 }
 
 /**
