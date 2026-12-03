@@ -8,6 +8,7 @@ import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Sub
 import type { MonsterIndexEntry, NimbleCondition } from './types';
 import { formatLevel, levelValue, monsterRole } from './rules';
 import { HOMEBREW } from '../../core/content/blocks';
+import { priceGp } from '../../core/price';
 
 /** The tabs of the compendium. */
 export type Segment = 'all' | 'adversaries' | 'npcs' | 'companions' | 'spells' | 'items' | 'features' | 'classes' | 'origins' | 'rules';
@@ -229,14 +230,8 @@ export function propertyName(p: string): string {
 	return p.replace(/\s*\(.*\)\s*$/, '').replace(/(?:\s*:\s*|\s+)\d.*$/, '').replace(/^stack of$/i, 'Stack').trim();
 }
 
-/** "12 gp" → 12, "5 sp" → 0.5, "50 cp" → 0.5. */
-export function priceGp(cost: string | undefined): number | undefined {
-	const m = cost?.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(gp|sp|cp)?/i);
-	if (!m) return undefined;
-	const n = Number(m[1]);
-	const unit = (m[2] ?? 'gp').toLowerCase();
-	return unit === 'sp' ? n / 10 : unit === 'cp' ? n / 100 : n;
-}
+/** Item prices are read the same in every game (core/price.ts). */
+export { priceGp };
 
 const CAP = (s: string) => s ? s[0].toUpperCase() + s.slice(1) : s;
 

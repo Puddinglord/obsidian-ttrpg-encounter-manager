@@ -9,6 +9,7 @@
 import { CompendiumEntry, createCompendiumQuery, QuerySchema, SegmentDef, SortDef } from '../../core/compendium/query';
 import { allHits, contentVersion5e, Hit5e, KIND5E, Kind5e } from './compendium';
 import { IMPORTED } from '../../core/content/blocks';
+import { priceGp } from '../../core/price';
 import type { Dnd5eEdition } from './editions';
 import { crLabel, crValue, xpOf } from './rules';
 import type { Dnd5eEntry } from './types';
@@ -72,13 +73,8 @@ export function castingTime(t: string): string {
 	return /^(action|bonus action|reaction)$/i.test(head) ? cap(head.toLowerCase()) : head;
 }
 
-/** "15 gp" → 15, "1 sp" → 0.1, "5 cp" → 0.05. */
-export function priceGp(cost: string | undefined): number | undefined {
-	const m = /^([\d,.]+)\s*(cp|sp|ep|gp|pp)\b/i.exec((cost ?? '').trim());
-	if (!m) return undefined;
-	const n = Number(m[1].replace(/,/g, ''));
-	return n * ({ cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 } as Record<string, number>)[m[2].toLowerCase()];
-}
+/** Item prices are read the same in every game (core/price.ts). */
+export { priceGp };
 
 const DAMAGE = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
 
