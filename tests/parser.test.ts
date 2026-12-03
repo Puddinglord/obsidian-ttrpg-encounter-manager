@@ -278,6 +278,8 @@ harder: Move often; end turns out of melee reach.`;
 		const { issues } = readStatblock('name: A\nmovment: 8');
 		expect(issues[0]).toMatchObject({ line: 1, mark: 'movment', hint: 'Did you mean movement?' });
 		expect(issues[0].fix).toEqual({ label: 'Change to movement:', start: 1, end: 1, lines: ['movement: 8'] });
+		// Two letters swapped count as one typo, as in the compendium's search.
+		expect(readStatblock('name: A\nrloe: solo').issues[0]).toMatchObject({ hint: 'Did you mean role?' });
 	});
 
 	it('spots a missing colon', () => {
