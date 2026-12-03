@@ -39,6 +39,7 @@ import { renderCard5e, Card5eOptions } from './cards';
 import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-view';
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
 import { applyLook } from '../../core/look';
+import { diceRoller } from '../../core/dice-click';
 import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 import { partyLevels } from '../../core/party-levels';
@@ -227,7 +228,7 @@ export class Dnd5eRuntime {
 			app: this.plugin.app,
 			edition: o.edition ?? this.edition(o.sourcePath),
 			terms: termContext(this.plugin, o.sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		});
 	}
 
@@ -316,7 +317,7 @@ export class Dnd5eRuntime {
 	cardOptions(sourcePath: string): Card5eOptions {
 		return {
 			app: this.plugin.app, sourcePath, terms: termContext(this.plugin, sourcePath),
-			onRoll: this.plugin.settings.clickableDice ? (expr, label) => { this.plugin.rollDice(expr, label, 'effect'); } : undefined,
+			onRoll: diceRoller(this.plugin),
 		};
 	}
 

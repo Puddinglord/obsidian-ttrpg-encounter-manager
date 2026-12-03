@@ -22,7 +22,8 @@ import BESTIARY from './data/bestiary.json';
 import { EncounterStore, fightGroups, shownLabel } from './encounters';
 import { MonsterIndex } from './monster-index';
 import { toStatblockSource } from './parser';
-import { DiceKind, renderStatblock, RenderOptions, StatblockAction } from './render';
+import { renderStatblock, RenderOptions, StatblockAction } from './render';
+import { diceHandler } from '../../core/dice-click';
 import { monsterRole, rateEncounter, shiftMonster } from './rules';
 import type { EncounterTrackerView } from './tracker-view';
 import { COMPENDIUM_VIEW_TYPE, ENCOUNTER_VIEW_TYPE } from './view-types';
@@ -133,7 +134,7 @@ export class NimbleRuntime {
 			lore,
 			compact: this.settings.statblockStyle === 'compact',
 			onAdd,
-			onDice: this.settings.clickableDice ? (el, expr, label, kind) => this.wireDice(el, expr, label, kind) : undefined,
+			onDice: diceHandler(this.plugin),
 			keywords: this.conditionKeywords(),
 			onKeyword: (el, word) => this.markWord(el, word, sourcePath),
 			fieldKeywords: this.terms().pattern(false),
@@ -222,21 +223,6 @@ export class NimbleRuntime {
 			actions.push({ label: 'Open note', icon: 'file-symlink', onClick: (ev) => { this.hover.hide(); void this.app.workspace.openLinkText(entry.filePath, '', ev.metaKey || ev.ctrlKey); } });
 		}
 		return actions;
-	}
-
-	private wireDice(el: HTMLElement, expression: string, label: string, kind: DiceKind): void {
-		el.addClass('is-clickable');
-		el.setAttr('role', 'button');
-		el.setAttr('tabindex', '0');
-		el.setAttr('aria-label', `Roll ${expression}`);
-		el.setAttr('title', `Roll ${expression}`);
-		const roll = (e: Event) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.plugin.rollDice(expression, label, kind);
-		};
-		el.addEventListener('click', roll);
-		el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') roll(e); });
 	}
 
 	/** Your notes on creatures, by lower-case creature name (notes with `nimble: creature`; the active campaign's win). */

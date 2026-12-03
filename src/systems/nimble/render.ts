@@ -16,7 +16,7 @@ import { NIMBLE_STORE_URL } from './bestiary';
 export type { DiceKind } from '../../core/dice-attack';
 import type { DiceKind } from '../../core/dice-attack';
 import { pill } from '../../core/pill';
-export type DiceHandler = (el: HTMLElement, expression: string, label: string, kind: DiceKind) => void;
+import type { DiceHandler } from '../../core/dice-click';
 
 export interface StatblockAction {
 	label: string;

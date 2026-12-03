@@ -43,6 +43,7 @@ import { applyLook } from '../../core/look';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { cluster } from '../../core/cluster';
 import { pill } from '../../core/pill';
+import { wireDice } from '../../core/dice-click';
 import { drawSvg } from '../../core/svg';
 import { ClassPanelHost, renderClassPanel } from './class-panel';
 import { LevelUpWizard } from './character-wizard';
@@ -943,12 +944,8 @@ export class CharacterSheetRenderer extends Component {
 
 	private richOpts() {
 		return {
-			onDice: (el: HTMLElement, expr: string) => {
-				el.addClass('is-clickable');
-				el.setAttr('role', 'button');
-				el.setAttr('tabindex', '0');
-				el.addEventListener('click', (e) => { e.stopPropagation(); this.roll(expr, el.closest('.ns-row')?.querySelector('.ns-row-name')?.textContent ?? 'Roll'); });
-			},
+			// Your own sheet's dice always roll (Clickable dice is for notes and stat blocks).
+			onDice: (el: HTMLElement, expr: string) => wireDice(el, expr, () => this.roll(expr, el.closest('.ns-row')?.querySelector('.ns-row-name')?.textContent ?? 'Roll')),
 			keywords: nimble().conditionKeywords(),
 			onKeyword: (el: HTMLElement, word: string) => nimble().markWord(el, word, this.file.path),
 		};

@@ -5,6 +5,7 @@
 
 import { App } from 'obsidian';
 import { pill } from '../../core/pill';
+import { wireDice } from '../../core/dice-click';
 import { appendRichText } from '../../core/markdown';
 import { appendWithTerms, markTerm, TermContext } from '../../core/rule-term-ui';
 import { wireWikiLinks } from '../../core/wiki-links';
@@ -90,28 +91,13 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 	/** A clickable roll (or plain text when rolling is off). */
 	const rollable = (parent: HTMLElement, text: string, expression: string, label: string) => {
 		const span = parent.createSpan({ cls: 'dnd5e-roll', text });
-		if (!roll) return span;
-		span.addClass('is-clickable');
-		span.setAttr('role', 'button');
-		span.setAttr('tabindex', '0');
-		span.setAttr('aria-label', `Roll ${expression}`);
-		const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); roll(expression, label); };
-		span.addEventListener('click', go);
-		span.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+		if (roll) wireDice(span, expression, () => roll(expression, label));
 		return span;
 	};
 
 	/** Rules text: markdown, dice, and attack bonuses as d20 rolls. */
 	const rich = (parent: HTMLElement, text: string, what: string) => {
-		const onDice = roll ? (d: HTMLElement, expression: string) => {
-			d.addClass('is-clickable');
-			d.setAttr('role', 'button');
-			d.setAttr('tabindex', '0');
-			d.setAttr('aria-label', `Roll ${expression}`);
-			const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); roll(expression, `${m.name}: ${what}`); };
-			d.addEventListener('click', go);
-			d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); });
-		} : undefined;
+		const onDice = roll ? (d: HTMLElement, expression: string) => wireDice(d, expression, () => roll(expression, `${m.name}: ${what}`)) : undefined;
 		const write = (t: string) => {
 			if (terms) appendWithTerms(parent, t, terms, { onDice });
 			else appendRichText(parent, t, { onDice });
