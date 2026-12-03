@@ -7,12 +7,13 @@
 
 import type EmberVaultPlugin from '../../../main';
 import { rankNames } from '../../core/name-search';
-import { compendiumFilters, OmnisearchLook, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
+import { addingRows, compendiumFilters, monsterRow as coreMonsterRow, OmnisearchLook, OmnisearchRow, OmnisearchSource } from '../../core/omnisearch-source';
 import { Hit5e, KIND5E } from './compendium';
 import { Entry5e, KIND_LABEL_5E, QUERY_5E } from './compendium-entries';
 import { source5e } from './compendium-view';
 import { fightRating5e, foeAlone5e } from './fight-rating';
 import { dnd5e } from './runtime';
+import { searchCompendium5e } from './actions';
 import { MONSTER_TEXTS_5E } from './suggest';
 import type { Dnd5eEntry } from './types';
 
@@ -34,15 +35,13 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 	const quickLook = (entry: Dnd5eEntry) => rt.quickLook(entry, path() ?? '');
 	const player = () => plugin.playerView(path());
 	const add = (entry: Dnd5eEntry, count = 1) => { void rt.addToFight(entry, count); };
-	const monsterRow = (entry: Dnd5eEntry, count: number, adding: boolean): OmnisearchRow => {
-		const look = monsterLook(entry, 'dnd5e');
-		return {
-			look: adding ? { ...look, title: `Add ${count} × ${entry.name}`, tag: 'Add to fight', alone: undefined, rating: fightRating5e(rt, [{ monster: entry.monster, count }]) ?? undefined } : look,
-			names: [entry.name], others: [entry.monster.type ?? ''], order: 0,
-			open: () => (adding ? add(entry, count) : quickLook(entry)),
-			alt: player() ? undefined : () => add(entry, adding ? count : 1),
-		};
-	};
+	/** A monster: core's row (core/omnisearch-source.ts) in 5e's look. */
+	const monsterRow = (entry: Dnd5eEntry, adding?: number): OmnisearchRow => coreMonsterRow({
+		name: entry.name, others: MONSTER_TEXTS_5E.others!(entry), look: monsterLook(entry, 'dnd5e'), player: player(),
+		adding: adding === undefined ? undefined : { count: adding, tag: 'Add to fight', rating: fightRating5e(rt, [{ monster: entry.monster, count: adding }]) ?? undefined },
+		quickLook: () => quickLook(entry),
+		add: (count) => add(entry, count),
+	});
 	const card = (hit: Hit5e) => rt.openCard(hit, path() ?? '');
 
 	/** An entry of the compendium's search (with filters). */
@@ -67,19 +66,13 @@ export function dnd5eOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
 			const hits = rankNames(rt.hits(ed, at).filter(h => h.kind !== 'condition'), q.text, h => [h.name], 8, true).map(x => x.item);
 			return {
 				rows: [
-					...monsters.map(entry => monsterRow(entry, 1, false)),
+					...monsters.map(entry => monsterRow(entry)),
 					...hits.map((hit): OmnisearchRow => ({ look: hitLook(hit, 'dnd5eHit'), names: [hit.name], others: [hit.detail], order: 4, open: () => card(hit) })),
 				],
 			};
 		},
-		adding(q) {
-			if (player()) return undefined;
-			// "3 goblin" is about adding monsters: the names that match, else the closest typos.
-			const mons = rankNames(rt.index.all(edition(), path()), q.text, MONSTER_TEXTS_5E, 20, true);
-			const named = mons.filter(x => !x.fuzzy).map(x => x.item);
-			return (named.length ? named : mons.map(x => x.item).slice(0, 5)).map(e => monsterRow(e, q.count, true));
-		},
+		adding: (q) => addingRows({ q, player: player(), monsters: rt.index.all(edition(), path()), texts: MONSTER_TEXTS_5E, row: monsterRow }),
 		filters: compendiumFilters({ query: QUERY_5E, all: 'all', entries: () => entries.entries(plugin.hideStats()), row: entryRow }),
-		lookup: (query) => { void rt.openCompendium({ query, path: path() }); },
+		lookup: (query) => searchCompendium5e(rt, query),
 	};
 }

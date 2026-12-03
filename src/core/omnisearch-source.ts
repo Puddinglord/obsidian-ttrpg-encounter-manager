@@ -12,6 +12,7 @@ import type { Modal } from 'obsidian';
 import type { FilterQuery } from './compendium/filter-field';
 import type { CompendiumEntry, CompendiumQuery, Suggestion } from './compendium/query';
 import type { OmnisearchQuery } from './omnisearch-def';
+import { rankNames, type NameTexts } from './name-search';
 
 /** How a row looks. Omnisearch draws it with its own classes. */
 export interface OmnisearchLook {
@@ -98,4 +99,40 @@ export function compendiumFilters<E extends CompendiumEntry, S extends string>(o
 		},
 		search: (query, limit) => q.search(o.entries(), query, { segment: o.all, limit }).entries.map(e => o.row(e)),
 	};
+}
+
+/**
+ * A monster's row, the same in every game: Enter opens its quick look (or, in "3 goblin", adds that
+ * many), Cmd/Ctrl+Enter adds it and keeps searching (not for players). `look` is how the game draws
+ * it; adding, the title says what Enter does and the tag is the game's word ("Add to fight").
+ */
+export function monsterRow(o: {
+	name: string;
+	/** Secondary text it's found by (its group, its type). */
+	others: string[];
+	look: OmnisearchLook;
+	/** A "3 goblin" row: how many, the game's tag, and how hard the fight gets with them. */
+	adding?: { count: number; tag: string; rating?: FightRating };
+	player: boolean;
+	quickLook(): Modal | void;
+	add(count: number): void;
+}): OmnisearchRow {
+	const a = o.adding;
+	return {
+		look: a ? { ...o.look, title: `Add ${a.count} × ${o.name}`, tag: a.tag, alone: undefined, rating: a.rating } : o.look,
+		names: [o.name], others: o.others, order: 0,
+		open: () => (a ? o.add(a.count) : o.quickLook()),
+		alt: o.player ? undefined : () => o.add(a?.count ?? 1),
+	};
+}
+
+/**
+ * "3 goblin": the monsters whose names match what was typed, else the five closest typos, as rows that
+ * add that many (`row(monster, count)`). Nothing for players: they don't add monsters to fights.
+ */
+export function addingRows<T>(o: { q: OmnisearchQuery; player: boolean; monsters: T[]; texts: NameTexts<T>; row(monster: T, count: number): OmnisearchRow }): OmnisearchRow[] | undefined {
+	if (o.player) return undefined;
+	const ranked = rankNames(o.monsters, o.q.text, o.texts, 20, true);
+	const named = ranked.filter(x => !x.fuzzy).map(x => x.item);
+	return (named.length ? named : ranked.map(x => x.item).slice(0, 5)).map(m => o.row(m, o.q.count));
 }
