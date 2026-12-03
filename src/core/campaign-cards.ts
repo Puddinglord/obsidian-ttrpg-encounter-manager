@@ -19,6 +19,7 @@ import { appendRichText } from './markdown';
 import { wireWikiLinks } from './wiki-links';
 import { evIcon, EvIconName } from './icons';
 import { portraitOf, renderAvatar } from './portrait';
+import { initialsOf } from './portrait-def';
 import { isRemote, portraitLink, IMAGE_EXTENSIONS } from './npc-card-def';
 
 /** The kinds that get core's card. */
@@ -83,7 +84,7 @@ function who(parent: HTMLElement, plugin: EmberVaultPlugin, raw: string, from: s
 	const file = plugin.app.metadataCache.getFirstLinkpathDest(target, from);
 	const portrait = file ? portraitOf(plugin.app, file.path) : null;
 	if (portrait) renderAvatar(chip, portrait, 'ev-cq-avatar');
-	else chip.createSpan({ cls: 'ev-cq-avatar is-initials', text: initials(shown) });
+	else chip.createSpan({ cls: 'ev-cq-avatar is-initials', text: initialsOf(shown) });
 	const name = chip.createSpan({ cls: 'ev-cq-who-name' });
 	appendRichText(name, link || file ? `[[${target}${shown !== target ? `|${shown}` : ''}]]` : shown);
 	// An NPC's name is a quick look, as NPC chips are everywhere; Cmd/Ctrl-click opens the page.
@@ -97,8 +98,6 @@ function who(parent: HTMLElement, plugin: EmberVaultPlugin, raw: string, from: s
 		plugin.system(from).quickLook(plugin, { kind: 'note', file, sourcePath: from, subtitle: npc.role });
 	}, true);
 }
-
-const initials = (name: string) => name.replace(/[[\]]/g, '').split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 
 function secret(card: HTMLElement, text: string): void {
 	if (!text) return;

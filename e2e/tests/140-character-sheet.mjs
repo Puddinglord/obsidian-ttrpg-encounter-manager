@@ -373,6 +373,40 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 	});
 });
 
+test('character sheet: the portrait fills its frame at the note\'s portrait-position; no picture shows initials', async (o) => {
+	// A 2×3 PNG, so the picture has a real size to crop.
+	const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFklEQVR4nGP4z8Dwn4GBgYGJAQoYGAAeBgEEhSb/JAAAAABJRU5ErkJggg==';
+	const ART = 'Characters/thorga-portrait.png';
+	await o.eval(async (app, _p, [png, path]) => {
+		if (!app.vault.getAbstractFileByPath(path)) await app.vault.createBinary(path, Uint8Array.from(atob(png), c => c.charCodeAt(0)).buffer);
+	}, [PNG, ART]);
+	try {
+		await withSheetNote(o, async () => {
+			await o.openFile(SHEET_NOTE);
+			const sheet = o.page.locator(`${R} .ev-sheet`);
+			await sheet.waitFor();
+			// No picture: the hero's initials.
+			assert.equal(await sheet.locator('.ns-portrait .ns-initials').innerText(), 'TI');
+			await o.eval(async (app, _p, [note, art]) => {
+				await app.fileManager.processFrontMatter(app.vault.getAbstractFileByPath(note), (fm) => { fm.portrait = `[[${art}]]`; fm['portrait-position'] = 'center 10%'; });
+			}, [SHEET_NOTE, ART]);
+			const img = sheet.locator('.ns-portrait img');
+			await o.waitFor(async () => (await img.count()) === 1 && await img.evaluate(el => el.complete && el.naturalWidth > 0), { what: 'the portrait to render' });
+			const look = await img.evaluate((el) => {
+				const cs = getComputedStyle(el);
+				const frame = el.parentElement.getBoundingClientRect();
+				const r = el.getBoundingClientRect();
+				return { fit: cs.objectFit, position: cs.objectPosition, fills: Math.abs(r.width - frame.width) < 1 && Math.abs(r.height - frame.height) < 1, size: [r.width, r.height, frame.width, frame.height] };
+			});
+			// A 2×3 picture in a round frame: cropped to fill it, not shown whole and cut off below.
+			assert.deepEqual({ ...look, size: undefined }, { fit: 'cover', position: '50% 10%', fills: true, size: undefined }, JSON.stringify(look));
+			assert.equal(await sheet.locator('.ns-portrait .ns-initials').count(), 0, 'no initials over a picture');
+		});
+	} finally {
+		await o.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); if (f) await app.vault.delete(f); }, ART);
+	}
+});
+
 test('character sheet: Live Preview renders it too, and New character writes a note', async (o) => {
 	await withSheetNote(o, async () => {
 		await o.openFile(SHEET_NOTE, 'source');

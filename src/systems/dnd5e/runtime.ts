@@ -38,6 +38,7 @@ import { needsName } from '../../core/block-error';
 import { renderCard5e, Card5eOptions } from './cards';
 import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-view';
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
+import { sheetBlock } from '../../core/sheet-frame';
 import { applyLook } from '../../core/look';
 import { gameIcon } from '../../core/icons';
 import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
@@ -160,7 +161,7 @@ export class Dnd5eRuntime {
 		registerWizards5e(this);
 		registerContentBuilders5e(this);
 		registerImports5e(this);
-		plugin.registerMarkdownCodeBlockProcessor(SHEET_LANG, (_source, el, ctx) => { ctx.addChild(new Dnd5eSheet(this, el, ctx)); });
+		sheetBlock(plugin, SHEET_LANG, (host, file, opts) => new Dnd5eSheet(this, host, file, opts));
 		plugin.inlineRefs.add(this.refProvider());
 		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this));
 		plugin.registerView(DND5E_TRACKER_VIEW, (leaf) => new Dnd5eTrackerView(leaf, this));
