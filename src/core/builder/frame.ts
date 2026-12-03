@@ -8,7 +8,7 @@
 // numbers; whatever the GM types is kept. The first step holds everything a
 // quick build needs, and Create works from any step.
 
-import { campaignFolderFor, safeName } from '../campaign-model';
+import { campaignFolderFor, safeName, titleFor } from '../campaign-model';
 import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml, TFile } from 'obsidian';
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
@@ -525,6 +525,10 @@ export async function createBuiltNote(plugin: EmberVaultPlugin, out: Output, blo
 	await plugin.campaigns.ensureFolder(folder);
 	const safe = safeName(out.name);
 	const path = plugin.campaigns.available(`${folder === '/' ? '' : `${folder}/`}${safe}.md`);
+	// The name as typed, when the file can't be called that (the panel and cards show it).
+	const title = titleFor(out.name, path);
+	if (title && out.properties && out.properties.title === undefined) out = { ...out, properties: { title, ...out.properties } };
+	else if (title && !out.properties && out.frontmatter.title === undefined) out = { ...out, frontmatter: { title, ...out.frontmatter } };
 	const fm = Object.entries(out.frontmatter).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}`);
 	const props = out.properties ? `---\n${stringifyYaml(out.properties)}---\n\n` : fm.length ? `---\n${fm.join('\n')}\n---\n\n` : '';
 	const text = `${props}${block}\n${out.after ? `\n${out.after}\n` : ''}`;

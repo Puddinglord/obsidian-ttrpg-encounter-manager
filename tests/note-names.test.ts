@@ -102,3 +102,14 @@ describe('noteTitle', () => {
 		expect(noteTitle('Marta.MD', { title: '' })).toBe('Marta');
 	});
 });
+
+import { titleFor } from '../src/core/campaign-model';
+
+describe('the title a new note needs', () => {
+	it('is the name when the file is called something else, and nothing when it matches', () => {
+		expect(titleFor('Ooze: Grey', 'Campaigns/A/Party/Ooze- Grey.md')).toBe('Ooze: Grey');
+		expect(titleFor('Ash', 'Campaigns/A/Party/Ash 2.md')).toBe('Ash');
+		expect(titleFor('Ash', 'Campaigns/A/Party/Ash.md')).toBeUndefined();
+		expect(titleFor('  Ash   Ember ', 'Party/Ash Ember.md')).toBeUndefined();
+	});
+});

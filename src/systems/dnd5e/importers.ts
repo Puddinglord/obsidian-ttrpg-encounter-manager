@@ -7,9 +7,9 @@
 // Ember Vault never connects to D&D Beyond: the hint only shows the address of
 // the character's data, for your browser.
 
-import { setIcon } from 'obsidian';
+import { setIcon, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
-import { characterFolder, joinPath, safeName } from '../../core/campaign-model';
+import { characterFolder, joinPath, noteTitle, safeName } from '../../core/campaign-model';
 import { emptyBundle } from '../../core/import/bundle';
 import type { CustomReview, Importer, ImportInput } from '../../core/import/importer';
 import { inputText } from '../../core/import/importer';
@@ -99,13 +99,27 @@ export const ddbImporter: Importer = {
 		},
 };
 
+/**
+ * Whether the party already has a note for this hero: by the name it shows (its `title:`, else its file
+ * name), so a note named before file names kept a "-" for characters like ":" is found too.
+ */
+function inParty(rt: Dnd5eRuntime, party: string, name: string): boolean {
+	const { app } = rt.plugin;
+	const want = name.replace(/\s+/g, ' ').trim().toLowerCase();
+	const legacy = name.replace(/[\\/:*?"<>|#^[\]]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+	if (app.vault.getFileByPath(`${joinPath(party, safeName(name, 'New hero'))}.md`)) return true;
+	const folder = app.vault.getFolderByPath(party || '/');
+	return !!folder?.children.some(f => f instanceof TFile && f.extension === 'md'
+		&& (noteTitle(f.path, app.metadataCache.getFileCache(f)?.frontmatter ?? {}).toLowerCase() === want || f.basename.toLowerCase() === legacy));
+}
+
 function ddbReview(rt: Dnd5eRuntime, character: Record<string, unknown>, ddb: ReturnType<typeof importDdbCharacter>): CustomReview {
 	// What the character brings into the compendium, checked against the SRD for the rules it uses.
 	const content = new DdbContentChoice(rt, character, ddb.edition);
 	// A character already in the party (an import again, for what it gained): only its content, unless asked.
 	const c = rt.plugin.campaigns.active;
 	const party = characterFolder(c);
-	const there = !!rt.plugin.app.vault.getFileByPath(`${joinPath(party, safeName(ddb.name, 'New hero'))}.md`);
+	const there = inParty(rt, party, ddb.name);
 	let makeNote = !there;
 	return {
 		action: 'Import',

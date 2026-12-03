@@ -5,7 +5,7 @@ import { App, Modal, normalizePath, Notice, Setting, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { heroCompendium } from './compendium-data';
 import type { Compendium } from './compendium';
-import { characterFolder, joinPath, safeName } from '../../core/campaign-model';
+import { characterFolder, joinPath, safeName, titleFor } from '../../core/campaign-model';
 import type { Frontmatter } from './character-def';
 import { newCharacterFrontmatter, NewHero } from './new-character';
 
@@ -29,7 +29,8 @@ export async function createCharacterNote(plugin: EmberVaultPlugin, o: NewHero, 
 	const file = await app.vault.create(path, SHEET_BODY);
 	const data = newCharacterFrontmatter(o, comp);
 	// The file name is the name; only write a title when they differ.
-	if (data.title === file.basename) delete data.title;
+	const title = titleFor(typeof data.title === 'string' ? data.title : o.name, file.path);
+	if (title) data.title = title; else delete data.title;
 	await app.fileManager.processFrontMatter(file, (fm: Frontmatter) => { Object.assign(fm, data); });
 	return file;
 }

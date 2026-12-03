@@ -2,7 +2,7 @@
 // New characters are made in the wizard (character-wizard.ts).
 
 import { normalizePath, stringifyYaml, TFile } from 'obsidian';
-import { joinPath, safeName } from '../../core/campaign-model';
+import { joinPath, safeName, titleFor } from '../../core/campaign-model';
 import type { Dnd5eRuntime } from './runtime';
 import { SHEET_LANG } from './sheet';
 
@@ -12,5 +12,8 @@ export async function createCharacterNote5e(rt: Dnd5eRuntime, fm: Record<string,
 	const dir = folder ? normalizePath(folder) : '';
 	await rt.plugin.campaigns.ensureFolder(dir);
 	const path = rt.plugin.campaigns.available(normalizePath(`${joinPath(dir, safeName(name, 'New hero'))}.md`));
-	return app.vault.create(path, `---\n${stringifyYaml(fm)}---\n\n\`\`\`${SHEET_LANG}\n\`\`\`\n\n## Notes\n`);
+	// The sheet shows the name as typed when the file can't be called that.
+	const title = fm.title === undefined ? titleFor(name, path) : undefined;
+	const props = title ? { title, ...fm } : fm;
+	return app.vault.create(path, `---\n${stringifyYaml(props)}---\n\n\`\`\`${SHEET_LANG}\n\`\`\`\n\n## Notes\n`);
 }

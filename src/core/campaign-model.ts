@@ -428,6 +428,15 @@ export function characterFolder(c: Campaign | undefined): string {
 }
 
 /** What a note is called: its `title:`, else its file name. */
+/**
+ * The `title:` a new note needs so it shows the name as typed: the name when its file isn't called that
+ * (a character a file name can't hold, or "Ash 2" beside another Ash), else nothing.
+ */
+export function titleFor(name: string, path: string): string | undefined {
+	const t = name.replace(/\s+/g, ' ').trim();
+	return t && t !== basename(path) ? t : undefined;
+}
+
 export function noteTitle(path: string, fm: Record<string, unknown>): string {
 	return fmText(fm.title).trim() || basename(path);
 }
