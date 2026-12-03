@@ -244,3 +244,23 @@ test('Omnisearch: filters work right in Omnisearch (chips, suggestions, filtered
 	await input.waitFor();
 	await o.page.keyboard.press('Escape');
 });
+
+test('Omnisearch: Cmd/Ctrl+Enter on a monster in filtered results ("level:2 taskmaster") adds it and keeps searching', async (o) => {
+	await resetEncounter(o);
+	const S = '.modal-container .prompt.ev-omnisearch';
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:spotlight'));
+	const input = o.page.locator(`${S} .prompt-input`);
+	await input.waitFor();
+	await input.fill('level:2 ');
+	await o.waitFor(async () => (await cmpChips(o, S)).length === 1, { timeout: 3000, what: 'the Level chip' });
+	await o.page.keyboard.type('taskmaster', { delay: 20 });
+	const first = o.page.locator(`${S} .suggestion-item.spot-entry`).first();
+	await o.waitFor(async () => /Goblin Taskmaster/.test(await first.locator('.ev-spot-name').innerText().catch(() => '')), { timeout: 3000, what: 'Goblin Taskmaster in the filtered results' });
+	await o.waitFor(async () => first.evaluate(el => el.classList.contains('is-selected')), { timeout: 2000, what: 'the first result selected' });
+	await o.page.keyboard.press('ControlOrMeta+Enter');
+	await o.waitFor(async () => (await creatures(o)).some(c => /^Goblin Taskmaster/.test(c.label)), { what: 'the Taskmaster in the tracker' });
+	assert.equal(await o.page.locator('.modal.ev-record-modal').count(), 0, 'no quick look: it was added');
+	assert.equal(await o.page.locator(S).count(), 1, 'still open for the next one');
+	await o.page.keyboard.press('Escape');
+	await resetEncounter(o);
+});
