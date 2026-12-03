@@ -30,6 +30,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 - Opening the 5e compendium again keeps your search and place, as Nimble's does. In 5e, a hover card's **Open** and Cmd/Ctrl-click on a reference go to the monster's page, `5e:` autocomplete ranks monsters and the compendium together, and Omnisearch's **Search the compendium for …** opens the compendium dialog.
 - The 5e character sheet keeps its place on the page when it redraws, as Nimble's does. Nimble's sheet frames its portrait with `portrait-position:` and the picture fills its round frame. Initials work for names with accents.
 - Map tokens show temp HP and condition values in both games.
+- Both character sheets put conditions on the same way: **+ Add** opens the tracker's condition list, with each condition's rule in a line and your own conditions, and you can type a name that isn't there. Condition icons on the sheets match the tracker's. See the [character sheet guide](docs/character-sheets.md).
+- 5e monster lists show the monster's size in autocomplete and the slash menu, as Omnisearch does. A stat block field with two letters swapped (`rloe:`) gets a "Did you mean" fix.
 - Pasted stat blocks join lines the page wrapped the same way in both games, and the 5e compendium reads an item's price anywhere in its cost. **Insert monster template**, `/legendary` and `/minion` write the same starter blocks as New → Monster.
 - Temp HP in the Nimble tracker work as in 5e: a new amount only replaces what a monster or hero has when it's larger. `t0` clears them, in both games. See the [tracker guide](docs/tracker.md).
 
@@ -50,6 +52,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 - Copy to vault no longer breaks a monster note's properties when its source has a quote in it. Importing a D&D Beyond character again finds the hero's note.
 - Homebrew spells and items in a Nimble campaign you play in no longer show the builder's Edit button, and a 5e block that can't be read shows the same error box as Nimble's.
 - An empty 5e fight follows the campaign's rules edition, so Add monster in a 2014 campaign offers 2014 monsters.
+- In 5e, a note sees only its own campaign's content packs (monsters, spells, classes, references and cards), as Nimble does, even when another campaign is active. See the [content packs guide](docs/content-packs.md).
+- In Nimble, Cmd/Ctrl+Enter on a monster in Omnisearch's filtered results (`level:2`) adds it to the encounter, as in 5e.
 - 5e's fight and encounter settings are saved the same way as Nimble's; your fight in progress carries over.
 - When two content packs give a 5e class subclasses with the same name, it shows once (the later pack's). A pack item named like one the Nimble books list twice shows once.
 - Content you imported into the content folder is tagged **Imported** in Nimble's compendium, as in 5e's, instead of Homebrew.
