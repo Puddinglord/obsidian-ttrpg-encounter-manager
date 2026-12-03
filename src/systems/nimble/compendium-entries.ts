@@ -8,20 +8,13 @@ import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Sub
 import type { MonsterIndexEntry, NimbleCondition } from './types';
 import { formatLevel, levelValue, monsterRole } from './rules';
 import { HOMEBREW } from '../../core/content/blocks';
+import type { SegmentDef as CoreSegmentDef } from '../../core/compendium/query';
 
 /** The tabs of the compendium. */
 export type Segment = 'all' | 'adversaries' | 'npcs' | 'companions' | 'spells' | 'items' | 'features' | 'classes' | 'origins' | 'rules';
 
-export interface SegmentDef {
-	id: Segment;
-	label: string;
-	/** Players look creatures up; they don't fight them. */
-	playerLabel?: string;
-	/** Its tab's icon: one of ours (core/icons.ts), as `ev-<name>`. */
-	icon: string;
-	/** Typed as `in:<word>` (any of these). */
-	words: string[];
-}
+/** A tab of the compendium: core's, with Nimble's tabs. Its icon is one of ours (core/icons.ts), as `ev-<name>`. */
+export type SegmentDef = CoreSegmentDef<Segment>;
 
 export const SEGMENTS: SegmentDef[] = [
 	{ id: 'all', label: 'All', icon: 'ev-books', words: ['all', 'everything'] },
