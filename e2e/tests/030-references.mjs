@@ -69,6 +69,58 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 	await o.waitFor(() => o.page.evaluate((R) => !document.querySelector(`${R} .ev-inline-unresolved`), R), { timeout: 3000, what: 'Krogg to resolve again' });
 });
 
+test('copy to vault: a Nimble book monster lands in the campaign\'s Monsters folder, outside any campaign in Bestiary', async (o) => {
+	const C = 'Campaigns/Copies';
+	const inCampaign = `${C}/Monsters/Krogg, Goblin King.md`;
+	const outside = 'Bestiary/Krogg, Goblin King.md';
+	const copyKrogg = async (note) => {
+		await o.openFile(note, 'preview');
+		await parkMouse(o);
+		const krogg = o.page.locator(`${R} .ev-inline-found.is-bundled`, { hasText: 'Krogg, Goblin King' });
+		await o.waitFor(async () => (await krogg.count()) === 1, { what: `the book's Krogg in ${note}` });
+		await krogg.locator('.ev-inline-name').hover();
+		await o.page.waitForSelector(PREVIEW, { timeout: 2000 });
+		await o.page.locator(`${PREVIEW} .statblock-action`, { hasText: 'Copy to vault' }).click();
+	};
+	const exists = (path) => o.eval((app, _p, path) => !!app.vault.getAbstractFileByPath(path), path);
+	try {
+		await o.eval(async (app) => {
+			for (const d of ['Campaigns', 'Campaigns/Copies']) if (!app.vault.getAbstractFileByPath(d)) await app.vault.createFolder(d);
+			await app.vault.create('Campaigns/Copies/Copies.md', '---\nnimble: campaign\n---\n');
+			await app.vault.create('Campaigns/Copies/Throne Room.md', 'Krogg holds court: `nimble:Krogg, Goblin King`.\n');
+		});
+		await o.waitFor(() => o.eval((app, plugin, C) => plugin.campaigns.campaigns.some(c => c.folder === C), C), { what: 'the campaign indexed' });
+		await o.eval((app, plugin, C) => plugin.campaigns.setActive(C), C);
+
+		// From a note in the campaign: its Monsters folder (made on first use), the note as Nimble writes it.
+		await copyKrogg(`${C}/Throne Room.md`);
+		await o.waitFor(() => exists(inCampaign), { what: 'the copy in the campaign\'s Monsters folder' });
+		// It opens in a tab of its own (and opening it makes its campaign the active one).
+		await o.waitFor(() => o.eval((app, _p, path) => app.workspace.getActiveFile()?.path === path, inCampaign), { what: 'the copy opened' });
+		assert.equal(await exists(outside), false, 'nothing written to the vault-level Bestiary');
+		const text = await o.eval((app, _p, path) => app.vault.adapter.read(path), inCampaign);
+		assert.match(text, /^---\nnimble: monster\nlevel: "2"\nrole: legendary\ngroup: "Goblins"\nsource: "Monsters & More p\.7"\n---\n# Krogg, Goblin King\n\n```nimble\nname: Krogg, Goblin King\n[\s\S]*```\n$/);
+
+		// From a note outside any campaign, with none active: Bestiary. (Called directly: with one campaign in the
+		// vault, the campaign store makes it active again on its next rebuild, and a click would race that.)
+		await o.page.keyboard.press('Escape');
+		const made = await o.eval(async (app, plugin) => {
+			await plugin.campaigns.setActive(null);
+			const rt = plugin.runtime('nimble');
+			const book = rt.index.all().find(e => e.bundled && e.name === 'Krogg, Goblin King');
+			return (await rt.copyMonsterToVault(book.monster, 'Goblin Court.md')).path;
+		});
+		assert.equal(made, outside);
+	} finally {
+		await o.page.keyboard.press('Escape');
+		await o.eval(async (app, plugin, paths) => {
+			for (const p of paths) { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f, true); }
+			await plugin.campaigns.setActive(null);
+		}, [outside, C]);
+		await o.openFile('Goblin Court.md');
+	}
+});
+
 test('add several: the Add menu asks how many, the field takes keys, Enter adds them', async (o) => {
 	await resetEncounter(o);
 	await o.openFile('Adventure.md');

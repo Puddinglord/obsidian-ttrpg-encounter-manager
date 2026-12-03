@@ -2,12 +2,13 @@
 // and quick look, the monster index, and Copy to vault. Created once by the
 // system's register(); everything else in dnd5e reaches it through dnd5e().
 
-import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, normalizePath, Notice, TFile, WorkspaceLeaf } from 'obsidian';
+import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
 import { pill } from '../../core/pill';
-import { fmText, homeFolderFor } from '../../core/campaign-model';
+import { copyMonsterNote } from '../../core/copy-to-vault';
+import { fighterFor, type FighterGame } from '../../core/fighters';
 import type { NpcInfo } from '../../core/campaigns';
 import { openNoteQuickLook } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
@@ -87,24 +88,15 @@ export class Dnd5eRuntime {
 	 * and the HP its note says are left.
 	 */
 	fighter(m: { name: string; written?: string }, from?: string): Fighter5e | undefined {
-		const link = m.written?.startsWith('[[') ? m.written : undefined;
-		const monster = (): Fighter5e | undefined => {
-			const e = this.get(m.name, from);
-			return e ? { entry: e } : undefined;
-		};
-		const npc = (): Fighter5e | undefined => {
-			const n = this.plugin.campaigns.npcNamed(link ?? m.name, from);
-			if (!n) return undefined;
-			const fm = this.plugin.campaigns.npcProps(n);
-			const ref = statblockName(fm.statblock);
-			// The block it uses, found the way its card finds it: from the NPC's own note.
-			const base = ref ? this.get(ref, n.path) : undefined;
-			const name = fmText(fm.title).trim() || n.name;
-			const s = npcSheet5e(name, fm, base ? { name: ref, monster: base.monster } : undefined);
-			return s ? { entry: { name, filePath: n.path, monster: s.monster }, npc: n, hpNow: s.hpNow } : undefined;
-		};
-		return link ? npc() ?? monster() : monster() ?? npc();
+		return fighterFor(this.plugin.campaigns, this.fighters, m, from);
 	}
+
+	/** 5e's part of core's fighter lookup (core/fighters.ts): its index, its `statblock:` names, npcSheet5e. */
+	private readonly fighters: FighterGame<Dnd5eMonster> = {
+		monster: (name, from) => this.get(name, from),
+		statblock: statblockName,
+		npc: (name, props, base, ref) => npcSheet5e(name, props, base ? { name: ref, monster: base.monster } : undefined),
+	};
 
 	/** An NPC in a fight: [CR | their name], their numbers on hover, their note in a quick look on click (Cmd/Ctrl-click: the page). */
 	createNpcRef(f: Fighter5e, sourcePath: string): HTMLElement {
@@ -408,21 +400,11 @@ export class Dnd5eRuntime {
 
 	/** A book monster as a note of your own: in the campaign's Monsters folder (else Bestiary), ready to change. */
 	async copyToVault(m: Dnd5eMonster, sourcePath = ''): Promise<TFile> {
-		const app = this.plugin.app;
-		const campaign = this.plugin.campaigns.of(sourcePath) ?? this.plugin.campaigns.active;
-		const folder = normalizePath(campaign ? homeFolderFor(campaign, 'monster', campaign.folder) : 'Bestiary');
-		if (!app.vault.getAbstractFileByPath(folder)) await app.vault.createFolder(folder);
-		const safe = m.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Monster';
-		let path = normalizePath(`${folder}/${safe}.md`);
-		for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${folder}/${safe} ${i}.md`);
 		const { bundledId: _id, ...mine } = m;
 		const fm = ['---', 'nimble: monster', `cr: "${m.cr}"`];
 		if (m.source) fm.push(`source: "${m.source}"`);
 		fm.push('---', '');
-		const file = await app.vault.create(path, `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n`);
-		await app.workspace.getLeaf('tab').openFile(file);
-		new Notice(`Created ${file.path}. Edits here replace the book version in this campaign.`);
-		return file;
+		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, body: `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n` });
 	}
 }
 
