@@ -12,6 +12,7 @@ import { IMPORTED } from '../../core/content/blocks';
 import type { Dnd5eEdition } from './editions';
 import { crLabel, crValue, xpOf } from './rules';
 import type { Dnd5eEntry } from './types';
+import { cap } from '../../core/values';
 
 export type Segment5e = 'all' | 'monsters' | 'spells' | 'items' | 'equipment' | 'classes' | 'origins' | 'feats' | 'rules';
 export type EntryKind5e = 'monster' | Kind5e;
@@ -45,7 +46,6 @@ export const KIND_LABEL_5E = (kind: string): string => (kind === 'monster' ? 'Mo
 // ----------------------------------------------------------------------------
 // Reading the data the same way in both editions
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const titleCase = (s: string) => s.split(/([\s-]+)/).map(w => (/^(of|and|or|the)$/i.test(w) ? w.toLowerCase() : cap(w.toLowerCase()))).join('');
 
 const RARITIES = ['Common', 'Uncommon', 'Rare', 'Very Rare', 'Legendary', 'Artifact'];

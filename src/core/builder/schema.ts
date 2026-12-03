@@ -19,6 +19,7 @@ import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
 import { pill } from '../pill';
 import { BuilderUI, field, grid, iconButton, KindBuilder, KindFactory, numberInput, Output, section, segmented, StepDef, textArea, textButton, textInput } from './frame';
+import { text as str } from '../values';
 
 /** A draft: what the fields edit. */
 export type Draft = Record<string, unknown>;
@@ -130,7 +131,6 @@ function drawRows(parent: HTMLElement, rows: (FieldDef | FieldDef[])[], m: Draft
 	}
 }
 
-const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 
 /** One field, wired to `m[f.key]`. */
 export function drawField(parent: HTMLElement, f: FieldDef, m: Draft, ui: BuilderUI): void {

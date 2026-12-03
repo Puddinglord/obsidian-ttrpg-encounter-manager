@@ -20,6 +20,9 @@ export const str = (v: unknown): string | undefined => (typeof v === 'string' &&
 /** A string as it is, or a number as text; '' otherwise. */
 export const text = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 
+/** Text on one line (runs of spaces and line breaks as one space, trimmed), or a finite number as text; '' otherwise. */
+export const oneLine = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
+
 /** A finite number, or a string that is one ("12", " 3.5 "); undefined otherwise. */
 export const num = (v: unknown): number | undefined => {
 	const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;

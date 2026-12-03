@@ -1,3 +1,4 @@
+import { isObj } from '../values';
 // What a content pack's entries may say, for every game system. A system
 // describes each kind it accepts (a spell, a monster, a subclass) as fields;
 // the same description checks a pack's entries (with reasons a person can act
@@ -40,7 +41,6 @@ export const IMPORT_FIELDS = ['imported', 'importId'] as const;
 /** `value` when the entry can be used; `partial` always: every field that checked out (a card can show those while the rest is fixed). */
 export interface Checked { value?: Record<string, unknown>; partial: Record<string, unknown>; errors: string[]; warnings: string[] }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const quote = (k: string) => `"${k}"`;
 
 /** One value against its spec: the value to keep (numbers from numeric text), or why not. */

@@ -16,9 +16,8 @@ import { toYaml } from '../yaml-lite';
 import type { BundlePin, CheckedRecord } from './bundle';
 import { changedFields } from './facts';
 import { quietFields, quietMarkdown } from './quiet';
+import { isObj, str } from '../values';
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 export interface PreviewContext {
 	plugin: EmberVaultPlugin;

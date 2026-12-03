@@ -25,11 +25,11 @@ import type { Dnd5eRuntime } from './runtime';
 import { SHEET_LANG } from './character';
 import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 import { abilityCards, equipmentGroups, groupChips, increaseCards, levelUpBrief, pointBudget, rollRow, sheetBrief, spellLevelLabel } from './wizard-ui';
+import { uniq } from '../../core/values';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const short = (a: AbilityKey) => a.toUpperCase();
 const titleCase = (a: string) => a.charAt(0).toUpperCase() + a.slice(1).toLowerCase();
-const uniq = <T>(xs: T[]) => [...new Set(xs)];
 /** "Fighting Style: Archery" → Archery, "Dragon Ancestor: Red - Fire Damage" → Red - Fire Damage. */
 const optionName = (v: string) => v.replace(/^[^:]+:\s*/, '');
 

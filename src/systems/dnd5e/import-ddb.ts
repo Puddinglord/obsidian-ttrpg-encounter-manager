@@ -30,6 +30,7 @@ import { characterBase5e, SKILLS, type Frontmatter } from './character';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, type AbilityKey } from './types';
 import { abilityMod } from './rules';
+import { isObj, num, objs, oneLine as str } from '../../core/values';
 
 export interface DdbImport {
 	frontmatter: Frontmatter;
@@ -49,14 +50,6 @@ export interface DdbImportOptions {
 
 type Obj = Record<string, unknown>;
 
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const objs = (v: unknown): Obj[] => arr(v).filter(isObj);
-const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
-const num = (v: unknown): number | undefined => {
-	const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
-	return Number.isFinite(n) ? n : undefined;
-};
 /** D&D Beyond marks 2014 printings "(Legacy)" in some places; the SRD names don't. */
 const clean = (s: string) => s.replace(/\s*[([]legacy[)\]]\s*$/i, '').trim();
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');

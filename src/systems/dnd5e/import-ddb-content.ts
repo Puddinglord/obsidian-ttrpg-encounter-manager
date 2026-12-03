@@ -34,6 +34,7 @@ import { toYaml } from '../../core/yaml-lite';
 import { fencedBlocks } from '../../core/content/blocks';
 import type { ClassFeature5e, ClassLevel5e, ClassResource5e, Equipment5e, Spell5e, StartingEquipment5e } from './compendium';
 import { ABILITIES, ABILITY_NAME } from './types';
+import { escapeRegExp, isObj, obj, objs, num, oneLine as str } from '../../core/values';
 
 /** Where an imported entry came from: written on its block as `imported:`, and the compendium tags it Imported. */
 export const DDB_ORIGIN = 'D&D Beyond';
@@ -56,15 +57,7 @@ export interface DdbContentEntry {
 }
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
-const obj = (v: unknown): Obj => (isObj(v) ? v : {});
-const objs = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
 const raw = (v: unknown): string => (typeof v === 'string' ? v : '');
-const num = (v: unknown): number | undefined => {
-	const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
-	return Number.isFinite(n) ? n : undefined;
-};
 /** D&D Beyond marks 2014 printings "(Legacy)" in some places; the SRD names don't. */
 const clean = (s: string) => s.replace(/\s*[([]legacy[)\]]\s*$/i, '').trim();
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -751,7 +744,7 @@ export function replaceBlock(content: string, lang: string, find: { ddbId?: numb
 	const lines = content.split('\n');
 	const blocks = fencedBlocks(content, new Set([lang]));
 	const says = (body: string, re: RegExp) => body.split('\n').some(l => re.test(l.trim()));
-	const esc = find.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const esc = escapeRegExp(find.name);
 	const b = (find.ddbId !== undefined ? blocks.find(x => says(x.body, new RegExp(`^ddbId:\\s*${find.ddbId}$`, 'i'))) : undefined)
 		?? blocks.find(x => says(x.body, new RegExp(`^name:\\s*["']?${esc}["']?$`, 'i')));
 	if (!b) return null;

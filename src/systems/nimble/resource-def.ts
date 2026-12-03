@@ -8,6 +8,7 @@
 //   set them aside, so the sheet keeps their faces and a roll adds those faces.
 
 import { ClassResource, nameKey } from './compendium';
+import { escapeRegExp as escape } from '../../core/values';
 
 export type RollKind = 'attack' | 'spell' | 'save' | 'check';
 
@@ -65,7 +66,6 @@ export function resourceRule(resource: string): ResourceRule | undefined {
 }
 
 const ROLLS: RollKind[] = ['attack', 'spell', 'save', 'check'];
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Dice described as data (a homebrew or content pack class's `dice`), as a rule like the books' own. */
 export function ruleFromData(r: Pick<ClassResource, 'name' | 'dice'>): ResourceRule | undefined {

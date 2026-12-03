@@ -11,6 +11,7 @@ import type { Draft } from '../../core/builder/schema';
 import creationJson from './data/creation.json';
 import { Background5e, Class5e, ClassFeature5e, compendium5e, OriginChoices5e, Pick5e, Species5e, spellsFor5e, StartingEquipment5e } from './compendium';
 import { Frontmatter, newCharacterFm, optionGroupOf, readSheet5e, SKILLS, STANDARD_ARRAY } from './character';
+import { uniq } from '../../core/values';
 
 export { optionGroupOf };
 import type { Dnd5eEdition } from './editions';
@@ -20,7 +21,6 @@ import { ABILITIES, ABILITY_NAME, AbilityKey } from './types';
 export const ABILITY_OF: Record<string, AbilityKey> = { STR: 'str', DEX: 'dex', CON: 'con', INT: 'int', WIS: 'wis', CHA: 'cha' };
 const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
-const uniq = <T>(xs: T[]) => [...new Set(xs)];
 
 // ----------------------------------------------------------------------------
 // What the SRD offers a new character (data/creation.json)

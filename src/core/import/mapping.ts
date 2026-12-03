@@ -12,6 +12,7 @@ import type { Importer, ImportInput } from './importer';
 import { extOf, inputText } from './importer';
 import { htmlToText } from '../html-text';
 import { parseYamlLite } from '../yaml-lite';
+import { isObj } from '../values';
 
 export const MAPPING_FORMAT = 'ember-vault-mapping';
 export const MAPPING_VERSION = 1;
@@ -84,7 +85,6 @@ export interface Mapping extends Partial<RecordMap> {
 }
 
 type Json = unknown;
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const present = (v: unknown) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length);
 
 // ----------------------------------------------------------------------------

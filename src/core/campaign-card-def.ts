@@ -4,6 +4,7 @@
 // reading view leaves it out (core/campaign-cards.ts), so nothing shows twice. Pure: no Obsidian imports.
 
 import { fmText } from './campaign-model';
+import { cap } from './values';
 
 /** A heading's section: its title, the lines it covers (heading included, end exclusive), and its body. */
 export interface NoteSection {
@@ -170,7 +171,6 @@ export function sessionHead(title: string, date: string): { kicker: string; titl
 	return { kicker: when || 'Session', title };
 }
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** "2026-11-12" → "12 November 2026"; anything else as written. */

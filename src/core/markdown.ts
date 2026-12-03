@@ -5,6 +5,8 @@
 // *italic* (and the underscore forms), [[wikilinks|with aliases]] and,
 // optionally, dice expressions like 2d6+3.
 
+import { escapeRegExp } from './values';
+
 export interface RichTextOptions {
 	/** Called for every dice expression found; return nothing. */
 	onDice?: (el: HTMLElement, expression: string) => void;
@@ -96,7 +98,7 @@ function keywordRule(re: RegExp): Rule {
 /** Builds a whole-word, case-sensitive matcher for a list of terms (longest first). Group 1 is leading context. */
 export function keywordPattern(words: string[]): RegExp | undefined {
 	const list = [...new Set(words.filter(Boolean))].sort((a, b) => b.length - a.length)
-		.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+		.map(escapeRegExp);
 	return list.length ? new RegExp(`(^|[^\\w-])(?:${list.join('|')})(?![\\w-])`) : undefined;
 }
 

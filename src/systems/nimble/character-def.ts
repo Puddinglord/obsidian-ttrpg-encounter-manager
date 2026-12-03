@@ -19,6 +19,7 @@ import {
 import { heroDamage } from './rules';
 import { fmTrue } from '../../core/campaign-model';
 import { dieAt, resourceRule, ResourceRule, ruleFromData, ruleOf } from './resource-def';
+import { escapeRegExp, isObj } from '../../core/values';
 
 export type Frontmatter = Record<string, unknown>;
 
@@ -215,7 +216,6 @@ function statKey(v: unknown): StatKey | null {
 	return (STATS as string[]).includes(s) ? s as StatKey : null;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Signed number in rules text: "+2", "–1", "−1". */
 const signed = (s: string): number => Number(s.replace(/[–−]/, '-'));
@@ -601,7 +601,7 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 		const own = ruleFromData(r);
 		const rule = own ?? resourceRule(r.name);
 		// "+1 max Combat Dice", chosen instead of an ability (Commander's Fit for Any Battlefield), once per pick.
-		const extra = features.filter(f => new RegExp(`^\\+(\\d+) max ${r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/s$/i, '')}s?\\b`, 'i').test(f.name))
+		const extra = features.filter(f => new RegExp(`^\\+(\\d+) max ${escapeRegExp(r.name).replace(/s$/i, '')}s?\\b`, 'i').test(f.name))
 			.reduce((n, f) => n + Number(/^\+(\d+)/.exec(f.name)?.[1] ?? 0), 0);
 		const formulaMax = rule?.maxAt ? rule.maxAt(level, text(fm.subclass)) : evalFormula(r.max, vars);
 		// More held from a level (or for a subclass), when the class's dice say so.
@@ -610,7 +610,7 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 		// Dice that grow with level: "Your Fury Dice are now d6s."
 		let die = r.die;
 		for (const f of classFeatures) {
-			const m = f.text.match(new RegExp(`${r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} are now (d\\d+)`, 'i'));
+			const m = f.text.match(new RegExp(`${escapeRegExp(r.name)} are now (d\\d+)`, 'i'));
 			if (m) die = m[1];
 		}
 		die = dieAt(rule, level, own ? die : undefined) ?? die;

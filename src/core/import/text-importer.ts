@@ -9,6 +9,7 @@
 import { emptyBundle, BundleEntry } from './bundle';
 import type { Importer } from './importer';
 import { inputText } from './importer';
+import { escapeRegExp as escape } from '../values';
 
 export interface TextImporterSpec {
 	/** Stable: "nimble-text", "5e-text". */
@@ -39,7 +40,6 @@ export interface TextImporterSpec {
 /** How sure a text importer is: its fence, a bare block with its keys, a bare block with nobody's, printed text. */
 export const TEXT_SCORES = { fenced: 0.9, ownKeys: 0.7, bare: 0.3, printed: 0.55 } as const;
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The body of a ```<fence> block in the text (else the text itself), when it reads as one: "name: …" lines the parser takes. */
 export function statblockText(text: string, fence: string, parse: (body: string) => unknown): string | null {

@@ -10,10 +10,10 @@ import { renderPackReport } from '../content/import-modal';
 import { BUNDLE_FORMAT, ImportBundle } from './bundle';
 import { Importer, inputJson, inputText } from './importer';
 import { mapImporters } from './maps';
+import { isObj } from '../values';
 
 const ICON: Record<string, EvIconName> = { monster: 'skull', spell: 'spell', item: 'gem', equipment: 'gem', class: 'book', subclass: 'book', feat: 'medal', background: 'scroll', species: 'user', ancestry: 'user', boon: 'sparkle', rule: 'books', condition: 'condition' };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export const bundleImporter: Importer = {
 	id: 'bundle',

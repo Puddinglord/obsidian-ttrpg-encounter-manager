@@ -10,6 +10,7 @@ import { kindPlural, PackEntry, PackNote } from './packs';
 import { checkEntry, KindSpec, starterEntry } from './spec';
 import { readYaml, toYaml } from '../yaml-lite';
 import { safeName } from '../campaign-model';
+import { isObj } from '../values';
 
 /** The pack the content folder's notes make, for every game: its tag, its `packs:` name. */
 export const HOMEBREW = 'Homebrew';
@@ -65,7 +66,6 @@ export function fencedBlocks(content: string, langs: ReadonlySet<string>): Fence
 	return out;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** "Line 4", "Lines 4 and 5", "Lines 4–7": runs of lines. */
 function linesText(ns: number[]): string[] {

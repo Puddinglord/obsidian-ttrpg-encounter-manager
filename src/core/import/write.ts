@@ -19,9 +19,8 @@ import type { BundleFile, BundlePin, CheckedBundle, CheckedRecord } from './bund
 import { blockFields } from './facts';
 import { blockHash, sourceHash, sourceName } from './plan';
 import type { Have, PlanItem } from './plan';
+import { isObj, str } from '../values';
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 const NOTE_KIND_OF: Record<string, CheckedRecord['type'] | undefined> = { monster: 'content', npc: 'note', location: 'note', quest: 'note', map: 'map' };
 
