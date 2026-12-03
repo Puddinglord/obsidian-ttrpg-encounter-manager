@@ -21,7 +21,7 @@ import { describeMonster, MONSTER_TEXTS } from './suggest';
 import type { MonsterIndexEntry } from './types';
 
 export function nimbleOmnisearch(plugin: EmberVaultPlugin): OmnisearchSource {
-	// Players look monsters up; they don't add them to fights. The note Omnisearch was opened over is the active campaign's.
+	// Players look monsters up; they don't add them to fights. Omnisearch is the active campaign's, as in 5e.
 	const player = plugin.playerView(plugin.campaigns.active?.home.path);
 	const add = (e: MonsterIndexEntry, count: number) => void nimble().addToEncounter(e.monster, e.filePath || undefined, count);
 

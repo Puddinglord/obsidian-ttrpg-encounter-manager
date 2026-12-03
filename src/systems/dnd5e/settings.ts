@@ -31,7 +31,6 @@ export const DND5E_DEFAULTS = {
 /** The settings version that moved 5e out of `systemData.dnd5e` (core/settings.ts CORE_DEFAULTS.settingsVersion). */
 const FIELDS_VERSION = 3;
 
-
 export const DND5E_SETTINGS: SettingsPart = {
 	defaults: DND5E_DEFAULTS,
 	migrate(saved, s) {
