@@ -124,3 +124,16 @@ describe('Copy to vault (both games): where the note goes and what it is called'
 		expect(freePath('v1.2/Goblin', p => p === 'v1.2/Goblin', true)).toBe('v1.2/Goblin 2');
 	});
 });
+
+import { statblockRef } from '../src/core/note-kinds';
+
+describe('the monster an NPC\'s statblock: names, every game', () => {
+	it('reads a plain name, a link, an alias link and the game\'s reference', () => {
+		expect(statblockRef('Veteran', '5e')).toBe('Veteran');
+		expect(statblockRef('[[Veteran]]', '5e')).toBe('Veteran');
+		expect(statblockRef('[[Veteran|the old soldier]]', 'nimble')).toBe('Veteran');
+		expect(statblockRef('`5e:Veteran`', '5e')).toBe('Veteran');
+		expect(statblockRef('`nimble:Goblin Boss`', 'nimble')).toBe('Goblin Boss');
+		expect(statblockRef('`NIMBLE:Goblin`', 'nimble')).toBe('Goblin');
+	});
+});

@@ -3,6 +3,7 @@
 // homebrew and saved-fight blocks, character features, and its monster index
 // kept current. main.ts only sets up what every game shares.
 
+import { packEntries } from '../../core/content/packs';
 import { watchIndexes } from '../../core/index-watch';
 import { Notice } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
@@ -120,7 +121,7 @@ function registerContentPacks(plugin: EmberVaultPlugin, nb: NimbleRuntime): void
 		const key = packs.map(p => p.path).join('|');
 		// Campaigns using the same packs share one.
 		const same = [...memo.values()].find(l => l?.key === key);
-		const content = same ? same.content : contentNimble(packs.flatMap(p => p.entries.map(e => ({ ...e, pack: p.name }))));
+		const content = same ? same.content : contentNimble(packEntries(packs));
 		const layer = same ?? (packs.length > 0 && hasContent(content)
 			? { key, content, monsters: new Map(content.monsters.map(m => [m.name.toLowerCase(), { name: m.name, filePath: '', monster: m, pack: m.pack }])) }
 			: null);

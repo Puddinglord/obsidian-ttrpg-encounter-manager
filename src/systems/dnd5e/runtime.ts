@@ -28,7 +28,7 @@ import { equipmentLine, Hit5e, KIND5E, Kind5e, kindFromWord, spellLine } from '.
 import { findIn, Homebrew5e, mergeHits } from './homebrew-index';
 import { setContentLayer5e, setSpellLibrary5e } from './compendium';
 import { content5e } from './content';
-import type { LoadedPack } from '../../core/content/packs';
+import { packEntries, type LoadedPack } from '../../core/content/packs';
 import { homebrewSource, ITEM_LANG, parseEquipment5e, parseItem5e, parseSpell5e, SPELL_LANG } from './homebrew';
 import { registerBuilders5e } from './builders';
 import { registerWizards5e } from './character-wizard';
@@ -178,7 +178,7 @@ export class Dnd5eRuntime {
 			applied = packs;
 			const forEdition = (ed: Dnd5eEdition) => {
 				const mine = packs.filter(p => !p.edition || p.edition === ed);
-				return mine.length ? content5e(mine.flatMap(p => p.entries.map(e => ({ ...e, pack: p.name })))) : null;
+				return mine.length ? content5e(packEntries(mine)) : null;
 			};
 			setContentLayer5e(packs.length ? forEdition : null);
 			this.index.vault.trigger('changed');

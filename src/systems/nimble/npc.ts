@@ -4,7 +4,7 @@
 // them (core's NPC card, nimble/npc-card.ts). Pure: no Obsidian imports.
 
 import type { NoteKindExtension } from '../../core/note-kinds';
-import { fieldText } from '../../core/note-kinds';
+import { fieldText, statblockRef } from '../../core/note-kinds';
 import type { ArmorType, NimbleMonster } from './types';
 
 export const NPC_FIELDS_NIMBLE = [
@@ -24,13 +24,8 @@ export function readArmor(v: unknown): ArmorType | undefined {
 	return undefined;
 }
 
-/** The `statblock:` property's monster name: "Vault Captain", "[[Vault Captain]]", "`nimble:Vault Captain`". */
-export function statblockName(v: unknown): string {
-	return fieldText({ key: 'statblock', label: '' }, v)
-		.replace(/^`?nimble:/i, '').replace(/`$/, '')
-		.replace(/^\[\[([^\]|]*)(?:\|[^\]]*)?\]\]$/, '$1')
-		.trim();
-}
+/** The `statblock:` property's monster name: "Veteran", "[[Veteran]]", "`nimble:Veteran`". */
+export const statblockName = (v: unknown): string => statblockRef(v, 'nimble');
 
 /**
  * The NPC as a monster for the tracker: its monster block (when it names one) under the NPC's own

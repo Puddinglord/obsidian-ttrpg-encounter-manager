@@ -130,3 +130,8 @@ export function packSummary(p: LoadedPack, plural: (kind: string, n: number) => 
 	const n = p.entries.length;
 	return `${n} ${n === 1 ? 'entry' : 'entries'}${parts.length ? `: ${parts.join(', ')}` : ''}${p.rejected.length ? ` · ${p.rejected.length} left out` : ''}`;
 }
+
+/** Every entry of these packs, in order (a later pack wins a name when a game reads them), each with its pack's name. */
+export function packEntries(packs: readonly LoadedPack[]): (PackEntry & { pack: string })[] {
+	return packs.flatMap(p => p.entries.map(e => ({ ...e, pack: p.name })));
+}
