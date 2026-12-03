@@ -28,3 +28,18 @@ export function startsFeature(name: string, before: string | undefined, width = 
 	// "Hit: 5 (1d6 + 2)" then "Piercing damage. …": a bracket doesn't end a sentence for a name this plain.
 	return (/[.!?]$/.test(before) || short) && !/\bdamage$/i.test(name) && name.trim().split(/\s+/).length <= 2;
 }
+
+/** A pasted page's lines: Windows line ends read, runs of spaces made one, blank lines gone. */
+export const printedLines = (text: string): string[] => text.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+/**
+ * Several stat blocks pasted one after another, one text each: `startAt` says, for each line, the line its stat block
+ * starts on (its name, often the line above), or undefined. With one start or none, the whole text is one.
+ */
+export function splitAtStarts(text: string, startAt: (line: string, i: number, lines: readonly string[]) => number | undefined): string[] {
+	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const starts: number[] = [];
+	lines.forEach((l, i) => { const s = startAt(l, i, lines); if (s !== undefined) starts.push(s); });
+	if (starts.length <= 1) return [text];
+	return starts.map((s, k) => lines.slice(s, starts[k + 1] ?? lines.length).join('\n'));
+}

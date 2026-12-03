@@ -7,10 +7,10 @@
 // block text ("name: …" lines), fenced or not.
 // Pure: no Obsidian imports.
 
-import { emptyBundle, BundleEntry } from '../../core/import/bundle';
+import type { BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
-import { inputText } from '../../core/import/importer';
-import { pageWidth, startsFeature } from '../../core/import/wrapped';
+import { textImporter } from '../../core/import/text-importer';
+import { pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock5e } from './parser';
 
 const SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan';
@@ -55,7 +55,7 @@ export function looksLike5eText(text: string): boolean {
 
 /** One stat block's text as a 5e content-pack monster; null when it has no name or no numbers. */
 export function read5eText(text: string): { entry: BundleEntry; notes: string[] } | null {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+	const lines = printedLines(text);
 	if (!lines.length) return null;
 	const out: BundleEntry = { kind: 'monster', name: lines[0].replace(/^#+\s*/, '') };
 	const notes: string[] = [];
@@ -152,51 +152,22 @@ export function read5eText(text: string): { entry: BundleEntry; notes: string[] 
 
 /** Several stat blocks pasted one after another: each starts at the line before its size-and-type line. */
 export function split5eText(text: string): string[] {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n');
-	const starts: number[] = [];
 	const typeRe = new RegExp(`^\\s*(${SIZES})\\b`, 'i');
-	lines.forEach((l, i) => { if (typeRe.test(l) && i > 0 && lines[i - 1].trim() && /^\s*(Armor Class|AC)\b/i.test(lines.slice(i + 1, i + 4).join('\n'))) starts.push(i - 1); });
-	if (starts.length <= 1) return [text];
-	return starts.map((s, k) => lines.slice(s, starts[k + 1] ?? lines.length).join('\n'));
+	return splitAtStarts(text, (l, i, lines) => (typeRe.test(l) && i > 0 && lines[i - 1].trim() && /^\s*(Armor Class|AC)\b/i.test(lines.slice(i + 1, i + 4).join('\n')) ? i - 1 : undefined));
 }
 
-/** Our own ```5e block text, fenced or not. */
-function blockText(text: string): string | null {
-	const fenced = /^\s*(`{3,}|~{3,})\s*5e\s*\n([\s\S]*?)\n\s*\1\s*$/m.exec(text);
-	const body = fenced ? fenced[2] : text;
-	return /^\s*name\s*:/im.test(body) && parseStatblock5e(body) ? body : null;
-}
-
-export const text5eImporter: Importer = {
+/** Pasted text: a ```5e block (fenced or bare), else stat blocks as books and pages print them (core's template). */
+export const text5eImporter: Importer = textImporter({
 	id: '5e-text',
 	label: 'A 5e stat block (text)',
 	system: 'dnd5e',
-	detect: (input) => {
-		const t = inputText(input);
-		if (!t || /^\s*[[{]/.test(t)) return 0;
-		if (blockText(t)) {
-			// Fenced, the fence says which game; bare, its keys do.
-			const fence = /^\s*(?:`{3,}|~{3,})\s*([\w-]+)/m.exec(t)?.[1]?.toLowerCase();
-			if (fence) return fence === '5e' ? 0.9 : 0;
-			return /^\s*(ac|cr|armor class|challenge|hit points)\s*:/im.test(t) && !/^\s*(level|armor|attacks|movement)\s*:/im.test(t) ? 0.7 : 0.3;
-		}
-		return looksLike5eText(t) ? 0.55 : 0;
-	},
-	read: (input) => {
-		const t = inputText(input) ?? '';
-		const block = blockText(t);
-		if (block) {
-			const m = parseStatblock5e(block)!;
-			return { bundle: emptyBundle({ system: 'dnd5e', source: { name: 'Pasted text' }, content: [{ kind: 'monster', name: m.name, statblock: block }] }) };
-		}
-		const content: BundleEntry[] = [];
-		const notes: string[] = [];
-		for (const part of split5eText(t)) {
-			const r = read5eText(part);
-			if (!r) { notes.push('A stat block without its AC or HP was left out.'); continue; }
-			content.push(r.entry);
-			notes.push(...r.notes.map(n => `${r.entry.name}: ${n}`));
-		}
-		return content.length ? { bundle: emptyBundle({ system: 'dnd5e', source: { name: 'Pasted text' }, content }), notes } : { error: 'No stat block with an AC and HP was found in this.' };
-	},
-};
+	fence: '5e',
+	parseBlock: parseStatblock5e,
+	ownKeys: /^\s*(ac|cr|armor class|challenge|hit points)\s*:/im,
+	otherKeys: /^\s*(level|armor|attacks|movement)\s*:/im,
+	looksLike: looksLike5eText,
+	split: split5eText,
+	read: read5eText,
+	leftOut: 'A stat block without its AC or HP was left out.',
+	none: 'No stat block with an AC and HP was found in this.',
+});
