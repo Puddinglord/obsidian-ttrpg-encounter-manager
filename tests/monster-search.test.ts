@@ -2,6 +2,8 @@
 // each game's use of it: the slash menu, `nimble:` / `5e:` autocomplete, Omnisearch.
 import { describe, expect, it } from 'vitest';
 import { nameScore, rankByName, rankNames } from '../src/core/name-search';
+import { clampCount, encounterBlockSource, encounterFence, MAX_COUNT, splitCount } from '../src/core/encounter-def';
+import { parseOmnisearch } from '../src/core/omnisearch-def';
 import BESTIARY from '../src/systems/nimble/data/bestiary.json';
 import { BestiaryEntry, bestiaryEntries } from '../src/systems/nimble/bestiary';
 import { MONSTER_TEXTS, searchMonsters } from '../src/systems/nimble/suggest';
@@ -116,5 +118,27 @@ describe('5e monster search', () => {
 
 	it('puts the red dragons first for "red dragon"', () => {
 		expect(names('red dragon', 3).every(n => /red dragon/i.test(n))).toBe(true);
+	});
+});
+
+describe('shared slash parsing', () => {
+	it('caps a typed count at MAX_COUNT in both games and Omnisearch', () => {
+		expect(MAX_COUNT).toBe(50);
+		expect(splitCount('12 goblin')).toEqual({ count: 12, rest: 'goblin' });
+		expect(splitCount('3x wolf')).toEqual({ count: 3, rest: 'wolf' });
+		expect(splitCount('3×wolf')).toEqual({ count: 3, rest: 'wolf' });
+		expect(splitCount('999 goblin')).toEqual({ count: 50, rest: 'goblin' });
+		expect(splitCount('0 goblin')).toEqual({ count: 1, rest: 'goblin' });
+		expect(splitCount('goblin')).toEqual({ count: 1, rest: 'goblin' });
+		expect(clampCount(51)).toBe(50);
+		expect(parseOmnisearch('999 goblin').count).toBe(50);
+	});
+
+	it('writes the encounter fence exactly as before', () => {
+		const def = { name: 'New encounter', party: true, monsters: [{ name: 'Goblin', count: 3 }, { name: 'Wolf', count: 2 }] };
+		expect(encounterFence(def)).toBe('```nimble-encounter\nname: New encounter\nparty: true\nmonsters:\n- 3 Goblin\n- 2 Wolf\n```');
+		const battle = { name: 'Battle', party: false, monsters: [{ name: 'Goblin', count: 4 }], extra: ['outcome: won'] };
+		expect(encounterFence(battle)).toBe(`\`\`\`nimble-encounter\n${encounterBlockSource(battle)}\n\`\`\``);
+		expect(encounterFence(battle)).toBe('```nimble-encounter\nname: Battle\noutcome: won\nmonsters:\n- 4 Goblin\n```');
 	});
 });

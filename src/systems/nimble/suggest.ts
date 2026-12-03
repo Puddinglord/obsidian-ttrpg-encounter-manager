@@ -10,6 +10,7 @@ import { compendiumEntries, entryReference } from './compendium-browser';
 import { Entry, ENTRY_KIND_LABEL } from './compendium-entries';
 import { search } from './compendium-query';
 import { NameTexts, rankByName } from '../../core/name-search';
+import { TYPED_FILTER } from '../../core/slash';
 import { REF_KINDS } from './compendium-ref';
 
 export function describeMonster(entry: MonsterIndexEntry): string {
@@ -61,7 +62,7 @@ export class InlineRefSuggest extends EditorSuggest<Entry> {
 		const kind = kinded && (REF_KINDS as string[]).includes(kinded[1].toLowerCase()) ? kinded[1].toLowerCase() : null;
 		const query = kind ? kinded![2] : typed;
 		const only = (e: Entry) => !e.npc && !!entryReference(e) && (!kind || e.kind === kind);
-		if (!query.trim() || /\b[a-z]+:\S/i.test(query)) return search(all, query, { segment: 'all', only, lore, limit: 50 }).entries;
+		if (!query.trim() || TYPED_FILTER.test(query)) return search(all, query, { segment: 'all', only, lore, limit: 50 }).entries;
 		return rankByName(all.filter(only), query, ENTRY_TEXTS, 50);
 	}
 

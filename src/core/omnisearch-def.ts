@@ -6,6 +6,7 @@
 //   > next                 commands only
 
 import { formatDice, parseDice } from './dice';
+import { clampCount } from './encounter-def';
 import { nameScore } from './name-search';
 
 // Every search by name ranks the same way (core/name-search.ts).
@@ -32,7 +33,7 @@ export function parseOmnisearch(input: string): OmnisearchQuery {
 	const dice = parseDice(said ? said[1] : raw);
 	if (dice) return { roll: formatDice(dice), count: 1, counted: false, commandsOnly: false, text: '' };
 	const m = raw.match(/^(\d+)\s*[x×]?\s+(\S.*)$/i);
-	if (m) return { count: Math.max(1, Math.min(50, Number(m[1]))), counted: true, commandsOnly: false, text: m[2].trim().toLowerCase() };
+	if (m) return { count: clampCount(Number(m[1])), counted: true, commandsOnly: false, text: m[2].trim().toLowerCase() };
 	return { count: 1, counted: false, commandsOnly: false, text: raw.toLowerCase() };
 }
 
