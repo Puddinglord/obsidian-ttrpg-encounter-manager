@@ -595,7 +595,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		const grid = sec.createDiv({ cls: 'ns-rcards' });
 		const melee = s.attacks.find(a => !a.ranged);
 		const runs: Record<string, (() => void) | undefined> = {
-			'Opportunity Attack': melee ? () => this.attack(melee.name, melee.expression, { edge: -1, edgeReason: 'Opportunity Attacks have disadvantage', title: `${s.name} · Opportunity Attack (${melee.name})`, actions: 0 }) : undefined,
+			'Opportunity Attack': melee ? () => this.attack(melee.name, melee.expression, { edge: -1, edgeReason: 'Opportunity Attacks have disadvantage', title: rollLabel(s.name, `Opportunity Attack (${melee.name})`), actions: 0 }) : undefined,
 		};
 		for (const r of REACTIONS) {
 			const used = s.reactionsUsed.some(x => x.toLowerCase() === r.name.toLowerCase());
@@ -649,7 +649,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 	/** Roll `n` dice of a held pool and set them aside. */
 	private gainDice(res: Resource, n: number): void {
 		const sides = Number(res.die!.replace(/^d/i, '')) || 6;
-		const r = this.plugin.rollWithEdge({ dice: { count: n, sides, modifier: 0 }, edge: 0, attack: false }, `${this.sheet.name} · ${res.name}`);
+		const r = this.plugin.rollWithEdge({ dice: { count: n, sides, modifier: 0 }, edge: 0, attack: false }, rollLabel(this.sheet.name, res.name));
 		void this.mutate((fm, cur) => {
 			const now = cur.resources.find(y => y.name === res.name);
 			const held = heldFaces(now?.current ?? 0, now?.rolled);
@@ -987,7 +987,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		if (!dice) { this.roll(expression, name, 'attack'); return; }
 		const actions = o.actions ?? 1;
 		this.rollWith({
-			title: o.title ?? `${this.sheet.name} · ${name}`, dice, attack: true, edge: o.edge, edgeReason: o.edgeReason,
+			title: o.title ?? rollLabel(this.sheet.name, name), dice, attack: true, edge: o.edge, edgeReason: o.edgeReason,
 			cost: actions ? `${actions} action${actions === 1 ? '' : 's'}` : undefined,
 			spendables: this.spendablesFor('attack', { ranged: o.ranged }),
 		}, ({ spent }) => this.afterRoll(actions, spent));
@@ -1004,7 +1004,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		if (dice) {
 			// Spells that deal damage are attacks (a 1 misses, max crits) unless the target saves for half.
 			const save = /\bsave\b/i.test(`${sp.spell?.damage ?? ''} ${sp.spell?.text ?? ''}`);
-			this.rollWith({ title: `${s.name} · ${sp.name}`, dice, attack: !save, cost, spendables: this.spendablesFor('spell', { ranged: /^range\b/i.test(sp.spell?.range ?? '') }) },
+			this.rollWith({ title: rollLabel(s.name, sp.name), dice, attack: !save, cost, spendables: this.spendablesFor('spell', { ranged: /^range\b/i.test(sp.spell?.range ?? '') }) },
 				({ spent }) => this.afterRoll(actions, spent, sp.cost));
 			return;
 		}

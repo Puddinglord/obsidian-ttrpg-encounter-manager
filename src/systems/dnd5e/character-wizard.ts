@@ -6,6 +6,7 @@
 // spells). The rules are in character-draft.ts; both read the compendium, so
 // content packs' classes and subclasses work the same.
 
+import { rollLabel } from '../../core/dice-click';
 import { Notice, TFile } from 'obsidian';
 import type { NewCharacterRequest } from '../contract';
 import { openBuilder, registerKind } from '../../core/builder/frame';
@@ -369,7 +370,7 @@ export function openLevelUp5e(rt: Dnd5eRuntime, file: TFile, fm: Frontmatter, ed
 			const d = (out as { data?: LevelUp5eDraft }).data;
 			if (!d) return false;
 			let rolled: number | undefined;
-			if (d.hp === 'roll') rolled = rt.plugin.rollDice(`1d${d.hitDie}`, `${d.name}: hit points`, 'effect')?.total;
+			if (d.hp === 'roll') rolled = rt.plugin.rollDice(`1d${d.hitDie}`, rollLabel(d.name, 'hit points'), 'effect')?.total;
 			await rt.plugin.app.fileManager.processFrontMatter(file, (data: Frontmatter) => applyLevelUp5e(data, d, rolled));
 			new Notice(`${d.name} is level ${d.level}.${rolled !== undefined ? ` Rolled ${rolled} on the hit die.` : ''}`);
 			return true;

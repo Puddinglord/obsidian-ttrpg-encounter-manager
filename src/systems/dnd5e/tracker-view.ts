@@ -8,6 +8,7 @@
 // initiative and one row, and the card steps through them one at a time.
 // Every change goes through the store (rt.fights.change), which saves and redraws.
 
+import { rollLabel } from '../../core/dice-click';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
 import { Menu, Notice, setIcon, WorkspaceLeaf } from 'obsidian';
@@ -618,7 +619,7 @@ export class Dnd5eTrackerView extends TrackerView {
 
 	/** d20 + bonus through the plugin's dice (the 3D dice and the roll log); a group shares the roll. */
 	private rollInit(c: Combatant5e, group: Combatant5e[] = [c]): void {
-		const entry = this.rt.plugin.rollDice(`1d20${formatMod(c.initBonus)}`, `${group.length > 1 ? plural(c.name) : c.label}: initiative`, 'effect');
+		const entry = this.rt.plugin.rollDice(`1d20${formatMod(c.initBonus)}`, rollLabel(group.length > 1 ? plural(c.name) : c.label, 'initiative'), 'effect');
 		if (entry?.total !== undefined) this.change(f => { for (const m of group) setInitiative(f, m.id, entry.total); });
 	}
 
@@ -778,7 +779,7 @@ export class Dnd5eTrackerView extends TrackerView {
 
 	/** A d20 for a death save, through the plugin's dice (3D, roll log): 10+ succeeds, a 1 is two failures, a 20 is 1 HP. */
 	private rollDeathSave(c: Combatant5e): void {
-		const entry = this.rt.plugin.rollDice('1d20', `${c.label}: death save`, 'effect');
+		const entry = this.rt.plugin.rollDice('1d20', rollLabel(c.label, 'death save'), 'effect');
 		const n = entry?.total;
 		if (n === undefined) return;
 		this.change(f => deathSave(f, c.id, n === 20 ? 'nat20' : n === 1 ? 'nat1' : n >= 10 ? 'success' : 'failure'));

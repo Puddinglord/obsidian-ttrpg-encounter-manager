@@ -5,6 +5,7 @@
 // dice (3D dice and the roll log). The game applies the damage by its own HP
 // rules and knows the save bonus, through the handlers.
 
+import { rollLabel } from '../dice-click';
 import { App, Events, Modal, Notice, setIcon } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { applyLook } from '../look';
@@ -103,7 +104,7 @@ export class EffectPromptModal extends Modal {
 			} else if (dmg.dice) {
 				const dice = dmg.dice;
 				pill(actions, { tag: 'button', icon: 'dices', text: `Roll ${dice} and apply`, cls: 'mod-cta ev-effect-roll' }).onclick = () => {
-					const entry = this.plugin.rollDice(dice, `${who}: ${p.condition}`, 'effect');
+					const entry = this.plugin.rollDice(dice, rollLabel(who, p.condition), 'effect');
 					if (entry?.total === undefined) return;
 					done(`Rolled ${entry.total}. ${apply(entry.total)}`);
 				};
@@ -124,7 +125,7 @@ export class EffectPromptModal extends Modal {
 		if (bonus !== undefined) {
 			const expr = `1d20${signed(bonus)}`;
 			pill(actions, { tag: 'button', icon: 'dices', text: `Roll the save (${signed(bonus)})`, cls: 'mod-cta ev-effect-roll' }).onclick = () => {
-				const entry = this.plugin.rollDice(expr, `${who}: ${t.ability ? `${t.ability} ` : ''}${words.save ?? 'save'}`, 'effect');
+				const entry = this.plugin.rollDice(expr, rollLabel(who, `${t.ability ? `${t.ability} ` : ''}${words.save ?? 'save'}`), 'effect');
 				if (entry?.total === undefined) return;
 				const passed = savePassed(entry.total, t.dc);
 				if (passed !== undefined) { resolve(passed, entry.total); return; }
