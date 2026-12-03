@@ -145,6 +145,8 @@ character: [[Brakka]]
 ```
 ````
 
+A portrait fills the round frame at the top of the sheet. If a face gets cropped, set `portrait-position:` to a CSS position such as `top` or `center 10%`, as on an NPC.
+
 ## The note behind it
 
 Everything the sheet shows comes from the note's properties, and every change is written back to them. A short note still works, because anything missing falls back to the rules' defaults.

@@ -6,6 +6,11 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+### Added
+
+- 5e campaigns have the palette's **Search the compendium…**, **Add monster to encounter…**, **Add the party to the encounter**, **Start combat**, **Next turn** and **End combat**, and `/add` on its own opens the monster picker, as in Nimble. See the [5e guide](docs/5e.md#the-5e-combat-tracker).
+- A ```` ```5e-sheet ```` block can show another hero's sheet with `character: [[Name]]`, as Nimble's can. See the [5e guide](docs/5e.md#character-sheets).
+
 ### Changed
 
 - If you style Ember Vault with your own CSS snippet: the classes both games share are now named `ev-…` instead of `nimble-…` (`.nimble-statblock` is `.ev-stat-block`, `.nimble-sheet` is `.ev-sheet`). Classes only Nimble uses keep their names, and nothing in your notes changes: fences, callouts and `cssclasses: nimble-sheet-note` stay as they are.
@@ -16,6 +21,16 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 - A content pack's entry (or your own note's) that has a book entry's name takes that entry's place in 5e's lists, as it does in Nimble's, instead of moving to the end. See the [content packs guide](docs/content-packs.md).
 - Adding monsters or running an encounter in 5e shows the tracker without taking you out of the note you're in, as in Nimble.
 - Run on a 5e encounter block whose monsters can't be found says so, instead of starting an empty fight.
+- Nimble's **New character** and **Level up** open in the same builder as 5e's: your hero as they'll be sits beside every step (stats, HP, Hit Dice, Armor, Speed, skills, features, spells), with **Create now** and **Finish now** in the footer, and closing after choosing something asks first. Every step asks what it did before. See the [character guide](docs/character-sheets.md).
+- New notes whose names have characters a file name can't hold (like `:` or `?`) get a "-" in their place in both games, and keep the name you typed as their `title:`. New heroes go in your campaign's own party folder, even one you've named Heroes or PCs. See the [campaigns guide](docs/campaigns.md).
+- A monster's number in a fight always means the same monster: remove Goblin 3 and the next one is Goblin 4, in both games.
+- A party of mixed levels reads "3 heroes, levels 2/3" in both games. 5e says "(no party set)" when no heroes are entered, and that a monster with no CR isn't counted.
+- Rolls are named the same way in both games, "Thorga: STR save".
+- Every clickable die can be rolled from the keyboard (Tab to it, then Enter or Space), in both games.
+- Opening the 5e compendium again keeps your search and place, as Nimble's does. In 5e, a hover card's **Open** and Cmd/Ctrl-click on a reference go to the monster's page, `5e:` autocomplete ranks monsters and the compendium together, and Omnisearch's **Search the compendium for …** opens the compendium dialog.
+- The 5e character sheet keeps its place on the page when it redraws, as Nimble's does. Nimble's sheet frames its portrait with `portrait-position:` and the picture fills its round frame. Initials work for names with accents.
+- Map tokens show temp HP and condition values in both games.
+- Pasted stat blocks join lines the page wrapped the same way in both games, and the 5e compendium reads an item's price anywhere in its cost. **Insert monster template**, `/legendary` and `/minion` write the same starter blocks as New → Monster.
 - Temp HP in the Nimble tracker work as in 5e: a new amount only replaces what a monster or hero has when it's larger. `t0` clears them, in both games. See the [tracker guide](docs/tracker.md).
 
 ### Fixed
@@ -27,6 +42,15 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 - Encounter blocks in both games update when you edit the party.
 - `/add 99 goblin` in Nimble adds 50 at most, as 5e and Omnisearch do.
 - **Search the compendium…** from the 5e slash menu opens on the right tab when the compendium is already open.
+- The 5e tracker shows "You're playing in…" with **Switch to GM view** in a campaign you play in, instead of the GM's fight.
+- Adding the party no longer adds a renamed hero a second time.
+- In 5e, a condition's damage or save comes up however the turn changed, and a fight's log keeps its last 200 lines.
+- Nimble compendium cards, hover cards and spell or item blocks no longer roll dice when **Clickable dice** is off. Slash pickers in a campaign you play in show creatures as lore.
+- A 5e reference to a monster named like a spell no longer shows the spell while monsters are still being indexed.
+- Copy to vault no longer breaks a monster note's properties when its source has a quote in it. Importing a D&D Beyond character again finds the hero's note.
+- Homebrew spells and items in a Nimble campaign you play in no longer show the builder's Edit button, and a 5e block that can't be read shows the same error box as Nimble's.
+- An empty 5e fight follows the campaign's rules edition, so Add monster in a 2014 campaign offers 2014 monsters.
+- 5e's fight and encounter settings are saved the same way as Nimble's; your fight in progress carries over.
 - When two content packs give a 5e class subclasses with the same name, it shows once (the later pack's). A pack item named like one the Nimble books list twice shows once.
 - Content you imported into the content folder is tagged **Imported** in Nimble's compendium, as in 5e's, instead of Homebrew.
 - In Nimble, `/spell`, `/monster` with filters and the `nimble:` autocomplete look in the note's own campaign, not whichever campaign is active, as 5e does. A battle-notes block's **Edit** suggests that campaign's monsters too.

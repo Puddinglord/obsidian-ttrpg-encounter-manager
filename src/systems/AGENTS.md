@@ -24,8 +24,9 @@ Where the engines came from, and what's still each system's own: [prototypes/SYS
 | `monsterStarter(name, edition)` | The fenced stat block a new Monster note starts with (New → Monster in the Campaign panel), so the system's own bestiary reads it. The conformance suite checks it's named for the note | ✓ (a ```nimble block to fill in) | ✓ (the builder's defaults, in the edition's words) |
 | `vocabulary` | Words core shows for the system's ideas: `defense` ("DEF", "AC") | ✓ | ✓ |
 | `ruleTerms(plugin, path)`, `ruleTermPage` | Its rules words for a note's edition (`RuleTerm`: names, tag, text, `prose` when running text marks it too), and the compendium page each opens. Core underlines them (`appendWithTerms`, `markTerm` in `core/rule-term-ui.ts`) in stat blocks, cards and sheets; pass a `TermContext` to your renderers. Every term needs text and a page; test both the way `tests/dnd5e-rule-terms.test.ts` does | ✓ | ✓ |
-| `settings` | Its settings fields: defaults and migration (`SettingsPart`, `core/settings.ts`). Declare the fields by augmenting `EmberVaultSettings`; `data.json` stays one flat object, so never rename a field | ✓ | – (keeps state in `systemData.dnd5e`) |
-| `settingsSections(plugin)` | Its own settings, above the base plugin's: sections on the settings page after the shared ones (`core/settings-ui.ts`). Mark a section `topic: 'encounter'` and your tracker's **Encounter settings…** (`openGameSettings(plugin, path, 'encounter')`) shows it in a dialog. Keep 5e-style state in `systemData.<id>.options` | ✓ | ✓ |
+| `actions(plugin)` | What the palette's game commands do in this game (`GameActions`, core/game-commands.ts): search the compendium, add a monster, add the party, and the fight's steps it has | ✓ (rounds, resume) | ✓ (next turn) |
+| `settings` | Its settings fields: defaults and migration (`SettingsPart`, `core/settings.ts`). Declare the fields by augmenting `EmberVaultSettings`; `data.json` stays one flat object, so never rename a field | ✓ | ✓ |
+| `settingsSections(plugin)` | Its own settings, above the base plugin's: sections on the settings page after the shared ones (`core/settings-ui.ts`). Mark a section `topic: 'encounter'` and your tracker's **Encounter settings…** (`openGameSettings(plugin, path, 'encounter')`) shows it in a dialog. Its fields are declared through `settings` (a `SettingsPart`), prefixed with the system's id (`dnd5eRollHeroes`) | ✓ | ✓ |
 | `attackRolls(plugin)` | `'exploding'` when an attack's primary die misses on a 1 and explodes on its max; plain otherwise | ✓ (setting) | – |
 | `campaignState`, `trackerView` | Its fight belongs to a campaign: `take` returns it (plain JSON) and `put` swaps in another campaign's (undefined: start fresh) and redraws; core calls them when the active campaign changes. `trackerView` is its tracker's view type: an open tracker turns into the campaign's game's tracker (`core/tracker/follow.ts`), and `openTracker` reuses another game's tracker panel (`anyTrackerLeaf`) | ✓ | ✓ |
 | `combatTokens(plugin)`, `inCombat(plugin)` | Its running fight as map tokens (`core/tracker/tokens.ts`), and whether one is running (the screen stays on). Trigger `plugin.events` `'combat-changed'` when the fight changes | ✓ | ✓ |
@@ -81,7 +82,7 @@ Add the system to `SHIPPED_SYSTEMS` in `src/app/systems.ts`. The lint rules pick
 - **Reference prefix:** `<id>:Name`, a provider for `plugin.inlineRefs`.
 - **View types:** `nimble-<id>-tracker`, `nimble-<id>-compendium`.
 - **CSS:** a namespace (`.dnd5e-*`).
-- **Saved state:** `settings.systemData.<id>`, read defensively (anything may be missing or old).
+- **Saved state:** the system's own fields through `settings` (a `SettingsPart` with defaults and a migration), read defensively (anything may be missing or old). `systemData` is only the old 5e store, read once to migrate it and never reused.
 
 **4. Data.**
 - `scripts/<id>/fetch.sh` downloads sources pinned to a commit or version. Downloads are data only: read them, never run them.
