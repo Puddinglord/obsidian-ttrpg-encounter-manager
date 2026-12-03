@@ -5,7 +5,8 @@
 
 import { termList, type RuleTerm } from '../../core/rule-terms';
 import type { ConditionDef } from '../../core/types';
-import { Compendium, nameKey } from './compendium';
+import { Compendium } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { ruleEntries } from './compendium-entries';
 
 /** Rules also marked in running text (abilities, spells, features), besides conditions and stats. */

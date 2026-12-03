@@ -8,6 +8,7 @@ import { Sheet5e, usesSpent } from './character';
 import type { ClassResource5e, Spell5e } from './compendium';
 import type { Dnd5eEdition } from './editions';
 import type { AbilityKey } from './types';
+import { nameKey as key } from '../../core/compendium/query';
 
 export type ActionGroup5e = 'action' | 'bonus' | 'reaction' | 'limited';
 export const ACTION_GROUPS: readonly { id: ActionGroup5e; label: string }[] = [
@@ -128,7 +129,6 @@ export function slotFor(s: Sheet5e, level: number): number | undefined {
 // ----------------------------------------------------------------------------
 // Limited-use features
 
-const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const USE_WORDS: Record<string, AbilityKey> = { ...ABILITY_WORD, str: 'str', dex: 'dex', con: 'con', int: 'int', wis: 'wis', cha: 'cha' };
 

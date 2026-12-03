@@ -9,7 +9,8 @@
 //
 // Kinds: spell, item, feature, class, subclass, ancestry, background, boon, condition.
 
-import { CompendiumHit, CompendiumKind, nameKey, type Compendium } from './compendium';
+import { CompendiumHit, CompendiumKind, type Compendium } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 
 export type RefKind = CompendiumKind | 'condition';
 export const REF_KINDS: RefKind[] = ['spell', 'item', 'feature', 'class', 'subclass', 'ancestry', 'background', 'boon', 'condition'];

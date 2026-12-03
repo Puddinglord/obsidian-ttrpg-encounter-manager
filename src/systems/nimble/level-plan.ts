@@ -10,7 +10,8 @@
 // to another), and the class's features for the level.
 
 import type { Boon, ClassOption, Compendium, Feature, OptionGroup, ResolvedFeature, Subclass } from './compendium';
-import { nameKey, STATS, StatKey } from './compendium';
+import { STATS, StatKey } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { addFeature, addSchools, addSpell, Frontmatter, hpAverage, levelUp, readCharacter, setSkill, setStat } from './character-def';
 
 export interface StatIncrease {

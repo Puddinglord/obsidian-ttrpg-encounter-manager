@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Compendium, nameKey } from '../src/systems/nimble/compendium';
+import { Compendium } from '../src/systems/nimble/compendium';
+import { nameKey, sameName } from '../src/core/compendium/query';
 import BUNDLED from '../src/systems/nimble/data/compendium.json';
 import { FIXTURE } from './compendium-fixture';
 
@@ -28,6 +29,8 @@ describe('Compendium', () => {
 
 	it('looks names up regardless of case, spacing and curly quotes', () => {
 		expect(nameKey('Short Sword')).toBe(nameKey('shortsword'));
+		expect(sameName('Lay on Hands', 'lay-on hands')).toBe(true);
+		expect(sameName('Shield', 'Shields')).toBe(false);
 		expect(comp.classByName('berserker')?.hitDie).toBe(12);
 		expect(comp.ancestry('DWARF')?.size).toBe('Medium');
 		expect(comp.background('taste for the finer things')?.page).toBe(29);

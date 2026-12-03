@@ -4,7 +4,8 @@
 // entry carries the facets the search filters on (type, level, school, die…)
 // and the values it sorts by. Pure: no Obsidian imports.
 
-import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Subclass, Ancestry, Background, Boon, tierLabel, weaponDamage, nameKey } from './compendium';
+import { CompendiumHit, CompendiumKind, Compendium, Item, Spell, ClassEntry, Subclass, Ancestry, Background, Boon, tierLabel, weaponDamage } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import type { MonsterIndexEntry, NimbleCondition } from './types';
 import { formatLevel, levelValue, monsterRole } from './rules';
 import { HOMEBREW } from '../../core/content/blocks';

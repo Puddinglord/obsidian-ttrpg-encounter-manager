@@ -10,7 +10,8 @@ import type EmberVaultPlugin from '../../../main';
 import { contentFolderFor } from '../../core/content/new-entry';
 import { gameIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
-import { Compendium, CompendiumData, Feature, itemDetail, nameKey } from './compendium';
+import { Compendium, CompendiumData, Feature, itemDetail } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { compendiumData } from './compendium-data';
 import { drawNimbleContent } from './content-blocks';
 import {

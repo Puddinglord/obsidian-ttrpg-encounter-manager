@@ -30,6 +30,7 @@ import { abilityMod } from './rules';
 import { Class5e, ClassFeature5e, compendium5e, Equipment5e, Item5e, Spell5e, Subclass5e } from './compendium';
 import type { Dnd5eEdition } from './editions';
 import { ABILITIES, ABILITY_NAME, AbilityKey, Feature5e } from './types';
+import { sameName as same } from '../../core/compendium/query';
 
 export type Frontmatter = Record<string, unknown>;
 
@@ -113,8 +114,6 @@ const num = (v: unknown, d: number): number => {
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(text).filter(Boolean) : typeof v === 'string' && v.trim() ? v.split(',').map(s => s.trim()).filter(Boolean) : []);
 /** Names match ignoring case, spaces and punctuation: "Half Plate Armor" is "Half-Plate Armor". */
-const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const same = (a: string, b: string) => key(a) === key(b);
 
 /** "Fighting Style: Archery" → Fighting Style; "Pact of the Tome" → Pact Boon: a class's option (chosen, not had); null for a plain feature. */
 export function optionGroupOf(name: string, features: ClassFeature5e[]): string | null {

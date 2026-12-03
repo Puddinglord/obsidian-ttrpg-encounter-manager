@@ -7,7 +7,8 @@
 // applyLevelChoices a level up's. Pure: no Obsidian imports, so the wizard's
 // rules are tested in plain Node (tests/hero-draft.test.ts).
 
-import { Compendium, nameKey, ResolvedFeature, STATS, StatKey } from './compendium';
+import { Compendium, ResolvedFeature, STATS, StatKey } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import {
 	assignStats, CharacterSheet, Frontmatter, isPlacementOf, keyStatsShort, levelOneFrontmatter, NewCharacterOptions, readCharacter, statArray,
 } from './character-def';

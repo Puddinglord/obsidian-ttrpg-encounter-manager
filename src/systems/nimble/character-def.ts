@@ -14,8 +14,9 @@
 // point of INT.
 
 import {
-	Ancestry, Background, ClassEntry, ClassOption, Compendium, Feature, Item, nameKey, ResolvedFeature, Spell, STATS, StatKey,
+	Ancestry, Background, ClassEntry, ClassOption, Compendium, Feature, Item, ResolvedFeature, Spell, STATS, StatKey,
 } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { heroDamage } from './rules';
 import { fmTrue } from '../../core/campaign-model';
 import { dieAt, resourceRule, ResourceRule, ruleFromData, ruleOf } from './resource-def';

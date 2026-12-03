@@ -31,6 +31,7 @@ import type { Dnd5eEdition } from './editions';
 import { ABILITIES, type AbilityKey } from './types';
 import { abilityMod } from './rules';
 import { isObj, num, objs, oneLine as str } from '../../core/values';
+import { nameKey as key } from '../../core/compendium/query';
 
 export interface DdbImport {
 	frontmatter: Frontmatter;
@@ -52,7 +53,6 @@ type Obj = Record<string, unknown>;
 
 /** D&D Beyond marks 2014 printings "(Legacy)" in some places; the SRD names don't. */
 const clean = (s: string) => s.replace(/\s*[([]legacy[)\]]\s*$/i, '').trim();
-const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const STAT_NAME: Record<number, string> = { 1: 'strength', 2: 'dexterity', 3: 'constitution', 4: 'intelligence', 5: 'wisdom', 6: 'charisma' };
 const ABILITY_BY_ID: Record<number, AbilityKey> = { 1: 'str', 2: 'dex', 3: 'con', 4: 'int', 5: 'wis', 6: 'cha' };

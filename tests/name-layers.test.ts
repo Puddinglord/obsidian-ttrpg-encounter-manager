@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byName, countNames, layered, nameKey, nearest } from '../src/core/name-layers';
+import { byName, countNames, layered, layerKey, nearest } from '../src/core/name-layers';
 
 const e = (name: string, from: string) => ({ name, from });
 
@@ -9,7 +9,7 @@ describe('name layers (both games\' monster indexes)', () => {
 	const books = [e('Goblin', 'book'), e('Ogre', 'book'), e('Wolf', 'book'), e('wolf', 'book again')];
 
 	it('looks a name up nearest first, any case, trimmed', () => {
-		const layers = [(k: string) => vault.find(x => nameKey(x.name) === k), (k: string) => packs.get(k), (k: string) => books.find(x => nameKey(x.name) === k)];
+		const layers = [(k: string) => vault.find(x => layerKey(x.name) === k), (k: string) => packs.get(k), (k: string) => books.find(x => layerKey(x.name) === k)];
 		expect(nearest('  goblin ', layers)?.from).toBe('vault');
 		expect(nearest('OGRE', layers)?.from).toBe('pack B');
 		expect(nearest('Wolf', layers)?.from).toBe('book');

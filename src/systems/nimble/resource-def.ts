@@ -7,7 +7,8 @@
 // - Rolled when gained (Fury Dice, Swarm Dice): you roll them as you get them and
 //   set them aside, so the sheet keeps their faces and a roll adds those faces.
 
-import { ClassResource, nameKey } from './compendium';
+import { ClassResource } from './compendium';
+import { nameKey } from '../../core/compendium/query';
 import { escapeRegExp as escape } from '../../core/values';
 
 export type RollKind = 'attack' | 'spell' | 'save' | 'check';
