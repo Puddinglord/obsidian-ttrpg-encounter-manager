@@ -6,7 +6,7 @@ import { Events } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { EffectHandlers } from '../../core/tracker/effect-prompts';
 import { effectDamage, Fight5e, find, logFight, newFight, normalizeFight, removeCondition, saveBonus5e, TurnStep5e } from './combat';
-import type { Dnd5eEdition } from './editions';
+import { asEdition, type Dnd5eEdition } from './editions';
 
 /**
  * How the prompts reach fight `fightId`: damage by 5e's HP rules and the stat block's resistances, a monster's
@@ -46,7 +46,8 @@ export class FightStore extends Events {
 		const saved = this.saved;
 		// Re-read when the saved fight was replaced or removed under us (settings reloaded after a sync).
 		if (!this.cached || (saved !== this.source && saved !== this.cached)) {
-			this.cached = normalizeFight(saved) ?? newFight();
+			// No fight yet: an empty one in the rules the active campaign plays by.
+			this.cached = normalizeFight(saved) ?? newFight('Encounter', asEdition(this.plugin.edition(this.plugin.campaigns?.active?.home.path)));
 			this.source = saved;
 		}
 		return this.cached;

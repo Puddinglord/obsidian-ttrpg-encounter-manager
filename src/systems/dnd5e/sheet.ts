@@ -13,6 +13,7 @@
 // groups them, spells by level with their slots, features that open to their
 // own words, and the inventory.
 
+import { rollLabel } from '../../core/dice-click';
 import { Menu, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import {
 	addItem, addListEntry, changeHp, cycleSkill, equipsWhenAdded, Frontmatter, longRest, readSheet5e, removeListEntry, setDeathSaves, setExhaustion, setHitDiceLeft, setItem, Sheet5e, SheetItem, SheetSkill, shortRest, useSlot,
@@ -187,7 +188,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 		return hit;
 	}
 
-	private who(s: Sheet5e, what: string): string { return `${s.name}: ${what}`; }
+	private who(s: Sheet5e, what: string): string { return rollLabel(s.name, what); }
 
 	// Vitals band ----------------------------------------------------------------
 
@@ -602,7 +603,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 			return;
 		}
 		const mod = s.mods.con;
-		const total = this.roll(`1d${s.hitDie}${mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''}`, `${s.name}: hit die`);
+		const total = this.roll(`1d${s.hitDie}${mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''}`, rollLabel(s.name, 'hit die'));
 		if (total === undefined) return;
 		this.edit((fm, sh) => { shortRest(fm, sh, 1, Math.max(0, total)); restoreUses(fm, sh, 'short'); });
 	}

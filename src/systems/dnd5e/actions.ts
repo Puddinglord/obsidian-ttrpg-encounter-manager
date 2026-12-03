@@ -21,7 +21,7 @@ export function pickMonsterToAdd5e(rt: Dnd5eRuntime): Compendium5eModal {
 	const fight = rt.fights.fight;
 	const add = (e: Entry5e, n: number) => rt.fights.change(f => addMonster(f, e.monster!.monster, n, { sourceFile: e.monster!.filePath || undefined }));
 	const modal = pickMonster5e(rt, {
-		title: 'Add to the fight', pickLabel: 'Add and close', path: fight.sourcePath, edition: fight.edition, counts: true,
+		title: 'Add to the fight', pickLabel: 'Add and close', path: fight.sourcePath ?? rt.plugin.campaigns.active?.home.path, edition: rt.fightEdition(), counts: true,
 		placeholder: 'Search monsters… try 3 goblin, type:undead cr:1-4',
 		pick: (e, n) => void rt.addToFight(e.monster!, n),
 		keep: { label: 'Add and keep open', run: (e, n) => add(e, n) },

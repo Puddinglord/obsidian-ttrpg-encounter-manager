@@ -16,6 +16,7 @@
 // level asks for is level-plan.ts. Nothing is written until the last step's
 // button: new-character.ts makes the note, applyLevelChoices writes a level up.
 
+import { rollLabel } from '../../core/dice-click';
 import { Menu, Notice, setIcon, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { BuilderUI, KindBuilder, openBuilder, Output, registerKind, StepDef, statTiles } from '../../core/builder/frame';
@@ -598,7 +599,7 @@ export class HeroWizard implements KindBuilder {
 			} else {
 				hp.rolls = d.gained.map(() => [rollDie(die), rollDie(die)]);
 				const total = hp.rolls.reduce((a, r) => a + Math.max(...r), 0);
-				this.plugin.logRoll({ label: `${who} · Levels ${d.gained[0].level}–${d.gained[n - 1].level} HP`, expression: `${n} × 1d${die} ▲`, total, detail: hp.rolls.map(r => `[${r.join(', ')}] keep ${Math.max(...r)}`).join('; ') });
+				this.plugin.logRoll({ label: rollLabel(who, `Levels ${d.gained[0].level}–${d.gained[n - 1].level} HP`), expression: `${n} × 1d${die} ▲`, total, detail: hp.rolls.map(r => `[${r.join(', ')}] keep ${Math.max(...r)}`).join('; ') });
 			}
 			hp.how = 'roll';
 			this.refresh();

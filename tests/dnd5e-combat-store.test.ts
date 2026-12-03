@@ -5,8 +5,8 @@ import { addCondition, addMonster, logFight, newFight, nextTurn, removeCondition
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
 import { FIGHT_LOG_LIMIT, prependLogLine } from '../src/core/tracker/log';
 
-function plugin(): EmberVaultPlugin {
-	return { settings: { dnd5eFight: null }, saveSettings: async () => {}, events: { trigger: () => {} } } as unknown as EmberVaultPlugin;
+function plugin(edition = '2024'): EmberVaultPlugin {
+	return { settings: { dnd5eFight: null }, saveSettings: async () => {}, events: { trigger: () => {} }, edition: () => edition, campaigns: { active: undefined } } as unknown as EmberVaultPlugin;
 }
 
 describe('5e FightStore', () => {
@@ -88,5 +88,10 @@ describe('a fight\'s log, every game', () => {
 		for (let i = 0; i < 250; i++) log = prependLogLine(log, { round: 1, text: `line ${i}`, time: 0 });
 		expect(log).toHaveLength(FIGHT_LOG_LIMIT);
 		expect(log[0].text).toBe('line 249');
+	});
+
+	it('an empty fight follows the active campaign\'s rules', () => {
+		expect(new FightStore(plugin('2014')).fight.edition).toBe('2014');
+		expect(new FightStore(plugin('2024')).fight.edition).toBe('2024');
 	});
 });

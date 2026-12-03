@@ -1530,8 +1530,8 @@ const features = {
 			await o.eval(async (app) => { const l = app.workspace.getLeavesOfType('nimble-encounter-tracker')[0]; if (l) await app.workspace.revealLeaf(l); });
 			await o.eval((app, plugin) => {
 				plugin.settings.dice3d = false;
-				plugin.rollDice('1d20+3', 'Brakka · STR save', 'check', [14]);
-				plugin.rollDice('1d10+3', 'Brakka · Battleaxe', 'attack', [7]);
+				plugin.rollDice('1d20+3', 'Brakka: STR save', 'check', [14]);
+				plugin.rollDice('1d10+3', 'Brakka: Battleaxe', 'attack', [7]);
 				plugin.rollDice('2d6+2', 'Mercury Ooze · Engulfing Touch', 'attack', [6, 4]);
 				plugin.rollDice('1d8+2', 'Quicksilver Hound · Bite', 'attack', [1]);
 				plugin.rollDice('4d6', 'Treasure', 'effect', [3, 5, 2, 6]);
@@ -1752,9 +1752,9 @@ const features = {
 			await brakka();
 			await o.eval((app, plugin) => {
 				document.querySelectorAll('.notice').forEach(n => n.remove());
-				plugin.rollDice('1d20+3', 'Brakka · STR save', 'check', [14]);
-				plugin.rollDice('1d8+3', 'Brakka · Battleaxe', 'attack', [8, 5]);
-				plugin.rollDice('1d8+3', 'Brakka · Battleaxe', 'attack', [1]);
+				plugin.rollDice('1d20+3', 'Brakka: STR save', 'check', [14]);
+				plugin.rollDice('1d8+3', 'Brakka: Battleaxe', 'attack', [8, 5]);
+				plugin.rollDice('1d8+3', 'Brakka: Battleaxe', 'attack', [1]);
 			});
 			await page.waitForTimeout(700);
 		},

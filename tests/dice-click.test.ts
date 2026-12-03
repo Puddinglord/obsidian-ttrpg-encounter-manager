@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diceHandler, diceRoller, wireDice } from '../src/core/dice-click';
+import { diceHandler, diceRoller, rollLabel, wireDice } from '../src/core/dice-click';
 import { appendRichText } from '../src/core/markdown';
 import { renderStatblock5e } from '../src/systems/dnd5e/render';
 import type { Dnd5eMonster } from '../src/systems/dnd5e/types';
@@ -101,5 +101,13 @@ describe("5e's stat block", () => {
 		const el = document.body.createDiv();
 		renderStatblock5e(el, goblin, { app: {} as never, sourcePath: '', variant: 'block' });
 		expect(el.querySelectorAll('[role="button"]').length).toBe(0);
+	});
+});
+
+
+describe('what a roll is called', () => {
+	it('is who and what, the same in every game', () => {
+		expect(rollLabel('Thorga', 'STR save')).toBe('Thorga: STR save');
+		expect(rollLabel('Goblin', '')).toBe('Goblin');
 	});
 });

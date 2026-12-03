@@ -37,3 +37,8 @@ export function diceHandler(plugin: Roller, after?: () => void): DiceHandler | u
 	if (!roll) return undefined;
 	return (el, expression, label, kind) => wireDice(el, expression, () => { roll(expression, label, kind); after?.(); });
 }
+
+/** What a roll is called in the roll log and its notice, in every game: "Thorga: STR save", "Goblin: Spear". */
+export function rollLabel(who: string, what: string): string {
+	return what ? `${who}: ${what}` : who;
+}

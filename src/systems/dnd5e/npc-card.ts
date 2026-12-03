@@ -7,6 +7,7 @@
 // the note, or nowhere (a story NPC gets one quiet line offering both). Players
 // never see any of it.
 
+import { rollLabel } from '../../core/dice-click';
 import { editFrontmatter } from '../../core/edit-frontmatter';
 import { Notice, setTooltip, TFile } from 'obsidian';
 import { pill } from '../../core/pill';
@@ -61,7 +62,7 @@ class NpcStats5e {
 	}
 
 	private roll(expression: string, label: string): void {
-		this.rt.plugin.rollDice(expression, `${this.name}: ${label}`, 'effect');
+		this.rt.plugin.rollDice(expression, rollLabel(this.name, label), 'effect');
 	}
 
 	render(): void {

@@ -1,6 +1,7 @@
 // The one stat block renderer, used by note code blocks, the bestiary, the
 // tracker's viewer and hover previews.
 
+import { rollLabel } from '../../core/dice-click';
 import { App, setIcon } from 'obsidian';
 import { NimbleMonster } from './types';
 import { parseMovement } from './parser';
@@ -150,7 +151,7 @@ export function renderLoreCard(container: HTMLElement, m: NimbleMonster, opts: R
 function textOpts(opts: RenderOptions, monsterName: string, what: string, kind: DiceKind | ((el: HTMLElement) => DiceKind) = 'effect'): RichTextOptions {
 	const out: RichTextOptions = {};
 	if (opts.onDice) {
-		const label = what ? `${monsterName}: ${what}` : monsterName;
+		const label = rollLabel(monsterName, what);
 		out.onDice = (el: HTMLElement, expr: string) => opts.onDice?.(el, expr, label, typeof kind === 'function' ? kind(el) : kind);
 	}
 	if (opts.keywords && opts.onKeyword) {

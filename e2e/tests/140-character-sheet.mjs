@@ -80,13 +80,13 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await dlg.waitFor();
 		// It opens on a STR check: no advantage (that's for saves).
 		assert.equal(await dlg.locator('.rd-mode-btn.is-on').innerText(), 'Check');
-		assert.equal(await dlg.locator('.modal-title').textContent(), 'Thorga Ironbrow · STR check');
+		assert.equal(await dlg.locator('.modal-title').textContent(), 'Thorga Ironbrow: STR check');
 		assert.equal(await dlg.locator('.rd-edge-value').textContent(), 'Normal');
 		// Save: STR is Thorga's ▲ save, so it goes to advantage. Nothing moves when you switch.
 		const h0 = await dlg.evaluate(el => el.getBoundingClientRect().height);
 		await dlg.locator('.rd-mode-btn', { hasText: 'Save' }).click();
 		assert.equal(await dlg.evaluate(el => el.getBoundingClientRect().height), h0, 'the dialog keeps its height switching Check → Save');
-		assert.equal(await dlg.locator('.modal-title').textContent(), 'Thorga Ironbrow · STR save');
+		assert.equal(await dlg.locator('.modal-title').textContent(), 'Thorga Ironbrow: STR save');
 		assert.equal(await dlg.locator('.rd-edge-value').textContent(), 'Advantage');
 		assert.equal(await dlg.locator('.rd-seg-btn.is-on').textContent(), '+1');
 		await dlg.screenshot({ path: join(ARTIFACTS, 'roll-dialog-advantage.png') });
@@ -95,7 +95,7 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await dlg.locator('.rd-roll').click();
 		await o.waitFor(() => o.eval((app, plugin) => plugin.settings.rollLog[0]?.label ?? null), { what: 'a save in the roll log' });
 		const save = (await o.eval((app, plugin) => plugin.settings.rollLog))[0];
-		assert.match(save.label, /^Thorga Ironbrow · STR save/);
+		assert.match(save.label, /^Thorga Ironbrow: STR save/);
 		assert.equal(save.expression, '1d20+2 adv 1');
 		const [kept, dropped] = save.detail.match(/^\[(\d+)\] \(dropped (\d+)\)/).slice(1).map(Number);
 		assert.ok(kept >= dropped, 'keeps the higher d20');
@@ -104,10 +104,10 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		// A skill check and an attack roll.
 		await sheet.locator('.ns-skill', { hasText: 'Might' }).click();
 		await rollThrough(o);
-		await o.waitFor(async () => /Thorga Ironbrow · Might check/.test((await o.eval((app, plugin) => plugin.settings.rollLog[0]?.label)) ?? ''), { what: 'the Might check logged' });
+		await o.waitFor(async () => /Thorga Ironbrow: Might check/.test((await o.eval((app, plugin) => plugin.settings.rollLog[0]?.label)) ?? ''), { what: 'the Might check logged' });
 		await sheet.locator('.ns-row.is-weapon', { hasText: 'Battleaxe' }).locator('.ns-roll').click();
 		await rollThrough(o);
-		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.settings.rollLog[0]?.label)) === 'Thorga Ironbrow · Battleaxe', { what: 'the Battleaxe roll logged' });
+		await o.waitFor(async () => (await o.eval((app, plugin) => plugin.settings.rollLog[0]?.label)) === 'Thorga Ironbrow: Battleaxe', { what: 'the Battleaxe roll logged' });
 
 		// Damage through the HP pad: 5 off 20.
 		await sheet.locator('.ns-hp').click();

@@ -336,7 +336,7 @@ const nimble = [
 	{
 		name: 'roll-toast', mode: 'window', root: '.notice:has(.ev-roll-toast)',
 		setup: async (c) => {
-			await c.eval((app, plugin) => plugin.rollDice('1d6+2', 'Brakka · Battleaxe', 'attack', [6, 6, 3]));
+			await c.eval((app, plugin) => plugin.rollDice('1d6+2', 'Brakka: Battleaxe', 'attack', [6, 6, 3]));
 			await c.page.locator('.notice .ev-roll-toast').first().waitFor({ timeout: 5000 });
 		},
 	},

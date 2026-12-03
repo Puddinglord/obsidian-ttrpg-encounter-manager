@@ -618,7 +618,7 @@ export class EncounterStore extends Events {
 		const src = opts.sourceId ? enc.creatures.find(x => x.id === opts.sourceId) : undefined;
 		// Nimble's sides have no one current turn, so nothing is skipped: "1 round" ends when its turn is marked done.
 		const { applied } = putCondition(c.conditions, name, opts, { bearerId: c.id, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
-		this.log(enc, conditionOnLine(shownLabel(c, enc.creatures), name, opts.value, applied.rounds), false);
+		this.log(enc, conditionOnLine(shownLabel(c, enc.creatures), applied.name, applied.value, applied.rounds), false);
 		this.commit();
 	}
 

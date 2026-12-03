@@ -43,7 +43,7 @@ import { applyLook } from '../../core/look';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { cluster } from '../../core/cluster';
 import { pill } from '../../core/pill';
-import { wireDice } from '../../core/dice-click';
+import { rollLabel, wireDice } from '../../core/dice-click';
 import { drawSvg } from '../../core/svg';
 import { ClassPanelHost, renderClassPanel } from './class-panel';
 import { openLevelUp } from './character-wizard';
@@ -165,7 +165,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 
 	/** Roll through the plugin (notice, roll log, 3D dice) with a clear label. */
 	private roll(expression: string, what: string, kind: 'attack' | 'effect' = 'effect'): void {
-		this.plugin.rollDice(expression, `${this.sheet.name} · ${what}`, kind);
+		this.plugin.rollDice(expression, rollLabel(this.sheet.name, what), kind);
 	}
 
 	/**
@@ -177,14 +177,14 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 		const save = s.saves[stat];
 		const v = s.stats[stat];
 		this.rollWith({
-			title: `${s.name} · ${stat} check`,
+			title: rollLabel(s.name, `${stat} check`),
 			dice: { count: 1, sides: 20, modifier: v },
 			attack: false,
 			mode: 'check',
 			modes: [
-				{ key: 'check', label: 'Check', title: `${s.name} · ${stat} check`, edge: 0 },
+				{ key: 'check', label: 'Check', title: rollLabel(s.name, `${stat} check`), edge: 0 },
 				{
-					key: 'save', label: 'Save', title: `${s.name} · ${stat} save`, edge: save === 'adv' ? 1 : save === 'dis' ? -1 : 0, mark: save === 'adv' ? '▲' : save === 'dis' ? '▼' : undefined,
+					key: 'save', label: 'Save', title: rollLabel(s.name, `${stat} save`), edge: save === 'adv' ? 1 : save === 'dis' ? -1 : 0, mark: save === 'adv' ? '▲' : save === 'dis' ? '▼' : undefined,
 				},
 			],
 		});
@@ -193,7 +193,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 	/** A save or check: d20 + modifier, starting at advantage for a ▲ save and disadvantage for a ▼ one. */
 	rollD20(mod: number, what: string, edge: 'adv' | 'dis' | null): void {
 		this.rollWith({
-			title: `${this.sheet.name} · ${what}`,
+			title: rollLabel(this.sheet.name, what),
 			dice: { count: 1, sides: 20, modifier: mod },
 			attack: false,
 			edge: edge === 'adv' ? 1 : edge === 'dis' ? -1 : 0,
@@ -1264,7 +1264,7 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 			roll.addEventListener('click', () => {
 				close();
 				const str = s.stats.STR;
-				const r = this.plugin.rollDice(`${n}d${s.hitDie}`, `${s.name} · Field rest (${n} Hit ${n === 1 ? 'Die' : 'Dice'}${str ? `, ${fmtMod(str)} each` : ''})`);
+				const r = this.plugin.rollDice(`${n}d${s.hitDie}`, rollLabel(s.name, `Field rest (${n} Hit ${n === 1 ? 'Die' : 'Dice'}${str ? `, ${fmtMod(str)} each` : ''})`));
 				if (!r) return;
 				const healed = hitDiceHealing(r.detail.match(/\d+/g)?.slice(0, n).map(Number) ?? [r.total], str);
 				void this.mutate((fm, cur) => fieldRest(fm, cur, n, healed)).then(() => new Notice(`${s.name} heals ${healed} HP`));

@@ -5,7 +5,7 @@
 
 import { App } from 'obsidian';
 import { renderActionBar, StatblockAction } from '../../core/action-bar';
-import { wireDice } from '../../core/dice-click';
+import { rollLabel, wireDice } from '../../core/dice-click';
 import { appendRichText } from '../../core/markdown';
 import { appendWithTerms, markTerm, TermContext } from '../../core/rule-term-ui';
 import { wireWikiLinks } from '../../core/wiki-links';
@@ -93,7 +93,7 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 
 	/** Rules text: markdown, dice, and attack bonuses as d20 rolls. */
 	const rich = (parent: HTMLElement, text: string, what: string) => {
-		const onDice = roll ? (d: HTMLElement, expression: string) => wireDice(d, expression, () => roll(expression, `${m.name}: ${what}`)) : undefined;
+		const onDice = roll ? (d: HTMLElement, expression: string) => wireDice(d, expression, () => roll(expression, rollLabel(m.name, what))) : undefined;
 		const write = (t: string) => {
 			if (terms) appendWithTerms(parent, t, terms, { onDice });
 			else appendRichText(parent, t, { onDice });
@@ -105,7 +105,7 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 			const whole = hit[0];
 			const at = whole.indexOf(hit[1] ?? hit[2]);
 			if (at > 0) parent.appendText(whole.slice(0, at));
-			rollable(parent, (hit[1] ?? hit[2]).replace('-', '−'), signedExpr(bonus), `${m.name}: ${what} (attack)`);
+			rollable(parent, (hit[1] ?? hit[2]).replace('-', '−'), signedExpr(bonus), rollLabel(m.name, `${what} (attack)`));
 			parent.appendText(whole.slice(at + (hit[1] ?? hit[2]).length));
 			rest = rest.slice(hit.index + whole.length);
 		}
@@ -177,7 +177,7 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 			const v = cell.createDiv({ cls: 'dnd5e-ability-score' });
 			const mod = abilityMod(m.abilities[i]);
 			v.appendText(`${m.abilities[i]} (`);
-			rollable(v, formatMod(mod), signedExpr(mod), `${m.name}: ${LABEL[a]} check`);
+			rollable(v, formatMod(mod), signedExpr(mod), rollLabel(m.name, `${LABEL[a]} check`));
 			v.appendText(')');
 		});
 	} else {
@@ -194,9 +194,9 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 				mark(cell.createSpan({ cls: 'dnd5e-ab24-name', text: LABEL[a][0] + LABEL[a].slice(1).toLowerCase() }), LABEL[a]);
 				cell.createSpan({ cls: 'dnd5e-ab24-score', text: String(m.abilities[i]) });
 				const mod = abilityMod(m.abilities[i]);
-				rollable(cell.createSpan({ cls: 'dnd5e-ab24-mod' }), formatMod(mod), signedExpr(mod), `${m.name}: ${LABEL[a]} check`);
+				rollable(cell.createSpan({ cls: 'dnd5e-ab24-mod' }), formatMod(mod), signedExpr(mod), rollLabel(m.name, `${LABEL[a]} check`));
 				const save = saveOf(m, a);
-				rollable(cell.createSpan({ cls: 'dnd5e-ab24-save' }), formatMod(save), signedExpr(save), `${m.name}: ${LABEL[a]} save`);
+				rollable(cell.createSpan({ cls: 'dnd5e-ab24-save' }), formatMod(save), signedExpr(save), rollLabel(m.name, `${LABEL[a]} save`));
 			}
 		}
 	}
@@ -211,7 +211,7 @@ export function renderStatblock5e(el: HTMLElement, m: Dnd5eMonster, opts: Render
 			const pair = v.createSpan({ cls: 'dnd5e-bonus' });
 			mark(pair.createSpan({ text: name }), name);
 			pair.appendText(' ');
-			rollable(pair, formatMod(n), signedExpr(n), `${m.name}: ${name}${what}`);
+			rollable(pair, formatMod(n), signedExpr(n), rollLabel(m.name, `${name}${what}`));
 		});
 	};
 	if (edition === '2014') {

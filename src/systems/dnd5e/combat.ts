@@ -565,9 +565,9 @@ export function useLegendary(f: Fight5e, id: string, delta = 1): void {
 export function addCondition(f: Fight5e, id: string, name: string, o: { rounds?: number; value?: number; timing?: ConditionTiming; sourceId?: string } = {}): void {
 	const c = find(f, id);
 	if (!c) return;
-	const { applied, added } = putCondition(c.conditions, name, o, turnContext(f, id, o.sourceId));
-	if (!added) return;
-	logFight(f, conditionOnLine(c.label, name, o.value, applied.rounds));
+	const { applied } = putCondition(c.conditions, name, o, turnContext(f, id, o.sourceId));
+	// Put on or changed, the log says so, as in every game.
+	logFight(f, conditionOnLine(c.label, applied.name, applied.value, applied.rounds));
 }
 
 /** Whose turn it is and who caused it, for the effects engine. */
