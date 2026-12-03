@@ -12,6 +12,7 @@
 
 import { App, Events, TFile } from 'obsidian';
 import { BlockEntry, BlockIndex } from '../../core/block-index';
+import { countNames, layered, nearest } from '../../core/name-layers';
 import { MonsterIndexEntry, NimbleMonster } from './types';
 import { extractNimbleBlocks, parseStatblock } from './parser';
 import { HomebrewItem, HomebrewSpell, ITEM_LANG, parseItemBlock, parseSpellBlock, SPELL_LANG } from './homebrew-def';
@@ -91,18 +92,16 @@ export class MonsterIndex extends Events {
 
 	/** A monster by name, as seen from the note `from` (or the active campaign): a note, then a pack, then the books. */
 	get(name: string, from?: string): MonsterIndexEntry | undefined {
-		const key = name.trim().toLowerCase();
-		const v = this.vault.get(key, from);
-		return (v && this.entry(v)) ?? this.packs(from).get(key) ?? this.bundled.get(key);
+		return nearest(name, [
+			key => { const v = this.vault.get(key, from); return v && this.entry(v); },
+			key => this.packs(from).get(key),
+			key => this.bundled.get(key),
+		]);
 	}
 
 	/** Every monster `from` can see: vault notes first-class; then packs' and bundled ones unless something closer has the name. */
 	all(from?: string): MonsterIndexEntry[] {
-		const vault = this.vaultOnly(from);
-		const shadowed = new Set(vault.map(e => e.name.toLowerCase()));
-		const packs = [...this.packs(from).entries()].filter(([key]) => !shadowed.has(key)).map(([key, e]) => { shadowed.add(key); return e; });
-		const bundled = [...this.bundled.entries()].filter(([key]) => !shadowed.has(key)).map(([, e]) => e);
-		return [...vault, ...packs, ...bundled].sort((a, b) => a.name.localeCompare(b.name));
+		return layered([this.vaultOnly(from), this.packs(from).values(), this.bundled.values()]);
 	}
 
 	/** Only monsters written in vault notes (that `from` can see). */
@@ -111,9 +110,7 @@ export class MonsterIndex extends Events {
 	}
 
 	get size(): number {
-		const packs = this.packs();
-		const written = new Set(this.vault.every().map(e => e.name.toLowerCase()));
-		return written.size + [...packs.keys()].filter(k => !written.has(k)).length + [...this.bundled.keys()].filter(k => !written.has(k) && !packs.has(k)).length;
+		return countNames([this.vault.every(), this.packs().values(), this.bundled.values()]);
 	}
 
 	async update(file: TFile): Promise<void> {

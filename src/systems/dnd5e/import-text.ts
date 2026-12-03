@@ -10,7 +10,7 @@
 import type { BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { textImporter } from '../../core/import/text-importer';
-import { pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
+import { joinWrapped, pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock5e } from './parser';
 
 const SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan';
@@ -125,9 +125,9 @@ export function read5eText(text: string): { entry: BundleEntry; notes: string[] 
 			((out[into] as { name: string; desc: string }[] | undefined) ?? (out[into] = [])).push(last);
 			continue;
 		}
-		if (section === 'legendaryActions' && !last) { out.legendaryIntro = typeof out.legendaryIntro === 'string' ? `${out.legendaryIntro} ${line}` : line; continue; }
+		if (section === 'legendaryActions' && !last) { out.legendaryIntro = typeof out.legendaryIntro === 'string' ? joinWrapped(out.legendaryIntro, line) : line; continue; }
 		// More of the last feature: a line the PDF wrapped.
-		if (last) { last.desc = `${last.desc}${/[-–]$/.test(last.desc) ? '' : ' '}${line}`.replace(/(\w)- (\w)/g, '$1$2'); continue; }
+		if (last) { last.desc = joinWrapped(last.desc, line); continue; }
 		notes.push(`"${line.length > 60 ? `${line.slice(0, 57)}…` : line}" wasn't read.`);
 	}
 	if (abilityRows.length) {
@@ -164,7 +164,6 @@ export const text5eImporter: Importer = textImporter({
 	fence: '5e',
 	parseBlock: parseStatblock5e,
 	ownKeys: /^\s*(ac|cr|armor class|challenge|hit points)\s*:/im,
-	otherKeys: /^\s*(level|armor|attacks|movement)\s*:/im,
 	looksLike: looksLike5eText,
 	split: split5eText,
 	read: read5eText,

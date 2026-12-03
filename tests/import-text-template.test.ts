@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyBundle, BundleEntry } from '../src/core/import/bundle';
 import type { Importer } from '../src/core/import/importer';
 import { inputText } from '../src/core/import/importer';
-import { statblockText, TEXT_SCORES } from '../src/core/import/text-importer';
+import { statblockText, textImporter, TEXT_SCORES } from '../src/core/import/text-importer';
 import { looksLikeNimbleText, readNimbleText, splitNimbleText, textNimbleImporter } from '../src/systems/nimble/import-text';
 import { looksLike5eText, read5eText, split5eText, text5eImporter } from '../src/systems/dnd5e/import-text';
 import { parseStatblock, toStatblockSource } from '../src/systems/nimble/parser';
@@ -209,5 +209,24 @@ describe('the text importers, made from core\'s template, are the importers they
 	it('a fence name with regex characters is taken literally', () => {
 		expect(statblockText('```a+b\nname: X\n```', 'a+b', () => true)).toBe('name: X');
 		expect(statblockText('```aab\nname: X\n```', 'a+b', () => true)).toBe('```aab\nname: X\n```');
+	});
+});
+
+describe('the text importers tell bare blocks apart by each other\'s keys', () => {
+	it('each game\'s keys are the other\'s "other keys", with none written twice', () => {
+		const both = 'name: X\nlevel: 1\nac: 12\nhp: 9';
+		expect(textNimbleImporter.detect({ files: [], text: both })).toBe(TEXT_SCORES.bare);
+		expect(text5eImporter.detect({ files: [], text: both })).toBe(TEXT_SCORES.bare);
+		expect(textNimbleImporter.detect({ files: [], text: 'name: X\nlevel: 1\nhp: 9' })).toBe(TEXT_SCORES.ownKeys);
+		expect(text5eImporter.detect({ files: [], text: 'name: X\nac: 12\nhp: 9' })).toBe(TEXT_SCORES.ownKeys);
+	});
+	// Runs last: the importer it makes is one more game for every test after it in this file.
+	it('a third game\'s keys count against both games', () => {
+		textImporter({
+			id: 'third-text', label: 'Third', system: 'third', fence: 'third', parseBlock: () => null, ownKeys: /^\s*(threat)\s*:/im,
+			looksLike: () => false, split: t => [t], read: () => null, leftOut: '', none: '',
+		});
+		expect(textNimbleImporter.detect({ files: [], text: 'name: Wisp\nlevel: 2\nthreat: 3\nhp: 12' })).toBe(TEXT_SCORES.bare);
+		expect(text5eImporter.detect({ files: [], text: 'name: Wisp\nac: 12\nthreat: 3\nhp: 12' })).toBe(TEXT_SCORES.bare);
 	});
 });

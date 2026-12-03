@@ -3,7 +3,7 @@
 // rules its text names. Each term's id is its compendium entry's id, so Open
 // in compendium goes straight to the page. Pure: no Obsidian imports.
 
-import type { RuleTerm } from '../../core/rule-terms';
+import { termList, type RuleTerm } from '../../core/rule-terms';
 import type { ConditionDef } from '../../core/types';
 import { Compendium, nameKey } from './compendium';
 import { ruleEntries } from './compendium-entries';
@@ -20,14 +20,7 @@ const ALIASES: Record<string, string[]> = {
 const ruleId = (topic: string, name: string) => `rule:${nameKey(topic)}:${nameKey(name)}`;
 
 export function nimbleRuleTerms(comp: Compendium | undefined, conditions: readonly ConditionDef[]): RuleTerm[] {
-	const out: RuleTerm[] = [];
-	const seen = new Set<string>();
-	const add = (t: RuleTerm) => {
-		const k = t.name.toLowerCase();
-		if (seen.has(k)) return;
-		seen.add(k);
-		out.push(t);
-	};
+	const { add, list: out } = termList();
 	for (const c of conditions) {
 		if (c.auto) continue;
 		add({ id: `condition:${nameKey(c.name)}`, name: c.name, tag: 'Condition', text: c.description, prose: true });

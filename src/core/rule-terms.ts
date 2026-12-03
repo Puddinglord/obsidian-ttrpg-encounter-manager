@@ -28,6 +28,24 @@ export interface RuleTerms {
 	pattern(prose: boolean): RegExp | undefined;
 }
 
+/**
+ * A game's terms as it gathers them: `add` keeps the first term of a name (any case), so the order the game adds
+ * them in says which wins (Nimble's and 5e's conditions come first). `list` is what was kept, in that order.
+ */
+export function termList(): { add: (t: RuleTerm) => void; list: RuleTerm[] } {
+	const list: RuleTerm[] = [];
+	const seen = new Set<string>();
+	return {
+		list,
+		add: (t) => {
+			const k = t.name.toLowerCase();
+			if (seen.has(k)) return;
+			seen.add(k);
+			list.push(t);
+		},
+	};
+}
+
 const EMPTY: RuleTerms = { all: () => [], get: () => undefined, pattern: () => undefined };
 const made = new WeakMap<readonly RuleTerm[], RuleTerms>();
 

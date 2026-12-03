@@ -21,7 +21,7 @@ import { fightRating } from './fight-rating';
 import { partyLevels } from '../../core/party-levels';
 import { runEncounter } from './encounter-block';
 import { EntityKind, openBuilder } from './entity-builder';
-import { toStatblockSource } from './parser';
+import { starterStatblock, toStatblockSource } from './parser';
 import { formatLevel, rateEncounter } from './rules';
 import { describeMonster, searchMonsters } from './suggest';
 import type { MonsterIndexEntry } from './types';
@@ -29,29 +29,6 @@ import { nimble } from './runtime';
 
 /** Commands that open the compendium dialog when chosen without an argument. */
 interface Picker { segment: Segment; segments?: Segment[]; mode?: InsertMode; title: string }
-
-const LEGENDARY = `\`\`\`nimble
-name: Legendary Monster
-level: 3
-role: legendary
-size: Large
-hp: 40/hero
-saves: STR+
-actionText: After each hero's turn, choose one:
-attacks:
-- **Rend.** Move 8. 2d6+5.
-- **Roar.** (Reach 6, AoE) DC 12 WIL save or Frightened 1 round.
-bloodied: Its damage dice become d8s.
-lastStand: Regains 10 HP per hero and moves after every hero's turn.
-\`\`\``;
-
-const MINION = `\`\`\`nimble
-name: Minion
-role: minion
-size: Small
-attacks:
-- **Stab.** 1d6 (follows minion rules).
-\`\`\``;
 
 const PICKERS: Record<string, Picker> = {
 	monster: { segment: 'adversaries', segments: ['adversaries', 'companions'], title: 'Insert a monster' },
@@ -88,8 +65,8 @@ export function nimbleSlashCommands(plugin: EmberVaultPlugin): SlashCommand[] {
 		{ name: 'add', side: 'gm', aliases: ['fight'], icon: 'swords', desc: 'Add to the tracker', hint: '/add 3 goblin', run: (w) => { w.clear(); openAddMonsterPicker(p); }, items: (arg, q) => addItems(p, arg, q.path) },
 		{ name: 'encounter', side: 'gm', aliases: ['enc'], icon: 'shield-alert', desc: 'Encounter block', hint: '/encounter 3 goblin, 2 wolf', items: (arg, q) => encounterItems(p, arg, q.path) },
 		{ name: 'statblock', side: 'gm', aliases: ['sb', 'block'], icon: 'scroll-text', desc: 'Full stat block', hint: '/statblock krogg', run: picker('statblock'), items: (arg, q) => monsterItems(p, arg, 'statblock', q.path) },
-		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(LEGENDARY, { block: true }) },
-		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(MINION, { block: true }) },
+		{ name: 'legendary', side: 'gm', aliases: ['boss', 'solo'], icon: 'crown', desc: 'Legendary monster template', run: (w) => w.write(starterStatblock('Legendary Monster', 'legendary'), { block: true }) },
+		{ name: 'minion', side: 'gm', icon: 'users', desc: 'Minion template', run: (w) => w.write(starterStatblock('Minion', 'minion'), { block: true }) },
 		{ name: 'new-monster', side: 'gm', aliases: ['template', 'build-monster'], icon: 'skull', desc: 'Build a monster here, with the GM Guide\'s numbers', run: build('monster') },
 		{ name: 'new-spell', aliases: ['build-spell', 'homebrew-spell'], icon: 'wand-2', desc: 'Build a homebrew spell here', run: build('spell') },
 		{ name: 'new-item', aliases: ['build-item', 'homebrew-item'], icon: 'backpack', desc: 'Build a homebrew item here', run: build('item') },

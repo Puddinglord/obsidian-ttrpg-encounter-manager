@@ -9,7 +9,7 @@
 import type { BundleEntry } from '../../core/import/bundle';
 import type { Importer } from '../../core/import/importer';
 import { textImporter } from '../../core/import/text-importer';
-import { pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
+import { joinWrapped, pageWidth, printedLines, splitAtStarts, startsFeature } from '../../core/import/wrapped';
 import { parseStatblock } from './parser';
 
 const SIZE = /\b(tiny|small|medium|large|huge|gargantuan)\b/i;
@@ -88,9 +88,9 @@ export function readNimbleText(text: string): { entry: BundleEntry; notes: strin
 			lastField = null;
 			continue;
 		}
-		if (last) { last.text = `${last.text} ${line}`.replace(/(\w)- (\w)/g, '$1$2'); continue; }
-		if (lastField && !f) { const was = out[lastField]; out[lastField] = `${typeof was === 'string' ? was : ''} ${line}`.trim(); continue; }
-		out.flavor = typeof out.flavor === 'string' ? `${out.flavor} ${line}` : line;
+		if (last) { last.text = joinWrapped(last.text, line); continue; }
+		if (lastField && !f) { const was = out[lastField]; out[lastField] = joinWrapped(typeof was === 'string' ? was.trim() : '', line); continue; }
+		out.flavor = typeof out.flavor === 'string' ? joinWrapped(out.flavor, line) : line;
 		lastField = 'flavor';
 	}
 	if (traits.length) out.traits = traits;
@@ -116,7 +116,6 @@ export const textNimbleImporter: Importer = textImporter({
 	fence: 'nimble',
 	parseBlock: parseStatblock,
 	ownKeys: /^\s*(level|armor|attacks|movement)\s*:/im,
-	otherKeys: /^\s*(ac|cr|armor class|challenge|hit points)\s*:/im,
 	looksLike: looksLikeNimbleText,
 	split: splitNimbleText,
 	read: readNimbleText,

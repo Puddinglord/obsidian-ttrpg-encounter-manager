@@ -43,3 +43,18 @@ export function splitAtStarts(text: string, startAt: (line: string, i: number, l
 	if (starts.length <= 1) return [text];
 	return starts.map((s, k) => lines.slice(s, starts[k + 1] ?? lines.length).join('\n'));
 }
+
+/**
+ * `line`, the page's next line, joined onto the `text` it continues. A word the page broke with a hyphen comes back
+ * whole ("hyphen-" "ated"); a hyphen after a number or before a capital is the word's own and stays ("10-" "foot",
+ * "Half-" "Orc"); after a dash the words run on ("20–" "40 feet"); else a space. Hyphens inside the text are left alone
+ * ("a 1- or 2-handed weapon").
+ */
+export function joinWrapped(text: string, line: string): string {
+	if (!text) return line;
+	if (!line) return text;
+	if (/[–—]$/.test(text)) return text + line;
+	if (/\p{L}-$/u.test(text) && /^\p{Ll}/u.test(line)) return text.slice(0, -1) + line;
+	if (/-$/.test(text)) return text + line;
+	return `${text} ${line}`;
+}
