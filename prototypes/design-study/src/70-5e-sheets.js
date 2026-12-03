@@ -69,8 +69,8 @@ G5S.spells = (justCast) => h('div.x5s-tab',
 
 G5S.sheet = (state = 'full', opts = {}) => {
 	const c = clone(ILSE);
-	let conds = [{ name: 'Concentrating', icon: 'target', note: 'Hold Person' }, { name: 'Poisoned', rounds: 2 }];
-	if (state === 'dying') { c.hp = { value: 0, max: 32, temp: 0 }; conds = [{ name: 'Unconscious', bad: true }]; }
+	let conds = [{ name: 'Concentrating', icon: 'concentration', note: 'Hold Person' }, { name: 'Poisoned', icon: 'poison' }];
+	if (state === 'dying') { c.hp = { value: 0, max: 32, temp: 0 }; conds = [{ name: 'Unconscious', icon: 'moon', bad: true }]; }
 	if (state === 'spells') return h('div.x5s',
 		h('div.x5s-mini', portrait(c.name, 34), h('b', c.name), h('span.ac', G5.shield(c.ac, 28)), h('span.hp', meter({ value: c.hp.value, max: c.hp.max, temp: c.hp.temp, label: 'HP' }))),
 		G5S.conds(conds), G5S.tabs('Spells'), G5S.spells(true), rollToast('Scorching Ray, ray 1', 'd20 + 7', 19, 'Hits AC 15: roll 2d6 fire'));

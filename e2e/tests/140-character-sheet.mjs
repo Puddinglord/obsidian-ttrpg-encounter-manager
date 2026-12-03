@@ -118,6 +118,18 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		assert.equal(fm.hp, 15);
 		await p.waitForFunction((R) => document.querySelector(`${R} .ns-hp-cur`)?.textContent === '15', R);
 
+		// Conditions: + Add opens the trackers' picker, without timing; Prone goes on, × takes Dazed off.
+		await sheet.locator('.ns-cond-add').click();
+		const picker = p.locator('.condition-picker');
+		await picker.waitFor();
+		assert.equal(await picker.locator('.ev-segmented').count(), 0, 'no Lasts row on a sheet');
+		await picker.locator('button.condition-option[aria-label="Prone"]').click();
+		await waitFm(o, f => JSON.stringify(f.conditions) === '["Dazed","Prone"]', 'Prone on');
+		await sheet.locator('.ns-cond-x[aria-label="Remove Dazed"]').click();
+		await waitFm(o, f => JSON.stringify(f.conditions) === '["Prone"]', 'Dazed off');
+		// Reaching the row scrolled the note; the press below is by position, so bring the HP bar back.
+		await sheet.locator('.ns-hp').scrollIntoViewIfNeeded();
+
 		// A tap that spans a redraw still lands. Press the bar, change the note while the button is down (the sheet
 		// would redraw and replace the bar under it), release: the keypad opens, then the sheet catches up.
 		await p.evaluate((R) => {

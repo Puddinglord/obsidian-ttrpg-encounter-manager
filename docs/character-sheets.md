@@ -38,7 +38,7 @@ The sheet follows Nimble's official character sheet. From the top:
 | **Skills** | All ten in one band: stat, plus your points and your class's Skilled Hero bonuses. Tap one to roll a check |
 | **Actions** | Your three action dots and how many are left, **End turn** (three actions and your reactions back), your **Speed**, and your **Hit dice** (tap them for a Field rest) |
 | **The class panel** | Everything your class tracks, under the class's scrollwork. See [The class panel](#the-class-panel) |
-| **Conditions** | **Add** opens the list; the × on a condition takes it off |
+| **Conditions** | **Add** opens the same condition list as the tracker (type a name that isn't there to add your own); the × on a condition takes it off |
 
 Below that are tabs:
 

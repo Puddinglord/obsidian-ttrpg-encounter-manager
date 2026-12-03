@@ -35,6 +35,9 @@ import { renderText5e } from './cards';
 import { markTerm, termContext, TermContext } from '../../core/rule-term-ui';
 import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
+import { renderSheetConditions } from '../../core/sheet-conditions';
+import { dropConditionName, putConditionName } from '../../core/condition-list';
+import { conditionIcon } from '../../core/tracker/condition-editor';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
 import { fillPortrait, resolvePortrait } from '../../core/portrait';
@@ -280,34 +283,26 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 	// Conditions ----------------------------------------------------------------
 
 	private renderConditions(row: HTMLElement, s: Sheet5e, terms: TermContext): void {
-		markTerm(row.createSpan({ cls: 'dnd5e-row-label', text: 'Conditions' }), terms, 'Conditions');
-		const list = row.createDiv({ cls: 'dnd5e-condition-list' });
-		for (const c of s.conditions) {
-			const chip = list.createSpan({ cls: 'dnd5e-sheet-condition' });
-			markTerm(chip.createSpan({ cls: 'dnd5e-sheet-condition-name', text: c }), terms, c);
-			const x = chip.createEl('button', { cls: 'dnd5e-sheet-condition-x', attr: { 'aria-label': `End ${c}` } });
-			setIcon(x, evIcon('x'));
-			x.onclick = (e) => { e.preventDefault(); this.edit(fm => removeListEntry(fm, 'conditions', c)); };
-		}
-		if (s.exhaustion) {
-			const chip = list.createSpan({ cls: 'dnd5e-sheet-condition is-exhaustion' });
-			markTerm(chip.createSpan({ cls: 'dnd5e-sheet-condition-name', text: 'Exhaustion' }), terms, 'Exhaustion');
-			renderPipRow(chip, { key: `exhaustion:${this.path}`, name: 'Exhaustion', count: s.exhaustion, max: 6, cls: 'is-exhaustion', set: n => this.edit(fm => setExhaustion(fm, n)) });
-		}
-		const add = pill(list, { tag: 'button', icon: evIcon('plus'), text: 'Add', cls: 'dnd5e-sheet-condition-add', attr: { 'aria-label': 'Add a condition' } });
-		add.onclick = (e) => {
-			e.preventDefault();
-			const m = new Menu();
-			for (const c of conditionsFor(s.edition)) {
-				if (c.name === 'Exhaustion') {
-					if (s.exhaustion < 6) m.addItem(i => i.setTitle(s.exhaustion ? `Exhaustion ${s.exhaustion + 1}` : 'Exhaustion').onClick(() => this.edit(fm => setExhaustion(fm, s.exhaustion + 1))));
-					continue;
-				}
-				if (s.conditions.some(x => x.toLowerCase() === c.name.toLowerCase())) continue;
-				m.addItem(i => i.setTitle(c.name).onClick(() => this.edit(fm => addListEntry(fm, 'conditions', c.name))));
-			}
-			m.showAtMouseEvent(e);
-		};
+		renderSheetConditions(row, {
+			system: 'dnd5e',
+			who: s.name,
+			names: s.conditions,
+			// The rules' conditions and your own; Exhaustion as its next level, until the sixth.
+			defs: () => [...conditionsFor(s.edition), ...this.rt.plugin.settings.customConditions].flatMap(c => c.name !== 'Exhaustion' ? [c]
+				: s.exhaustion < 6 ? [{ ...c, name: s.exhaustion ? `Exhaustion ${s.exhaustion + 1}` : 'Exhaustion', hasValue: false }] : []),
+			cls: { label: 'dnd5e-row-label', list: 'dnd5e-condition-list', chip: 'dnd5e-sheet-condition', name: 'dnd5e-sheet-condition-name', x: 'dnd5e-sheet-condition-x', add: 'dnd5e-sheet-condition-add', pop: 'dnd5e-condition-pop' },
+			nameTag: 'span',
+			label: (el) => markTerm(el, terms, 'Conditions'),
+			name: (el, c) => markTerm(el, terms, c),
+			more: (list) => {
+				if (!s.exhaustion) return;
+				const chip = list.createSpan({ cls: 'dnd5e-sheet-condition is-exhaustion' });
+				markTerm(pill(chip, { cls: 'dnd5e-sheet-condition-name', icon: conditionIcon('Exhaustion'), text: 'Exhaustion' }), terms, 'Exhaustion');
+				renderPipRow(chip, { key: `exhaustion:${this.path}`, name: 'Exhaustion', count: s.exhaustion, max: 6, cls: 'is-exhaustion', set: n => this.edit(fm => setExhaustion(fm, n)) });
+			},
+			add: (c) => this.edit(fm => /^exhaustion\b/i.test(c) ? setExhaustion(fm, s.exhaustion + 1) : putConditionName(fm, c)),
+			remove: (c) => this.edit(fm => dropConditionName(fm, c)),
+		});
 	}
 
 	// Abilities, saves and skills -----------------------------------------------

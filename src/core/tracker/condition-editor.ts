@@ -63,6 +63,8 @@ export interface ConditionEditorOptions {
 	remove(name: string): void;
 	/** Keep a condition of your own, with its timing as the default (settings.customConditions). */
 	saveCustom?(def: { name: string; timing: ConditionTiming }): void;
+	/** Names only, no timing (a character sheet's `conditions:`): no Lasts row, no details, a new name goes straight on. */
+	untimed?: boolean;
 }
 
 const QUICK: readonly [string, number | undefined][] = [['Until removed', undefined], ['1 rd', 1], ['2', 2], ['3', 3], ['10', 10]];
@@ -137,7 +139,7 @@ export function openConditionPicker(anchor: HTMLElement, o: ConditionEditorOptio
 		const valueRow = el.createDiv({ cls: 'popover-row condition-value-row' });
 		valueRow.hide();
 		// How long, under the list (the study's timing rows): set it, then tap a condition.
-		el.appendChild(dur);
+		if (o.untimed) dur.remove(); else el.appendChild(dur);
 
 		const apply = (def: ConditionDef, value?: number) => {
 			const preset = presetTiming(def);
@@ -182,12 +184,12 @@ export function openConditionPicker(anchor: HTMLElement, o: ConditionEditorOptio
 					apply(def, def.hasValue ? 1 : undefined);
 				};
 				// Long press or right-click: set its timing and effects before it goes on.
-				if (!has) onLongPress(b, (e) => { e.preventDefault(); details(def.name, def); });
+				if (!has && !o.untimed) onLongPress(b, (e) => { e.preventDefault(); details(def.name, def); });
 			}
 			const typed = search.value.trim();
 			if (typed && !o.defs.some(d => sameName(d.name, typed))) {
 				const b = pill(grid, { tag: 'button', icon: 'plus', text: `New: ${typed}`, cls: 'ev-cond-new' });
-				b.onclick = () => details(typed);
+				b.onclick = () => { if (o.untimed) { o.add(typed, {}); close(); } else details(typed); };
 			}
 			if (!grid.childElementCount) grid.createDiv({ cls: 'picker-empty', text: 'No match' });
 		};

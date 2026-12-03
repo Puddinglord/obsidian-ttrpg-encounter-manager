@@ -167,7 +167,7 @@ GNS.sheet = (c, state = 'full', opts = {}) => {
 		h('div.xns-turn', h('span.l', 'Actions'), GN.acts(3, c.actions, true), h('small', state === 'dying' ? '1 while Dying' : `${c.actions} left this turn`), btn({ size: 'sm', icon: 'undo', text: 'End turn' }), h('span.sep'),
 			h('span.hds', h('span.hd', h('span.l', 'Speed'), h('b.ev-num', String(c.speed))), h('span.hd', h('span.l', 'Hit dice'), h('b.ev-num', `${c.hd.left}`), h('i'), h('b.ev-num', `${c.hd.max}${c.hd.die}`)))),
 		GNS.classPanel(c),
-		h('div.xns-conds', h('span.l', 'Conditions'), h('div.ev-chips', state === 'mana' ? chip({ name: 'Concentrating', icon: 'concentration' }) : chip({ name: 'Raging', icon: 'flame' }), h('span.ev-chip.is-add', icon('plus', 13), 'Add'))),
+		h('div.xns-conds', h('span.l', 'Conditions'), h('div.ev-chips', state === 'mana' ? chip({ name: 'Concentrating', icon: 'concentration' }) : chip({ name: 'Raging', icon: 'zap' }), h('span.ev-chip.is-add', icon('plus', 13), 'Add'))),
 		h('div.x5s-tabs.xns-tabs', ['Actions', 'Abilities', 'Spells', 'Inventory 6/13', 'Notes'].map(t => h('span' + (t === (state === 'mana' ? 'Spells' : 'Actions') ? '.on' : ''), t))),
 		state === 'mana' ? GNS.spells() : GNS.actionsTab(),
 		state === 'mana' ? rollToast('Forked Spark', '2d8: 8, 8, 5 (exploded)', 21) : null);
