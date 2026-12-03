@@ -3,6 +3,7 @@
 // homebrew and saved-fight blocks, character features, and its monster index
 // kept current. main.ts only sets up what every game shares.
 
+import { campaignLayers } from '../../core/content/layers';
 import { packEntries } from '../../core/content/packs';
 import { watchIndexes } from '../../core/index-watch';
 import { byName } from '../../core/name-layers';
@@ -109,32 +110,20 @@ export function registerNimble(plugin: EmberVaultPlugin): void {
 function registerContentPacks(plugin: EmberVaultPlugin, nb: NimbleRuntime): void {
 	interface Layer { key: string; content: NimbleContent; monsters: Map<string, MonsterIndexEntry> }
 	const none = new Map<string, MonsterIndexEntry>();
-	/** By campaign folder ('' outside any campaign): packs change only when a file or a `packs:` does, which resets it. */
-	const memo = new Map<string, Layer | null>();
-	const forPath = (path?: string): Layer | null => {
-		const camp = (path ? plugin.campaigns.of(path) : undefined) ?? plugin.campaigns.active;
-		const at = camp?.folder ?? '';
-		if (memo.has(at)) return memo.get(at) ?? null;
-		const packs = plugin.content.enabled('nimble', camp?.home.path);
-		const key = packs.map(p => p.path).join('|');
-		// Campaigns using the same packs share one.
-		const same = [...memo.values()].find(l => l?.key === key);
-		const content = same ? same.content : contentNimble(packEntries(packs));
-		const layer = same ?? (packs.length > 0 && hasContent(content)
-			? { key, content, monsters: byName(content.monsters.map(m => ({ name: m.name, filePath: '', monster: m, pack: m.pack }))) }
-			: null);
-		memo.set(at, layer);
-		return layer;
-	};
-	const reset = () => {
-		memo.clear();
-		setContentLayer(forPath);
+	// Per campaign (core/content/layers.ts): campaigns using the same packs share one.
+	const layers = campaignLayers<Layer>(plugin, 'nimble', (packs) => {
+		const content = contentNimble(packEntries(packs));
+		return hasContent(content)
+			? { key: packs.map(p => p.path).join('|'), content, monsters: byName(content.monsters.map(m => ({ name: m.name, filePath: '', monster: m, pack: m.pack }))) }
+			: null;
+	}, () => apply());
+	const apply = () => {
+		setContentLayer(path => layers.for(path));
 		invalidateCompendium();
 		// Re-reads everything that shows monsters (and, through its 'changed', the compendium and references).
-		nb.index.setPacks(from => forPath(from)?.monsters ?? none);
+		nb.index.setPacks(from => layers.for(from)?.monsters ?? none);
 	};
-	reset();
-	plugin.registerEvent(plugin.content.on('changed', reset));
+	apply();
 }
 
 /** A note moved: the encounters that came from it follow. */
