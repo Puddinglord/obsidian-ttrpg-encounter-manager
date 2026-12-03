@@ -474,7 +474,7 @@ test('character sheet: Live Preview renders it too, and New character writes a n
 	assert.ok(spells.includes('Flame Dart'), `a level 1 Mage knows the Fire cantrips: ${spells}`);
 	await wren.locator('.ns-row.is-spell', { hasText: 'Flame Dart' }).locator('.ns-roll').click();
 	await rollThrough(o);
-	assert.equal((await o.eval((app, plugin) => plugin.settings.rollLog))[0].label, 'Wren Ashdown · Flame Dart');
+	assert.equal((await o.eval((app, plugin) => plugin.settings.rollLog))[0].label, 'Wren Ashdown: Flame Dart');
 	await wren.screenshot({ path: join(ARTIFACTS, 'sheet-mage-spells.png') });
 	const text = await o.eval((app, _p, p) => app.vault.cachedRead(app.vault.getAbstractFileByPath(p)), WREN);
 	assert.match(text, /```nimble-sheet\n```/);

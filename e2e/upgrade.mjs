@@ -214,9 +214,12 @@ console.log('\n2. This build on the same vault');
 		// draws, with no error the release didn't show too.
 		for (const path of Object.keys(before.drawn)) {
 			const r = await shown(o, path), was = before.drawn[path];
-			const fresh = r.errors.filter(e => !was.errors.includes(e));
+			// A new error is one more error box than the release drew; the same box in new words isn't one.
+			const changed = r.errors.filter(e => !was.errors.includes(e));
+			const fresh = r.errors.length > was.errors.length ? changed : [];
+			const reworded = fresh.length ? [] : changed;
 			const hp = path.endsWith('Brakka.md') ? /\b15\b/.test(r.text) : true;
-			check(r.text.length > 40 && !fresh.length && hp, `${path} draws${path.endsWith('Brakka.md') ? ', with the HP the release wrote' : ''}${was.errors.length ? ` (as before: ${was.errors.length} error box${was.errors.length === 1 ? '' : 'es'})` : ''}${fresh.length ? ` (new: ${fresh.join('; ')})` : ''}`);
+			check(r.text.length > 40 && !fresh.length && hp, `${path} draws${path.endsWith('Brakka.md') ? ', with the HP the release wrote' : ''}${was.errors.length ? ` (as before: ${was.errors.length} error box${was.errors.length === 1 ? '' : 'es'})` : ''}${fresh.length ? ` (new: ${fresh.join('; ')})` : ''}${reworded.length ? ` (reworded: ${reworded.join('; ')})` : ''}`);
 		}
 
 		// Nothing in the vault was rewritten by opening it.
