@@ -8,7 +8,7 @@ import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoun
 import { emptyResult, EffectBearer, mergeResults, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
 import type { AppliedCondition, ConditionTiming, PartyMember, TurnBoundary } from '../../core/types';
 import { heroesMissing } from '../../core/tracker/party';
-import { appendLogLine, FightLogLine } from '../../core/tracker/log';
+import { appendLogLine, conditionOffLine, conditionOnLine, FightLogLine, joinLine } from '../../core/tracker/log';
 import { numberedLabel } from '../../core/tracker/labels';
 import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
@@ -146,7 +146,7 @@ export function addMonster(f: Fight5e, m: Dnd5eMonster, count = 1, opts: { sourc
 		const list = order(f);
 		for (const c of added) if (cur && list.indexOf(c) < list.indexOf(cur)) f.acted.push(c.id);
 	}
-	if (isRunning(f)) logFight(f, `${added.map(c => c.label).join(', ')} join${added.length === 1 ? 's' : ''} the fight`);
+	if (isRunning(f)) logFight(f, joinLine(added.map(c => c.label)));
 	return added;
 }
 
@@ -565,7 +565,7 @@ export function addCondition(f: Fight5e, id: string, name: string, o: { rounds?:
 	if (!c) return;
 	const { applied, added } = putCondition(c.conditions, name, o, turnContext(f, id, o.sourceId));
 	if (!added) return;
-	logFight(f, `${c.label} is ${name}${o.value ? ` ${o.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`);
+	logFight(f, conditionOnLine(c.label, name, o.value, applied.rounds));
 }
 
 /** Whose turn it is and who caused it, for the effects engine. */
@@ -624,7 +624,7 @@ export function removeCondition(f: Fight5e, id: string, name: string): void {
 	const was = c && findCondition(c.conditions, name);
 	if (!c || !was) return;
 	c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
-	logFight(f, `${c.label} is no longer ${was.name}`);
+	logFight(f, conditionOffLine(c.label, was.name));
 }
 
 /** Read whatever the store saved (an older version, a hand edit): never throws, drops what it can't use. */

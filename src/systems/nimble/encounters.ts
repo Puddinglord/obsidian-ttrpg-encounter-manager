@@ -14,7 +14,7 @@ import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
 import { heroesMissing } from '../../core/tracker/party';
-import { prependLogLine } from '../../core/tracker/log';
+import { conditionOffLine, conditionOnLine, joinLine, prependLogLine } from '../../core/tracker/log';
 import { numberedLabel } from '../../core/tracker/labels';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
@@ -329,7 +329,7 @@ export class EncounterStore extends Events {
 				enc.creatures.push(c);
 				added.push(c);
 			}
-			if (enc.phase && enc.phase !== 'setup') this.log(enc, `${added.map(c => shownLabel(c, enc.creatures)).join(', ')} join${added.length === 1 ? 's' : ''} the fight`, false);
+			if (enc.phase && enc.phase !== 'setup') this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
 		}
 		this.commit();
 		return added;
@@ -618,7 +618,7 @@ export class EncounterStore extends Events {
 		const src = opts.sourceId ? enc.creatures.find(x => x.id === opts.sourceId) : undefined;
 		// Nimble's sides have no one current turn, so nothing is skipped: "1 round" ends when its turn is marked done.
 		const { applied } = putCondition(c.conditions, name, opts, { bearerId: c.id, source: src ? { id: src.id, label: shownLabel(src, enc.creatures) } : undefined });
-		this.log(enc, `${shownLabel(c, enc.creatures)} is ${name}${opts.value !== undefined ? ` ${opts.value}` : ''}${applied.rounds ? ` (${applied.rounds} round${applied.rounds === 1 ? '' : 's'})` : ''}`, false);
+		this.log(enc, conditionOnLine(shownLabel(c, enc.creatures), name, opts.value, applied.rounds), false);
 		this.commit();
 	}
 
@@ -628,7 +628,7 @@ export class EncounterStore extends Events {
 		const was = c && findCondition(c.conditions, name);
 		if (!enc || !c || !was) return;
 		c.conditions = dropCondition(c.conditions, name) ?? c.conditions;
-		this.log(enc, `${shownLabel(c, enc.creatures)} is no longer ${was.name}`, false);
+		this.log(enc, conditionOffLine(shownLabel(c, enc.creatures), was.name), false);
 		this.commit();
 	}
 
