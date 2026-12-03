@@ -6,7 +6,7 @@
 // (the compendium's hits, the wizards' spells).
 import { afterEach, describe, expect, it } from 'vitest';
 import { caseless, mergeLists, onTop, putBy, putByName } from '../src/core/content/merge';
-import { HOMEBREW } from '../src/core/content/blocks';
+import { contentTag, HOMEBREW, IMPORTED } from '../src/core/content/blocks';
 import { Compendium, CompendiumData, nameKey } from '../src/systems/nimble/compendium';
 import { contentNimble, mergeNimbleData, onTop as onTopNimble } from '../src/systems/nimble/content';
 import NIMBLE_BOOKS from '../src/systems/nimble/data/compendium.json';
@@ -174,5 +174,18 @@ describe('5e: packs and homebrew on the SRD, in place as Nimble does', () => {
 		const list = spellsFor5e('2024');
 		expect(list.map(s => s.name)).toEqual([...srd, 'Ember Lash']);
 		expect(list.find(s => s.name === 'Magic Missile')?.desc).toBe('Mine.');
+	});
+});
+
+
+describe('the tag on content, every game', () => {
+	it('a note that says where it was imported from is tagged Imported; a pack entry keeps its pack', () => {
+		expect(contentTag({ pack: 'Homebrew', file: 'Content/Wren.md', value: { imported: 'D&D Beyond' } })).toBe(IMPORTED);
+		expect(contentTag({ pack: 'Homebrew', file: 'Content/Wren.md', value: { imported: ' ' } })).toBe('Homebrew');
+		expect(contentTag({ pack: 'Lantern Road', value: { imported: 'D&D Beyond' } })).toBe('Lantern Road');
+	});
+	it('Nimble tags an imported spell note Imported, as 5e does', () => {
+		const c = contentNimble([{ kind: 'spell', name: 'Ember Lash', pack: 'Homebrew', file: 'Content/Ember Lash.md', value: { name: 'Ember Lash', school: 'Fire', tier: 1, text: 'Lash.', imported: 'Nimble Nexus' } } as never]);
+		expect(c.spells[0]).toMatchObject({ name: 'Ember Lash', pack: IMPORTED, source: IMPORTED, note: 'Content/Ember Lash.md' });
 	});
 });

@@ -19,6 +19,11 @@ export const HOMEBREW = 'Homebrew';
  */
 export const IMPORTED = 'Imported';
 
+/** What an entry is tagged with in a game's compendium: its pack's name, or Imported for a note of yours that says where it came from. */
+export function contentTag(e: { file?: string; pack: string; value: Record<string, unknown> }): string {
+	return e.file && typeof e.value.imported === 'string' && e.value.imported.trim() ? IMPORTED : e.pack;
+}
+
 /**
  * How a game system writes its kinds as blocks: ```<prefix>-<kind>, in notes under
  * <content folder>/<folder>/<the kind's plural>/. Kinds that already have a block of their own

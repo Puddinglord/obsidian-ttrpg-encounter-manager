@@ -9,7 +9,7 @@
 
 import type { PackEntry } from '../../core/content/packs';
 import type { FieldSpec, KindSpec } from '../../core/content/spec';
-import { BlockSpec, HOMEBREW } from '../../core/content/blocks';
+import { BlockSpec, contentTag, HOMEBREW } from '../../core/content/blocks';
 import { mergeLists, onTop as onTopOf, putBy, putByName } from '../../core/content/merge';
 import type { ConditionDef } from '../../core/types';
 import type { Ancestry, Background, Boon, ClassEntry, ClassOption, CompendiumData, CompendiumHit, Item, OptionGroup, Property, Spell, Subclass } from './compendium';
@@ -363,9 +363,10 @@ export function contentNimble(entries: (PackEntry & { pack: string })[]): Nimble
 	const out = emptyContent();
 	const put = <T extends { name: string }>(list: T[], v: T) => putByName(list, v, nameKey);
 	for (const e of entries) {
-		// Where it's from, for the card and the compendium's tag; your homebrew names its note.
-		const from: FromPack = { pack: e.pack, ...(e.file ? { note: e.file } : {}) };
-		const v = { ...e.value, source: e.pack, ...from } as Record<string, unknown>;
+		// Where it's from, for the card and the compendium's tag; your homebrew names its note, and one you imported says so.
+		const tag = contentTag(e);
+		const from: FromPack = { pack: tag, ...(e.file ? { note: e.file } : {}) };
+		const v = { ...e.value, source: tag, ...from } as Record<string, unknown>;
 		switch (e.kind) {
 			case 'monster': { const m = packMonster(e.value, e.pack); if (m) put(out.monsters, m); break; }
 			case 'spell': put(out.spells, v as unknown as Spell); break;

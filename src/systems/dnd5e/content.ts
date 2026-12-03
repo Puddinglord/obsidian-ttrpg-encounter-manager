@@ -5,7 +5,7 @@
 
 import type { PackEntry } from '../../core/content/packs';
 import type { FieldSpec, KindSpec } from '../../core/content/spec';
-import { IMPORTED, type BlockSpec } from '../../core/content/blocks';
+import { contentTag, type BlockSpec } from '../../core/content/blocks';
 import { mergeLists, onTop, putByName } from '../../core/content/merge';
 import type { Background5e, Class5e, Compendium5e, Equipment5e, Feat5e, Item5e, Species5e, Spell5e, Subclass5e } from './compendium';
 import { SCHOOLS_5E } from './homebrew';
@@ -200,7 +200,7 @@ export function content5e(entries: (PackEntry & { pack: string })[]): Content5e 
 	};
 	for (const e of entries) {
 		// Where it's from, for the card and the compendium's tag; your homebrew names its note, and one you imported says so.
-		const from = e.file && typeof e.value.imported === 'string' && e.value.imported ? IMPORTED : e.pack;
+		const from = contentTag(e);
 		const v = e.kind === 'monster' ? e.value : { ...e.value, source: from, ...(e.file ? { note: e.file } : {}) };
 		switch (e.kind) {
 			case 'monster': {
