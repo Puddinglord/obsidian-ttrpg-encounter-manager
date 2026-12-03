@@ -411,7 +411,15 @@ try {
 	if (DESKTOP) for (const s of surfaces) { await runSurface(s, false); flush(); }
 	if (PHONE) {
 		// The phone pass: Obsidian's mobile layout (it reloads the plugin), a touch screen at 390×844.
-		await o.eval(async (app, plugin) => { await plugin.saveSettings(); });
+		// Close what the last surface left open first (a slash menu over half-typed text took the reload down).
+		await c.clean();
+		await o.eval(async (app, plugin) => {
+			const leaves = [];
+			app.workspace.iterateRootLeaves(l => leaves.push(l));
+			for (const l of leaves) await l.setViewState({ type: 'empty' });
+			await plugin.saveSettings();
+		});
+		await page.waitForTimeout(500);
 		await page.waitForTimeout(400);
 		await setViewport(PHONE_W, PHONE_H, true);
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
