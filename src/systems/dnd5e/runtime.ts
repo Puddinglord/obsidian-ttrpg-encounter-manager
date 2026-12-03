@@ -40,7 +40,7 @@ import { DND5E_COMPENDIUM_VIEW, Dnd5eCompendiumView, Tab } from './compendium-vi
 import { Dnd5eSheet, SHEET_LANG } from './sheet';
 import { applyLook } from '../../core/look';
 import { gameIcon } from '../../core/icons';
-import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 import { partyLevels } from '../../core/party-levels';
 import { addMonster } from './combat';
 import { ratingNote } from '../../core/difficulty';
@@ -202,6 +202,11 @@ export class Dnd5eRuntime {
 		return openTrackerLeaf(this.plugin, DND5E_TRACKER_VIEW, place);
 	}
 
+	/** Make sure the tracker is in view without taking focus from the note (after Add and Run). */
+	async showTracker(): Promise<void> {
+		await showTrackerLeaf(this.plugin, DND5E_TRACKER_VIEW);
+	}
+
 	/** Show the 5e compendium in a tab, set to the note's (else the active campaign's) edition. */
 	async openCompendium(o: { tab?: Tab; query?: string; path?: string } = {}): Promise<void> {
 		const ws = this.plugin.app.workspace;
@@ -250,7 +255,7 @@ export class Dnd5eRuntime {
 		});
 		const name = o.name ?? monster.name;
 		new Notice(`Added ${count > 1 ? `${count} ` : ''}${name} to the fight${ratingNote(fightRating5e(this))}`);
-		await this.openTracker();
+		await this.showTracker();
 	}
 
 	/** The rules the current fight is rated by: its note's campaign's, else the active campaign's. */

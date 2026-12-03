@@ -37,7 +37,6 @@ export async function runEncounter(plugin: EmberVaultPlugin, def: EncounterDef, 
 	return runFromBlock(def.name, found.length, missing, async () => {
 		if (!await confirmReplaceFight(plugin, def.name)) return false;
 		nimble().encounters.loadTemplate({ name: def.name, monsters: found, withParty: def.party && plugin.settings.party.length > 0 }, sourcePath);
-		await nimble().activateEncounterView(false);
 		await nimble().showTracker();
 		return true;
 	});

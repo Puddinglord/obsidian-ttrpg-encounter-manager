@@ -29,7 +29,7 @@ import { COMPENDIUM_VIEW_TYPE, ENCOUNTER_VIEW_TYPE } from './view-types';
 import { MonsterIndexEntry, NIMBLE_CONDITIONS, NimbleCondition, NimbleMonster } from './types';
 import { ratingNote } from '../../core/difficulty';
 import { partyLevels } from '../../core/party-levels';
-import { openTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
+import { openTrackerLeaf, showTrackerLeaf, TrackerPlace } from '../../core/tracker/follow';
 
 let runtime: NimbleRuntime | null = null;
 
@@ -316,8 +316,7 @@ export class NimbleRuntime {
 
 	/** Make sure the tracker is visible (even in a collapsed sidebar) without stealing focus. */
 	async showTracker(): Promise<void> {
-		const leaf = this.app.workspace.getLeavesOfType(ENCOUNTER_VIEW_TYPE)[0] ?? await this.activateEncounterView(false);
-		if (leaf && !leaf.view.containerEl.isShown()) await this.app.workspace.revealLeaf(leaf);
+		await showTrackerLeaf(this.plugin, ENCOUNTER_VIEW_TYPE);
 	}
 
 	async addToEncounter(monster: NimbleMonster, sourceFile?: string, count = 1): Promise<void> {

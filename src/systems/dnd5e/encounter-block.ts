@@ -119,7 +119,7 @@ export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: 
 	if (!fresh) return addFromBlock({
 		name: def.name, into: 'the fight', missing,
 		add: () => found.length ? store.change(f => addFound(f, found)) : 0,
-		show: () => rt.openTracker(),
+		show: () => rt.showTracker(),
 		rating: () => ratingNote(fightRating5e(rt)),
 	});
 	return runFromBlock(def.name, found.length, missing, async () => {
@@ -129,7 +129,7 @@ export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: 
 			addFound(f, found);
 			if (def.party) for (const h of rt.plugin.settings.party) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
 		});
-		await rt.openTracker();
+		await rt.showTracker();
 		return true;
 	});
 }
