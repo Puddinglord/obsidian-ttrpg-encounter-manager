@@ -112,7 +112,7 @@ Uploaded images are saved in **Ember Vault/Compendium Art** (change the folder i
 
 Every entry's page has **Copy reference**, which copies it to paste into any note, and **Insert in note**, which writes it into the note you were last editing and leaves you in the compendium. With no note open, Insert copies instead. The button at the end of a row copies its reference (on a monster, it adds one to the fight), and Enter on a non-monster row inserts.
 
-Following a link from one page to another (a spell's class, a feature's subclass) works like a browser: the tab's back and forward buttons return you to where you were.
+Following a link from one page to another (a spell's class, a feature's subclass) works like a browser: the tab's back and forward buttons return you to where you were. When Obsidian restarts, the compendium opens where you left it: its tab, search and entry (and, in 5e, the rules edition).
 
 Monsters have always been `` `nimble:Goblin` ``. Everything else works the same way, with its kind in front:
 

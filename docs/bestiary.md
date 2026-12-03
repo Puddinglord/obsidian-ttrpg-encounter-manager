@@ -10,7 +10,7 @@ The plugin ships with every monster from the Nimble GM Guide and the Monsters & 
 
 - **Open it:** use the book icon in the ribbon, or the **Open compendium** command. Search names, abilities, families and habitats, filter with `type:`, `level:`, `role:`, `armor:` and more, and sort by level, type, role or habitat. See [the compendium](compendium.md).
 - **Use them anywhere:** `` `nimble:Krogg, Goblin King` `` in any note shows a reference you can hover for the full stat block.
-- **Customise one:** use **Copy to vault** to make an editable note. A note with the same name replaces the bundled monster everywhere.
+- **Customise one:** use **Copy to vault** to make an editable note. It goes in your campaign's monster folder and replaces the bundled monster in that campaign; outside a campaign it goes to Bestiary and replaces it everywhere.
 - **Duplicates:** monsters in both books keep the Monsters & More name, and the GM Guide version is called "Name (GM Guide)".
 
 Turn the bundled bestiary off in settings if you only want your own monsters.

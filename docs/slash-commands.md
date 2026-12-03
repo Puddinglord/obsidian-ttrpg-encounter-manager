@@ -2,7 +2,7 @@
 
 ![The slash menu open in a note, each command with what it does](images/feature-slash.png)
 
-Type `/` at the start of a line or after a space:
+Type `/` at the start of a line or after a space. Monster names forgive typos: `/add gobiln` finds Goblin.
 
 In a campaign you [play in](players.md), the GM-only commands (`/add`, `/encounter`, `/statblock`, `/builder`, `/tracker`, `/new-monster`, the stat block templates and `/summary`) are left out, and `/encounter` means `/fought`.
 

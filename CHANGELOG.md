@@ -9,7 +9,13 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 ### Changed
 
 - If you style Ember Vault with your own CSS snippet: the classes both games share are now named `ev-…` instead of `nimble-…` (`.nimble-statblock` is `.ev-stat-block`, `.nimble-sheet` is `.ev-sheet`). Classes only Nimble uses keep their names, and nothing in your notes changes: fences, callouts and `cssclasses: nimble-sheet-note` stay as they are.
-- In Nimble's tracker, dragging a row to reorder it lifts the row and slides the others apart, as in 5e.
+- Nimble's tracker rows move the way 5e's do: drag a row and it lifts while the others slide apart, drag it by the grip on its left with a finger, or press Alt+↑ / Alt+↓. See the [tracker guide](docs/tracker.md).
+- Every monster search forgives typos: `/add gobiln`, `/monster drgaon`, the `5e:` autocomplete and the battle notes' foe box find Goblin and the dragons, as Omnisearch already did. An exact name comes first, and a monster named for what you typed comes before one that only matches by type or group. See the [slash commands](docs/slash-commands.md).
+- The 5e compendium has Back and Forward like Nimble's, and opens where you left it (tab, search, entry and rules edition) when Obsidian restarts. See the [5e guide](docs/5e.md).
+- **Copy to vault** in Nimble puts the monster in your campaign's monster folder, as 5e does, so your edited copy only replaces the book version in that campaign. Outside a campaign it still goes to Bestiary. New monsters from the builder or Import go to the folder a campaign already keeps its monsters in, too. See the [bestiary guide](docs/bestiary.md).
+- A content pack's entry (or your own note's) that has a book entry's name takes that entry's place in 5e's lists, as it does in Nimble's, instead of moving to the end. See the [content packs guide](docs/content-packs.md).
+- Adding monsters or running an encounter in 5e shows the tracker without taking you out of the note you're in, as in Nimble.
+- Run on a 5e encounter block whose monsters can't be found says so, instead of starting an empty fight.
 - Temp HP in the Nimble tracker work as in 5e: a new amount only replaces what a monster or hero has when it's larger. `t0` clears them, in both games. See the [tracker guide](docs/tracker.md).
 
 ### Fixed
@@ -17,6 +23,13 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 - In 5e, **Run** on an encounter block, `/encounter`'s **Insert and run it now** and the encounter builder ask before replacing a fight that has started or has someone hurt in it, as Nimble does. **Clear the fight** asks too.
 - In Nimble, `/add`, `/encounter` and `/fought` only offer monsters from the note's own campaign (and the bestiary), not another campaign's.
 - A 5e character sheet or NPC card whose properties aren't valid YAML says so when a change can't be saved, instead of doing nothing. A 5e sheet keeps working after its note is renamed.
+- In 5e, **Run** and **Add to fight** on an encounter block say which monsters they couldn't find, and Add to fight says when nothing was added.
+- Encounter blocks in both games update when you edit the party.
+- `/add 99 goblin` in Nimble adds 50 at most, as 5e and Omnisearch do.
+- **Search the compendium…** from the 5e slash menu opens on the right tab when the compendium is already open.
+- When two content packs give a 5e class subclasses with the same name, it shows once (the later pack's). A pack item named like one the Nimble books list twice shows once.
+- Content you imported into the content folder is tagged **Imported** in Nimble's compendium, as in 5e's, instead of Homebrew.
+- In Nimble, `/spell`, `/monster` with filters and the `nimble:` autocomplete look in the note's own campaign, not whichever campaign is active, as 5e does. A battle-notes block's **Edit** suggests that campaign's monsters too.
 
 ## [2.3.1] - 2026-12-01
 

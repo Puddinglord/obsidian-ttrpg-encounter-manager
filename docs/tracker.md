@@ -27,7 +27,7 @@ Before the fight, the **Initiative** list has a box for each hero. Type what the
 - **Monsters** go one after another: **Next: Quicksilver Hound-2** at the bottom names who's next, and after the last one it's **Round 2**. Tap any monster to take it out of order.
 - **Heroes** | **Monsters** at the top shows each side and how many have gone. Tap a side to switch to it; nothing is enforced.
 - **Back** (the arrow beside the main button) undoes the last step: who was on the card, who had gone, actions and condition counts. HP stays as it is.
-- The ring on a row marks that turn done, or undoes it, without putting them on the card. On a desktop, drag a row to change the order (Escape cancels a drag).
+- The ring on a row marks that turn done, or undoes it, without putting them on the card. Drag a row to change the order: with a mouse from anywhere on it, with a finger by the grip on its left. Alt+↑ and Alt+↓ move the row you're on, and Escape cancels a drag.
 - **Add monster** (the **+**) opens the compendium set to adversaries: type `3 goblin` and press Enter, or tap a row's **+** (Shift adds two); each row shows how many are already in the fight.
 
 The **⋯** menu has the rest: **Encounter settings…**, the round (**Next round**, **Back to round 1**), **Copy summary**, **Append summary to source note**, **Save fight to a note**, **End combat**, **Restart** and **Clear encounter**.

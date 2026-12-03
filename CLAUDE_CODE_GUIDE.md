@@ -121,7 +121,7 @@ e2e/                    End-to-end tests that drive a real Obsidian
 
 Rules that keep this healthy:
 
-- Core's `types.ts`, `encounter-def.ts`, `map-def.ts`, `markdown.ts`, `dice.ts`, `html-text.ts`, `import/bundle.ts`, `import/importer.ts`, `import/plan.ts`, `import/sources.ts`, `import/facts.ts`, `import/mapping.ts`, `import/maps.ts`, `import/creature.ts`, `import/convert.ts`, `import/quiet.ts`, `import/wrapped.ts`, the registry, and Nimble's `types.ts`, `rules.ts`, `parser.ts`, `bestiary.ts`, `attack-roll.ts`, `roll-def.ts`, `resource-def.ts`, `content.ts`, `creature-notes.ts`, `builder-math.ts`, `entity-monster.ts`, `entity-homebrew.ts`, `entity-content.ts`, `homebrew-def.ts` must not import `obsidian`, so unit tests run in plain Node.
+- Core's `types.ts`, `encounter-def.ts`, `encounter-block-def.ts`, `name-search.ts`, `fighters.ts`, `tracker/conditions.ts`, `tracker/hp.ts`, `content/merge.ts`, `compendium/view-state.ts`, `import/text-importer.ts`, `map-def.ts`, `markdown.ts`, `dice.ts`, `html-text.ts`, `import/bundle.ts`, `import/importer.ts`, `import/plan.ts`, `import/sources.ts`, `import/facts.ts`, `import/mapping.ts`, `import/maps.ts`, `import/creature.ts`, `import/convert.ts`, `import/quiet.ts`, `import/wrapped.ts`, the registry, and Nimble's `types.ts`, `rules.ts`, `parser.ts`, `bestiary.ts`, `attack-roll.ts`, `roll-def.ts`, `resource-def.ts`, `content.ts`, `creature-notes.ts`, `builder-math.ts`, `entity-monster.ts`, `entity-homebrew.ts`, `entity-content.ts`, `homebrew-def.ts` must not import `obsidian`, so unit tests run in plain Node.
 - Rules live in `rules.ts` and are unit-tested; views never re-implement them.
 - Anything both games' trackers do the same way (conditions, temp HP, asking before replacing a fight, chips, reordering) lives in `src/core/tracker/`, and the games call it. A rule that changes there changes for both, and `tests/tracker-shared.test.ts` checks both.
 - Never put note text into `innerHTML`. Use `appendRichText()` or `createEl({ text })`. A stat block pasted from somewhere else must not be able to run script.
@@ -135,7 +135,7 @@ npm run dev          # watch build (main.js with inline sourcemap; styles.css re
 npm run build        # type-check + production build (main.js and styles.css)
 npm run styles       # styles.css from src/styles/ only (npm run styles -- --check fails if it's out of date)
 npm test             # unit tests (fast, no Obsidian needed)
-npm run lint         # Obsidian's review checks: ESLint (TS) + stylelint (every .css file, src/styles/ too); fails on any warning
+npm run lint         # Obsidian's review checks: ESLint (TS) + stylelint (every .css file, src/styles/ too); fails on any warning. The e2e suite, scripts/ and the root .mjs configs get ESLint's recommended rules too (undefined names, unused variables, unreachable code, ==), not the Obsidian rules
 npm run test:e2e     # build, then the e2e suite in 3 hidden Obsidians side by side (e2e/parallel.mjs; --shards=N for more)
 npm run test:e2e:serial         # the same in one Obsidian, in order
 node e2e/run.mjs dice           # only e2e tests whose name contains "dice"
@@ -190,6 +190,8 @@ The community directory's review bot flags things the `eslint-plugin-obsidianmd`
 - No remote URLs in CSS, only `data:`. A page that needs web fonts loads them from its HTML (the design study's `00-head.html`).
 - No `!important`; raise specificity instead (see the print rules in src/styles/72-core-print.css).
 - No `:has()`; put a class on the parent where the markup is generated instead.
+- `npm run lint` checks the e2e suite, `scripts/` and the root `.mjs` files as plain Node ESM: ESLint's recommended rules, no unused variables (prefix an argument with `_` to keep it), `===` except against null. Functions handed to `page.evaluate()` / `o.eval()` may use the page globals listed in `E2E_PAGE_GLOBALS` in eslint.config.mjs; add one there when a test needs another.
+- No class of ours may be named like one of our icons (`ev-<icon>`): Obsidian puts the icon's id on its `<svg>` as a class, so the class would style every such icon. `tests/class-names.test.ts` checks it.
 - When the bot flags something new, add a rule for it here rather than only fixing the line.
 
 ## The compendium is the picker

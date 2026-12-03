@@ -14,7 +14,7 @@ Where the engines came from, and what's still each system's own: [prototypes/SYS
 | `quickLook` | A note in a modal (an NPC from a link); returns the modal, so Omnisearch can come back on Escape | ✓ | ✓ |
 | `characters` | `promptNew`, `createFromPartyMember`, `partyMember` (the encounter party reads sheets) | ✓ | ✓ |
 | `register(plugin)` | Wire in its blocks, references, indexes, views, suggest, at load | ✓ (`nimble/register.ts`) | ✓ |
-| `encounterBlock` | Draw ```nimble-encounter in its campaigns (difficulty, Run) | ✓ | ✓ |
+| `encounterBlock` | Draw ```nimble-encounter in its campaigns (difficulty, Run): an `EncounterBlockGame` added to core's `EncounterBlockChild` (core/encounter-block.ts) | ✓ | ✓ |
 | `encounterGuide(plugin, path)` | Its part of the encounter builder (`core/encounter-builder/guide.ts`): `foe` (what a line fights with: badge, facts, worth, stat block), `rate` (label, share, bands, warnings), `targets` (the difficulties to aim for and what each has to spend), `suggest` (`balanceCounts` with your rating), `picker` (`foeBrowser` over your compendium), `tune` (your controls on a monster), `prompts` and `steps` of your own, `preview` (the block) and `run`. Every member is optional | ✓ (levels, weaker/tougher) | ✓ (XP by edition, kin) |
 | `openTracker`, `openCompendium`, `openMyCharacter` | Its tracker, compendium and your character (Open… commands, ribbon) | ✓ | ✓ (character: the note) |
 | `slashCommands(plugin)` | Its "/" commands, added to core's (`core/slash.ts`). One with a base command's name or alias replaces it (5e's `/roll` adds advantage). Name shared commands as SLASH_ORDER does (`monster`, `spell`, `item`, `encounter`, `add`, `statblock`) so they sit in the same place in every game's menu. Look up runtime state when a command runs, not when the list is made | ✓ | ✓ |
@@ -92,7 +92,7 @@ Add the system to `SHIPPED_SYSTEMS` in `src/app/systems.ts`. The lint rules pick
 - `BlockIndex` for blocks across the vault.
 - `inlineRefs` and `hover.attach` for references and cards.
 - `openNoteQuickLook`, `appendRichText`, `wireWikiLinks`.
-- `rankByName` (core/omnisearch-def) for search.
+- `rankByName` (core/name-search.ts) for every search by name: one ranking, typo-forgiving, in every game. Each game says what to match once (Nimble's `MONSTER_TEXTS`, 5e's `MONSTER_TEXTS_5E`).
 - `parseEncounterBlock` for encounters.
 - `plugin.rollDice(expression, label)` for any roll, so it gets the 3D dice and the roll log.
 - `plugin.canSee` to keep campaigns' content apart.
