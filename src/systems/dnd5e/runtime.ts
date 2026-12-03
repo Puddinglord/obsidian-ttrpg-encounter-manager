@@ -160,7 +160,7 @@ export class Dnd5eRuntime {
 		registerImports5e(this);
 		plugin.registerMarkdownCodeBlockProcessor(SHEET_LANG, (_source, el, ctx) => { ctx.addChild(new Dnd5eSheet(this, el, ctx)); });
 		plugin.inlineRefs.add(this.refProvider());
-		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this));
+		plugin.registerEditorSuggest(new Dnd5eRefSuggest(plugin.app, this, REF_PREFIX));
 		plugin.registerView(DND5E_TRACKER_VIEW, (leaf) => new Dnd5eTrackerView(leaf, this));
 		plugin.registerView(DND5E_COMPENDIUM_VIEW, (leaf) => new Dnd5eCompendiumView(leaf, this));
 
