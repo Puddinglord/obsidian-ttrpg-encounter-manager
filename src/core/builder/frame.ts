@@ -8,7 +8,8 @@
 // numbers; whatever the GM types is kept. The first step holds everything a
 // quick build needs, and Create works from any step.
 
-import { campaignFolderFor, safeName, titleFor } from '../campaign-model';
+import { campaignFolderFor, joinPath, safeName, titleFor } from '../campaign-model';
+import { newNoteText, withTitle } from '../new-note';
 import { App, Menu, Modal, normalizePath, Notice, Scope, setIcon, stringifyYaml, TFile } from 'obsidian';
 import { gameIcon } from '../icons';
 import type EmberVaultPlugin from '../../../main';
@@ -584,20 +585,21 @@ export class EntityBuilder extends Modal implements BuilderUI {
 	}
 }
 
-/** A new note holding a finished block, its properties over it. */
-export async function createBuiltNote(plugin: EmberVaultPlugin, out: Output, block: string): Promise<TFile> {
+/**
+ * A new note holding a finished block, its properties over it, in one write: named with `safeName` (`fallback`
+ * when the name is empty), in a free path, with `title:` when the file can't be called by the name (the panel
+ * and cards show it). Every game's character note is written through it too (core/character-note.ts).
+ */
+export async function createBuiltNote(plugin: EmberVaultPlugin, out: Output, block: string, fallback?: string): Promise<TFile> {
 	const folder = normalizePath(out.folder || '/');
-	await plugin.campaigns.ensureFolder(folder);
-	const safe = safeName(out.name);
-	const path = plugin.campaigns.available(`${folder === '/' ? '' : `${folder}/`}${safe}.md`);
-	// The name as typed, when the file can't be called that (the panel and cards show it).
+	const dir = folder === '/' ? '' : folder;
+	await plugin.campaigns.ensureFolder(dir);
+	const path = plugin.campaigns.available(`${joinPath(dir, safeName(out.name, fallback))}.md`);
+	if (out.properties) return plugin.app.vault.create(path, newNoteText(stringifyYaml(withTitle(out.properties, out.name, path)), block, out.after));
 	const title = titleFor(out.name, path);
-	if (title && out.properties && out.properties.title === undefined) out = { ...out, properties: { title, ...out.properties } };
-	else if (title && !out.properties && out.frontmatter.title === undefined) out = { ...out, frontmatter: { title, ...out.frontmatter } };
-	const fm = Object.entries(out.frontmatter).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}`);
-	const props = out.properties ? `---\n${stringifyYaml(out.properties)}---\n\n` : fm.length ? `---\n${fm.join('\n')}\n---\n\n` : '';
-	const text = `${props}${block}\n${out.after ? `\n${out.after}\n` : ''}`;
-	return plugin.app.vault.create(path, text);
+	const props = title && out.frontmatter.title === undefined ? { title, ...out.frontmatter } : out.frontmatter;
+	const fm = Object.entries(props).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${/^[\w ./-]+$/.test(v) && !/^\d/.test(v) ? v : JSON.stringify(v)}\n`);
+	return plugin.app.vault.create(path, newNoteText(fm.join(''), block, out.after));
 }
 
 /** What a kind would make, to tell whether anything has changed: its block, and the properties of a note it writes (a character). */
