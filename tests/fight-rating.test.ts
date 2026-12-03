@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { difficultyTag, foeRating, rateRow, ratingBadge, ratingNote, renderFightStatus } from '../src/core/difficulty';
 import { fightGroups } from '../src/systems/nimble/fight-rating';
-import { fightGroups5e, partyText5e } from '../src/systems/dnd5e/fight-rating';
+import { fightGroups5e } from '../src/systems/dnd5e/fight-rating';
+import { partyPhrase } from '../src/core/party-levels';
 import { addHero, addMonster, newFight } from '../src/systems/dnd5e/combat';
 import { rateEncounter } from '../src/systems/nimble/rules';
 import { rateEncounter5e } from '../src/systems/dnd5e/rules';
@@ -31,7 +32,7 @@ describe('what a fight is rated by', () => {
 		addHero(f, { name: 'Ilse', maxHp: 20 });
 		a.hp = 0;
 		expect(fightGroups5e(f)).toHaveLength(2);
-		expect([partyText5e([2, 2, 2]), partyText5e([3]), partyText5e([1, 2])]).toEqual(['3 heroes, level 2', '1 hero, level 3', '2 heroes, level 1/2']);
+		expect([partyPhrase([2, 2, 2], true), partyPhrase([3], true), partyPhrase([2, 1], true)]).toEqual(['3 heroes, level 2', '1 hero, level 3', '2 heroes, levels 1/2']);
 	});
 });
 

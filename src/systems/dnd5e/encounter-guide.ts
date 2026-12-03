@@ -8,6 +8,7 @@ import type { EncounterDef } from '../../core/encounter-def';
 import { source5e } from './compendium-view';
 import { drawEncounter5e, runEncounter5e } from './encounter-block';
 import { counts5e } from './fight-rating';
+import { partyEntered, partyPhrase } from '../../core/party-levels';
 import { bands5e, crValue, rateEncounter5e, Rating5e, xpOf } from './rules';
 import type { Dnd5eRuntime } from './runtime';
 import type { Dnd5eEntry, Dnd5eMonster } from './types';
@@ -47,10 +48,7 @@ export function encounterGuide5e(rt: Dnd5eRuntime, path?: string): EncounterGuid
 		.map(m => ({ name: m.name, monster: rt.fighter(m, path)?.entry.monster, count: m.count }))
 		.filter((g): g is { name: string; monster: Dnd5eMonster; count: number } => !!g.monster);
 	const rate = (g: { monster: Dnd5eMonster; count: number }[]) => rateEncounter5e(g, rt.partyLevels(), edition());
-	const party = () => {
-		const l = rt.partyLevels();
-		return `${l.length} hero${l.length === 1 ? '' : 'es'}, level ${[...new Set(l)].join('/')}`;
-	};
+	const party = () => partyPhrase(rt.partyLevels(), partyEntered(rt.plugin));
 
 	return {
 		foe(m) {

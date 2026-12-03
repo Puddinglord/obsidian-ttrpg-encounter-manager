@@ -61,7 +61,7 @@ export function drawEncounter5e(rt: Dnd5eRuntime, el: HTMLElement, def: Encounte
 	const levels = rt.partyLevels();
 	const edition = rt.edition(path);
 	const r = rateEncounter5e(known, levels, edition);
-	const party = partyText5e(levels);
+	const party = partyText5e(rt);
 	const xp = (n: number) => `${n.toLocaleString('en-US')} XP`;
 
 	const chip = head.createSpan({ cls: `ev-difficulty ${ratingCls(r)}`, text: r.label });
