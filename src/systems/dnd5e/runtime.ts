@@ -2,12 +2,12 @@
 // and quick look, the monster index, and Copy to vault. Created once by the
 // system's register(); everything else in dnd5e reaches it through dnd5e().
 
-import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, normalizePath, Notice, TFile, WorkspaceLeaf } from 'obsidian';
+import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
 import { pill } from '../../core/pill';
-import { homeFolderFor } from '../../core/campaign-model';
+import { copyMonsterNote } from '../../core/copy-to-vault';
 import { fighterFor, type FighterGame } from '../../core/fighters';
 import type { NpcInfo } from '../../core/campaigns';
 import { openNoteQuickLook } from '../../core/note-quick-look';
@@ -400,21 +400,11 @@ export class Dnd5eRuntime {
 
 	/** A book monster as a note of your own: in the campaign's Monsters folder (else Bestiary), ready to change. */
 	async copyToVault(m: Dnd5eMonster, sourcePath = ''): Promise<TFile> {
-		const app = this.plugin.app;
-		const campaign = this.plugin.campaigns.of(sourcePath) ?? this.plugin.campaigns.active;
-		const folder = normalizePath(campaign ? homeFolderFor(campaign, 'monster', campaign.folder) : 'Bestiary');
-		if (!app.vault.getAbstractFileByPath(folder)) await app.vault.createFolder(folder);
-		const safe = m.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Monster';
-		let path = normalizePath(`${folder}/${safe}.md`);
-		for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${folder}/${safe} ${i}.md`);
 		const { bundledId: _id, ...mine } = m;
 		const fm = ['---', 'nimble: monster', `cr: "${m.cr}"`];
 		if (m.source) fm.push(`source: "${m.source}"`);
 		fm.push('---', '');
-		const file = await app.vault.create(path, `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n`);
-		await app.workspace.getLeaf('tab').openFile(file);
-		new Notice(`Created ${file.path}. Edits here replace the book version in this campaign.`);
-		return file;
+		return copyMonsterNote(this.plugin, { name: m.name, sourcePath, body: `${fm.join('\n')}# ${m.name}\n\n\`\`\`5e\n${toStatblockSource5e(mine)}\n\`\`\`\n` });
 	}
 }
 

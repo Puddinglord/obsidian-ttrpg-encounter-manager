@@ -7,6 +7,7 @@
 import { Component, MarkdownRenderer, Menu, normalizePath, Notice, setIcon, TFile, View, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { safeName } from '../../core/campaign-model';
+import { copyMonsterNote } from '../../core/copy-to-vault';
 import { creatureNote } from '../../core/campaign-templates';
 import { markTerm, showTerm, termContext } from '../../core/rule-term-ui';
 import { RuleTerm, RuleTerms, ruleTerms } from '../../core/rule-terms';
@@ -216,7 +217,7 @@ export class NimbleRuntime {
 		];
 		if (entry.bundled || entry.pack) {
 			if (!opts.inBestiary) actions.push({ label: 'Compendium', icon: 'book-open', onClick: () => { this.hover.hide(); this.openMonster(entry); } });
-			actions.push({ label: 'Copy to vault', icon: 'file-plus', onClick: () => { this.hover.hide(); void this.copyMonsterToVault(entry.monster); } });
+			actions.push({ label: 'Copy to vault', icon: 'file-plus', onClick: () => { this.hover.hide(); void this.copyMonsterToVault(entry.monster, opts.viewPath); } });
 		} else if (entry.filePath) {
 			actions.push({ label: 'Open note', icon: 'file-symlink', onClick: (ev) => { this.hover.hide(); void this.app.workspace.openLinkText(entry.filePath, '', ev.metaKey || ev.ctrlKey); } });
 		}
@@ -294,21 +295,13 @@ export class NimbleRuntime {
 		else void this.app.workspace.openLinkText(entry.filePath, sourcePath, newLeaf);
 	}
 
-	/** Write a monster to an editable note in the vault and open it. */
-	async copyMonsterToVault(monster: NimbleMonster): Promise<void> {
-		const folder = normalizePath('Bestiary');
-		if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
-		const safe = monster.name.replace(/[\\/:*?"<>|#^[\]]/g, '').trim() || 'Monster';
-		let path = normalizePath(`${folder}/${safe}.md`);
-		for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${folder}/${safe} ${i}.md`);
+	/** A monster as an editable note of your own, in the campaign's monster folder (the note's, else the active one's; else Bestiary), opened. */
+	async copyMonsterToVault(monster: NimbleMonster, sourcePath = ''): Promise<TFile> {
 		const fm = ['---', 'nimble: monster', `level: "${monster.level ?? ''}"`, `role: ${monster.role ?? 'regular'}`];
 		if (monster.group) fm.push(`group: "${monster.group.replace(/"/g, '\'')}"`);
 		if (monster.source) fm.push(`source: "${monster.source}"`);
 		fm.push('---', '');
-		const body = `${fm.join('\n')}# ${monster.name}\n\n\`\`\`nimble\n${toStatblockSource(monster)}\n\`\`\`\n`;
-		const file = await this.app.vault.create(path, body);
-		await this.app.workspace.getLeaf('tab').openFile(file);
-		new Notice(`Created ${file.path}. Edits here replace the bestiary version everywhere.`);
+		return copyMonsterNote(this.plugin, { name: monster.name, sourcePath, body: `${fm.join('\n')}# ${monster.name}\n\n\`\`\`nimble\n${toStatblockSource(monster)}\n\`\`\`\n` });
 	}
 
 	getEncounterView(): EncounterTrackerView | null {

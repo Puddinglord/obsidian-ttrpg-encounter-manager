@@ -444,6 +444,21 @@ export function nextOrder(items: { order?: number }[]): number {
 	return orders.length ? Math.floor(Math.max(...orders)) + 1 : items.length + 1;
 }
 
+/**
+ * `path`, or `path` with " 2", " 3"… before the extension while `taken` says it's in use
+ * (a folder's path has no extension). Pure: CampaignStore.available supplies `taken`.
+ */
+export function freePath(path: string, taken: (p: string) => boolean, folder = false): string {
+	const slash = path.lastIndexOf('/');
+	const dot = path.lastIndexOf('.');
+	const hasExt = !folder && dot > slash + 1;
+	const base = hasExt ? path.slice(0, dot) : path;
+	const ext = hasExt ? path.slice(dot) : '';
+	let out = path;
+	for (let i = 2; taken(out); i++) out = `${base} ${i}${ext}`;
+	return out;
+}
+
 /** A file name that's safe on every platform Obsidian runs on. */
 export function safeName(name: string): string {
 	return name.replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '') || 'Untitled';

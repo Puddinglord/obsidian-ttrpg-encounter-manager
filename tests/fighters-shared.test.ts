@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fighterFor, FighterEntry, FighterGame, npcFighter, NpcSource } from '../src/core/fighters';
 import type { NpcInfo } from '../src/core/campaigns';
+import { buildCampaigns, freePath } from '../src/core/campaign-model';
+import { monsterCopyFolder, monsterFileName } from '../src/core/copy-to-vault';
 
 // A game whose monsters are just their HP, and NPCs the way both games' are found.
 type Mon = { name: string; hp: number; from?: string };
@@ -85,5 +87,40 @@ describe('what a line of an encounter block fights with (both games)', () => {
 		expect(fighterFor(npcs, game, { name: 'Hidden' }, FROM)).toBeUndefined();
 		expect(fighterFor(npcs, game, { name: 'Hidden' }, 'Other/x.md')?.entry.monster.hp).toBe(3);
 		expect(fighterFor(npcs, game, { name: 'Nobody' }, FROM)).toBeUndefined();
+	});
+});
+
+describe('Copy to vault (both games): where the note goes and what it is called', () => {
+	const n = (path: string, fm: Record<string, unknown> = {}) => ({ path, fm });
+	const all = buildCampaigns([
+		n('Campaigns/Vecna/Vecna.md', { nimble: 'campaign' }),
+		n('Campaigns/Vecna/Prelude/Prelude.md', { nimble: 'chapter' }),
+		n('Campaigns/Lantern/Lantern.md', { nimble: 'campaign', system: '5e' }),
+		n('Campaigns/Lantern/Bestiary/Owlbear.md', { nimble: 'monster' }),
+	]);
+	const named = (name: string) => all.find(c => c.name === name);
+
+	it('goes in the campaign\'s Monsters folder, or the one it already keeps monsters in', () => {
+		expect(monsterCopyFolder(named('Vecna'))).toBe('Campaigns/Vecna/Monsters');
+		expect(monsterCopyFolder(named('Lantern'))).toBe('Campaigns/Lantern/Bestiary');
+	});
+
+	it('outside any campaign, in Bestiary', () => {
+		expect(monsterCopyFolder(undefined)).toBe('Bestiary');
+	});
+
+	it('drops characters no file system takes, and is "Monster" when nothing is left', () => {
+		expect(monsterFileName('Goblin')).toBe('Goblin');
+		expect(monsterFileName('Krogg, Goblin King')).toBe('Krogg, Goblin King');
+		expect(monsterFileName(' Ooze: Grey [Huge]? ')).toBe('Ooze Grey Huge');
+		expect(monsterFileName('#^|')).toBe('Monster');
+	});
+
+	it('takes the first free name: Name, Name 2, Name 3…', () => {
+		const taken = new Set(['Bestiary/Goblin.md', 'Bestiary/Goblin 2.md']);
+		expect(freePath('Bestiary/Goblin.md', p => taken.has(p))).toBe('Bestiary/Goblin 3.md');
+		expect(freePath('Bestiary/Orc.md', p => taken.has(p))).toBe('Bestiary/Orc.md');
+		// A dot in a folder's name isn't an extension.
+		expect(freePath('v1.2/Goblin', p => p === 'v1.2/Goblin', true)).toBe('v1.2/Goblin 2');
 	});
 });
