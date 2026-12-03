@@ -303,7 +303,7 @@ test('GM party: character sheets in a Party section, and the encounter party rea
 		// + adds a hero (not yours): the new-character dialog, into Party.
 		await p.locator(`${V} .campaign-roster-head [aria-label="Add a hero"]`).click();
 		await p.locator('.modal.nimble-newchar-modal').waitFor({ timeout: 3000 });
-		assert.equal(await p.locator('.modal.nimble-newchar-modal .modal-title').textContent(), 'New party member');
+		assert.equal(await p.locator('.modal.nimble-newchar-modal .eb-title-text').textContent(), 'New party member');
 		await p.keyboard.press('Escape');
 	} finally {
 		await o.eval(async (app, plugin) => {

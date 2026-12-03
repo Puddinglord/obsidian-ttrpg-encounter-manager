@@ -8,6 +8,7 @@ import { registerMonsterBuilder } from './entity-monster-ui';
 import { registerHomebrewBuilders } from './entity-homebrew-ui';
 import { registerSmallContentBuilders } from './entity-content-ui';
 import { registerClassBuilders } from './entity-class-ui';
+import { registerHeroWizards } from './character-wizard';
 
 export function registerBuilders(_plugin: EmberVaultPlugin): void {
 	registerMonsterBuilder();
@@ -15,6 +16,8 @@ export function registerBuilders(_plugin: EmberVaultPlugin): void {
 	// A hero's content (classes, subclasses, options, ancestries, backgrounds, boons): New on a compendium tab opens these.
 	registerClassBuilders();
 	registerSmallContentBuilders();
+	// New character and Level up: hidden, opened from the Campaign panel, the commands and a sheet.
+	registerHeroWizards();
 }
 
 /** Edit a Nimble block in Nimble's builder. */

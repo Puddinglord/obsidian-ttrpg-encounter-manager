@@ -1459,10 +1459,10 @@ const features = {
 			await m.locator('select[data-k="ancestry"]').selectOption('Elf');
 			await m.locator('select[data-k="class"]').selectOption('Hunter');
 			await m.locator('select[data-k="background"]').selectOption('Wild One');
-			await m.locator('.lu-next').click();
+			await m.locator('.eb-next').click();
 			await page.waitForTimeout(500);
-			await m.locator('.lu-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
-			await m.locator('.lu-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
+			await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
+			await m.locator('.eb-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
 			await page.mouse.move(0, 0);
 			await page.waitForTimeout(500);
 		},

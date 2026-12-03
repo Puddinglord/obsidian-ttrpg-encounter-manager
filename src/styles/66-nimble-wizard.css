@@ -1,38 +1,19 @@
 /* ---------- Nimble's character wizard (character-wizard.ts): New character and Level up ----------
-   A game dialog (core/dialog.ts) on Nimble's paper: step chips along the top, one decision a step in a carousel,
+   Core's builder (core/builder/frame.ts) on Nimble's paper: step chips along the top, one decision a step in a
+   carousel, the hero in brief beside them,
    the sheet's own stat boxes and save triangles, names in Vollkorn, labels in the condensed capitals, tags dark
    with white text. Colour has its jobs: red for HP, blue for spells, ochre for the class's own things (key stats,
    the subclass chosen), charcoal for everything else. */
-.modal.ev-dialog.nimble-wizard { width: min(820px, 96vw); height: min(760px, 92vh); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
-.nimble-wizard .modal-content { flex: 1 1 auto; min-height: 0; gap: 0; overflow: hidden; }
-.nimble-wizard .modal-title { padding-right: 30px; }
-.nimble-wizard .lu-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 24px; margin: -4px 0 10px; color: var(--ev-text-2); font: 600 13.5px/normal var(--ev-font-ui); }
+.nimble-wizard .lu-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 24px; color: var(--ev-text-2); font: 600 13.5px/normal var(--ev-font-ui); }
 .nimble-wizard .lu-badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--ev-r-chip); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 15px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
 .nimble-wizard .lu-badge-from { opacity: 0.7; }
 .nimble-wizard .lu-badge-arrow { display: inline-flex; }
 .nimble-wizard .lu-badge-arrow svg { display: block; width: 12px; height: 12px; }
-body.is-phone .nimble-wizard .lu-sub { justify-content: center; }
 .nimble-wizard .lu-level-tag { height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip); background: var(--ev-bar); color: var(--ev-on-bar); font: 700 12px/normal var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
 
-/* Step chips: where you are, what's done */
-.nimble-wizard .lu-dots { display: flex; flex: 0 0 auto; gap: 6px; padding: 2px 1px 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ev-line); }
-.nimble-wizard .lu-dots::-webkit-scrollbar { display: none; }
-.nimble-wizard button.lu-dot { flex: 0 0 auto; height: 30px; padding: 0 11px; border: 1px solid var(--ev-line-strong); border-radius: 999px; background: var(--ev-surface); box-shadow: none; color: var(--ev-text-2); font: 600 12.5px/normal var(--ev-font-ui); white-space: nowrap; cursor: pointer; --ev-pill-icon: 14px; --ev-pill-gap: 6px; }
-.nimble-wizard button.lu-dot:hover { color: var(--ev-text); }
-.nimble-wizard button.lu-dot.is-done { color: var(--ev-text); }
-.nimble-wizard button.lu-dot.is-done .ev-pill-icon { color: var(--ev-ok); }
-.nimble-wizard button.lu-dot.is-active { border-color: var(--ev-accent); background: var(--ev-accent); color: var(--ev-on-accent); }
-.nimble-wizard button.lu-dot.is-active .ev-pill-icon { color: inherit; }
-
-/* The carousel: the dialog keeps its height; a long step scrolls inside itself */
-.nimble-wizard .lu-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.nimble-wizard .lu-track { display: flex; align-items: stretch; height: 100%; transform: translateX(calc(var(--lu-at, 0) * -100%)); transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.nimble-wizard .lu-track.no-anim { transition: none; }
-.nimble-wizard .lu-panel { flex: 0 0 100%; min-width: 0; height: 100%; box-sizing: border-box; padding: 14px 2px 18px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; opacity: 0.25; transition: opacity 0.3s ease; container: lu / inline-size; }
-.nimble-wizard .lu-panel.is-active { opacity: 1; }
-.nimble-wizard .lu-panel.is-shake { animation: lu-shake 0.4s ease; }
+/* The steps are the builder's (core/builder/frame.ts); each is its own container, so a step lays out for its width. */
+.nimble-wizard .eb-panel { container: lu / inline-size; }
 @keyframes lu-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-.nimble-wizard .ev-dialog-foot { flex: 0 0 auto; margin-top: 0; padding-top: 12px; border-top: 1px solid var(--ev-line); }
 
 /* Step heads, labels and tags */
 .nimble-wizard .lu-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
@@ -259,8 +240,22 @@ body.is-phone .nimble-wizard .lu-sub { justify-content: center; }
 .nimble-wizard .lu-review-label { font: 700 12px/normal var(--ev-font-display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ev-text-2); }
 .nimble-wizard .lu-review-value { font: 600 14px/1.35 var(--ev-font-ui); overflow-wrap: anywhere; }
 
+/* The side: the hero as they'll be, on a charcoal band, the sheet's own boxes, the numbers as tiles */
+.nimble-wizard .lu-brief { display: flex; flex-direction: column; gap: 14px; }
+.nimble-wizard .lu-brief-head { padding: 12px 14px; border-radius: var(--ev-r-lg); background: var(--ev-bar); color: var(--ev-on-bar); }
+.nimble-wizard .lu-brief-name { font: italic 900 22px/1.15 var(--ev-font-name); overflow-wrap: anywhere; }
+.nimble-wizard .lu-brief-line { margin-top: 3px; font: 600 13px/1.35 var(--ev-font-ui); opacity: 0.85; }
+.nimble-wizard .lu-brief-sheet .ns-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.nimble-wizard .lu-brief-tiles .eb-tile { border-color: var(--ev-line); border-radius: var(--ev-r-md); background: var(--ev-surface); }
+.nimble-wizard .lu-brief-tiles .eb-tile-label { font: 700 11.5px/normal var(--ev-font-display); letter-spacing: 0.07em; color: var(--ev-text-2); }
+.nimble-wizard .lu-brief-tiles .eb-tile-value { font: 700 22px/1.15 var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; color: var(--ev-text); }
+.nimble-wizard .lu-brief-tiles .eb-tile.is-lead { border-color: color-mix(in srgb, var(--ev-hp) 40%, var(--ev-line)); background: var(--ev-surface); }
+.nimble-wizard .lu-brief-tiles .eb-tile.is-lead .eb-tile-value { color: var(--ev-hp); }
+.nimble-wizard .lu-brief-tiles .eb-tile-sub { font: 600 12px/normal var(--ev-font-num); color: var(--ev-text-2); }
+.nimble-wizard .lu-brief-part { display: flex; flex-direction: column; gap: 6px; }
+.nimble-wizard .lu-chip.is-spell .ev-pill-icon { color: var(--ev-mana); }
+
 /* Level up's moment: the level pops in, confetti behind it */
-.nimble-wizard.is-celebrating .modal-title { display: none; }
 .nimble-wizard .lu-celebrate { position: relative; display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 320px; }
 .nimble-wizard .lu-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .nimble-wizard .lu-celebrate-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; text-align: center; }
@@ -290,10 +285,10 @@ body.is-phone .nimble-wizard .lu-sub { justify-content: center; }
 	.nimble-wizard .lu-sub-name { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-	.nimble-wizard :is(.lu-track, .lu-panel, .lu-place .ns-stat-box, .lu-hp-bar-new) { transition: none; }
-	.nimble-wizard :is(.lu-panel.is-shake, .lu-place.is-swapped .ns-stat-value, .ns-die.is-kept, .lu-celebrate-level) { animation: none; }
+	.nimble-wizard :is(.lu-place .ns-stat-box, .lu-hp-bar-new) { transition: none; }
+	.nimble-wizard :is(.lu-place.is-swapped .ns-stat-value, .ns-die.is-kept, .lu-celebrate-level) { animation: none; }
 }
-body.is-tablet .nimble-wizard :is(.lu-dot, .lu-chip, .lu-reset, .lu-view-btn, .lu-sub-tab, .lu-sub-band-choose, .lu-compare-choose, .lu-option-less, .lu-skill-reset) { padding-left: 11px; padding-right: 11px; }
+body.is-tablet .nimble-wizard :is(.lu-chip, .lu-reset, .lu-view-btn, .lu-sub-tab, .lu-sub-band-choose, .lu-compare-choose, .lu-option-less, .lu-skill-reset) { padding-left: 11px; padding-right: 11px; }
 body.is-tablet .nimble-wizard :is(.lu-stat, .lu-review-row) { padding: 8px 10px; }
 body.is-tablet .nimble-wizard :is(.lu-step-btn, .lu-level-keys > button, .lu-heroic .ev-keys > button) { padding: 0; }
 

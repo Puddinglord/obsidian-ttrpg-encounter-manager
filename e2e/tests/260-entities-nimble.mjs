@@ -93,14 +93,14 @@ function register(test, h) {
 		await o.page.locator(`${CP} .campaign-roster-head [aria-label="Add a hero"]`).click();
 		const m = o.page.locator('.modal.nimble-newchar-modal');
 		await m.waitFor();
-		assert.equal(await m.locator('.modal-title').textContent(), 'New party member');
+		assert.equal(await m.locator('.eb-title-text').textContent(), 'New party member');
 		await m.locator('input.lu-name-input').fill(name);
 		if (ancestry) await m.locator('select[data-k="ancestry"]').selectOption(ancestry);
 		await m.locator('select[data-k="class"]').selectOption(cls);
 		if (background) await m.locator('select[data-k="background"]').selectOption(background);
-		await m.locator('.lu-dot', { hasText: 'Review' }).click();
+		await m.locator('.eb-dot', { hasText: 'Review' }).click();
 		await o.page.waitForTimeout(450);
-		await m.locator('.lu-next', { hasText: 'Create' }).click();
+		await m.locator('.eb-next', { hasText: 'Create' }).click();
 		await m.waitFor({ state: 'detached' });
 	}
 
@@ -203,8 +203,8 @@ function register(test, h) {
 			await camp(o, sheet, 'Level up');
 			const lv = o.page.locator('.modal.nimble-levelup');
 			await lv.waitFor();
-			const steps = (await lv.locator('.lu-dot').allInnerTexts()).map(t => t.trim());
-			const step = async (name) => { await lv.locator('.lu-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return lv.locator('.lu-panel.is-active'); };
+			const steps = (await lv.locator('.eb-dot').allInnerTexts()).map(t => t.trim());
+			const step = async (name) => { await lv.locator('.eb-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return lv.locator('.eb-panel.is-active'); };
 			await (await step('Hit points')).locator('.lu-hp-option', { hasText: 'Take the flat bonus' }).click();
 			for (const s of steps.filter(s => !['Overview', 'Hit points', 'Skills', 'Review'].includes(s))) {
 				const panel = await step(s);
@@ -213,7 +213,7 @@ function register(test, h) {
 			if (steps.includes('Skills')) await (await step('Skills')).locator('.lu-skill-row').first().locator('.lu-step-btn.is-plus').click();
 			const review = await step('Review');
 			assert.equal(await review.locator('.lu-review-row.is-missing').count(), 0, `every level 2 choice made (${steps.join(', ')})`);
-			await lv.locator('.lu-next').click();
+			await lv.locator('.eb-next').click();
 			const two = await waitFmAt(o, P, f => f.level === 2, 'level 2 in the note');
 			assert.ok(two.hp_max > made.hp_max, 'more HP at level 2');
 			await lv.locator('.lu-celebrate button').click();
@@ -248,12 +248,12 @@ function register(test, h) {
 		const viaCommand = async (name, title) => {
 			await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
 			await m.waitFor();
-			assert.equal(await m.locator('.modal-title').textContent(), title);
+			assert.equal(await m.locator('.eb-title-text').textContent(), title);
 			await m.locator('input.lu-name-input').fill(name);
 			await m.locator('select[data-k="class"]').selectOption('Berserker');
-			await m.locator('.lu-dot', { hasText: 'Review' }).click();
+			await m.locator('.eb-dot', { hasText: 'Review' }).click();
 			await o.page.waitForTimeout(450);
-			await m.locator('.lu-next', { hasText: 'Create' }).click();
+			await m.locator('.eb-next', { hasText: 'Create' }).click();
 			await m.waitFor({ state: 'detached' });
 		};
 		await resetEncounter(o);

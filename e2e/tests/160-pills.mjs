@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { pillOffenders, PILL_SELECTORS } from '../align.mjs';
 import { test } from '../lib/suite.mjs';
-import { ARTIFACTS, R, S, T, PREVIEW, PARTY, resetEncounter, card, typeHp, mainButton, parkMouse, CMP, openCompendiumTab, CP, clickMenu, pickCondition5e, read, SHEET_NOTE, camp, withSheetNote, measurePills } from '../lib/helpers.mjs';
+import { ARTIFACTS, R, S, T, PREVIEW, PARTY, resetEncounter, card, typeHp, mainButton, parkMouse, CMP, openCompendiumTab, CP, clickMenu, pickCondition5e, read, SHEET_NOTE, camp, withSheetNote, measurePills, escapeBuilder } from '../lib/helpers.mjs';
 
 test('pills: every icon and label sits on its pill centre line (within 1px)', async (o) => {
 	await resetEncounter(o);
@@ -18,14 +18,14 @@ test('pills: every icon and label sits on its pill centre line (within 1px)', as
 		await camp(o, o.page.locator('.markdown-reading-view .ev-sheet'), 'Level up');
 		const lv = o.page.locator('.modal.nimble-levelup');
 		await lv.waitFor();
-		const steps = await lv.locator('.lu-dot').count();
+		const steps = await lv.locator('.eb-dot').count();
 		for (let k = 0; k < steps; k++) {
-			await lv.locator('.lu-dot').nth(k).click();
+			await lv.locator('.eb-dot').nth(k).click();
 			if (k === 1) await lv.locator('.lu-hp-option', { hasText: 'Take the flat bonus' }).click();
 			await o.page.waitForTimeout(450);
 			bad.push(...await measure('.modal.nimble-levelup'));
 		}
-		await o.page.keyboard.press('Escape');
+		await escapeBuilder(o);
 	});
 	// New character, every step of a level 4 Songweaver (a school, Utility Spells, a subclass, the stat boxes).
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
@@ -35,18 +35,18 @@ test('pills: every icon and label sits on its pill centre line (within 1px)', as
 	await m.locator('select[data-k="class"]').selectOption('Songweaver');
 	await m.locator('select[data-k="background"]').selectOption('Academy Dropout');
 	for (let i = 0; i < 3; i++) await m.locator('[data-k="level-plus"]').click();
-	const steps = await m.locator('.lu-dot').count();
+	const steps = await m.locator('.eb-dot').count();
 	for (let k = 0; k < steps; k++) {
-		await m.locator('.lu-dot').nth(k).click();
+		await m.locator('.eb-dot').nth(k).click();
 		await o.page.waitForTimeout(450);
-		const panel = m.locator('.lu-panel.is-active');
+		const panel = m.locator('.eb-panel.is-active');
 		if (await panel.locator('.lu-sub-band-choose').count()) await panel.locator('.lu-sub-band-choose').click();
 		if (await panel.locator('.lu-school').count()) await panel.locator('.lu-school').first().click();
 		if (await panel.locator('.lu-place').count()) await panel.locator('.lu-place .ns-stat-box').first().click();
 		await o.page.waitForTimeout(300);
 		bad.push(...(await measure('.modal.nimble-newchar-modal')).map(b => ({ step: k, ...b })));
 	}
-	await o.page.keyboard.press('Escape');
+	await escapeBuilder(o);
 	assert.deepEqual(bad, [], 'misaligned pills');
 });
 

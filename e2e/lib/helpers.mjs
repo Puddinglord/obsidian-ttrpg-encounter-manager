@@ -278,3 +278,11 @@ export async function measurePills(o, bad, where, root) {
 	}
 	if (!Object.keys(seen).length) bad.push({ where, el: root, part: 'no pills measured', offset: 0 });
 }
+
+/** Escape out of a builder or wizard; when it asks whether to drop what was filled in, Discard. */
+export async function escapeBuilder(o) {
+	await o.page.keyboard.press('Escape');
+	const discard = o.page.locator('.modal-container button.mod-warning', { hasText: 'Discard' });
+	if (await discard.waitFor({ timeout: 800 }).then(() => true, () => false)) await discard.click();
+	await o.page.waitForTimeout(200);
+}

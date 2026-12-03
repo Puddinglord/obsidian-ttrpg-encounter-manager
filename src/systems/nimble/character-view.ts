@@ -6,7 +6,7 @@
 import { ItemView, Menu, setIcon, TFile, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { CharacterSheetRenderer } from './character-sheet';
-import { NewCharacterModal } from './character-wizard';
+import { openNewCharacter } from './character-wizard';
 import { fmTrue } from '../../core/campaign-model';
 
 export const CHARACTER_VIEW_TYPE = 'nimble-character';
@@ -124,7 +124,7 @@ export class CharacterView extends ItemView {
 			empty.createDiv({ cls: 'nimble-character-empty-title', text: 'No character yet' });
 			empty.createDiv({ cls: 'nimble-character-empty-body', text: 'Make one, or mark a character note as yours with "mine: true" in its properties.' });
 			const b = empty.createEl('button', { cls: 'mod-cta', text: 'New character' });
-			b.addEventListener('click', () => new NewCharacterModal(this.plugin, undefined, (f) => this.show(f)).open());
+			b.addEventListener('click', () => openNewCharacter(this.plugin, undefined, (f) => this.show(f)));
 			return;
 		}
 		const host = el.createDiv();
@@ -137,7 +137,7 @@ export class CharacterView extends ItemView {
 		const current = this.target();
 		for (const f of characterNotes(this.plugin)) m.addItem(i => i.setTitle(f.basename).setChecked(f.path === current?.path).onClick(() => this.show(f)));
 		m.addSeparator();
-		m.addItem(i => i.setTitle('New character…').setIcon('user-round-plus').onClick(() => new NewCharacterModal(this.plugin, undefined, (f) => this.show(f)).open()));
+		m.addItem(i => i.setTitle('New character…').setIcon('user-round-plus').onClick(() => openNewCharacter(this.plugin, undefined, (f) => this.show(f))));
 		if (this.chosen) m.addItem(i => i.setTitle('Follow my character').setIcon('locate').onClick(() => { this.chosen = null; this.refresh(true); }));
 		m.showAtMouseEvent(e);
 	}

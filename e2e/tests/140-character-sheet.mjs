@@ -268,26 +268,26 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await camp(o, sheet, 'Level up');
 		const lv = p.locator('.modal.nimble-levelup');
 		await lv.waitFor();
-		assert.match(await lv.locator('.lu-panel.is-active').innerText(), /Enduring Rage/, 'level 4 features listed');
-		const steps = await lv.locator('.lu-dot').allInnerTexts();
+		assert.match(await lv.locator('.eb-panel.is-active').innerText(), /Enduring Rage/, 'level 4 features listed');
+		const steps = await lv.locator('.eb-dot').allInnerTexts();
 		assert.deepEqual(steps.map(t => t.trim()), ['Overview', 'Hit points', 'Savage Arsenal', 'Increases', 'Skills', 'Review']);
-		const next = () => lv.locator('.lu-next').click();
+		const next = () => lv.locator('.eb-next').click();
 		await next();
 		// Hit points have to be decided before moving on.
-		assert.equal(await lv.locator('.lu-next').isDisabled(), true);
+		assert.equal(await lv.locator('.eb-next').isDisabled(), true);
 		await lv.locator('.lu-hp-input').fill('20');
-		assert.equal(await lv.locator('.lu-next').isDisabled(), true, 'a roll above the die is refused');
+		assert.equal(await lv.locator('.eb-next').isDisabled(), true, 'a roll above the die is refused');
 		await lv.locator('.lu-hp-input').fill('9');
 		assert.match(await lv.locator('.lu-hp-new').innerText(), /^41$/);
 		await lv.locator('.lu-hp-option', { hasText: 'Take the flat bonus' }).click();
 		assert.match(await lv.locator('.lu-hp-new').innerText(), /^38$/);
 		await next();
-		await lv.locator('.lu-panel.is-active .lu-option', { hasText: 'Whirlwind' }).click();
+		await lv.locator('.eb-panel.is-active .lu-option', { hasText: 'Whirlwind' }).click();
 		await next();
-		await lv.locator('.lu-panel.is-active .lu-stat', { hasText: 'DEX' }).click();
+		await lv.locator('.eb-panel.is-active .lu-stat', { hasText: 'DEX' }).click();
 		await next();
 		// The new point goes to Stealth, and a point moves from Insight to Stealth too.
-		const skill = (name) => lv.locator('.lu-panel.is-active .lu-skill-row', { hasText: name });
+		const skill = (name) => lv.locator('.eb-panel.is-active .lu-skill-row', { hasText: name });
 		await skill('Stealth').locator('.lu-step-btn.is-plus').click();
 		assert.equal(await skill('Arcana').locator('.lu-step-btn.is-plus').isDisabled(), true, 'nothing left to place');
 		assert.equal(await skill('Arcana').locator('.lu-step-btn').first().isDisabled(), true, 'no points of yours on Arcana to move');
@@ -295,10 +295,10 @@ test('character sheet: renders from frontmatter, rolls a save, takes damage, add
 		await skill('Stealth').locator('.lu-step-btn.is-plus').click();
 		assert.equal(await skill('Stealth').locator('.lu-stat-new').count(), 1, 'Stealth shows its new total');
 		// Going back keeps what was chosen.
-		await lv.locator('.lu-dot', { hasText: 'Savage Arsenal' }).click();
-		assert.equal(await lv.locator('.lu-panel.is-active .lu-option.is-chosen').count(), 1);
-		await lv.locator('.lu-dot', { hasText: 'Review' }).click();
-		const review = await lv.locator('.lu-panel.is-active .lu-review').innerText();
+		await lv.locator('.eb-dot', { hasText: 'Savage Arsenal' }).click();
+		assert.equal(await lv.locator('.eb-panel.is-active .lu-option.is-chosen').count(), 1);
+		await lv.locator('.eb-dot', { hasText: 'Review' }).click();
+		const review = await lv.locator('.eb-panel.is-active .lu-review').innerText();
 		assert.match(review, /32 → 38/);
 		assert.match(review, /Whirlwind/);
 		assert.match(review, /DEX/);
@@ -388,29 +388,29 @@ test('character sheet: Live Preview renders it too, and New character writes a n
 	await m.locator('select[data-k="ancestry"]').selectOption('Human');
 	await m.locator('select[data-k="class"]').selectOption('Mage');
 	assert.match(await m.locator('.lu-class').innerText(), /10/, 'the Mage starts with 10 HP');
-	assert.deepEqual((await m.locator('.lu-dot').allInnerTexts()).map(t => t.trim()), ['Hero', 'Stats', 'Skills', 'Review']);
-	await m.locator('.lu-next').click();
+	assert.deepEqual((await m.locator('.eb-dot').allInnerTexts()).map(t => t.trim()), ['Hero', 'Stats', 'Skills', 'Review']);
+	await m.locator('.eb-next').click();
 	// Min-Max, as the class places it (INT 3, WIL 1), then INT and WIL swapped by tapping one and then the other.
-	await m.locator('.lu-panel.is-active .ev-seg button', { hasText: 'Min-Max' }).click();
-	const stat = (k) => m.locator('.lu-panel.is-active .lu-place', { hasText: k }).locator('.ns-stat-value');
+	await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Min-Max' }).click();
+	const stat = (k) => m.locator('.eb-panel.is-active .lu-place', { hasText: k }).locator('.ns-stat-value');
 	assert.deepEqual(await Promise.all(['STR', 'DEX', 'INT', 'WIL'].map(k => stat(k).innerText())), ['−1', '−1', '3', '1']);
-	assert.equal(await m.locator('.lu-panel.is-active .lu-place.is-key').count(), 2, 'INT and WIL are the key stats');
-	assert.equal(await m.locator('.lu-panel.is-active .lu-place.is-adv .ns-tri.is-up.is-on').count(), 1, 'the ▲ save is marked');
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
-	assert.equal(await m.locator('.lu-panel.is-active .lu-place.is-picked').count(), 1);
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'WIL' }).locator('.ns-stat-box').click();
+	assert.equal(await m.locator('.eb-panel.is-active .lu-place.is-key').count(), 2, 'INT and WIL are the key stats');
+	assert.equal(await m.locator('.eb-panel.is-active .lu-place.is-adv .ns-tri.is-up.is-on').count(), 1, 'the ▲ save is marked');
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
+	assert.equal(await m.locator('.eb-panel.is-active .lu-place.is-picked').count(), 1);
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'WIL' }).locator('.ns-stat-box').click();
 	assert.deepEqual(await Promise.all(['INT', 'WIL'].map(k => stat(k).innerText())), ['1', '3']);
 	// A key stat left with less than STR is pointed out; the class's placement puts it back.
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'STR' }).locator('.ns-stat-box').click();
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
-	assert.match(await m.locator('.lu-panel.is-active .lu-warn').innerText(), /INT/);
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'STR' }).locator('.ns-stat-box').click();
-	await m.locator('.lu-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
-	assert.equal(await m.locator('.lu-panel.is-active .lu-warn').count(), 0);
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'STR' }).locator('.ns-stat-box').click();
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
+	assert.match(await m.locator('.eb-panel.is-active .lu-warn').innerText(), /INT/);
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'STR' }).locator('.ns-stat-box').click();
+	await m.locator('.eb-panel.is-active .lu-place', { hasText: 'INT' }).locator('.ns-stat-box').click();
+	assert.equal(await m.locator('.eb-panel.is-active .lu-warn').count(), 0);
 	await m.screenshot({ path: join(ARTIFACTS, 'sheet-new-character.png') });
-	await m.locator('.lu-dot', { hasText: 'Review' }).click();
-	assert.match(await m.locator('.lu-panel.is-active .lu-review').innerText(), /INT 1 · WIL 3/);
-	await m.locator('.lu-next', { hasText: 'Create' }).click();
+	await m.locator('.eb-dot', { hasText: 'Review' }).click();
+	assert.match(await m.locator('.eb-panel.is-active .lu-review').innerText(), /INT 1 · WIL 3/);
+	await m.locator('.eb-next', { hasText: 'Create' }).click();
 	// It goes to the active campaign's Party folder, or the vault root when there's none (earlier tests may leave one active).
 	const WREN = await o.waitFor(() => o.eval((app) => app.vault.getMarkdownFiles().find(f => f.basename === 'Wren Ashdown')?.path ?? null), { what: 'the new note' });
 	const made = await o.waitFor(() => o.eval((app, _p, p) => app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter ?? null, WREN), { what: 'its frontmatter' });
@@ -444,9 +444,9 @@ test('character sheet: New character starts a Berserker at level 4, taking each 
 	await m.locator('select[data-k="class"]').selectOption('Berserker');
 	for (let i = 0; i < 3; i++) await m.locator('[data-k="level-plus"]').click();
 	assert.equal(await m.locator('input.lu-level-input').inputValue(), '4');
-	const steps = (await m.locator('.lu-dot').allInnerTexts()).map(t => t.trim());
+	const steps = (await m.locator('.eb-dot').allInnerTexts()).map(t => t.trim());
 	assert.deepEqual(steps, ['Hero', 'Stats', 'Hit points', 'Subclass', 'Savage Arsenal', 'Increases', 'Skills', 'Review']);
-	const step = async (name) => { await m.locator('.lu-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return m.locator('.lu-panel.is-active'); };
+	const step = async (name) => { await m.locator('.eb-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return m.locator('.eb-panel.is-active'); };
 	// Hit points: the flat bonus is taken unless they roll (d12: +6 a level).
 	assert.match(await (await step('Hit points')).locator('.lu-hp-new').innerText(), /^38$/);
 	const sub = await step('Subclass');
@@ -465,7 +465,7 @@ test('character sheet: New character starts a Berserker at level 4, taking each 
 	await m.screenshot({ path: join(ARTIFACTS, 'new-character-level-4.png') });
 	const review = await step('Review');
 	assert.equal(await review.locator('.lu-review-row.is-missing').count(), 0, 'every choice made');
-	await m.locator('.lu-next', { hasText: 'Create' }).click();
+	await m.locator('.eb-next', { hasText: 'Create' }).click();
 	const path = await o.waitFor(() => o.eval((app) => app.vault.getMarkdownFiles().find(f => f.basename === 'Brakka Four')?.path ?? null), { what: 'the new note' });
 	try {
 		const fm = await o.waitFor(() => o.eval((app, _p, p) => app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter ?? null, path), { what: 'its frontmatter' });
@@ -492,16 +492,16 @@ test('character sheet: level up through the subclass choice, with a school and U
 		await camp(o, sheet, 'Level up');
 		const lv = o.page.locator('.modal.nimble-levelup');
 		await lv.waitFor();
-		assert.deepEqual((await lv.locator('.lu-dot').allInnerTexts()).map(t => t.trim()), ['Overview', 'Hit points', 'Subclass', 'Spells', 'Skills', 'Review']);
-		const step = async (name) => { await lv.locator('.lu-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return lv.locator('.lu-panel.is-active'); };
+		assert.deepEqual((await lv.locator('.eb-dot').allInnerTexts()).map(t => t.trim()), ['Overview', 'Hit points', 'Subclass', 'Spells', 'Skills', 'Review']);
+		const step = async (name) => { await lv.locator('.eb-dot', { hasText: name }).click(); await o.page.waitForTimeout(450); return lv.locator('.eb-panel.is-active'); };
 		await (await step('Hit points')).locator('.lu-hp-option', { hasText: 'Take the flat bonus' }).click();
 		// The subclass: Compare shows every one side by side; choosing one adds its features to the overview.
 		const sub = await step('Subclass');
 		await sub.locator('.lu-view-btn', { hasText: 'Compare' }).click();
 		assert.ok(await sub.locator('.lu-compare th').count() >= 5, 'every Herald side by side');
 		await sub.locator('.lu-compare-choose').first().click();
-		assert.equal(await lv.locator('.lu-panel.is-active .lu-compare-choose.is-chosen').count(), 1);
-		const chosen = (await lv.locator('.lu-panel.is-active .lu-compare-name').first().innerText()).trim();
+		assert.equal(await lv.locator('.eb-panel.is-active .lu-compare-choose.is-chosen').count(), 1);
+		const chosen = (await lv.locator('.eb-panel.is-active .lu-compare-name').first().innerText()).trim();
 		// "Choose 1 Utility Spell from each spell school you know": Wind (the class's) and Fire (the note's).
 		const spells = await step('Spells');
 		const boxes = spells.locator('.lu-spell-box');
@@ -514,7 +514,7 @@ test('character sheet: level up through the subclass choice, with a school and U
 		const review = await step('Review');
 		assert.equal(await review.locator('.lu-review-row.is-missing').count(), 0);
 		await lv.screenshot({ path: join(ARTIFACTS, 'level-up-subclass-review.png') });
-		await lv.locator('.lu-next').click();
+		await lv.locator('.eb-next').click();
 		const fm = await o.waitFor(() => o.eval((app, _p, p) => { const f = app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter; return f?.level === 3 ? f : null; }, path), { what: 'level 3' });
 		assert.match(fm.subclass, new RegExp(chosen));
 		assert.equal(fm.hp_max, 21, 'd8: +4');
@@ -918,38 +918,38 @@ test('phone: the character wizard fits a phone; two taps swap stats, the steps s
 		await m.waitFor();
 		await m.locator('select[data-k="class"]').selectOption('Hunter');
 		for (let i = 0; i < 2; i++) await tap(m.locator('[data-k="level-plus"]'));
-		await tap(m.locator('.lu-next'));
+		await tap(m.locator('.eb-next'));
 		await p.waitForTimeout(450);
-		const stat = (k) => m.locator('.lu-panel.is-active .lu-place', { hasText: k });
+		const stat = (k) => m.locator('.eb-panel.is-active .lu-place', { hasText: k });
 		// Hunter: DEX and WIL are key. Standard puts 2 on both; swap DEX's 2 with STR's 0, and back.
 		assert.equal(await stat('DEX').locator('.ns-stat-value').innerText(), '2');
 		await tap(stat('DEX').locator('.ns-stat-box'));
 		await tap(stat('STR').locator('.ns-stat-box'));
 		assert.equal(await stat('STR').locator('.ns-stat-value').innerText(), '2');
-		assert.equal(await m.locator('.lu-panel.is-active .lu-warn').count(), 1, 'DEX is short now');
+		assert.equal(await m.locator('.eb-panel.is-active .lu-warn').count(), 1, 'DEX is short now');
 		await m.screenshot({ path: join(ARTIFACTS, 'new-character-phone.png') });
 		// Nothing spills past the dialog, on any step.
-		const steps = await m.locator('.lu-dot').count();
+		const steps = await m.locator('.eb-dot').count();
 		for (let k = 0; k < steps; k++) {
-			await m.locator('.lu-dot').nth(k).click();
+			await m.locator('.eb-dot').nth(k).click();
 			await p.waitForTimeout(450);
 			const spill = await p.evaluate(() => {
-				const panel = document.querySelector('.nimble-wizard .lu-panel.is-active');
+				const panel = document.querySelector('.nimble-wizard .eb-panel.is-active');
 				const r = panel.getBoundingClientRect();
 				return [...panel.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > r.right + 1 || b.left < r.left - 1) && !e.closest('.lu-compare'); }).map(e => String(e.className)).slice(0, 5);
 			});
 			assert.deepEqual(spill, [], `step ${k} fits the phone`);
 		}
 		// A sideways swipe moves between steps.
-		await m.locator('.lu-dot').nth(2).click();
+		await m.locator('.eb-dot').nth(2).click();
 		await p.waitForTimeout(450);
-		const before = await m.locator('.lu-dot.is-active').innerText();
-		const vp = await m.locator('.lu-viewport').boundingBox();
+		const before = await m.locator('.eb-dot.is-active').innerText();
+		const vp = await m.locator('.eb-viewport').boundingBox();
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: vp.x + vp.width - 30, y: vp.y + 200 }] });
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: vp.x + 40, y: vp.y + 205 }] });
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await p.waitForTimeout(500);
-		assert.notEqual(await m.locator('.lu-dot.is-active').innerText(), before, 'swiped to the next step');
+		assert.notEqual(await m.locator('.eb-dot.is-active').innerText(), before, 'swiped to the next step');
 	} finally {
 		await p.evaluate(() => document.querySelectorAll('.ev-popover, .modal-container, .menu').forEach(n => n.remove()));
 		await o.eval(async (app, plugin) => { await plugin.saveSettings(); }); await p.waitForTimeout(400);
