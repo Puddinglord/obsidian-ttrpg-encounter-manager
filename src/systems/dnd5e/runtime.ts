@@ -7,11 +7,10 @@ import { MarkdownPostProcessorContext, MarkdownRenderChild, Modal, Notice, TFile
 import type EmberVaultPlugin from '../../../main';
 import type { HoverContent } from '../../core/hover-preview';
 import { refPill, type InlineRefProvider } from '../../core/inline-refs';
-import { pill } from '../../core/pill';
 import { copyMonsterNote } from '../../core/copy-to-vault';
 import { fighterFor, type FighterGame } from '../../core/fighters';
 import type { NpcInfo } from '../../core/campaigns';
-import { openNoteQuickLook } from '../../core/note-quick-look';
+import { openNoteQuickLook, quickLookHead } from '../../core/note-quick-look';
 import { npcSheet5e, statblockName } from './npc';
 import { asEdition, Dnd5eEdition } from './editions';
 import { Dnd5eIndex } from './monster-index';
@@ -423,15 +422,11 @@ class Dnd5eQuickLook extends Modal {
 		this.modalEl.addClass('ev-record-modal', 'dnd5e-quick-look');
 		applyLook(this.modalEl, 'dnd5e');
 		const lore = this.rt.plugin.hideStats(this.entry.filePath, this.sourcePath || undefined);
-		const head = this.contentEl.createDiv({ cls: 'record-head' });
-		const titles = head.createDiv({ cls: 'record-titles' });
-		titles.createDiv({ cls: 'record-title', text: this.entry.name });
-		if (!lore) titles.createDiv({ cls: 'record-sub', text: `CR ${this.entry.monster.cr}` });
-		const bar = head.createDiv({ cls: 'record-actions' });
-		for (const a of lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())) {
-			const b = pill(bar, { tag: 'button', cls: `record-btn ${a.cls ?? ''}`.trim(), icon: a.icon ? gameIcon(a.icon) : undefined, text: a.label });
-			b.onclick = (e) => a.onClick(e);
-		}
+		quickLookHead(this.rt.plugin.app, this.contentEl, {
+			title: this.entry.name,
+			sub: lore ? undefined : `CR ${this.entry.monster.cr}`,
+			actions: (lore ? [] : this.rt.actions(this.entry, this.sourcePath, () => this.close())).map(a => ({ ...a, icon: a.icon ? gameIcon(a.icon) : undefined })),
+		});
 		this.rt.render(this.contentEl.createDiv({ cls: 'record-body' }), this.entry.monster, { sourcePath: this.sourcePath, variant: 'block', lore });
 	}
 
