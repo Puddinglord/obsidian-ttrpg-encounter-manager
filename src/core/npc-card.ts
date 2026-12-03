@@ -14,7 +14,7 @@ import { fmText, safeName } from './campaign-model';
 import { onLongPress } from './touch';
 import { IMAGE_EXTENSIONS, NPC_ATTITUDES, NPC_STATUSES, npcFacts, parseNpcCard, SECRET_KEYS } from './npc-card-def';
 import { appendRichText } from './markdown';
-import { Portrait, resolvePortrait } from './portrait';
+import { Portrait, portraitImage, resolvePortrait } from './portrait';
 import { guardLinks, oneLineLinks, wireWikiLinks } from './wiki-links';
 import { cardWithoutBlock, drawSystemExtras, extensionFor, extrasKey } from './note-card';
 import { isNpc } from './campaigns';
@@ -197,9 +197,7 @@ class NpcCard extends MarkdownRenderChild {
 	private renderPortrait(frame: HTMLElement, fm: Record<string, unknown>, name: string, role: string): void {
 		const portrait = resolvePortrait(this.app, fm, this.path);
 		if (portrait) {
-			const img = frame.createEl('img', { attr: { src: portrait.src, alt: `Portrait of ${name}`, draggable: 'false' } });
-			const pos = fmText(fm['portrait-position']);
-			if (pos) img.setCssProps({ '--nimble-portrait-position': pos });
+			portraitImage(frame, portrait, `Portrait of ${name}`);
 			frame.setAttr('aria-label', 'Click to enlarge');
 			frame.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); new PortraitModal(this.app, portrait, name, role).open(); });
 			const edit = frame.createEl('button', { cls: 'ev-npc-portrait-edit clickable-icon', attr: { 'aria-label': 'Change portrait' } });

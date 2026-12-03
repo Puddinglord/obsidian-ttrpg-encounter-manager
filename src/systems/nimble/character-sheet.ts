@@ -27,7 +27,7 @@ import {
 import { openHpCalculator } from './hp-pad';
 import { defendedDamage } from './encounters';
 import { confirmAction, isTouch, onLongPress } from '../../core/touch';
-import { resolvePortrait } from '../../core/portrait';
+import { fillPortrait, resolvePortrait } from '../../core/portrait';
 import type { EncounterCreature } from './types';
 import { pickFromCompendium } from './compendium-pickers';
 import { CustomFeatureModal } from './character-modals';
@@ -317,10 +317,8 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 	private renderHeader(head: HTMLElement): void {
 		const s = this.sheet;
 		const st = this.state;
-		const portrait = resolvePortrait(this.app, this.fm, this.file.path);
-		const pic = head.createDiv({ cls: 'ns-portrait' });
-		if (portrait) pic.createEl('img', { attr: { src: portrait.src, alt: '', draggable: 'false' } });
-		else pic.createSpan({ cls: 'ns-initials', text: initials(s.name) });
+		// The picture at its portrait-position, or the hero's initials (core's, as 5e's sheet and the NPC card draw them).
+		fillPortrait(head.createDiv({ cls: 'ns-portrait' }), resolvePortrait(this.app, this.fm, this.file.path), s.name, 'ns-initials');
 
 		const titles = head.createDiv({ cls: 'ns-titles' });
 		if (st.editing) {
@@ -1332,10 +1330,6 @@ export class CharacterSheetRenderer extends NoteSheet<SheetState> {
 
 // ----------------------------------------------------------------------------
 // Helpers
-
-function initials(name: string): string {
-	return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('') || '?';
-}
 
 function fakeHit(kind: CompendiumKind, name: string): CompendiumHit {
 	return { kind, name, detail: '', entry: {} };

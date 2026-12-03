@@ -35,7 +35,7 @@ import { renderPipRow } from '../../core/pip-row';
 import { pill } from '../../core/pill';
 import { applyLook } from '../../core/look';
 import { evIcon } from '../../core/icons';
-import { resolvePortrait } from '../../core/portrait';
+import { fillPortrait, resolvePortrait } from '../../core/portrait';
 import { openHpPad } from '../../core/tracker/hp-pad';
 import type { HpCommand } from '../../core/tracker/hp';
 import { renderMeter, VitalsMemory } from '../../core/vitals/meter';
@@ -45,8 +45,6 @@ import { onLongPress } from '../../core/touch';
 export { SHEET_LANG } from './character';
 const d20 = (mod: number) => (mod === 0 ? '1d20' : `1d20${mod > 0 ? '+' : '-'}${Math.abs(mod)}`);
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
-/** "Ilse Vane" → "IV". */
-const initials = (name: string) => name.trim().split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?';
 /** A five-pointed star (Heroic Inspiration), drawn on a 16 × 15 grid. */
 const STAR = 'M8 0l1.9 5.6H16l-4.9 3.6 1.9 5.8L8 11.4 3 15l1.9-5.8L0 5.6h6.1z';
 
@@ -119,13 +117,7 @@ export class Dnd5eSheet extends NoteSheet<SheetState5e> {
 	private renderBanner(banner: HTMLElement, s: Sheet5e, terms: TermContext): void {
 		const port = banner.createDiv({ cls: 'dnd5e-port' });
 		const pic = port.createDiv({ cls: 'dnd5e-portrait' });
-		const portrait = resolvePortrait(this.rt.plugin.app, this.fm, this.path);
-		if (portrait) {
-			const img = pic.createEl('img', { attr: { src: portrait.src, alt: '', draggable: 'false' } });
-			const pos = this.fm['portrait-position'];
-			if (typeof pos === 'string' && pos.trim()) img.setCssProps({ '--nimble-portrait-position': pos });
-		}
-		else pic.createSpan({ cls: 'dnd5e-portrait-initial', text: initials(s.name) });
+		fillPortrait(pic, resolvePortrait(this.app, this.fm, this.path), s.name, 'dnd5e-portrait-initial');
 
 		const id = banner.createDiv({ cls: 'dnd5e-id' });
 		id.createDiv({ cls: 'dnd5e-sheet-name', text: s.name });
