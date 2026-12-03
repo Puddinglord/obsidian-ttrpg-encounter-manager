@@ -114,6 +114,6 @@ describe('fightRatings: a game\'s rule, shown everywhere', () => {
 		const r = fightRatings({ plugin: fakePlugin([{ level: 1 }, { level: 1 }, { level: 1 }, { level: 1 }]), fight: () => [{ monster: goblin5, count: 1 }], rate: (g: FoeGroup<Dnd5eMonster>[], l: number[]) => rateEncounter5e(g, l, '2024'), counts: (m: Dnd5eMonster) => !!m.cr || m.xp !== undefined, measure: 'CR' });
 		expect(r.fightRating([{ monster: goblin5, count: 3 }])?.total).toBe('200 XP · Low 200 · Moderate 300 · High 400');
 		expect(r.foeAlone(goblin5)?.what).toBe('1 × Goblin for 4 heroes, level 1');
-		expect(r.fightStatus(() => {}, { name: 'Odd', monster: { ...goblin5, name: 'Odd', cr: undefined }, count: 1 }).then?.note).toBe('no CR, not counted');
+		expect(r.fightStatus(() => {}, { name: 'Odd', monster: { ...goblin5, name: 'Odd', cr: undefined as unknown as string }, count: 1 }).then?.note).toBe('no CR, not counted');
 	});
 });
