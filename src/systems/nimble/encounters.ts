@@ -13,6 +13,7 @@ import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } fr
 import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
+import { heroesMissing } from '../../core/tracker/party';
 
 export type HpThreshold = 'bloodied' | 'last-stand' | 'recovered' | null;
 
@@ -370,12 +371,11 @@ export class EncounterStore extends Events {
 
 	/** Adds every party member who isn't already in the encounter. */
 	addParty(encId?: string): number {
-		let n = 0;
-		for (const m of this.s.party) {
-			const enc = encId ? this.find(encId) : this.ensureActive();
-			if (enc && !enc.creatures.some(c => c.heroId === m.id)) { this.addHero(m, encId); n++; }
-		}
-		return n;
+		const enc = encId ? this.find(encId) : this.ensureActive();
+		if (!enc) return 0;
+		const missing = heroesMissing(this.s.party, enc.creatures.filter(isHero).map(c => ({ heroId: c.heroId, name: c.monster.name })));
+		for (const m of missing) this.addHero(m, enc.id);
+		return missing.length;
 	}
 
 	/** Load a prepared encounter: a new tracker encounter (multi mode) or a fresh active one (single mode). */

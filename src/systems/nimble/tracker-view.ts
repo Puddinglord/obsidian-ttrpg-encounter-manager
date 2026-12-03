@@ -27,6 +27,7 @@ import { slideThumb } from '../../core/segmented';
 import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, openConditionPicker } from '../../core/tracker/condition-editor';
 import { cardActions, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { TrackerView } from '../../core/tracker/view';
+import { partyAddedText } from '../../core/tracker/party';
 import { evIcon } from '../../core/icons';
 import { pill } from '../../core/pill';
 import { saveFight } from './saved-fight';
@@ -178,10 +179,7 @@ export class EncounterTrackerView extends TrackerView {
 		if (enc) {
 			const inCombat = !!enc.phase && enc.phase !== 'setup';
 			if (this.plugin.settings.party.length) {
-				menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => {
-					const n = this.store.addParty(enc.id);
-					new Notice(n ? `Added ${n} hero${n === 1 ? '' : 'es'}` : 'The whole party is already here');
-				}));
+				menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => new Notice(partyAddedText(this.store.addParty(enc.id)))));
 			}
 			menu.addItem(i => i.setTitle(this.plugin.settings.party.length ? 'Edit party…' : 'Set up your party…').setIcon('user-cog').onClick(() => this.plugin.openParty()));
 			menu.addItem(i => i.setTitle('Add monster…').setIcon('plus').onClick(() => nimble().openAddMonsterModal()));

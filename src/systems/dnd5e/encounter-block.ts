@@ -6,7 +6,7 @@
 
 import { MarkdownPostProcessorContext } from 'obsidian';
 import type { EncounterDef } from '../../core/encounter-def';
-import { addHero, addMonster, Fight5e, heldFight5e } from './combat';
+import { addMonster, addParty5e, Fight5e, heldFight5e } from './combat';
 import { confirmReplaceFight } from '../../core/tracker/replace';
 import type { Dnd5eRuntime, Fighter5e } from './runtime';
 import { ratingCls, ratingNote } from '../../core/difficulty';
@@ -127,7 +127,7 @@ export async function runEncounter5e(rt: Dnd5eRuntime, def: EncounterDef, path: 
 		store.reset(def.name, rt.edition(path), path);
 		store.change(f => {
 			addFound(f, found);
-			if (def.party) for (const h of rt.plugin.settings.party) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
+			if (def.party) addParty5e(f, rt.plugin.settings.party);
 		});
 		await rt.showTracker();
 		return true;

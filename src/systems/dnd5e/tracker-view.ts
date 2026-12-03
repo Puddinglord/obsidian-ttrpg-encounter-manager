@@ -24,10 +24,11 @@ import { ConditionEditorOptions, keepCustomCondition, openConditionDetails, open
 import { showEffectPrompts } from '../../core/tracker/effect-prompts';
 import { cardActions, flowFold, flowSection, headButton, MarkState, moveKeys, renderFightLog, renderHpBar, renderTicker, selectableRow, sidesText, trackerFoot, turnMark } from '../../core/tracker/flow';
 import { TrackerView } from '../../core/tracker/view';
+import { partyAddedText } from '../../core/tracker/party';
 import { evIcon } from '../../core/icons';
 import { startRolls5e } from './settings';
 import {
-	actedIds, activate, addCondition, addHero, addMonster, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, effectDamage, end, Fight5e, groupOf,
+	actedIds, activate, addCondition, addMonster, addParty5e, applyHp, Combatant5e, concentrationDc, current, damageTaken, deathSave, effectDamage, end, Fight5e, groupOf,
 	hpState, isDefeated, isRunning, moveCombatant, nextTurn, order, previewHp, previous, remove, removeCondition, retimeCondition, rollInitiative, saveBonus5e,
 	setConcentration, setDeathSaves5e, setInitiative, startCombat, TurnStep5e, updateCondition, upNext, useLegendary, useResistance,
 } from './combat';
@@ -648,8 +649,10 @@ export class Dnd5eTrackerView extends TrackerView {
 
 	private partyMember(c: Combatant5e): PartyMember | undefined {
 		if (c.side !== 'hero') return undefined;
+		const party = this.rt.plugin.settings.party;
+		if (c.heroId) return party.find(h => h.id === c.heroId);
 		const key = c.name.toLowerCase();
-		return this.rt.plugin.settings.party.find(h => h.name.toLowerCase() === key);
+		return party.find(h => h.name.toLowerCase() === key);
 	}
 
 	private entryFor(c: Combatant5e): Dnd5eEntry | undefined {
@@ -800,12 +803,11 @@ export class Dnd5eTrackerView extends TrackerView {
 	}
 
 	/** Every hero in the party, with their HP and AC (Defense in the party editor). */
-	private addParty(): void {
+	private addParty(say = false): void {
 		const party = this.rt.plugin.settings.party;
 		if (!party.length) { this.rt.plugin.openParty(); return; }
-		this.change(f => {
-			for (const h of party) if (!f.combatants.some(c => c.side === 'hero' && c.name === h.name)) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense });
-		});
+		const n = this.change(f => addParty5e(f, party));
+		if (say) new Notice(partyAddedText(n));
 	}
 
 	private fightMenu(e: MouseEvent): void {
@@ -813,7 +815,7 @@ export class Dnd5eTrackerView extends TrackerView {
 		const menu = new Menu();
 		addPlaceItems(menu, this.rt.plugin, this.leaf, DND5E_TRACKER_VIEW);
 		menu.addSeparator();
-		menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => this.addParty()));
+		menu.addItem(i => i.setTitle('Add the party').setIcon('users').onClick(() => this.addParty(true)));
 		menu.addItem(i => i.setTitle('Add monster…').setIcon('plus').onClick(() => this.pickMonster()));
 		if (f.combatants.some(c => c.side === 'monster')) menu.addItem(i => i.setTitle('Roll initiative').setIcon('dices').onClick(() => this.change(x => rollInitiative(x))));
 		menu.addItem(i => i.setTitle('Open compendium').setIcon('book-open').onClick(() => void this.rt.openCompendium({ path: f.sourcePath })));

@@ -6,7 +6,8 @@
 import { gainTempHp, HpCommand, parseHpCommand } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import { emptyResult, EffectBearer, mergeResults, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
-import type { AppliedCondition, ConditionTiming, TurnBoundary } from '../../core/types';
+import type { AppliedCondition, ConditionTiming, PartyMember, TurnBoundary } from '../../core/types';
+import { heroesMissing } from '../../core/tracker/party';
 import type { HeldFight } from '../../core/tracker/replace';
 import { uid } from '../../core/types';
 import { initiativeOf, saveOf } from './rules';
@@ -46,6 +47,8 @@ export interface Combatant5e {
 	/** Holding concentration on a spell: damage calls for a Constitution save, dropping to 0 ends it. */
 	concentrating?: boolean;
 	note?: string;
+	/** A hero: the party member they came from (PartyMember.id), so a renamed hero is still the same one. Missing in older saves. */
+	heroId?: string;
 }
 
 export interface FightLogEntry { round: number; text: string; time: number }
@@ -148,9 +151,17 @@ export function addMonster(f: Fight5e, m: Dnd5eMonster, count = 1, opts: { sourc
 }
 
 export function addHero(f: Fight5e, h: { name: string; maxHp: number; ac?: number; initBonus?: number; heroId?: string }): Combatant5e {
-	const c: Combatant5e = { id: h.heroId ?? uid(), label: nextLabel(f, h.name), name: h.name, side: 'hero', initBonus: h.initBonus ?? 0, hp: h.maxHp, maxHp: h.maxHp, tempHp: 0, ac: h.ac, conditions: [] };
+	const c: Combatant5e = { id: uid(), label: nextLabel(f, h.name), name: h.name, side: 'hero', initBonus: h.initBonus ?? 0, hp: h.maxHp, maxHp: h.maxHp, tempHp: 0, ac: h.ac, conditions: [] };
+	if (h.heroId) c.heroId = h.heroId;
 	f.combatants.push(c);
 	return c;
+}
+
+/** Every hero of the party not in the fight yet (matched by the party member's id: core/tracker/party.ts). How many joined. */
+export function addParty5e(f: Fight5e, party: readonly PartyMember[]): number {
+	const missing = heroesMissing(party, f.combatants.filter(c => c.side === 'hero'));
+	for (const h of missing) addHero(f, { name: h.name, maxHp: h.maxHp, ac: h.defense, heroId: h.id });
+	return missing.length;
 }
 
 /** Turn order: highest initiative first; ties go to the order the GM dragged them into, then the higher bonus,
