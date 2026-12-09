@@ -65,6 +65,8 @@ export default defineConfig([
 		"node_modules", "main.js", "prototypes", "tests",
 		"src/systems/nimble/data", "sample-vault", "docs", "site", "_site",
 		"e2e/fixtures", "e2e/artifacts",
+		// Agent worktrees: whole copies of the repo, which would be type-checked again and run lint out of memory.
+		".claude",
 	]),
 	// Obsidian's review rules are for the plugin's own code, not the tools that build and test it.
 	{ ignores: TOOLS, extends: [obsidianmd.configs.recommended] },
