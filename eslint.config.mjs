@@ -84,6 +84,11 @@ export default defineConfig([
 				// resolve through Obsidian's types. createElement(tag, options) is left alone, as the rule leaves it.
 				selector: "CallExpression[callee.property.name='createElement'][arguments.length=1], CallExpression[callee.property.name='createDocumentFragment'][arguments.length=0]",
 				message: "Use Obsidian's DOM helpers (Obsidian review): parent.createEl/createDiv/createSpan, createFragment() and appendText().",
+			}, {
+				// The bot's obsidianmd/prefer-window-timers flags every timer on activeWindow; the local 0.6.0 lets
+				// requestAnimationFrame and cancelAnimationFrame through, so they're caught here.
+				selector: "CallExpression > MemberExpression.callee[object.name='activeWindow'][property.name=/^((set|clear)(Timeout|Interval)|(request|cancel)AnimationFrame)$/]",
+				message: "Timers don't go on activeWindow (Obsidian review). Use the element's window (el.win.requestAnimationFrame) or window.setTimeout().",
 			}],
 		},
 	},
