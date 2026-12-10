@@ -185,6 +185,16 @@ body.mu-noscroll { overflow: hidden; }
 .mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); overflow: hidden; color: var(--g-text); font: 14px/19px var(--g-font-ui); min-width: 0; }
 .mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
 .mu-mini-line + .mu-mini-line { border-top: 1px solid var(--g-line); }
+.mu-readaloud { max-width: 560px; padding: 12px 16px 14px; border-radius: var(--g-r-lg, 8px); border: 1px solid color-mix(in srgb, #7c5cc4 40%, transparent); border-left: 4px solid #7c5cc4; background: color-mix(in srgb, #7c5cc4 8%, var(--g-bg)); color: var(--g-text); }
+.mu-readaloud-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #6a4fb3; font: 700 11px/normal var(--g-font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.mu-readaloud p { margin: 0; font: 17px/1.7 Georgia, serif; }
+.mu-sref { --t: #5b7c99; display: inline-flex; align-items: stretch; vertical-align: baseline; border: 1px solid color-mix(in srgb, var(--t) 30%, transparent); border-radius: 999px; overflow: hidden; font: 600 0.9em/1.5 var(--g-font-ui); }
+.mu-sref.ch-ambience { --t: #3f8f78; }
+.mu-sref.ch-effects { --t: #b8703a; }
+.mu-sref-i { display: inline-flex; align-items: center; padding: 0 0.3em 0 0.5em; color: color-mix(in srgb, var(--t) 85%, var(--g-text)); background: color-mix(in srgb, var(--t) 14%, transparent); border-right: 1px solid color-mix(in srgb, var(--t) 22%, transparent); }
+.mu-sref-n { padding: 0 0.6em 0 0.45em; }
+.mu-sref.is-on { border-color: color-mix(in srgb, var(--t) 60%, transparent); }
+.mu-sref.is-on .mu-sref-i { background: color-mix(in srgb, var(--t) 32%, transparent); }
 .mu-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 2px; color: var(--g-text-2); font: 700 10.5px/normal var(--g-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
 .mu-mini-stop { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; margin-right: -4px; border: 0; border-radius: var(--g-r-md, 6px); background: none; color: var(--g-text-2); font: 600 12px/normal var(--g-font-ui); letter-spacing: 0; text-transform: none; cursor: pointer; }
 .mu-mini-stop:hover { background: var(--g-surface-2); color: var(--g-text); }

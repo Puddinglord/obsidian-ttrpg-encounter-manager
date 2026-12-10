@@ -235,6 +235,11 @@ function muCard(g, { title = 'Music', lists = [], tracks = [], amb = [], fx = []
 			fx.map(id => muFxRow(MU_T[id], { st, live: wired }))));
 }
 
+/** A sound in the text: [channel icon | name], darker while it plays. */
+function muSoundRef(ch, ic, name, on) {
+	return h('span.mu-sref.ch-' + ch + (on ? '.is-on' : ''), h('span.mu-sref-i', icon(ic, 12)), h('span.mu-sref-n', name));
+}
+
 /** A note page around a card (reading view). */
 function muNote(g, { title, kind, props, before, card, after }) {
 	return h('div.mu-note.g-' + g,

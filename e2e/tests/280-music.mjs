@@ -329,3 +329,36 @@ test('music: the mini player has a line for each channel going, each pauses or s
 		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.isPlaying() && !plugin.music.ambienceTrack() && !plugin.music.effects().length), { what: 'everything stopped' });
 	} finally { await tearDown(o); }
 });
+
+test('music: inline sounds in a read-aloud and a callout play on a tap, show what plays, follow a renamed file, and draw in Live Preview', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (app, _p, C) => {
+			await app.vault.create(`${C}/Scene.md`, [
+				'# Scene', '',
+				'```box read-aloud', 'The door swings open `sound:Door` and rain drums on the roof `ambience:The rain (Rain.wav)`.', '```', '',
+				'> [!note] At the bar', '> Strike up `music:Tavern night`. `effect:Nothing like it`', '',
+			].join('\n'));
+		}, C);
+		await o.openFile(`${C}/Scene.md`, 'preview');
+		const view = o.page.locator('.workspace-leaf.mod-active .markdown-reading-view');
+		const pill = (text) => view.locator('.ev-sound-ref', { hasText: text });
+		await o.waitFor(async () => (await view.locator('.ev-sound-ref').count()) === 4, { what: 'four sound pills' });
+		assert.equal(await view.locator('.ev-sound-ref.ev-inline-unresolved').count(), 1, 'one names nothing');
+		assert.ok(await pill('Door').evaluate(el => el.classList.contains('ch-effects')), 'Door is an effect');
+		// A tap fires the effect, plays the ambience (the pill shows it), and starts the playlist.
+		await pill('Door').locator('.ev-inline-name').click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.effects().some(f => f.path.endsWith('Door.wav'))), { what: 'Door fired' });
+		await pill('The rain').locator('.ev-inline-name').click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.ambienceTrack()?.name === 'Rain' && plugin.music.ambiencePlaying()), { what: 'the rain playing' });
+		await o.waitFor(async () => (await view.locator('.ev-sound-ref.is-on', { hasText: 'The rain' }).count()) === 1, { what: 'the rain pill on' });
+		await pill('Tavern night').locator('.ev-inline-name').click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.playlist?.name === 'Tavern night'), { what: 'the playlist playing' });
+		// Renaming Door.wav takes the ref in the read-aloud with it.
+		await o.eval(async (app, _p, M) => { await app.fileManager.renameFile(app.vault.getAbstractFileByPath(`${M}/Effects/Door.wav`), `${M}/Effects/Door creak.wav`); }, M);
+		await o.waitFor(() => o.eval(async (app, _p, C) => (await app.vault.read(app.vault.getAbstractFileByPath(`${C}/Scene.md`))).includes('`sound:Door creak`'), C), { what: 'the ref renamed' });
+		// Live Preview draws the same pills.
+		await o.openFile(`${C}/Scene.md`, 'source');
+		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .cm-content .ev-sound-ref').count()) >= 1, { what: 'pills in Live Preview' });
+	} finally { await tearDown(o); }
+});

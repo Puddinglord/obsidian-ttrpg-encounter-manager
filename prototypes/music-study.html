@@ -5148,6 +5148,16 @@ body.mu-noscroll { overflow: hidden; }
 .mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); overflow: hidden; color: var(--g-text); font: 14px/19px var(--g-font-ui); min-width: 0; }
 .mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
 .mu-mini-line + .mu-mini-line { border-top: 1px solid var(--g-line); }
+.mu-readaloud { max-width: 560px; padding: 12px 16px 14px; border-radius: var(--g-r-lg, 8px); border: 1px solid color-mix(in srgb, #7c5cc4 40%, transparent); border-left: 4px solid #7c5cc4; background: color-mix(in srgb, #7c5cc4 8%, var(--g-bg)); color: var(--g-text); }
+.mu-readaloud-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #6a4fb3; font: 700 11px/normal var(--g-font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.mu-readaloud p { margin: 0; font: 17px/1.7 Georgia, serif; }
+.mu-sref { --t: #5b7c99; display: inline-flex; align-items: stretch; vertical-align: baseline; border: 1px solid color-mix(in srgb, var(--t) 30%, transparent); border-radius: 999px; overflow: hidden; font: 600 0.9em/1.5 var(--g-font-ui); }
+.mu-sref.ch-ambience { --t: #3f8f78; }
+.mu-sref.ch-effects { --t: #b8703a; }
+.mu-sref-i { display: inline-flex; align-items: center; padding: 0 0.3em 0 0.5em; color: color-mix(in srgb, var(--t) 85%, var(--g-text)); background: color-mix(in srgb, var(--t) 14%, transparent); border-right: 1px solid color-mix(in srgb, var(--t) 22%, transparent); }
+.mu-sref-n { padding: 0 0.6em 0 0.45em; }
+.mu-sref.is-on { border-color: color-mix(in srgb, var(--t) 60%, transparent); }
+.mu-sref.is-on .mu-sref-i { background: color-mix(in srgb, var(--t) 32%, transparent); }
 .mu-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 2px; color: var(--g-text-2); font: 700 10.5px/normal var(--g-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
 .mu-mini-stop { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; margin-right: -4px; border: 0; border-radius: var(--g-r-md, 6px); background: none; color: var(--g-text-2); font: 600 12px/normal var(--g-font-ui); letter-spacing: 0; text-transform: none; cursor: pointer; }
 .mu-mini-stop:hover { background: var(--g-surface-2); color: var(--g-text); }
@@ -13618,6 +13628,11 @@ function muCard(g, { title = 'Music', lists = [], tracks = [], amb = [], fx = []
 			fx.map(id => muFxRow(MU_T[id], { st, live: wired }))));
 }
 
+/** A sound in the text: [channel icon | name], darker while it plays. */
+function muSoundRef(ch, ic, name, on) {
+	return h('span.mu-sref.ch-' + ch + (on ? '.is-on' : ''), h('span.mu-sref-i', icon(ic, 12)), h('span.mu-sref-n', name));
+}
+
 /** A note page around a card (reading view). */
 function muNote(g, { title, kind, props, before, card, after }) {
 	return h('div.mu-note.g-' + g,
@@ -13808,6 +13823,13 @@ function muCardsPage(g) {
 		h('h2.sec', 'The block'),
 		h('div.mu-code', ['```music', 'title: The Gilded Goose      # optional', '[[Tavern night]]', '[[Crackling hearth.mp3]]', '[[Door creak.wav]]', '[[Crowd gasps.mp3]]', '```'].join('\n')),
 		h('p.kicker', 'One link per line: a playlist note or an audio file. The file’s folder picks its channel (Music/Ambience, Music/Effects, anything else is music); ambience: or effect: before a link puts it on that channel instead. The pencil opens the picker and writes the block back. /music in the slash menu inserts one.'),
+		h('h2.sec', 'Sounds in the text'),
+		h('p.kicker', 'Inline code with sound:, music:, ambience: or effect: and a name reads as a pill: [the channel’s icon | the name]. A tap plays it on its channel (an effect is a one-shot); while it plays it’s darker and its icon is a pause. Your own words go first with the sound in brackets. Renaming the file rewrites them, as Obsidian does links.'),
+		h('div.mu-figs',
+			muStage(g, h('div.mu-readaloud.g-' + g, h('div.mu-readaloud-h', icon('book', 14), 'Read aloud'),
+				h('p', 'The door bangs open ', muSoundRef('effects', 'door-open', 'Door creak'), ' and the room goes quiet. Rain on the shutters ', muSoundRef('ambience', 'pause-fill', 'Rain on slate', true), ', and the band strikes up ', muSoundRef('music', 'playlist', 'Tavern night'), '.')),
+				'In a read-aloud', 'An effect, the ambience that’s playing, and a playlist. Any callout or sentence takes them too.')),
+		h('div.mu-code', ['The door bangs open `sound:Door creak`', 'Rain on the shutters `ambience:Rain on slate`', 'The band strikes up `music:Tavern night`', 'Your words, the file pinned: `effect:The old door (Door creak.wav)`'].join('\n')),
 		h('h2.sec', 'The music property'),
 		h('p.kicker', 'music: [[Tavern night]] in a note’s properties says “this is its music” without a card in the text. The NPC and location cards show it as a row; the panel’s This note tab lists it.'),
 		h('div.mu-figs',
@@ -13875,6 +13897,7 @@ function muFormatPage(g) {
 				[['A playlist note', '<code>nimble: playlist</code>, <code>mode:</code>, a list of links', 'A note with a list'],
 					['Any note', '<code>```music</code> block', 'A code block'],
 					['Any note', '<code>music:</code> property', 'A property'],
+					['Any text', '<code>`sound:Name`</code>, <code>`music:`</code>, <code>`ambience:`</code>, <code>`effect:`</code>, and <code>Words (file)</code>', 'Inline code'],
 					['Encounter blocks', '<code>music:</code> and <code>ambience:</code> lines', 'Kept as unknown lines (encounter-def keeps them)'],
 					['A saved fight', 'its sound, and what to come back to', 'Ignored'],
 					['data.json', '<code>music</code>: volumes, crossfade, folders, the last playlist per campaign', 'Ignored']].map(r => h('tr', r.map(c => h('td', htmlSpan(c)))))))),

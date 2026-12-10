@@ -12,6 +12,7 @@ import { evIcon } from '../icons';
 import { newPlaylist } from './actions';
 import { registerPlaylistNotes } from './playlist-card';
 import { registerMusicCards } from './card';
+import { followRenamedSound, registerSoundRefs } from './sound-refs';
 
 export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 	const player = new MusicPlayer(plugin);
@@ -20,6 +21,8 @@ export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 	plugin.registerView(MUSIC_VIEW_TYPE, (leaf) => new MusicView(leaf, plugin));
 	registerPlaylistNotes(plugin);
 	registerMusicCards(plugin);
+	// `sound:Door creak` and the rest, inline in any text.
+	registerSoundRefs(plugin);
 	plugin.addRibbonIcon('music', 'Music', () => void plugin.openMusic());
 
 	// The library follows the vault: audio files and playlist notes coming, going and moving.
@@ -33,7 +36,7 @@ export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 	plugin.app.workspace.onLayoutReady(() => {
 		plugin.registerEvent(plugin.app.vault.on('create', touched));
 		plugin.registerEvent(plugin.app.vault.on('delete', touched));
-		plugin.registerEvent(plugin.app.vault.on('rename', (f, old) => { player.invalidate(old); touched(f); }));
+		plugin.registerEvent(plugin.app.vault.on('rename', (f, old) => { player.invalidate(old); touched(f); void followRenamedSound(plugin, f, old); }));
 		plugin.registerEvent(plugin.app.vault.on('modify', (f) => { if (f instanceof TFile && f.extension === 'md') player.invalidate(f.path); }));
 		plugin.registerEvent(plugin.app.metadataCache.on('changed', (f) => { if (player.isPlaylist(f)) { player.invalidate(f.path); libraryChanged(); } }));
 		void player.restoreLast();

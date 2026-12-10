@@ -106,6 +106,25 @@ music: "[[Tavern night]]"
 
 NPC and location cards show it as a row under the card, and the Music panel's **This note** tab lists it.
 
+## Sounds in your text
+
+Put a sound right where it happens: in a sentence, a read-aloud box, any callout. Write it as inline code with `sound:` and the sound's name, and it reads as a pill that plays it when you tap it.
+
+````markdown
+```box read-aloud
+The door bangs open `sound:Door creak` and the room goes quiet.
+Rain on the shutters `ambience:Rain on slate`, and the band strikes up `music:Tavern night`.
+```
+````
+
+- `sound:` plays the sound on its own channel: a file in Effects is a one-shot, one in Ambience loops, and anything else (or a playlist) is music.
+- `music:`, `ambience:` and `effect:` play it on that channel instead, so `effect:Thunder` fires a music file as a one-shot.
+- To show your own words, put the sound in brackets after them: `effect:The old door (Door creak.wav)`. The brackets can hold a file name, a path or a playlist's name.
+
+A pill that's playing turns darker and shows a pause; tap it again to pause. Right-click (or long-press) for the sound's menu. When you rename or move a sound file or a playlist, Ember Vault updates its sounds in the campaign's notes, the way Obsidian updates links.
+
+Type `` `sound: `` (or `music:`, `ambience:`, `effect:`) and pick from the list, or use `/sound door`.
+
 ## Encounter music
 
 An encounter block takes two more lines, `music:` and `ambience:`:

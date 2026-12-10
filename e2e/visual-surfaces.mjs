@@ -309,7 +309,9 @@ async function music(c, camp) {
 			await app.vault.create(`${M}/Playlists/Tavern night.md`, '---\nnimble: playlist\n---\n- [[The Silver Tankard of the Lantern Row Guild.wav]]\n- [[Last Call.wav]]\n- [[Missing song.wav]]\n');
 			await app.vault.create(`${M}/Playlists/Battle.md`, '---\nnimble: playlist\nmode: shuffle\n---\n- [[Steel and Smoke.wav]]\n');
 			await app.vault.create(`${camp}/Music note.md`, [
-				'# Music note', '', '```music', 'title: At the inn', '[[Tavern night]]', '[[Rain on slate.wav]]', '[[Crackling hearth.wav]]', '[[Door creak.wav]]', '[[Tankard clink.wav]]', '[[Thunder over the harbour.wav]]', '[[Not a file.wav]]', '```', '',
+				'# Music note', '',
+				'```box read-aloud', 'The door bangs open `sound:Door creak` and the room hushes. Rain on the shutters `ambience:Rain on slate`, and the band starts up `music:A slow tune (Tavern night)`. Somewhere a glass breaks `effect:Glass shatters`.', '```', '',
+				'```music', 'title: At the inn', '[[Tavern night]]', '[[Rain on slate.wav]]', '[[Crackling hearth.wav]]', '[[Door creak.wav]]', '[[Tankard clink.wav]]', '[[Thunder over the harbour.wav]]', '[[Not a file.wav]]', '```', '',
 				'```music', '[[Battle]]', '```', '',
 				'```nimble-encounter', 'name: Brawl', 'monsters:', '- 2 Goblin', 'music: [[Battle]]', 'ambience: [[Rain on slate.wav]]', '```', '',
 				'```nimble-encounter', 'name: Quiet', 'monsters:', '- 1 Goblin', '```', '',

@@ -26,6 +26,7 @@ In a campaign you [play in](players.md), the GM-only commands (`/add`, `/encount
 | `/npc-card` | An NPC card with a portrait slot |
 | `/map hideout` | A GM map block for an image in your vault |
 | `/music` | A [music card](music.md#music-cards): pick playlists, tracks, loops and effects to play from the note |
+| `/sound door` | A [sound in the text](music.md#sounds-in-your-text): a pill that plays it when you tap it |
 | `/playlist tavern` | Link one of the campaign's [playlists](music.md#playlists), or make a new one and link it |
 | `/roll 2d6+3` | Rolls now and writes the result (plain or as a Nimble attack) |
 | `/party`, `/bestiary`, `/tracker`, `/settings` | Jump straight to the party (the Campaign panel in a campaign you run, your sheet in one you play in), the compendium, tracker or settings |
