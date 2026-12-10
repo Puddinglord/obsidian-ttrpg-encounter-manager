@@ -78,7 +78,7 @@ export class CampaignView extends ItemView {
 			collapsed: this.collapsed,
 			onToggle: () => this.render(),
 		});
-		if (this.mini) root.appendChild(this.mini.el);
+		if (this.mini) { root.appendChild(this.mini.el); root.toggleClass('has-mini', !!this.mini.el.firstChild); }
 		root.scrollTop = scroll;
 	}
 

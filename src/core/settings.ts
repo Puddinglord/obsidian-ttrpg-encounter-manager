@@ -60,6 +60,8 @@ export interface EmberVaultSettings {
 	campaigns: Record<string, { party: PartyMember[]; last?: string; games?: Record<string, unknown> }>;
 	/** Set once the Campaign panel has been opened for the user the first time. */
 	campaignPanelShown?: boolean;
+	/** Set once the right sidebar has been given its Music and Encounter tracker tabs (closing them sticks). */
+	sidebarTabsShown?: boolean;
 	/** The party used when no campaign is active. */
 	looseParty?: PartyMember[];
 	/** Each game's per-campaign state (its fight) when no campaign is active; a campaign's is in `campaigns[folder].games`. */

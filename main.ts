@@ -18,7 +18,7 @@ import { registerMapBlock } from './src/app/map-block';
 import { CampaignStore } from './src/core/campaigns';
 import { registerBoxBlock } from './src/core/box-block';
 import { registerNpcCard } from './src/core/npc-card';
-import { registerTrackerFollow, TrackerPlace } from './src/core/tracker/follow';
+import { anyTrackerLeaf, openTrackerLeaf, registerTrackerFollow, TrackerPlace } from './src/core/tracker/follow';
 import { registerAppLook } from './src/core/app-look';
 import { registerNoteCard } from './src/core/note-card';
 import { NpcLinker } from './src/core/npc-links';
@@ -53,7 +53,7 @@ import { registerGameCommands } from './src/core/game-commands';
 import { openMusicView, registerMusic } from './src/core/music/register';
 import { watchFights } from './src/core/music/encounter';
 import type { MusicPlayer } from './src/core/music/player';
-import type { MusicView } from './src/core/music/view';
+import { MUSIC_VIEW_TYPE, type MusicView } from './src/core/music/view';
 import type { GameSystem } from './src/systems/contract';
 import { createSystems } from './src/app/systems';
 import { resolveEdition } from './src/systems/registry';
@@ -261,6 +261,7 @@ export default class EmberVaultPlugin extends Plugin {
 				void this.saveSettings();
 				if (!this.app.workspace.getLeavesOfType(CAMPAIGN_VIEW_TYPE).length) void this.openCampaignView();
 			}
+			await this.placeSidebarTabs();
 		});
 	}
 
@@ -789,6 +790,20 @@ export default class EmberVaultPlugin extends Plugin {
 	}
 
 	/** Show the Music panel in the right sidebar. */
+	/**
+	 * Once per vault: the right sidebar gets a Music tab and, for a GM, an Encounter tracker tab, so both are one
+	 * click away. Neither takes the tab in front or the focus; a tab closed afterwards stays closed.
+	 */
+	async placeSidebarTabs(): Promise<void> {
+		if (this.settings.sidebarTabsShown) return;
+		this.settings.sidebarTabsShown = true;
+		await this.saveSettings();
+		const ws = this.app.workspace;
+		const type = this.system().trackerView;
+		if (type && !this.playerView() && !anyTrackerLeaf(this)) await openTrackerLeaf(this, type, 'side', false);
+		if (!ws.getLeavesOfType(MUSIC_VIEW_TYPE).length) await ws.getRightLeaf(false)?.setViewState({ type: MUSIC_VIEW_TYPE, active: false });
+	}
+
 	openMusic(): Promise<MusicView | null> {
 		return openMusicView(this);
 	}

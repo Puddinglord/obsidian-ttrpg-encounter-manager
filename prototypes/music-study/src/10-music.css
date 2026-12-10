@@ -221,6 +221,7 @@ body.mu-noscroll { overflow: hidden; }
 .mu-enc-n { display: inline-block; min-width: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mu-enc-music { display: flex; align-items: center; gap: 10px; margin: 2px 8px 0; padding: 6px 4px 6px 10px; border-radius: var(--g-r-md, 6px); background: var(--g-surface-2); color: var(--g-text-2); }
 .mu-enc-music .mu-row-t b { color: var(--g-text); }
+.mu-enc-music .mu-lcover { width: 32px; height: 32px; background: var(--g-surface); }
 .mu-enc-music.is-empty { justify-content: flex-start; padding: 6px 6px 6px 10px; }
 .mu-enc-music.is-empty { padding: 0; background: none; }
 .mu-add { appearance: none; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border: 1.5px dashed var(--g-line-strong); border-radius: var(--g-r-md, 6px); background: none; color: var(--g-text-2); font: 600 13.5px/normal var(--g-font-ui); cursor: pointer; }

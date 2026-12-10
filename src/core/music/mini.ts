@@ -19,6 +19,12 @@ export class MiniPlayer {
 	}
 
 	draw(): void {
+		this.fill();
+		// The panel it sits in loses its foot padding while it shows, so it sits on the panel's bottom edge.
+		this.el.parentElement?.toggleClass('has-mini', !!this.el.firstChild);
+	}
+
+	private fill(): void {
 		const p = this.plugin.music;
 		const el = this.el;
 		el.empty();

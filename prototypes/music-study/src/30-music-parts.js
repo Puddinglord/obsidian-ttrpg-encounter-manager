@@ -81,14 +81,16 @@ function muMixer(st, { live } = {}) {
 }
 
 /** A track row: tap to play it, ⋯ for the rest. The playing row is tinted, never striped. */
-function muRow(t, { st, live, list, n, grip, remove, check, picked, dur = true, more = true, sub = true } = {}) {
+function muRow(t, { st, live, list, n, grip, remove, check, picked, dur = true, more = true, sub = true, label } = {}) {
 	const playing = st && st.track === t.id && (list ? st.list === list : !MU_L[st.list]);
 	const tap = live && !check ? () => (playing ? MU.set({ playing: !st.playing }) : MU.play(list, t.id)) : null;
 	return h('div.mu-row' + (playing ? '.is-on' : '') + (check ? '.is-check' : ''), { onclick: tap, role: tap ? 'button' : null },
 		grip ? h('span.mu-grip', icon('dots-six-vertical', 16)) : null,
 		check ? h('span.mu-check' + (picked ? '.on' : ''), picked ? icon('check', 13) : null) : null,
-		n !== undefined && !playing ? h('span.mu-n', String(n)) : playing ? h('span.mu-n', muEq(st.playing)) : null,
-		h('span.mu-row-t', h('b', t.title), sub && !list ? h('small', t.folder) : null),
+		// A numbered list keeps its numbers; a sound on its own gets the square every row has.
+		n !== undefined || check || grip ? (n !== undefined && !playing ? h('span.mu-n', String(n)) : playing ? h('span.mu-n', muEq(st.playing)) : null)
+			: h('span.mu-lcover', playing ? muEq(st.playing) : icon('music-notes', 17)),
+		h('span.mu-row-t', h('b', t.title), label ? h('small', playing ? `${label} · ${st.playing ? 'playing' : 'paused'}` : label) : sub && !list ? h('small', t.folder) : null),
 		dur ? h('span.mu-dur', muTime(t.secs)) : null,
 		remove ? muIb('x', { title: 'Take out of the playlist', cls: 'sm' }) : more ? muIb('more', { title: 'More', cls: 'sm' }) : null);
 }
@@ -111,6 +113,16 @@ function muPad(t, { st, live, small } = {}) {
 		h('span.mu-pad-i', icon(t.ic, small ? 15 : 20)),
 		h('span.mu-pad-t', t.title),
 		small ? null : h('small', loop ? [icon('repeat', 11), 'Loops'] : muTime(t.secs)));
+}
+
+/** An effect as a row, as cards show it: tap fires it; its menu loops it. */
+function muFxRow(t, { st, live } = {}) {
+	const on = st && st.fxOn.includes(t.id), loop = st && st.fxLoop.includes(t.id);
+	return h('div.mu-row.mu-fxrow' + (on ? '.is-on' : ''), { onclick: live ? () => MU.fire(t.id) : null, role: live ? 'button' : null },
+		h('span.mu-lcover', on ? muEq(true) : icon(t.ic, 17)),
+		h('span.mu-row-t', h('b', t.title), h('small', loop ? 'Effect · looping' : on ? 'Effect · playing' : 'Effect')),
+		h('span.mu-dur', muTime(t.secs)),
+		muIb('more', { title: 'More', cls: 'sm' }));
 }
 
 /** A playlist row in the library. */
@@ -140,9 +152,9 @@ function muLibrary(st, { tab = 'music', live, note = MU_NOTES.goose } = {}) {
 	return h('div.mu-lib',
 		h('div.mu-sec', icon('note', 13), note.title),
 		(note.lists || []).map(id => muListRow(MU_L[id], { st, live, play: true })),
-		(note.tracks || []).map(id => muRow(MU_T[id], { st, live, list: null })),
-		(note.amb || []).map(id => muAmbRow(MU_T[id], { st, live, more: false })),
-		note.fx ? h('div.mu-pads.is-small', note.fx.map(id => muPad(MU_T[id], { st, live, small: true }))) : null);
+		(note.tracks || []).map(id => muRow(MU_T[id], { st, live, list: null, label: 'Music' })),
+		(note.amb || []).map(id => muAmbRow(MU_T[id], { st, live })),
+		(note.fx || []).map(id => muFxRow(MU_T[id], { st, live })));
 }
 
 /** A playlist opened in the panel: its tracks in order, its mode, Play. */
@@ -206,9 +218,9 @@ function muCard(g, { title = 'Music', lists = [], tracks = [], amb = [], fx = []
 			muIb('edit', { title: 'Edit the music', cls: 'sm' })),
 		h('div.mu-card-b',
 			lists.map(id => muListRow(MU_L[id], { st, live: wired, play: true })),
-			tracks.map(id => muRow(MU_T[id], { st, list: null, more: false, live: wired })),
-			amb.map(id => muAmbRow(MU_T[id], { st, live: wired, more: false })),
-			fx.length ? h('div.mu-pads.is-small', fx.map(id => muPad(MU_T[id], { st, live: wired, small: true }))) : null));
+			tracks.map(id => muRow(MU_T[id], { st, list: null, label: 'Music', live: wired })),
+			amb.map(id => muAmbRow(MU_T[id], { st, live: wired })),
+			fx.map(id => muFxRow(MU_T[id], { st, live: wired }))));
 }
 
 /** A note page around a card (reading view). */
@@ -225,7 +237,7 @@ function muNote(g, { title, kind, props, before, card, after }) {
 /** An encounter block with its music and ambience lines. */
 function muEncounter(g, { music = 'battle', amb = 'wind', state = 'set' } = {}) {
 	const mons = g === 'nimble' ? [['3', 'Goblin Skirmisher'], ['1', 'Goblin Shaman']] : [['4', 'Goblin'], ['1', 'Bugbear']];
-	const line = (ic, name, sub) => h('div.mu-enc-music', icon(ic, 15), h('span.mu-row-t', h('b', name), h('small', sub)), muIb('play-fill', { title: 'Play now', cls: 'sm' }), muIb('more', { title: 'Change', cls: 'sm' }));
+	const line = (ic, name, sub) => h('div.mu-enc-music', h('span.mu-lcover', icon(ic, 16)), h('span.mu-row-t', h('b', name), h('small', sub)), muIb('play-fill', { title: 'Play now', cls: 'sm' }), muIb('more', { title: 'Change', cls: 'sm' }));
 	return h('div.mu-enc.g-' + g,
 		h('div.mu-enc-h', icon('swords', 16), h('b', 'Ambush at the ford'), h('span.mu-enc-diff', g === 'nimble' ? 'Hard' : 'Medium')),
 		h('div.mu-enc-mons', mons.map(([n, m]) => h('div', h('span.mu-enc-n', n + '×'), m))),

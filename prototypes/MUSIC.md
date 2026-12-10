@@ -134,7 +134,7 @@ title: The Gilded Goose
 ````
 
 - `src/core/music/music-def.ts` (pure, tested): `title:` (optional), then one link per line: a playlist note or an audio file, optionally prefixed `ambience:` or `effect:` to choose the channel. Unknown lines are kept.
-- The card: a header (music icon, title, **Play** when the card has both music and ambience, the Edit pencil), then rows by channel: playlists and tracks (music), loops (ambience), and effect pads in a row at the foot. The card's Play starts its first music row and its first ambience row together: the scene in one tap. The rows that are playing are tinted and their bars move (still under reduced motion).
+- The card: a header (music icon, title, **Play** when the card has both music and ambience, the Edit pencil), then rows by channel: playlists and tracks (music), loops (ambience), and effects (tap to fire, the menu loops one). Every row starts with the same rounded square holding its icon, or its bars while it plays; only a playlist's numbered tracks show numbers. The card's Play starts its first music row and its first ambience row together: the scene in one tap. The rows that are playing are tinted and their bars move (still under reduced motion).
 - A block with a single line draws just the row (compact), for an NPC's theme in the middle of their note.
 - Live Preview and reading view. The pencil opens the picker (playlists, then tracks, loops and effects) and rewrites the block (`rewriteBlock`, as the builder does).
 - `/music` in the slash menu inserts a block through the picker.

@@ -8,10 +8,10 @@ import { MarkdownPostProcessorContext, MarkdownRenderChild, Menu } from 'obsidia
 import type EmberVaultPlugin from '../../../main';
 import { applyLook } from '../look';
 import { rewriteBlock } from '../builder/commands';
-import { linkTarget, Track } from './library';
+import { linkTarget } from './library';
 import { MusicDef, MusicLine, musicBlockSource, musicLines, parseMusicBlock, propertyLines, withLines } from './music-def';
 import type { MusicPlayer } from './player';
-import { ambienceRow, fillDurations, icon, iconButton, musicPill, pad, playlistRow, trackRow } from './ui';
+import { ambienceRow, effectRow, fillDurations, icon, iconButton, musicPill, playlistRow, trackRow } from './ui';
 import { pickSounds, trackMenu } from './actions';
 import { playlistSub } from './playlist-card';
 
@@ -30,14 +30,13 @@ function sorted(player: MusicPlayer, lines: readonly MusicLine[], from: string):
  */
 export function drawMusicLines(plugin: EmberVaultPlugin, body: HTMLElement, lines: readonly MusicLine[], from: string, menuExtra?: (m: Menu) => void): void {
 	const p = plugin.music;
-	const pads: Track[] = [];
 	const withExtra = (base?: (m: Menu) => void) => (m: Menu) => { base?.(m); if (menuExtra) { m.addSeparator(); menuExtra(m); } };
 	for (const l of sorted(p, lines, from)) {
 		const st = p.lineState(l, from);
 		const r = st.resolved;
 		if (!r) {
 			const row = body.createDiv({ cls: 'ev-mu-row is-missing' });
-			icon(row.createSpan({ cls: 'ev-mu-n' }), 'x-circle');
+			icon(row.createSpan({ cls: 'ev-mu-lcover' }), 'x-circle');
 			const t = row.createSpan({ cls: 'ev-mu-row-t' });
 			t.createEl('b', { cls: 'ev-mu-name', text: shown(l.link) });
 			t.createEl('small', { text: 'Not found' });
@@ -56,13 +55,21 @@ export function drawMusicLines(plugin: EmberVaultPlugin, body: HTMLElement, line
 			});
 			continue;
 		}
-		if (st.channel === 'effects') { pads.push(r.track); continue; }
+		if (st.channel === 'effects') {
+			const t = r.track;
+			const looping = () => p.effects().some(f => f.path === t.path && f.loop);
+			effectRow(body, p, t, {
+				onTap: () => p.fire(t),
+				menu: withExtra((m) => {
+					m.addItem(i => i.setTitle(looping() ? 'Stop the loop' : 'Play on a loop').setIcon('repeat').onClick(() => p.fire(t, { loop: true })));
+					m.addSeparator();
+					trackMenu(plugin, m, t);
+				}),
+			});
+			continue;
+		}
 		if (st.channel === 'ambience') ambienceRow(body, p, r.track, { on: st.on, playing: st.playing, onTap: () => void p.playLine(l, from), menu: withExtra((m) => trackMenu(plugin, m, r.track)) });
-		else trackRow(body, p, r.track, { on: st.on, playing: st.playing, onTap: () => void p.playLine(l, from), menu: withExtra((m) => trackMenu(plugin, m, r.track)) });
-	}
-	if (pads.length) {
-		const grid = body.createDiv({ cls: 'ev-mu-pads is-small' });
-		for (const t of pads) pad(grid, p, t, { small: true, fire: (loop) => p.fire(t, { loop }) });
+		else trackRow(body, p, r.track, { on: st.on, playing: st.playing, sub: st.on ? (st.playing ? 'Music · playing' : 'Music · paused') : 'Music', onTap: () => void p.playLine(l, from), menu: withExtra((m) => trackMenu(plugin, m, r.track)) });
 	}
 }
 

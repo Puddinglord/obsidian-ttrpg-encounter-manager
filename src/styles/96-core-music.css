@@ -215,7 +215,8 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 /* Encounter sound lines (inside the game's encounter card) */
 .ev-mu-enc { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }
 .ev-mu-enc-line { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 4px 4px 10px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); color: var(--ev-text-2); }
-.ev-mu-enc-line > .ev-mu-i svg { width: 15px; height: 15px; }
+.ev-mu-enc-line .ev-mu-lcover { width: 32px; height: 32px; background: var(--ev-surface); }
+.ev-mu-enc-line .ev-mu-lcover svg { width: 16px; height: 16px; }
 .ev-mu-enc-line .ev-mu-row-t b { color: var(--ev-text); }
 .ev-mu-enc-line.is-on { background: color-mix(in srgb, var(--ev-text) 9%, var(--ev-surface-2)); }
 .ev-mu-enc-line .ev-mu-ib { color: var(--ev-text); }
@@ -235,6 +236,7 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 .ev-mu-card-sub { flex: none; color: var(--ev-text-2); font-size: 12.5px; white-space: nowrap; }
 .ev-mu-note .ev-mu-pl-acts { padding: 10px 12px 2px; }
 .markdown-rendered .ev-mu-taken { display: none; }
+.ev-campaign-view.has-mini { padding-bottom: 0; }
 .ev-campaign-view > .ev-mu-mini-slot.is-campaign { position: sticky; bottom: 0; z-index: 2; margin: 12px -0.6rem 0; padding: 8px 0.6rem; background: var(--ev-bg, var(--background-secondary)); border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }
 
 /* The toast Run and End combat show (an Obsidian notice) */

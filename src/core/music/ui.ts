@@ -99,15 +99,21 @@ export function row(parent: HTMLElement, cls: string, onTap?: () => void, menu?:
 export function trackRow(parent: HTMLElement, player: MusicPlayer, t: Track, o: { on: boolean; playing: boolean; n?: number; sub?: string; onTap?: () => void; menu?: (m: Menu) => void; trailing?: (row: HTMLElement) => void }): HTMLElement {
 	const r = row(parent, `ev-mu-trow${o.on ? ' is-on' : ''}`, o.onTap, o.menu);
 	r.dataset.path = t.path;
-	const n = r.createSpan({ cls: 'ev-mu-n' });
+	// A numbered list keeps its numbers; a sound on its own gets its square, as ambience and effects do.
+	const n = r.createSpan({ cls: o.n !== undefined ? 'ev-mu-n' : 'ev-mu-lcover' });
 	if (o.on) eq(n, o.playing);
 	else if (o.n !== undefined) n.setText(String(o.n));
 	else icon(n, 'music-note');
 	rowText(r, t.name, o.sub);
 	r.createSpan({ cls: 'ev-mu-dur', text: durationText(player, t.path) }).dataset.dur = t.path;
 	if (o.trailing) o.trailing(r);
-	else if (o.menu) iconButton(r, 'more', 'More', (e) => { const m = new Menu(); o.menu!(m); m.showAtMouseEvent(e); }, { cls: 'is-sm' });
+	else moreButton(r, o.menu);
 	return r;
+}
+
+/** The row's ⋯, when it has a menu. */
+function moreButton(r: HTMLElement, menu?: (m: Menu) => void): void {
+	if (menu) iconButton(r, 'more', 'More', (e) => { const m = new Menu(); menu(m); m.showAtMouseEvent(e); }, { cls: 'is-sm' });
 }
 
 /** An ambience row: tap to crossfade to it, or pause it; it loops. */
@@ -119,6 +125,22 @@ export function ambienceRow(parent: HTMLElement, player: MusicPlayer, t: Track, 
 	else icon(c, 'wave-sine');
 	rowText(r, t.name, o.on ? (o.playing ? 'Ambience · playing' : 'Ambience · paused') : 'Ambience');
 	r.createSpan({ cls: 'ev-mu-dur', text: durationText(player, t.path) }).dataset.dur = t.path;
+	moreButton(r, o.menu);
+	return r;
+}
+
+/** An effect as a row, as cards show it: tap fires it; its menu loops it. */
+export function effectRow(parent: HTMLElement, player: MusicPlayer, t: Track, o: { onTap: () => void; menu?: (m: Menu) => void }): HTMLElement {
+	const firing = player.effects().filter(f => f.path === t.path);
+	const loop = firing.some(f => f.loop);
+	const r = row(parent, `ev-mu-fxrow${firing.length ? ' is-on' : ''}`, o.onTap, o.menu);
+	r.dataset.path = t.path;
+	const c = r.createSpan({ cls: 'ev-mu-lcover' });
+	if (firing.length) eq(c, true);
+	else icon(c, padIcon(t.name));
+	rowText(r, t.name, loop ? 'Effect · looping' : firing.length ? 'Effect · playing' : 'Effect');
+	r.createSpan({ cls: 'ev-mu-dur', text: durationText(player, t.path) }).dataset.dur = t.path;
+	moreButton(r, o.menu);
 	return r;
 }
 

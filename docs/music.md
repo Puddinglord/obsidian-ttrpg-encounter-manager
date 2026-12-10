@@ -31,7 +31,7 @@ There are three channels, each with its own volume:
 
 ## The Music panel
 
-Open it with the music button in the ribbon or the **Open music** command. It sits in the right sidebar.
+It has its own tab in the right sidebar, beside the Encounter tracker's. The music button in the ribbon and the **Open music** command open it too.
 
 - **Now playing:** the track, where it's from, a progress line you can drag, and Previous, Play/Pause, Next, Shuffle and Repeat.
 - **The mixer:** volumes for the three channels and the master. Long-press a channel's icon (or right-click it) to mute it.
@@ -85,11 +85,11 @@ effect: [[Tankard clink.wav]]
 ```
 ````
 
-Each line is a link to a playlist or an audio file. The file's folder decides its channel: anything in Ambience loops under the music, anything in Effects is a pad, and the rest is music. Write `ambience:` or `effect:` before a link to play it on that channel instead. `title:` is optional.
+Each line is a link to a playlist or an audio file. The file's folder decides its channel: anything in Ambience loops under the music, anything in Effects is an effect, and the rest is music. Write `ambience:` or `effect:` before a link to play it on that channel instead. `title:` is optional.
 
 ![A music card in a location note: a playlist, two loops, and a Play that starts the playlist and the hearth together](images/guide-music-card.png)
 
-When a card has both music and ambience, **Play** in its header starts the first of each together. The pencil opens the picker, with playlists first, then tracks, loops and effects, and writes the block back. `/music` makes a new card from the same picker.
+When a card has both music and ambience, **Play** in its header starts the first of each together. Tap any row to play it; an effect's ⋯ menu plays it on a loop. The pencil opens the picker, with playlists first, then tracks, loops and effects, and writes the block back. `/music` makes a new card from the same picker.
 
 A card with one line and no title is drawn as a single row.
 

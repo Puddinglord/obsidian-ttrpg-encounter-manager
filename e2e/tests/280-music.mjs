@@ -175,12 +175,12 @@ test('music: a playlist note reads as a card; Play and a track row play it, and 
 	} finally { await tearDown(o); }
 });
 
-test('music: a music card plays its scene and fires its pads; its pencil rewrites the block; the place shows its music property', async (o) => {
+test('music: a music card plays its scene and fires its effects; its pencil rewrites the block; the place shows its music property', async (o) => {
 	await setUp(o);
 	try {
 		await o.openFile(`${C}/Inn.md`, 'preview');
 		const card = o.page.locator('.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card');
-		await o.waitFor(async () => (await card.locator('.ev-mu-pad').count()) === 2, { what: 'the card with two pads' });
+		await o.waitFor(async () => (await card.locator('.ev-mu-fxrow').count()) === 2, { what: 'the card with two effect rows' });
 		assert.equal(await card.locator('.ev-mu-card-t').textContent(), 'The Inn');
 		assert.equal(await card.locator('.ev-mu-lrow').count(), 1);
 		assert.equal(await card.locator('.ev-mu-arow').count(), 1);
@@ -190,8 +190,8 @@ test('music: a music card plays its scene and fires its pads; its pencil rewrite
 		await card.locator('.ev-mu-card-h .ev-mu-pill', { hasText: 'Play' }).click();
 		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.playlist?.name === 'Tavern night' && plugin.music.ambienceTrack()?.name === 'Hearth' && plugin.music.ambiencePlaying()), { what: 'the scene playing' });
 		await o.waitFor(async () => (await card.locator('.ev-mu-card-h .ev-mu-pill', { hasText: 'Pause' }).count()) === 1, { what: 'Play turned to Pause' });
-		// A pad fires its effect.
-		await card.locator('.ev-mu-pad', { hasText: 'Door' }).click();
+		// An effect row fires its effect.
+		await card.locator('.ev-mu-fxrow', { hasText: 'Door' }).click();
 		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.effects().some(f => f.path.endsWith('Door.wav'))), { what: 'Door fired' });
 		// The pencil: take Bell out, add Rain. The ambience prefix and the title stay.
 		await card.locator('.ev-mu-card-h [aria-label="Edit the music"]').click();
@@ -260,4 +260,25 @@ test('music: an encounter\'s Run plays its music and ambience; End combat brings
 		await o.eval((_a, plugin) => { const enc = plugin.runtime('nimble').encounters; if (enc.active) enc.clear(enc.active.id); });
 		await tearDown(o);
 	}
+});
+
+test('music: the first run gives the right sidebar a Music tab and a tracker tab, once, without taking the note', async (o) => {
+	await setUp(o);
+	try {
+		const got = await o.eval(async (app, plugin) => {
+			const ws = app.workspace;
+			const tracker = plugin.system().trackerView;
+			for (const t of ['ember-music', tracker]) for (const l of ws.getLeavesOfType(t)) l.detach();
+			const before = ws.getActiveFile()?.path;
+			plugin.settings.sidebarTabsShown = false;
+			await plugin.placeSidebarTabs();
+			const inRight = (t) => ws.getLeavesOfType(t).filter(l => l.getRoot() === ws.rightSplit).length;
+			const first = { music: inRight('ember-music'), tracker: inRight(tracker), note: ws.getActiveFile()?.path === before, saved: plugin.settings.sidebarTabsShown };
+			// Closed afterwards, they stay closed.
+			for (const t of ['ember-music', tracker]) for (const l of ws.getLeavesOfType(t)) l.detach();
+			await plugin.placeSidebarTabs();
+			return { ...first, again: inRight('ember-music') + inRight(tracker) };
+		});
+		assert.deepEqual(got, { music: 1, tracker: 1, note: true, saved: true, again: 0 });
+	} finally { await tearDown(o); }
 });
