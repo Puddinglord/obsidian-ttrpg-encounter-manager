@@ -54,8 +54,9 @@ body.is-tablet .ev-mu .ev-mu-seg button { padding: 0 11px; }
 .ev-mu-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 6px 0 2px; }
 .ev-mu-vol { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .ev-mu .ev-mu-range { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 28px; background: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
+/* Obsidian lifts its slider thumb with top: var(--slider-thumb-y); the margin alone centres ours on the 4px track. */
 .ev-mu input[type="range"].ev-mu-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ev-text-2) var(--ev-mu-v), var(--ev-track-empty, var(--ev-line)) var(--ev-mu-v)); }
-.ev-mu input[type="range"].ev-mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ev-surface); border: 2px solid var(--ev-text-2); box-shadow: none; }
+.ev-mu input[type="range"].ev-mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; position: static; top: 0; border-radius: 50%; background: var(--ev-surface); border: 2px solid var(--ev-text-2); box-shadow: none; }
 
 /* Tabs under the mixer */
 .ev-mu .ev-mu-tabs { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 2px; margin: 0 10px; padding: 3px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); }
