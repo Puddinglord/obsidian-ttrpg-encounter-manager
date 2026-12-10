@@ -5148,7 +5148,12 @@ body.mu-noscroll { overflow: hidden; }
 .mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); overflow: hidden; color: var(--g-text); font: 14px/19px var(--g-font-ui); min-width: 0; }
 .mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
 .mu-mini-line + .mu-mini-line { border-top: 1px solid var(--g-line); }
-.mu-mini-all { display: flex; justify-content: flex-end; padding: 4px 0 2px; border-top: 1px solid var(--g-line); }
+.mu-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 2px; color: var(--g-text-2); font: 700 10.5px/normal var(--g-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
+.mu-mini-stop { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; margin-right: -4px; border: 0; border-radius: var(--g-r-md, 6px); background: none; color: var(--g-text-2); font: 600 12px/normal var(--g-font-ui); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.mu-mini-stop:hover { background: var(--g-surface-2); color: var(--g-text); }
+.mu-mini-ctl { flex: none; display: flex; align-items: center; gap: 0; }
+.mu-mini-ctl .mu-ib { width: 32px; height: 32px; }
+.mu-mini-gap { width: 32px; }
 .mu-mini-bar { position: absolute; left: 0; top: 0; height: 2px; width: var(--p); background: var(--g-text); }
 .mu-mini .mu-ib { color: var(--g-text); }
 .mu-mini.is-tracker { border-radius: var(--g-r-md, 6px); }
@@ -13569,22 +13574,25 @@ function muMini(st, { live, where = 'campaign' } = {}) {
 	return muMiniDraw(st, { where });
 }
 function muMiniDraw(st, { where, live }) {
-	// A line for each channel that's going, each paused or stopped right here; Stop all sound when more than one is.
+	// A line for each channel that's going, its buttons in one tight group; with more than one going,
+	// a Now playing header whose Stop all stops the lot.
 	const t = MU_T[st.track], a = st.amb && MU_T[st.amb], loops = (st.fxLoop || []).map(id => MU_T[id]);
-	const line = (cov, name, sub, btns) => h('div.mu-mini-line', cov, h('span.mu-row-t', h('b', name), h('small', sub)), btns);
+	const sq = (ic) => h('span.mu-cover', { style: { '--s': '30px' } }, icon(ic, 13));
+	const line = (cov, name, sub, btns) => h('div.mu-mini-line', cov, h('span.mu-row-t', h('b', name), h('small', sub)), h('span.mu-mini-ctl', btns));
 	const lines = [
 		line(muCover(t, 30), t.title, MU_L[st.list] ? MU_L[st.list].name : t.folder, [
 			muIb(st.playing ? 'pause-fill' : 'play-fill', { title: st.playing ? 'Pause the music' : 'Play the music', onclick: live ? () => MU.set({ playing: !st.playing }) : null }),
 			muIb('skip-forward', { title: 'Next', onclick: live ? () => MU.next() : null })]),
-		a ? line(h('span.mu-cover', { style: { '--s': '30px' } }, icon('wave-sine', 13)), a.title, st.ambOn ? 'Ambience · playing' : 'Ambience · paused', [
+		a ? line(sq('wave-sine'), a.title, st.ambOn ? 'Ambience · playing' : 'Ambience · paused', [
 			muIb(st.ambOn ? 'pause-fill' : 'play-fill', { title: st.ambOn ? 'Pause the ambience' : 'Play the ambience' }),
 			muIb('x', { title: 'Stop the ambience' })]) : null,
-		loops.length ? line(h('span.mu-cover', { style: { '--s': '30px' } }, icon('repeat', 13)), loops.map(l => l.title).join(', '), loops.length === 1 ? 'Effect · looping' : `${loops.length} effects · looping`,
-			muIb('stop-fill', { title: loops.length === 1 ? 'Stop the loop' : 'Stop the loops' })) : null,
+		loops.length ? line(sq('repeat'), loops.map(l => l.title).join(', '), loops.length === 1 ? 'Effect · looping' : `${loops.length} effects · looping`,
+			[h('span.mu-mini-gap'), muIb('x', { title: loops.length === 1 ? 'Stop the loop' : 'Stop the loops' })]) : null,
 	].filter(Boolean);
 	return h('div.mu-mini' + (where === 'tracker' ? '.is-tracker' : ''), { 'data-mu-live': live ? '' : null, style: { '--p': (st.pos / t.secs * 100).toFixed(2) + '%' } },
-		h('i.mu-mini-bar'), lines,
-		lines.length > 1 ? h('div.mu-mini-all', muPill('stop-fill', 'Stop all sound')) : null);
+		h('i.mu-mini-bar'),
+		lines.length > 1 ? h('div.mu-mini-head', h('span', 'Now playing'), h('button.mu-mini-stop', icon('stop-fill', 10), h('span', 'Stop all'))) : null,
+		lines);
 }
 
 /* ---------- In notes ---------- */
@@ -13768,7 +13776,7 @@ function muPanelPage(g) {
 		h('div.mu-figs',
 			muStage(g, muCampPanel(g, muSt()), 'The Campaign panel’s foot', 'Shown only while something is playing or paused.'),
 			muStage(g, muMini(muSt({ amb: null, ambOn: false })), 'Music alone', 'Cover, track, where it’s from; play or pause; next.'),
-			muStage(g, muMini(muSt({ fxLoop: ['door'], fxOn: ['door'] })), 'Everything going', 'The music, the ambience (pause, stop), a looping effect (stop), and Stop all sound.')),
+			muStage(g, muMini(muSt({ fxLoop: ['door'], fxOn: ['door'] })), 'Everything going', 'The music, the ambience (pause, stop), a looping effect (stop), and Stop all in its Now playing header.')),
 		h('h2.sec', 'A track’s ⋯'),
 		h('div.mu-figs',
 			muStage(g, muMenu([['play-fill', 'Play'], ['queue', 'Play next'], ['repeat-once', 'Loop this track', true], '-', ['playlist', 'Add to playlist…'], ['wave-sine', 'Play as ambience'], '-', ['link-simple', 'Copy link'], ['arrow-square-out', 'Show in the file explorer']]), 'Every track row', 'Long-press on touch. Loop this track plays it with Repeat: this track. Play as ambience puts any file on the ambience channel.')));

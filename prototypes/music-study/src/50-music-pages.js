@@ -72,7 +72,7 @@ function muPanelPage(g) {
 		h('div.mu-figs',
 			muStage(g, muCampPanel(g, muSt()), 'The Campaign panel’s foot', 'Shown only while something is playing or paused.'),
 			muStage(g, muMini(muSt({ amb: null, ambOn: false })), 'Music alone', 'Cover, track, where it’s from; play or pause; next.'),
-			muStage(g, muMini(muSt({ fxLoop: ['door'], fxOn: ['door'] })), 'Everything going', 'The music, the ambience (pause, stop), a looping effect (stop), and Stop all sound.')),
+			muStage(g, muMini(muSt({ fxLoop: ['door'], fxOn: ['door'] })), 'Everything going', 'The music, the ambience (pause, stop), a looping effect (stop), and Stop all in its Now playing header.')),
 		h('h2.sec', 'A track’s ⋯'),
 		h('div.mu-figs',
 			muStage(g, muMenu([['play-fill', 'Play'], ['queue', 'Play next'], ['repeat-once', 'Loop this track', true], '-', ['playlist', 'Add to playlist…'], ['wave-sine', 'Play as ambience'], '-', ['link-simple', 'Copy link'], ['arrow-square-out', 'Show in the file explorer']]), 'Every track row', 'Long-press on touch. Loop this track plays it with Repeat: this track. Play as ambience puts any file on the ambience channel.')));

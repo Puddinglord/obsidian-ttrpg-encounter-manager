@@ -1,6 +1,6 @@
 // The mini player: a line for each channel that's going (the music with Play/Pause and Next
 // and a progress line on its top edge, the ambience with Pause and Stop, looping effects with
-// Stop), and Stop all sound when more than one is, at the foot of the Campaign panel and at
+// Stop), and a Now playing header with Stop all when more than one is, at the foot of the Campaign panel and at
 // the top of the tracker while the fight has music. A tap anywhere else opens the Music panel.
 
 import type { Component } from 'obsidian';
@@ -38,18 +38,26 @@ export class MiniPlayer {
 		box.addEventListener('click', () => void this.plugin.openMusic());
 		box.addEventListener('keydown', (e) => { if (e.key === 'Enter') void this.plugin.openMusic(); });
 		if (now) box.createEl('i', { cls: 'ev-mu-mini-bar' });
+		// More than one going: a small header, and one tap there stops the lot.
+		const going = [now, amb, loops.length ? loops : null].filter(Boolean).length;
+		if (going > 1) {
+			const head = box.createDiv({ cls: 'ev-mu-mini-head' });
+			head.createSpan({ text: 'Now playing' });
+			musicPill(head, 'stop-fill', 'Stop all', () => p.stopAll(), { cls: 'ev-mu-mini-stop', title: 'Stop all sound' });
+		}
 		// A line for each channel that's going, each with its own pause or stop: whatever you started
 		// anywhere can be stopped here, without going back to the note it came from.
 		const lines: HTMLElement[] = [];
 		const line = (ic: EvIconName, name: string, sub: string) => {
-			const l = box.createDiv({ cls: `ev-mu-mini-line${lines.length ? ' is-more' : ''}` });
+			const l = box.createDiv({ cls: 'ev-mu-mini-line' });
 			cover(l, ic, 30);
 			const t = l.createSpan({ cls: 'ev-mu-row-t' });
 			t.createEl('b', { cls: 'ev-mu-name', text: name });
 			t.createEl('small', { cls: 'ev-mu-sub', text: sub });
 			t.setAttr('title', `${name}\n${sub}`);
 			lines.push(l);
-			return l;
+			// Its buttons side by side, close together: one group, not a spread.
+			return l.createSpan({ cls: 'ev-mu-mini-ctl' });
 		};
 		if (now) {
 			const l = line(groupIcon(now.track.group), now.track.name, now.playlist?.name ?? (now.track.group || this.plugin.settings.music.folder));
@@ -67,12 +75,8 @@ export class MiniPlayer {
 			const all = p.library().tracks;
 			const names = loops.map(f => all.find(t => t.path === f.path)?.name ?? f.path.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '');
 			const l = line('repeat', names.join(', '), loops.length === 1 ? 'Effect · looping' : `${loops.length} effects · looping`);
-			iconButton(l, 'stop-fill', loops.length === 1 ? 'Stop the loop' : 'Stop the loops', () => p.stopEffects());
-		}
-		// More than one going: one tap stops the lot.
-		if (lines.length > 1) {
-			const foot = box.createDiv({ cls: 'ev-mu-mini-all' });
-			musicPill(foot, 'stop-fill', 'Stop all sound', () => p.stopAll());
+			l.createSpan({ cls: 'ev-mu-mini-gap' }); // no pause for a loop: Stop sits in the column of Next and Stop above
+			iconButton(l, 'x', loops.length === 1 ? 'Stop the loop' : 'Stop the loops', () => p.stopEffects());
 		}
 		tickProgress(el, p);
 	}

@@ -325,7 +325,7 @@ test('music: the mini player has a line for each channel going, each pauses or s
 		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.ambiencePlaying()), { what: 'the ambience paused' });
 		assert.equal(await o.eval((_a, plugin) => plugin.music.isPlaying()), true, 'the music plays on');
 		// Stop all sound: nothing left, and the mini player goes.
-		await mini.locator('.ev-mu-mini-all .ev-mu-pill').click();
+		await mini.locator('.ev-mu-mini-head .ev-mu-mini-stop').click();
 		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.isPlaying() && !plugin.music.ambienceTrack() && !plugin.music.effects().length), { what: 'everything stopped' });
 	} finally { await tearDown(o); }
 });

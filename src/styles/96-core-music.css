@@ -185,10 +185,15 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 
 /* The mini player: the Campaign panel's foot, the tracker's top */
 .ev-mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); overflow: hidden; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; cursor: pointer; }
-.ev-mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
-.ev-mu-mini-line.is-more { border-top: 1px solid var(--ev-line); }
-.ev-mu-mini-all { display: flex; justify-content: flex-end; padding: 4px 0 2px; border-top: 1px solid var(--ev-line); }
-.ev-mu .ev-mu-mini-all .ev-mu-pill { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.ev-mu-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 2px; color: var(--ev-text-2); font: 700 10.5px/normal var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
+.ev-mu .ev-mu-pill.ev-mu-mini-stop { height: 24px; padding: 0 8px; margin-right: -4px; border: 0; background: none; color: var(--ev-text-2); font: 600 12px/normal var(--ev-font-ui); letter-spacing: 0; text-transform: none; --ev-pill-icon: 10px; --ev-pill-gap: 5px; }
+.ev-mu .ev-mu-pill.ev-mu-mini-stop:hover { background: var(--ev-surface-2); color: var(--ev-text); }
+.ev-mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 0; }
+.ev-mu-mini-line + .ev-mu-mini-line { border-top: 1px solid var(--ev-line); }
+.ev-mu-mini-ctl { flex: none; display: flex; align-items: center; gap: 0; }
+.ev-mu-mini .ev-mu-mini-ctl .ev-mu-ib { width: 32px; height: 32px; }
+.ev-mu-mini-gap { width: 32px; }
+.ev-mu-mini .ev-mu-mini-ctl .ev-mu-ib svg { width: 17px; height: 17px; }
 .ev-mu-mini-bar { position: absolute; left: 0; top: 0; height: 2px; width: var(--ev-mu-p, 0%); background: var(--ev-text); }
 .ev-mu-mini .ev-mu-ib { color: var(--ev-text); }
 .ev-mu-mini small { display: block; }
