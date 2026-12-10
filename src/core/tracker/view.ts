@@ -9,6 +9,7 @@ import { holdRedraws } from '../hold-redraws';
 import { applyLook } from '../look';
 import { closePopover } from '../popover';
 import { flowKeys, FlowKeyHandlers } from './flow';
+import { MiniPlayer } from '../music/mini';
 
 export interface TrackerFrame {
 	/** The game, for its look. */
@@ -22,6 +23,8 @@ export abstract class TrackerView extends ItemView {
 	protected primaryRun: (() => void) | null = null;
 	/** Whether the last render was the player's note. */
 	private playerShown = false;
+	/** The fight's music, at the top while it plays. */
+	private mini: MiniPlayer | null = null;
 
 	constructor(leaf: WorkspaceLeaf, protected readonly plugin: EmberVaultPlugin, private readonly frame: TrackerFrame) {
 		super(leaf);
@@ -40,6 +43,7 @@ export abstract class TrackerView extends ItemView {
 		for (const ref of this.watch(changed)) this.registerEvent(ref);
 		this.registerEvent(this.plugin.campaigns.on('changed', () => { if (this.plugin.playerView() !== this.playerShown) this.render(); }));
 		flowKeys(this.contentEl, { ...this.keys(), done: () => this.primaryRun?.() });
+		this.mini = new MiniPlayer(this.plugin, this, 'tracker');
 		this.render();
 	}
 
@@ -64,6 +68,7 @@ export abstract class TrackerView extends ItemView {
 		if (this.playerShown) { renderPlayerNote(root, this.plugin); return; }
 
 		this.draw(root);
+		if (this.mini) root.prepend(this.mini.el);
 		root.scrollTop = scroll;
 		if (focusedHp) root.querySelector<HTMLElement>(`[data-hp-for="${CSS.escape(focusedHp)}"]`)?.focus();
 		else if (focusedRow) root.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(focusedRow)}"]`)?.focus({ preventScroll: true });

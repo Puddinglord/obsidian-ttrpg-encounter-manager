@@ -481,8 +481,7 @@ export class MusicPlayer extends Events {
 	}
 
 	/** Is a channel still playing the fight's sound? */
-	private stillFight(ch: 'music' | 'ambience'): boolean {
-		const f = this.fight;
+	private stillFight(ch: 'music' | 'ambience', f: FightSound | null = this.fight): boolean {
 		if (!f) return false;
 		if (ch === 'music') {
 			if (!f.music || !this.mixer.path('music')) return false;
@@ -499,8 +498,8 @@ export class MusicPlayer extends Events {
 		this.rememberFight();
 		if (!this.s.comeBack) { this.changed(); return null; }
 		let back = false;
-		if (this.stillFight('music') || (f.music && !this.mixer.path('music'))) { await this.restore('music', f.replaced.music); back = true; }
-		if (this.stillFight('ambience')) { await this.restore('ambience', f.replaced.ambience); back = true; }
+		if (this.stillFight('music', f) || (f.music && !this.mixer.path('music'))) { await this.restore('music', f.replaced.music); back = true; }
+		if (this.stillFight('ambience', f)) { await this.restore('ambience', f.replaced.ambience); back = true; }
 		this.changed();
 		return back ? f : null;
 	}

@@ -225,3 +225,39 @@ test('music: /music writes a card from the picker, and Omnisearch plays a loop',
 		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.ambienceTrack()?.name === 'Hearth'), { what: 'Hearth playing' });
 	} finally { await tearDown(o); }
 });
+
+test('music: an encounter\'s Run plays its music and ambience; End combat brings back what was playing', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (app, plugin, C) => {
+			const enc = plugin.runtime('nimble').encounters;
+			if (enc.active) enc.clear(enc.active.id);
+			await app.vault.create(`${C}/Ambush.md`, '```nimble-encounter\nname: Ambush\nmonsters:\n- 2 Goblin\nmusic: [[Battle]]\nambience: [[Rain.wav]]\n```\n\n```nimble-encounter\nname: Quiet\nmonsters:\n- 1 Goblin\n```\n');
+			await plugin.music.playPlaylist(`${C}/Music/Playlists/Tavern night.md`);
+		}, C);
+		await o.openFile(`${C}/Ambush.md`, 'preview');
+		const blocks = o.page.locator('.workspace-leaf.mod-active .markdown-reading-view .ev-encounter-block');
+		const block = blocks.first();
+		await o.waitFor(async () => (await block.locator('.ev-mu-enc-line').count()) === 2, { what: 'two sound lines' });
+		assert.deepEqual(await block.locator('.ev-mu-enc-line .ev-mu-row-t b').allInnerTexts(), ['Battle', 'Rain']);
+		// A block without sound offers Add music.
+		assert.equal(await blocks.nth(1).locator('.ev-mu-add').count(), 1);
+		// Run: Battle and Rain, and a toast with Undo.
+		await block.locator('button', { hasText: 'Run' }).click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.playlist?.name === 'Battle' && plugin.music.ambienceTrack()?.name === 'Rain' && !!plugin.music.fightSound()), { what: 'the fight\'s sound' });
+		await o.waitFor(async () => /Tavern night comes back/.test((await o.page.locator('.ev-mu-toast').allInnerTexts()).join()), { what: 'the Run toast' });
+		// The tracker shows the mini player while the fight's music plays.
+		await o.eval(async (_a, plugin) => { await plugin.openTracker(); });
+		await o.waitFor(async () => (await o.page.locator('.ev-tracker .ev-mu-mini').count()) === 1, { what: 'the tracker\'s mini player' });
+		// Start, then end combat: Tavern night comes back, the rain fades out, and a toast offers to keep Battle.
+		await o.eval((_a, plugin) => { const enc = plugin.runtime('nimble').encounters; enc.start(enc.active.id); });
+		await o.page.waitForTimeout(200);
+		await o.eval((_a, plugin) => { const enc = plugin.runtime('nimble').encounters; enc.end(enc.active.id); });
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.playlist?.name === 'Tavern night' && !plugin.music.fightSound()), { what: 'Tavern night back' });
+		await o.waitFor(async () => /Keep Battle/.test((await o.page.locator('.ev-mu-toast').allInnerTexts()).join()), { what: 'the End combat toast' });
+		await o.waitFor(async () => (await o.page.locator('.ev-tracker .ev-mu-mini').count()) === 0, { what: 'the tracker\'s mini player gone' });
+	} finally {
+		await o.eval((_a, plugin) => { const enc = plugin.runtime('nimble').encounters; if (enc.active) enc.clear(enc.active.id); });
+		await tearDown(o);
+	}
+});

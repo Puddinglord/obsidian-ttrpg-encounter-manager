@@ -51,6 +51,7 @@ import type { Importer } from './src/core/import/importer';
 import { registerContentBlocks } from './src/core/content/blocks-ui';
 import { registerGameCommands } from './src/core/game-commands';
 import { openMusicView, registerMusic } from './src/core/music/register';
+import { watchFights } from './src/core/music/encounter';
 import type { MusicPlayer } from './src/core/music/player';
 import type { MusicView } from './src/core/music/view';
 import type { GameSystem } from './src/systems/contract';
@@ -175,6 +176,8 @@ export default class EmberVaultPlugin extends Plugin {
 
 		this.campaigns = new CampaignStore(this);
 		this.hover = new HoverPreview(this);
+		// Before any block draws: encounter blocks, NPC and place cards show what plays.
+		this.music = registerMusic(this);
 
 		this.registerView(CAMPAIGN_VIEW_TYPE, (leaf) => new CampaignView(leaf, this));
 		this.addRibbonIcon('castle', 'Campaign', () => this.openCampaignView());
@@ -204,7 +207,6 @@ export default class EmberVaultPlugin extends Plugin {
 			styleTablesIn(this, win.document);
 			watchTooltips(this, win.document);
 		}));
-		this.music = registerMusic(this);
 		this.registerMarkdownCodeBlockProcessor('nimble-campaign', (_source, el, ctx) => ctx.addChild(new CampaignBlock(this, el, ctx)));
 		registerMapBlock(this);
 		registerBuilderCommands(this);
@@ -215,6 +217,8 @@ export default class EmberVaultPlugin extends Plugin {
 
 		// The other game systems wire in their own blocks, references and indexes.
 		for (const system of this.systems.all()) system.register?.(this);
+		// End combat in any game brings back the music the fight replaced.
+		watchFights(this);
 		this.content.register();
 		this.mappings.register();
 		registerOriginalBlocks(this);
