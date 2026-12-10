@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-10
+
 Music, ambience and sound effects for your campaigns
 
 ### Added
