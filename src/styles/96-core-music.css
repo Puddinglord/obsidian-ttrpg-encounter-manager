@@ -184,10 +184,14 @@ body.is-tablet .ev-mu .ev-mu-pill { padding: 0 14px; }
 body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 
 /* The mini player: the Campaign panel's foot, the tracker's top */
-.ev-mu-mini { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 10px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); overflow: hidden; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; cursor: pointer; }
+.ev-mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); overflow: hidden; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; cursor: pointer; }
+.ev-mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
+.ev-mu-mini-line.is-more { border-top: 1px solid var(--ev-line); }
+.ev-mu-mini-all { display: flex; justify-content: flex-end; padding: 4px 0 2px; border-top: 1px solid var(--ev-line); }
+.ev-mu .ev-mu-mini-all .ev-mu-pill { height: 30px; padding: 0 12px; font-size: 12.5px; }
 .ev-mu-mini-bar { position: absolute; left: 0; top: 0; height: 2px; width: var(--ev-mu-p, 0%); background: var(--ev-text); }
 .ev-mu-mini .ev-mu-ib { color: var(--ev-text); }
-.ev-mu-mini small { display: flex; align-items: center; gap: 4px; }
+.ev-mu-mini small { display: block; }
 .ev-mu-mini.is-tracker { border-radius: var(--ev-r-md, 6px); margin: 0 0 8px; }
 .ev-mu-mini-slot:empty { display: none; }
 .ev-mu-mini-slot { padding: 8px; }

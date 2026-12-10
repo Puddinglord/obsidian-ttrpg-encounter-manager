@@ -42,7 +42,7 @@ It has its own tab in the right sidebar, beside the Encounter tracker's. The mus
 
 A track's **⋯** menu has **Loop this track**, **Add to playlist…**, **Play as ambience** and **Play as an effect**. Repeat cycles from off to the whole playlist to the one track.
 
-While something plays, a mini player sits at the foot of the Campaign panel, and on desktop the status bar shows the track. Hotkeys can be set for **Play or pause music**, **Next track**, **Previous track**, **Stop all sound**, **Open music** and **New playlist…**.
+While something plays, a mini player sits at the foot of the Campaign panel, and on desktop the status bar shows the track. The mini player has a line for each channel that's going: pause the music or skip it, pause or stop the ambience, and stop a looping effect, wherever you started them. When more than one is going, **Stop all sound** stops the lot. Hotkeys can be set for **Play or pause music**, **Next track**, **Previous track**, **Stop all sound**, **Open music** and **New playlist…**.
 
 After Obsidian restarts, the last playlist and track are back in the panel, paused where you left them.
 

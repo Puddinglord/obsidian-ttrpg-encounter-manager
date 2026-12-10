@@ -182,7 +182,10 @@ body.mu-noscroll { overflow: hidden; }
 .mu-empty small { color: var(--g-text-2); font-size: 12px; }
 
 /* ---- The mini player ---- */
-.mu-mini { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 10px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); overflow: hidden; color: var(--g-text); font: 14px/19px var(--g-font-ui); min-width: 0; }
+.mu-mini { position: relative; display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 10px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); overflow: hidden; color: var(--g-text); font: 14px/19px var(--g-font-ui); min-width: 0; }
+.mu-mini-line { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; }
+.mu-mini-line + .mu-mini-line { border-top: 1px solid var(--g-line); }
+.mu-mini-all { display: flex; justify-content: flex-end; padding: 4px 0 2px; border-top: 1px solid var(--g-line); }
 .mu-mini-bar { position: absolute; left: 0; top: 0; height: 2px; width: var(--p); background: var(--g-text); }
 .mu-mini .mu-ib { color: var(--g-text); }
 .mu-mini.is-tracker { border-radius: var(--g-r-md, 6px); }
@@ -287,7 +290,7 @@ body.mu-noscroll { overflow: hidden; }
 .mu-lane .mu-ib { color: var(--g-text); }
 .mu-ib.is-quiet { color: var(--g-text-2); opacity: 0.55; }
 .mu-sep { opacity: 0.6; margin: 0 1px; }
-.mu-mini small { display: flex; align-items: center; gap: 4px; }
+.mu-mini small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-mini small svg { flex: none; }
 
 /* ---- Effect pads: a grid of buttons; a firing pad fills left to right over the effect's length ---- */

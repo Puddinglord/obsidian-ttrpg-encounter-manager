@@ -68,10 +68,11 @@ function muPanelPage(g) {
 		h('h2.sec', 'On a laptop'),
 		devShot(muWindow(g, { main: { title: 'The Gilded Goose', el: muNote(g, { ...muGooseNote(g), card: muGooseCard(g, { st: muSt() }) }) }, right: muPanel(g, { st: muSt(), tab: 'note' }) }), 1280, 'Laptop 1280: the note, and the Music panel in the right sidebar', 'Obsidian’s status bar shows the music and the ambience; a click pauses. The panel’s This note tab follows the open note.'),
 		h('h2.sec', 'The mini player'),
-		h('p.kicker', 'One row wherever the panel isn’t: at the foot of the Campaign panel, and at the top of the tracker while a fight has music. It shows the music, and the ambience beside its source. Its top edge is the progress line.'),
+		h('p.kicker', 'Wherever the panel isn’t: at the foot of the Campaign panel, and at the top of the tracker while a fight has music. A line for each channel that’s going, so whatever you started anywhere stops right here. Its top edge is the music’s progress.'),
 		h('div.mu-figs',
 			muStage(g, muCampPanel(g, muSt()), 'The Campaign panel’s foot', 'Shown only while something is playing or paused.'),
-			muStage(g, muMini(muSt()), 'On its own', 'Cover, track, where it’s from and the ambience; play or pause; next.')),
+			muStage(g, muMini(muSt({ amb: null, ambOn: false })), 'Music alone', 'Cover, track, where it’s from; play or pause; next.'),
+			muStage(g, muMini(muSt({ fxLoop: ['door'], fxOn: ['door'] })), 'Everything going', 'The music, the ambience (pause, stop), a looping effect (stop), and Stop all sound.')),
 		h('h2.sec', 'A track’s ⋯'),
 		h('div.mu-figs',
 			muStage(g, muMenu([['play-fill', 'Play'], ['queue', 'Play next'], ['repeat-once', 'Loop this track', true], '-', ['playlist', 'Add to playlist…'], ['wave-sine', 'Play as ambience'], '-', ['link-simple', 'Copy link'], ['arrow-square-out', 'Show in the file explorer']]), 'Every track row', 'Long-press on touch. Loop this track plays it with Repeat: this track. Play as ambience puts any file on the ambience channel.')));

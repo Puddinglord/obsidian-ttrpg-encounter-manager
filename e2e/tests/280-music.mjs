@@ -306,3 +306,26 @@ test('music: the tabs\' highlight glides to the tab picked, and keeps the picked
 		assert.notEqual(end.fill, 'rgba(0, 0, 0, 0)', 'the highlight wears the picked tab\'s fill');
 	} finally { await tearDown(o); }
 });
+
+test('music: the mini player has a line for each channel going, each pauses or stops there, and Stop all sound stops the lot', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (app, plugin) => {
+			const p = plugin.music, lib = p.library();
+			await plugin.openCampaignView();
+			await p.playOn('music', lib.tracks.find(t => t.name === 'Lute'));
+			p.playAmbience(lib.ambience.find(t => t.name === 'Rain'), { toggle: false });
+			p.fire(lib.effects.find(t => t.name === 'Bell'), { loop: true });
+		});
+		const mini = o.page.locator('.ev-campaign-view .ev-mu-mini');
+		await o.waitFor(async () => (await mini.locator('.ev-mu-mini-line').count()) === 3, { what: 'three lines: music, ambience, the loop' });
+		assert.deepEqual(await mini.locator('.ev-mu-mini-line .ev-mu-name').allTextContents(), ['Lute', 'Rain', 'Bell']);
+		// The ambience pauses from here.
+		await mini.locator('[aria-label="Pause the ambience"]').click();
+		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.ambiencePlaying()), { what: 'the ambience paused' });
+		assert.equal(await o.eval((_a, plugin) => plugin.music.isPlaying()), true, 'the music plays on');
+		// Stop all sound: nothing left, and the mini player goes.
+		await mini.locator('.ev-mu-mini-all .ev-mu-pill').click();
+		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.isPlaying() && !plugin.music.ambienceTrack() && !plugin.music.effects().length), { what: 'everything stopped' });
+	} finally { await tearDown(o); }
+});

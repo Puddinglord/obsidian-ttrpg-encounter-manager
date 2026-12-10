@@ -191,13 +191,22 @@ function muMini(st, { live, where = 'campaign' } = {}) {
 	return muMiniDraw(st, { where });
 }
 function muMiniDraw(st, { where, live }) {
-	const t = MU_T[st.track], a = st.ambOn && MU_T[st.amb];
+	// A line for each channel that's going, each paused or stopped right here; Stop all sound when more than one is.
+	const t = MU_T[st.track], a = st.amb && MU_T[st.amb], loops = (st.fxLoop || []).map(id => MU_T[id]);
+	const line = (cov, name, sub, btns) => h('div.mu-mini-line', cov, h('span.mu-row-t', h('b', name), h('small', sub)), btns);
+	const lines = [
+		line(muCover(t, 30), t.title, MU_L[st.list] ? MU_L[st.list].name : t.folder, [
+			muIb(st.playing ? 'pause-fill' : 'play-fill', { title: st.playing ? 'Pause the music' : 'Play the music', onclick: live ? () => MU.set({ playing: !st.playing }) : null }),
+			muIb('skip-forward', { title: 'Next', onclick: live ? () => MU.next() : null })]),
+		a ? line(h('span.mu-cover', { style: { '--s': '30px' } }, icon('wave-sine', 13)), a.title, st.ambOn ? 'Ambience · playing' : 'Ambience · paused', [
+			muIb(st.ambOn ? 'pause-fill' : 'play-fill', { title: st.ambOn ? 'Pause the ambience' : 'Play the ambience' }),
+			muIb('x', { title: 'Stop the ambience' })]) : null,
+		loops.length ? line(h('span.mu-cover', { style: { '--s': '30px' } }, icon('repeat', 13)), loops.map(l => l.title).join(', '), loops.length === 1 ? 'Effect · looping' : `${loops.length} effects · looping`,
+			muIb('stop-fill', { title: loops.length === 1 ? 'Stop the loop' : 'Stop the loops' })) : null,
+	].filter(Boolean);
 	return h('div.mu-mini' + (where === 'tracker' ? '.is-tracker' : ''), { 'data-mu-live': live ? '' : null, style: { '--p': (st.pos / t.secs * 100).toFixed(2) + '%' } },
-		h('i.mu-mini-bar'),
-		muCover(t, 30),
-		h('span.mu-row-t', h('b', t.title), h('small', MU_L[st.list] ? MU_L[st.list].name : t.folder, a ? [h('span.mu-sep', '·'), icon('wave-sine', 11), a.title] : null)),
-		muIb(st.playing ? 'pause-fill' : 'play-fill', { title: st.playing ? 'Pause' : 'Play', onclick: live ? () => MU.set({ playing: !st.playing }) : null }),
-		muIb('skip-forward', { title: 'Next', onclick: live ? () => MU.next() : null }));
+		h('i.mu-mini-bar'), lines,
+		lines.length > 1 ? h('div.mu-mini-all', muPill('stop-fill', 'Stop all sound')) : null);
 }
 
 /* ---------- In notes ---------- */

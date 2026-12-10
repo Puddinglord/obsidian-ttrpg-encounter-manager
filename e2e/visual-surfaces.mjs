@@ -330,6 +330,15 @@ const musicSurfaces = (camp) => [
 		setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music note.md`); await c.eval(async (app, plugin) => { app.workspace.rightSplit.expand(); await plugin.openMusic(); }); await c.page.locator('.ev-mu-view .ev-mu-now').waitFor({ timeout: 5000 }); },
 	},
 	{ name: 'music-cards', mode: 'content', root: SIZER, setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music note.md`); await c.page.locator(`${R} .ev-mu-enc`).first().waitFor({ timeout: 5000 }); } },
+	{
+		// The Campaign panel's mini player with every channel going: the music, the ambience, a looping effect, Stop all sound.
+		name: 'music-mini', mode: 'sidebar', side: 'left', root: '.ev-campaign-view > .ev-mu-mini-slot',
+		setup: async (c) => {
+			await music(c, camp);
+			await c.eval(async (app, plugin) => { app.workspace.leftSplit.expand(); await plugin.openCampaignView(); plugin.music.fire(plugin.music.library().effects.find(t => t.name === 'Door creak'), { loop: true }); });
+			await c.page.locator('.ev-campaign-view .ev-mu-mini-all').waitFor({ timeout: 5000 });
+		},
+	},
 	{ name: 'music-playlist', mode: 'content', root: SIZER, setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music/Playlists/Tavern night.md`); await c.page.locator(`${R} .ev-mu-note .ev-mu-row`).first().waitFor({ timeout: 5000 }); } },
 ];
 
