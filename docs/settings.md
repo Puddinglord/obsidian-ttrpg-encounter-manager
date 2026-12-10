@@ -35,6 +35,19 @@ Outside a campaign, **Edit party…** (or `/party`, or the party link on an enco
 - **Class dice:** the colour of Judgment Dice, Fury Dice and the like on the sheet, and their 3D finish.
 - **3D dice:** throw physical dice across the screen. Choose finishes and colours for the primary die, the other dice and crit dice, turn on **3D dice on phones** if you want them there too, and use **Test crit** to preview an explosion chain. See [Dice](dice.md).
 
+## Music
+
+See [Music](music.md). Volumes are set in the Music panel.
+
+- **Music folder:** the folder's name inside each campaign (Music).
+- **Ambience and effects folders:** the Music folder's subfolders whose sounds loop under the music, or play as effects.
+- **Shared music folder:** a folder outside your campaigns whose music every campaign sees.
+- **Crossfade:** how long one track or loop fades into the next.
+- **Loop music:** a playlist or track starts over when it ends (on). The Music panel's repeat button sets the same thing.
+- **Tap a playing effect to stop it:** a tap on an effect that's still playing stops it (on). Off, the tap starts it again from the beginning.
+- **Encounter music:** Run plays an encounter's `music:` and `ambience:`.
+- **Come back after the fight:** when combat ends, what was playing before comes back.
+
 ## Combat
 
 - **Keep the screen on during combat:** for phones and tablets, while combat is running.

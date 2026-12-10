@@ -16,6 +16,7 @@ import { evIcon } from './icons';
 import { pill } from './pill';
 import { appendRichText } from './markdown';
 import { wireWikiLinks } from './wiki-links';
+import { drawEncounterSound, startEncounterSound } from './music/encounter';
 
 /** A game's classes for the parts of the block every game has. */
 export interface EncounterBlockLook {
@@ -135,6 +136,9 @@ export class EncounterBlockChild extends MarkdownRenderChild {
 		this.register(() => again.cancel());
 		this.registerEvent(this.plugin.campaigns.on('changed', again));
 		this.registerEvent(this.plugin.events.on('party-changed', again));
+		// Its sound lines show what plays.
+		this.registerEvent(this.plugin.music.on('changed', again));
+		this.registerEvent(this.plugin.music.on('library', again));
 		for (const ref of this.game.events?.(again) ?? []) this.registerEvent(ref);
 		// A redraw held for an editor runs once focus has left it.
 		this.registerDomEvent(this.containerEl, 'focusout', () => { window.setTimeout(() => gate.release(), 0); });
@@ -157,9 +161,10 @@ export class EncounterBlockChild extends MarkdownRenderChild {
 		// In a campaign you play in, the same block is your battle notes.
 		if (plugin.playerView(path)) { renderBattleCard(plugin, el, def, path, game, save); return; }
 		const card = game.draw(el, def, path, save);
+		drawEncounterSound(plugin, card, def, path, save);
 		const bar = card.createDiv({ cls: game.look.actions });
 		const button = (b: BlockButton) => blockButton(bar, game.look, b);
-		button({ text: 'Run', icon: evIcon('play'), cls: 'mod-cta', title: 'Load this encounter into the tracker', onClick: () => void game.run(def, path) });
+		button({ text: 'Run', icon: evIcon('play'), cls: 'mod-cta', title: 'Load this encounter into the tracker', onClick: () => void game.run(def, path).then((ok) => { if (ok) void startEncounterSound(plugin, def, path); }) });
 		button({ text: game.add.label, icon: evIcon('plus'), title: game.add.title, onClick: () => void game.add.run(def, path) });
 		button({ text: 'Edit', icon: evIcon('edit'), title: 'Edit in the encounter builder', onClick: () => plugin.buildEncounter({ def, path, save }) });
 		game.more?.(button, def, path);

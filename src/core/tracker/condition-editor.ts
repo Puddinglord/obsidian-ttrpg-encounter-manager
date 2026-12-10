@@ -23,6 +23,7 @@ import { closePopover, isPopoverOpenFor, openPopover } from '../popover';
 import { onLongPress } from '../touch';
 import type { AppliedCondition, ConditionDef, ConditionTiming, EffectTrigger, TurnBoundary } from '../types';
 import { cleanTiming, customDef, describeTrigger, EffectWords, presetTiming, timingOf, untilSaved } from './effects';
+import { glideSegment } from '../segmented';
 
 export interface ConditionEditorOptions {
 	/** The game, for its look ('dnd5e', 'nimble'). */
@@ -130,6 +131,7 @@ export function openConditionPicker(anchor: HTMLElement, o: ConditionEditorOptio
 		const dur = el.createDiv({ cls: 'popover-row' });
 		dur.createSpan({ cls: 'popover-label', text: 'Lasts' });
 		const seg = dur.createDiv({ cls: 'ev-segmented' });
+		glideSegment(seg);
 		for (const [text, r] of o.quick ?? QUICK) {
 			const b = seg.createEl('button', { text });
 			if (r === rounds) b.addClass('is-active');
@@ -264,6 +266,7 @@ function drawDetails(el: HTMLElement, o: ConditionEditorOptions, d: Draft, close
 	const lastsRow = el.createDiv({ cls: 'popover-row ev-cond-lasts' });
 	lastsRow.createSpan({ cls: 'popover-label', text: 'Lasts' });
 	const lastsSeg = lastsRow.createDiv({ cls: 'ev-segmented' });
+	glideSegment(lastsSeg);
 	const roundsRow = el.createDiv({ cls: 'popover-row ev-cond-rounds' });
 	const countRow = el.createDiv({ cls: 'popover-row ev-cond-count' });
 	const drawLasts = () => {

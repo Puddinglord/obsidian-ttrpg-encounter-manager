@@ -18,6 +18,7 @@ import { isTouch } from '../touch';
 import type { EncounterGuide, EncounterHost, Foe, FoePicker, NotePrompt } from './guide';
 import { drawMakes, makes } from './makes';
 import { addFoe, applyChanges, describeChange, EncounterRating, foeCount, labelAt, setCount, withLabel } from './model';
+import { startEncounterSound } from '../music/encounter';
 
 export const ENCOUNTER_KIND = 'encounter';
 const LANG = 'nimble-encounter';
@@ -224,7 +225,12 @@ export class EncounterKind implements KindBuilder, EncounterHost {
 		if (this.seed.save) { this.seed.save({ ...this.def, name: out.name, notes: this.def.notes?.trim() || undefined }); return true; }
 		const block = fence(out.lang, out.body);
 		switch (this.place) {
-			case 'run': return await this.guide.run?.({ ...this.def, name: out.name }) ?? false;
+			case 'run': {
+				const def = { ...this.def, name: out.name };
+				const ok = await this.guide.run?.(def) ?? false;
+				if (ok) void startEncounterSound(this.plugin, def, this.seed.path);
+				return ok;
+			}
 			case 'copy':
 				await navigator.clipboard.writeText(`${block}\n`);
 				new Notice(`Copied ${out.name}`);

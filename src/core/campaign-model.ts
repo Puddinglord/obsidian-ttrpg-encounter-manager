@@ -15,7 +15,7 @@
 
 import { noteBasename, num, str } from './values';
 
-export type NoteKind = 'campaign' | 'chapter' | 'scene' | 'map' | 'npc' | 'location' | 'quest' | 'session' | 'monster' | 'handout' | 'combat' | 'character' | 'creature' | 'note';
+export type NoteKind = 'campaign' | 'chapter' | 'scene' | 'map' | 'npc' | 'location' | 'quest' | 'session' | 'monster' | 'handout' | 'combat' | 'character' | 'creature' | 'playlist' | 'note';
 
 /** Which side of the screen you're on: running the game, or playing in it. */
 export type CampaignRole = 'gm' | 'player';
@@ -92,7 +92,7 @@ export interface Campaign {
 /** Each kind's icon: the Campaign panel, Omnisearch and links to the note all use it. */
 export const KIND_ICON: Record<NoteKind, string> = {
 	campaign: 'castle', chapter: 'book-marked', scene: 'clapperboard', map: 'map', npc: 'user-round', location: 'map-pin', quest: 'flag',
-	session: 'calendar-days', monster: 'skull', handout: 'scroll-text', combat: 'swords', character: 'shield', creature: 'paw-print', note: 'file-text',
+	session: 'calendar-days', monster: 'skull', handout: 'scroll-text', combat: 'swords', character: 'shield', creature: 'paw-print', playlist: 'list-music', note: 'file-text',
 };
 
 /**
@@ -109,7 +109,7 @@ export function linkPill(fm: Record<string, unknown> | undefined): { kind: NoteK
 	return { kind, icon, cls: `kind-${kind}${state === 'open' ? '' : ` is-quest-${state}`}` };
 }
 
-const KINDS: NoteKind[] = ['campaign', 'chapter', 'scene', 'map', 'npc', 'location', 'quest', 'session', 'monster', 'handout', 'combat', 'character', 'creature', 'note'];
+const KINDS: NoteKind[] = ['campaign', 'chapter', 'scene', 'map', 'npc', 'location', 'quest', 'session', 'monster', 'handout', 'combat', 'character', 'creature', 'playlist', 'note'];
 
 const basename = noteBasename;
 export const parentOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
@@ -129,7 +129,7 @@ export function campaignRole(fm: Record<string, unknown>): CampaignRole {
 }
 
 /** Campaign pages that are mostly read: they open in reading view (see reading-mode.ts). */
-const READ_KINDS: NoteKind[] = ['campaign', 'chapter', 'scene', 'npc', 'location', 'quest', 'map', 'handout', 'monster', 'character', 'creature'];
+const READ_KINDS: NoteKind[] = ['campaign', 'chapter', 'scene', 'npc', 'location', 'quest', 'map', 'handout', 'monster', 'character', 'creature', 'playlist'];
 
 /**
  * Should a campaign note open in reading view? Characters, chapters, scenes,

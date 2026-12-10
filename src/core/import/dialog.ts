@@ -24,6 +24,7 @@ import { blockFor, drawChanges, drawCode, drawPreview, jsonErrorLine, PreviewCon
 import { httpsLink } from './quiet';
 import { groupSources, isPicture, Source, SourceGroup, sourceId, sizeText } from './sources';
 import { contentBlock, vaultHave, writePlan, WriteResult } from './write';
+import { glideSegment } from '../segmented';
 
 export interface ImportDialogOptions {
 	/** An importer's id to read with (a command for one format): its hint shows, and it's tried first. */
@@ -859,6 +860,7 @@ export class ImportDialog extends Modal {
 			b.setAttr('aria-selected', String(a.id === this.tab));
 			b.addEventListener('click', () => { this.tab = a.id; this.drawBody(); });
 		}
+		glideSegment(tabs, { key: 'import-tabs' });
 		const pane = el.createDiv({ cls: 'ev-import-pane', attr: { role: 'tabpanel' } });
 		// Notes first: why it was left out, what's already there, what's worth a look.
 		const from = r.source?.name ?? row.read.bundle?.source?.name ?? 'Imported';
@@ -950,6 +952,7 @@ export class ImportDialog extends Modal {
 		if (!views.length) return;
 		let view = views[0].id;
 		const seg = bar.createDiv({ cls: 'ev-import-seg is-small' });
+		glideSegment(seg);
 		const code = el.createDiv({ cls: 'ev-import-code-wrap' });
 		const show = () => {
 			code.empty();

@@ -22,6 +22,9 @@ import { NPC_CARD_BLOCK } from './npc-card-def';
 import { kindsOf, openBuilder } from './builder/frame';
 import { applyLook } from './look';
 import { openImport } from './import/dialog';
+import { linkTo, newPlaylist } from './music/actions';
+import { pickCardLines } from './music/card';
+import { musicFence } from './music/music-def';
 
 /** One row in the menu. */
 export interface SlashItem {
@@ -95,7 +98,7 @@ export function commandMatches(c: SlashCommand, q: string): number {
  * every system's /monster or /spell lands in the same place. Unlisted commands
  * follow, in the order they're defined (the system's, then core's).
  */
-export const SLASH_ORDER = ['monster', 'spell', 'item', 'feature', 'class', 'compendium', 'fought', 'add', 'encounter', 'read-aloud', 'look', 'treasure', 'npc', 'quest', 'npc-card', 'statblock', 'builder', 'party', 'tracker', 'bestiary', 'condition', 'roll', 'trap', 'secret', 'clue', 'checks', 'exits', 'box', 'map', 'legendary', 'minion', 'new-monster', 'summary', 'party-table', 'settings', 'import'];
+export const SLASH_ORDER = ['monster', 'spell', 'item', 'feature', 'class', 'compendium', 'fought', 'add', 'encounter', 'read-aloud', 'look', 'treasure', 'npc', 'quest', 'npc-card', 'statblock', 'builder', 'party', 'tracker', 'bestiary', 'condition', 'roll', 'trap', 'secret', 'clue', 'checks', 'exits', 'box', 'map', 'music', 'sound', 'playlist', 'legendary', 'minion', 'new-monster', 'summary', 'party-table', 'settings', 'import'];
 const rank = (c: SlashCommand) => { const i = SLASH_ORDER.indexOf(c.name); return i !== -1 ? i : c.order ?? SLASH_ORDER.length; };
 
 /** Rows for a query: the matching commands, or (after a space) the command's own rows. */
@@ -143,7 +146,7 @@ export function writeAt(editor: Editor, start: EditorPosition, end: EditorPositi
 export class SlashSuggest extends EditorSuggest<SlashItem> {
 	constructor(app: App, private plugin: EmberVaultPlugin) {
 		super(app);
-		this.limit = 40;
+		this.limit = 60; // every command fits the bare menu (it scrolls)
 		this.setInstructions([
 			{ command: '↑↓', purpose: 'navigate' },
 			{ command: '↵', purpose: 'choose' },
@@ -352,6 +355,12 @@ function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 		})),
 		{ name: 'box', aliases: ['callout'], icon: 'square-dashed', desc: 'Any box type', hint: '/box treasure', items: (arg) => boxItems(arg) },
 		{ name: 'map', icon: 'map', desc: 'GM map with pins', hint: '/map hideout', items: (arg) => imageItems(p, arg) },
+		{
+			name: 'music', aliases: ['ambience'], icon: 'music', desc: 'A music card: playlists, ambience and effects to play from the note',
+			run: (w) => void pickCardLines(p, w.path ?? '', []).then((lines) => { if (lines?.length) w.write(musicFence({ entries: lines.map(line => ({ kind: 'link', line })) }), { block: true }); }),
+		},
+		{ name: 'sound', aliases: ['sfx', 'one-shot', 'oneshot'], icon: 'volume-2', desc: 'A sound in the text: tap it to play', hint: '/sound door', items: (arg, q) => soundItems(p, arg, q.path) },
+		{ name: 'playlist', aliases: ['playlists'], icon: 'list-music', desc: 'Link a playlist, or make one', hint: '/playlist tavern', items: (arg, q) => playlistItems(p, arg, q.path) },
 		{ name: 'roll', aliases: ['r', 'dice'], icon: 'dices', desc: 'Roll and write the result', hint: '/roll 2d6+3', items: (arg) => rollItems(p, arg) },
 		{ name: 'condition', aliases: ['cond', 'status'], icon: 'activity', desc: 'Condition rules', hint: '/condition prone', items: (arg, q) => conditionItems(p, arg, q.path) },
 		{ name: 'party', aliases: ['heroes', 'pc'], icon: 'user-cog', desc: 'Edit the party', run: (w) => { w.clear(); p.openParty(); } },
@@ -370,6 +379,39 @@ function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 			}, { block: true })(p),
 		},
 	];
+}
+
+/** The campaign's sounds matching what's typed, each written as an inline sound (`sound:Door creak`). */
+function soundItems(plugin: EmberVaultPlugin, q: string, path?: string): SlashItem[] {
+	const query = q.trim().toLowerCase();
+	const folder = path ? plugin.campaigns.of(path)?.folder : undefined;
+	const kind = { music: 'Music', ambience: 'Ambience', effects: 'Effect' } as const;
+	const all = [
+		...plugin.music.library(folder).tracks.map(t => ({ name: t.name, icon: t.channel === 'effects' ? 'zap' : t.channel === 'ambience' ? 'waves' : 'music', detail: kind[t.channel], first: t.channel === 'effects' })),
+		...plugin.music.playlists(folder).map(l => ({ name: l.name, icon: 'list-music', detail: 'Playlist', first: false })),
+	];
+	const rows = all
+		.filter(s => !query || s.name.toLowerCase().includes(query))
+		.sort((a, b) => Number(b.first) - Number(a.first) || a.name.localeCompare(b.name))
+		.slice(0, 20)
+		.map((s): SlashItem => ({ icon: s.icon, title: s.name, detail: s.detail, run: (w) => w.write(`\`sound:${s.name}\``) }));
+	if (!rows.length) rows.push({ icon: 'music', title: all.length ? 'No sound by that name' : 'No sounds in this campaign yet', detail: 'Audio files go in the Music folder', run: (w) => w.clear() });
+	return rows;
+}
+
+/** The campaign's playlists matching what's typed, as links; then New playlist. */
+function playlistItems(plugin: EmberVaultPlugin, q: string, path?: string): SlashItem[] {
+	const query = q.trim().toLowerCase();
+	const folder = path ? plugin.campaigns.of(path)?.folder : undefined;
+	const rows: SlashItem[] = plugin.music.playlists(folder)
+		.filter(l => !query || l.name.toLowerCase().includes(query))
+		.slice(0, 20)
+		.map(l => ({ icon: 'list-music', title: l.name, detail: 'Link the playlist', run: (w) => w.write(linkTo(plugin, l.path, path ?? '')) }));
+	rows.push({
+		icon: 'plus', title: q.trim() ? `New playlist: ${q.trim()}` : 'New playlist', detail: 'Make it, link it here and pick its tracks',
+		run: (w) => void newPlaylist(plugin, [], q.trim() || undefined).then((made) => { if (made) w.write(linkTo(plugin, made, path ?? '')); }),
+	});
+	return rows;
 }
 
 /** The note's system's conditions (and the GM's own), as a callout with the rules text. */

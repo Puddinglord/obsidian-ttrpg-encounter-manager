@@ -14,7 +14,7 @@
 		"strictBindCallApply": true,
 		"resolveJsonModule": true,
 		"allowSyntheticDefaultImports": true,
-		"lib": ["DOM", "DOM.Iterable", "ES2020"]
+		"lib": ["DOM", "DOM.Iterable", "ES2020", "ES2021.WeakRef"]
 	},
 	"include": [
 		"main.ts",

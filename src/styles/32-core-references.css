@@ -104,6 +104,15 @@
 	border-left: 1px dashed var(--background-modifier-border);
 }
 
+/* Sounds (`sound:Door creak`, `music:Tavern night`; core/music/sound-refs.ts): [channel icon | name], a tap on either plays it,
+   tinted by channel and stronger while it plays (its icon a pause). */
+.ev-inline-ref.ev-sound-ref { --ref-tint: #5b7c99; }
+.ev-inline-ref.ev-sound-ref.ch-ambience { --ref-tint: #3f8f78; }
+.ev-inline-ref.ev-sound-ref.ch-effects { --ref-tint: #b8703a; }
+.ev-inline-ref.ev-sound-ref .ev-inline-kind { cursor: pointer; }
+.ev-inline-ref.ev-sound-ref.is-on { border-color: color-mix(in srgb, var(--ref-tint) 60%, transparent); }
+.ev-inline-ref.ev-sound-ref.is-on .ev-inline-kind { background: color-mix(in srgb, var(--ref-tint) 32%, transparent); }
+
 /* Compendium references (`nimble:spell:Name`, `5e:spell:Fireball`, `nimble:condition:Dazed`…): [icon | name], tinted by kind. */
 .ev-inline-ref.is-compendium:is(.kind-item, .kind-equipment) { --ref-tint: #b8703a; }
 .ev-inline-ref.is-compendium.kind-spell { --ref-tint: #3d7fe0; }

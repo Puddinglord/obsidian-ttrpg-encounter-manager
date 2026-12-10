@@ -14,6 +14,8 @@ export const PILL_SELECTORS = [
 	'.ns-actions-end', '.ns-reaction-used', '.rd-cost', '.rd-roll',
 	'.ns-btn', '.ns-state', '.ns-cond-name', '.ns-rc-cost', '.ns-turn-pair', '.ev-face', '.ev-face-remove',
 	'.ev-npc-pill', '.campaign-role-pill', '.campaign-hero-you', '.lore-tag', '.battle-outcome', '.battle-fact',
+	// Music (core/music): the panel's pills, tabs, mode switch and Looping tag, the cards' Play.
+	'.ev-mu-pill', '.ev-mu-tag', '.ev-mu-tab', '.ev-mu-seg > button',
 	'.lu-tag', '.lu-gain', '.lu-count', '.lu-sub-tab', '.lu-sub-band-choose', '.lu-skill-budget', '.lu-skill-move', '.lu-skill-reset',
 	'.lu-step-btn', '.lu-celebrate-chip', '.lu-view-toggle button', '.lu-badge', '.lu-chip', '.lu-key-tag', '.lu-level-tag', '.lu-reset', '.lu-view-btn', '.lu-compare-choose', '.lu-option-less',
 	'.nimble-omnisearch-chip', '.ev-difficulty', '.ev-rate', '.encounter-count', '.bestiary-tag', '.statblock-action', '.rd-seg-btn', '.rd-mode-btn',
@@ -89,6 +91,9 @@ export const PILL_SELECTORS = [
  * as one nor listed as missing from PILL_SELECTORS. Each with why.
  */
 export const NOT_PILLS = [
+	// Music (core/music): icon-only buttons (no label to centre), effect pads (a card: icon, name, time), and the box
+	// that holds In order / Shuffle (its buttons are pills, measured on their own).
+	'.ev-mu-ib', '.ev-mu-pad', '.ev-mu-seg',
 	// Import…'s group headers: a row that folds its group, not a pill.
 	'.ev-import-group-head',
 	// A rules word you can tap (core/rule-term-ui.ts): a word in its sentence, or a label, underlined. Text, not a pill.

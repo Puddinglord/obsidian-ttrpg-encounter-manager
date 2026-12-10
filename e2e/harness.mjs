@@ -101,10 +101,10 @@ export async function launchObsidian({ settings, vaultDir, pluginFrom = ROOT } =
 	const pluginDir = join(vault, '.obsidian', 'plugins', PLUGIN_ID);
 	mkdirSync(pluginDir, { recursive: true });
 	for (const f of ['main.js', 'manifest.json', 'styles.css']) cpSync(join(pluginFrom, f), join(pluginDir, f));
-	// Tests start past the one-time "Use Cmd+K for Omnisearch?" offer, unless one asks for it (spotlightOffered: false).
+	// Tests start past the one-time "Use Cmd+K for Omnisearch?" offer and the Music and tracker sidebar tabs, unless one asks for them (spotlightOffered: false, sidebarTabsShown: false).
 	const dataFile = join(pluginDir, 'data.json');
 	const shipped = !settings && existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : {};
-	writeFileSync(dataFile, JSON.stringify({ spotlightOffered: true, ...shipped, ...(settings || {}) }));
+	writeFileSync(dataFile, JSON.stringify({ spotlightOffered: true, sidebarTabsShown: true, ...shipped, ...(settings || {}) }));
 	writeFileSync(join(vault, '.obsidian', 'community-plugins.json'), JSON.stringify([PLUGIN_ID]));
 	// DOM menus instead of macOS native ones, so tests can see and click menu items.
 	writeFileSync(join(vault, '.obsidian', 'app.json'), JSON.stringify({ nativeMenus: false }));

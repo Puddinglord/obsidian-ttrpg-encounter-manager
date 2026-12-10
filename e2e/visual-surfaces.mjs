@@ -287,7 +287,65 @@ const encounterBuilder = (open, q) => {
 	};
 };
 
+// Music (core/music), in either game: a Music folder of silent WAVs, two playlists, and a note with a card, a
+// one-line card and an encounter with music. Written into the campaign once; Tavern night then plays with rain under it.
+async function music(c, camp) {
+	await c.campaign(camp);
+	await c.eval(async (app, plugin, camp) => {
+		const M = `${camp}/Music`;
+		if (!app.vault.getAbstractFileByPath(M)) {
+			const wav = (secs) => {
+				const rate = 4000, n = Math.round(rate * secs), b = new ArrayBuffer(44 + n), v = new DataView(b);
+				const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+				s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+				v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+				new Uint8Array(b, 44).fill(128);
+				return b;
+			};
+			for (const d of ['', '/Taverns', '/Battle', '/Ambience', '/Effects', '/Playlists']) await plugin.campaigns.ensureFolder(M + d);
+			for (const [f, secs] of [['Taverns/The Silver Tankard of the Lantern Row Guild', 40], ['Taverns/Last Call', 30], ['Battle/Steel and Smoke', 30], ['Ambience/Rain on slate', 20], ['Ambience/Crackling hearth', 20], ['Effects/Door creak', 1], ['Effects/Tankard clink', 1], ['Effects/Thunder over the harbour', 2]]) {
+				await app.vault.createBinary(`${M}/${f}.wav`, wav(secs));
+			}
+			await app.vault.create(`${M}/Playlists/Tavern night.md`, '---\nnimble: playlist\n---\n- [[The Silver Tankard of the Lantern Row Guild.wav]]\n- [[Last Call.wav]]\n- [[Missing song.wav]]\n');
+			await app.vault.create(`${M}/Playlists/Battle.md`, '---\nnimble: playlist\nmode: shuffle\n---\n- [[Steel and Smoke.wav]]\n');
+			await app.vault.create(`${camp}/Music note.md`, [
+				'# Music note', '',
+				'```box read-aloud', 'The door bangs open `sound:Door creak` and the room hushes. Rain on the shutters `ambience:Rain on slate`, and the band starts up `music:A slow tune (Tavern night)`. Somewhere a glass breaks `effect:Glass shatters`.', '```', '',
+				'```music', 'title: At the inn', '[[Tavern night]]', '[[Rain on slate.wav]]', '[[Crackling hearth.wav]]', '[[Door creak.wav]]', '[[Tankard clink.wav]]', '[[Thunder over the harbour.wav]]', '[[Not a file.wav]]', '```', '',
+				'```music', '[[Battle]]', '```', '',
+				'```nimble-encounter', 'name: Brawl', 'monsters:', '- 2 Goblin', 'music: [[Battle]]', 'ambience: [[Rain on slate.wav]]', '```', '',
+				'```nimble-encounter', 'name: Quiet', 'monsters:', '- 1 Goblin', '```', '',
+			].join('\n'));
+		}
+		plugin.settings.music.volume.master = 0;
+		plugin.music.invalidate();
+		await plugin.music.playPlaylist(`${M}/Playlists/Tavern night.md`);
+		plugin.music.playAmbience(plugin.music.library().ambience.find(t => t.name === 'Rain on slate'), { toggle: false });
+	}, camp);
+	await c.page.waitForTimeout(800);
+}
+
+/** The music surfaces in a campaign: the panel, a note with cards and encounters, and a playlist note. */
+const musicSurfaces = (camp) => [
+	{
+		name: 'music-panel', mode: 'sidebar', side: 'right', root: '.ev-mu-view',
+		setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music note.md`); await c.eval(async (app, plugin) => { app.workspace.rightSplit.expand(); await plugin.openMusic(); }); await c.page.locator('.ev-mu-view .ev-mu-now').waitFor({ timeout: 5000 }); },
+	},
+	{ name: 'music-cards', mode: 'content', root: SIZER, setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music note.md`); await c.page.locator(`${R} .ev-mu-enc`).first().waitFor({ timeout: 5000 }); } },
+	{
+		// The Campaign panel's mini player with every channel going: the music, the ambience, a looping effect, and its Now playing header with Stop all.
+		name: 'music-mini', mode: 'sidebar', side: 'left', root: '.ev-campaign-view > .ev-mu-mini-slot',
+		setup: async (c) => {
+			await music(c, camp);
+			await c.eval(async (app, plugin) => { app.workspace.leftSplit.expand(); await plugin.openCampaignView(); plugin.music.fire(plugin.music.library().effects.find(t => t.name === 'Door creak'), { loop: true }); });
+			await c.page.locator('.ev-campaign-view .ev-mu-mini-head').waitFor({ timeout: 5000 });
+		},
+	},
+	{ name: 'music-playlist', mode: 'content', root: SIZER, setup: async (c) => { await music(c, camp); await c.open(`${camp}/Music/Playlists/Tavern night.md`); await c.page.locator(`${R} .ev-mu-note .ev-mu-row`).first().waitFor({ timeout: 5000 }); } },
+];
+
 const nimble = [
+	...musicSurfaces(NQ),
 	// Character sheets: Brakka's tabs, Ilse the Mage's spells, a dying hero, the class panel with its rules and the face picker.
 	{
 		name: 'sheet', mode: 'content', root: `${R} .ev-sheet`,
@@ -673,6 +731,7 @@ const nimble = [
 ];
 
 const dnd5e = [
+	...musicSurfaces(X5),
 	{
 		name: 'sheet', mode: 'content', root: `${R} .dnd5e-sheet`,
 		setup: async (c) => { await c.restore(`${X5}/Party/Ilse Vane.md`); await c.campaign(X5); await c.open(`${X5}/Party/Ilse Vane.md`); await c.page.locator(`${R} .dnd5e-sheet`).first().waitFor({ timeout: 5000 }); },

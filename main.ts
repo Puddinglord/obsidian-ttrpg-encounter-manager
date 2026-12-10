@@ -18,7 +18,7 @@ import { registerMapBlock } from './src/app/map-block';
 import { CampaignStore } from './src/core/campaigns';
 import { registerBoxBlock } from './src/core/box-block';
 import { registerNpcCard } from './src/core/npc-card';
-import { registerTrackerFollow, TrackerPlace } from './src/core/tracker/follow';
+import { anyTrackerLeaf, openTrackerLeaf, registerTrackerFollow, TrackerPlace } from './src/core/tracker/follow';
 import { registerAppLook } from './src/core/app-look';
 import { registerNoteCard } from './src/core/note-card';
 import { NpcLinker } from './src/core/npc-links';
@@ -50,6 +50,10 @@ import { fetchImport } from './src/core/import/fetch';
 import type { Importer } from './src/core/import/importer';
 import { registerContentBlocks } from './src/core/content/blocks-ui';
 import { registerGameCommands } from './src/core/game-commands';
+import { openMusicView, registerMusic } from './src/core/music/register';
+import { watchFights } from './src/core/music/encounter';
+import type { MusicPlayer } from './src/core/music/player';
+import { MUSIC_VIEW_TYPE, type MusicView } from './src/core/music/view';
 import type { GameSystem } from './src/systems/contract';
 import { createSystems } from './src/app/systems';
 import { resolveEdition } from './src/systems/registry';
@@ -70,6 +74,8 @@ export default class EmberVaultPlugin extends Plugin {
 	/** Bumped whenever the monster index changes; Live Preview widgets watch it. */
 	indexVersion = 0;
 	campaigns!: CampaignStore;
+	/** The music player: three channels, the queue, the library (core/music). */
+	music!: MusicPlayer;
 	/** Inline references (`nimble:Goblin`, `5e:Goblin`): each system adds its prefix. */
 	readonly inlineRefs = new InlineRefs();
 	/** The game systems the plugin knows. Nimble is the default (and, for now, the only one). */
@@ -170,6 +176,8 @@ export default class EmberVaultPlugin extends Plugin {
 
 		this.campaigns = new CampaignStore(this);
 		this.hover = new HoverPreview(this);
+		// Before any block draws: encounter blocks, NPC and place cards show what plays.
+		this.music = registerMusic(this);
 
 		this.registerView(CAMPAIGN_VIEW_TYPE, (leaf) => new CampaignView(leaf, this));
 		this.addRibbonIcon('castle', 'Campaign', () => this.openCampaignView());
@@ -209,6 +217,8 @@ export default class EmberVaultPlugin extends Plugin {
 
 		// The other game systems wire in their own blocks, references and indexes.
 		for (const system of this.systems.all()) system.register?.(this);
+		// End combat in any game brings back the music the fight replaced.
+		watchFights(this);
 		this.content.register();
 		this.mappings.register();
 		registerOriginalBlocks(this);
@@ -251,6 +261,7 @@ export default class EmberVaultPlugin extends Plugin {
 				void this.saveSettings();
 				if (!this.app.workspace.getLeavesOfType(CAMPAIGN_VIEW_TYPE).length) void this.openCampaignView();
 			}
+			await this.placeSidebarTabs();
 		});
 	}
 
@@ -776,6 +787,25 @@ export default class EmberVaultPlugin extends Plugin {
 
 	newCampaign(): void {
 		new NewCampaignModal(this).open();
+	}
+
+	/** Show the Music panel in the right sidebar. */
+	/**
+	 * Once per vault: the right sidebar gets a Music tab and, for a GM, an Encounter tracker tab, so both are one
+	 * click away. Neither takes the tab in front or the focus; a tab closed afterwards stays closed.
+	 */
+	async placeSidebarTabs(): Promise<void> {
+		if (this.settings.sidebarTabsShown) return;
+		this.settings.sidebarTabsShown = true;
+		await this.saveSettings();
+		const ws = this.app.workspace;
+		const type = this.system().trackerView;
+		if (type && !this.playerView() && !anyTrackerLeaf(this)) await openTrackerLeaf(this, type, 'side', false);
+		if (!ws.getLeavesOfType(MUSIC_VIEW_TYPE).length) await ws.getRightLeaf(false)?.setViewState({ type: MUSIC_VIEW_TYPE, active: false });
+	}
+
+	openMusic(): Promise<MusicView | null> {
+		return openMusicView(this);
 	}
 
 	// ------------------------------------------------------------------------

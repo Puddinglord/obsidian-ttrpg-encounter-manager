@@ -18,6 +18,7 @@ import { renderActionBar } from '../../core/action-bar';
 import { evIcon } from '../../core/icons';
 import { HOMEBREW, IMPORTED } from '../../core/content/blocks';
 import { newButtonLabel, newContent } from '../../core/content/new-entry';
+import { glideSegment } from '../../core/segmented';
 
 export const DND5E_COMPENDIUM_VIEW = 'nimble-dnd5e-compendium';
 
@@ -158,6 +159,7 @@ export class Dnd5eCompendiumView extends CompendiumTabView<Entry5e, Segment5e, o
 			const b = eds.createEl('button', { text: `${e} rules`, cls: e === this.edition ? 'is-active' : '', attr: { role: 'radio', 'aria-checked': String(e === this.edition) } });
 			b.onclick = () => { if (e === this.edition) return; this.edition = e; this.build(); };
 		}
+		glideSegment(eds, { key: 'dnd5e-editions' });
 	}
 
 	protected createBrowser(layout: HTMLElement, o: TabBrowserOptions<Segment5e>): CompendiumBrowser<Entry5e, Segment5e, object> {
