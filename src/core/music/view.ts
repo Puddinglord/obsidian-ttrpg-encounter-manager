@@ -187,13 +187,13 @@ export class MusicView extends ItemView {
 			fill(t.createEl('small'));
 			return { l, i };
 		};
-		const a = lane('wave-sine', 'Ambience', ambOn, (s) => { if (amb) { if (ambOn) eq(s, true); s.appendText(amb.name); } else s.appendText('Off'); });
+		const a = lane('wave-sine', 'Ambience', ambOn, (s) => { if (amb) { if (ambOn) eq(s, true); s.createSpan({ cls: 'ev-mu-clip', text: amb.name }); } else s.appendText('Off'); });
 		this.laneMute(a.i, 'ambience');
 		range(a.l, p.volume('ambience'), 'Ambience volume', (x) => p.setVolume('ambience', x));
 		iconButton(a.l, ambOn ? 'pause-fill' : 'play-fill', ambOn ? 'Pause the ambience' : 'Play the ambience', () => p.toggleAmbience(), { cls: `is-sm${amb ? '' : ' is-quiet'}` });
 		const firing = p.effects();
 		const names = [...new Set(firing.map(f => f.path.split('/').pop()!.replace(/\.[^.]+$/, '')))];
-		const fx = lane('lightning', 'Effects', firing.length > 0, (s) => { if (names.length) { eq(s, true); s.appendText(names.join(', ')); } else s.appendText('Ready'); });
+		const fx = lane('lightning', 'Effects', firing.length > 0, (s) => { if (names.length) { eq(s, true); s.createSpan({ cls: 'ev-mu-clip', text: names.join(', ') }); } else s.appendText('Ready'); });
 		this.laneMute(fx.i, 'effects');
 		range(fx.l, p.volume('effects'), 'Effects volume', (x) => p.setVolume('effects', x));
 		iconButton(fx.l, 'stop-fill', 'Stop every effect', () => p.stopEffects(), { cls: `is-sm${firing.length ? '' : ' is-quiet'}` });

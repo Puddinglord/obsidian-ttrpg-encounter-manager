@@ -6,6 +6,15 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+Music, ambience and sound effects for your campaigns
+
+### Added
+
+- **Music.** A Music panel plays your campaign's own audio files on three channels: music, ambience that loops under it, and effects that overlap. The Music folder's Ambience and Effects subfolders decide which is which. Crossfades, shuffle, repeat, a volume for each channel, and a mini player at the foot of the Campaign panel. See the [music guide](docs/music.md).
+- **Playlists** are notes with a list of links: make one with **New playlist**, add tracks from a picker, drag to reorder, and switch between In order and Shuffle. A playlist note plays from the page in reading view, and `/playlist` links one. **Loop this track** holds one track. See the [music guide](docs/music.md#playlists).
+- **Music cards.** A ```` ```music ```` block in any note plays its playlists, loops and effects, and its Play starts the music and ambience together. `/music` makes one, its pencil edits it, and a `music:` property gives an NPC or a place a theme on its card. Omnisearch finds and plays your sounds. See the [music guide](docs/music.md#music-cards).
+- **Encounter music.** Encounter blocks take `music:` and `ambience:` lines. Run plays them, the tracker shows what's playing, and when combat ends the music you had on comes back where it left off. See the [music guide](docs/music.md#encounter-music).
+
 ## [2.4.0] - 2026-12-03
 
 ### Added

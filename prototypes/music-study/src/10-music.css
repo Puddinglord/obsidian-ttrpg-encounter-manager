@@ -290,7 +290,7 @@ body.mu-noscroll { overflow: hidden; }
 .mu-mini small svg { flex: none; }
 
 /* ---- Effect pads: a grid of buttons; a firing pad fills left to right over the effect's length ---- */
-.mu-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 6px 6px 2px; }
+.mu-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; padding: 6px 6px 2px; }
 .mu-pad { appearance: none; position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 9px; align-items: center; min-height: 56px; padding: 8px 10px; text-align: left; border: 1px solid var(--g-line); border-radius: var(--g-r-lg, 8px); background: var(--g-surface); color: var(--g-text); font: 600 13.5px/18px var(--g-font-ui); cursor: pointer; touch-action: manipulation; }
 .mu-pad:active { transform: scale(0.97); }
 .mu-pad-i { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--g-r-md, 6px); background: var(--g-surface-2); position: relative; }
@@ -303,7 +303,7 @@ body.mu-noscroll { overflow: hidden; }
 .mu-pad.is-loop .mu-pad-fill { width: 100%; animation: none; }
 @keyframes mu-fill { from { width: 0; } to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .mu-pad.is-on .mu-pad-fill { animation: none; width: 100%; } }
-.mu-pads.is-small { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 6px 6px 4px; }
+.mu-pads.is-small { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; padding: 6px 6px 4px; }
 .mu-pad.is-small { min-height: 42px; padding: 4px 10px 4px 5px; grid-template-rows: auto; }
 .mu-pad.is-small .mu-pad-i { grid-row: auto; width: 30px; height: 30px; }
 .mu-card-h .mu-pill { height: 30px; padding: 0 11px; }

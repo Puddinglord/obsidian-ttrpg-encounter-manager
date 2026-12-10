@@ -552,6 +552,49 @@ async function swordCoast() {
 	});
 	await page.waitForTimeout(300);
 }
+/**
+ * Music for the music shots, in this run's copy of the sample vault: silent WAVs of a few minutes each (named like
+ * a GM's library), two playlists, a card in the Alchemists' Guild and music lines on the Calcinator's encounter.
+ * Then Tavern night plays with the rain under it. Made once.
+ */
+async function music() {
+	await o.eval(async (app, plugin, C) => {
+		const M = `${C}/Music`;
+		if (!app.vault.getAbstractFileByPath(M)) {
+			const wav = (secs) => {
+				const rate = 4000, n = Math.round(rate * secs), b = new ArrayBuffer(44 + n), v = new DataView(b);
+				const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+				s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+				v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+				new Uint8Array(b, 44).fill(128);
+				return b;
+			};
+			for (const d of ['', '/Taverns', '/Battle', '/Ambience', '/Effects', '/Playlists']) await plugin.campaigns.ensureFolder(M + d);
+			const files = [['Taverns/The Silver Tankard', 184], ['Taverns/Lantern Row Reel', 151], ['Taverns/Last Call', 203], ['Taverns/A Song for Vess', 167],
+				['Battle/Steel and Smoke', 172], ['Battle/Quicksilver Rising', 199], ['Ambience/Rain on slate', 95], ['Ambience/Crackling hearth', 64], ['Ambience/Furnace roar', 80],
+				['Effects/Door creak', 2], ['Effects/Tankard clink', 1], ['Effects/Thunder', 4], ['Effects/Glass breaks', 2]];
+			for (const [f, secs] of files) await app.vault.createBinary(`${M}/${f}.wav`, wav(secs));
+			await app.vault.create(`${M}/Playlists/Tavern night.md`, '---\nnimble: playlist\n---\n- [[The Silver Tankard.wav]]\n- [[Lantern Row Reel.wav]]\n- [[Last Call.wav]]\n- [[A Song for Vess.wav]]\n');
+			await app.vault.create(`${M}/Playlists/Vault battle.md`, '---\nnimble: playlist\nmode: shuffle\n---\n- [[Steel and Smoke.wav]]\n- [[Quicksilver Rising.wav]]\n');
+			const guild = app.vault.getAbstractFileByPath(`${C}/Locations/The Alchemists' Guild.md`);
+			await app.vault.process(guild, t => `${t.trimEnd()}\n\n\`\`\`music\ntitle: In the guildhall\n[[Tavern night]]\n[[Rain on slate.wav]]\n[[Crackling hearth.wav]]\n[[Door creak.wav]]\n[[Tankard clink.wav]]\n[[Glass breaks.wav]]\n\`\`\`\n`);
+			const q3 = app.vault.getAbstractFileByPath(`${C}/1 The Quicksilver Vaults/Q3 The Calcinator.md`);
+			await app.vault.process(q3, t => t.replace('- 1 Ash Phantom\n', '- 1 Ash Phantom\nmusic: [[Vault battle]]\nambience: [[Furnace roar.wav]]\n'));
+		}
+		plugin.music.invalidate();
+		await plugin.campaigns.setActive(C);
+		await plugin.music.playPlaylist(`${M}/Playlists/Tavern night.md`, 1);
+		plugin.music.playAmbience(plugin.music.library().ambience.find(t => t.name === 'Rain on slate'), { toggle: false });
+	}, C);
+	await page.waitForTimeout(1500);
+}
+
+/** The Music panel in the right sidebar. */
+async function musicPanel() {
+	await o.eval(async (app, plugin) => { app.workspace.rightSplit.expand(); await plugin.openMusic(); });
+	await page.waitForTimeout(1200);
+}
+
 const features = {
 	// The monster builder on its Attacks step, the level check and live stat block beside it.
 	'feature-builder': {
@@ -660,6 +703,36 @@ const features = {
 			await page.waitForTimeout(400);
 		},
 		show: () => ['.ev-popover'],
+	},
+	// The Music panel playing a playlist with rain under it.
+	'guide-music-panel': {
+		viewport: [1200, 1000], ratio: 0.5, bg: 'var(--background-secondary)',
+		setup: async () => { await layout(); await music(); await musicPanel(); },
+		show: () => ['.ev-mu-view'],
+	},
+	// A playlist note in reading view.
+	'guide-music-playlist': {
+		lineWidth: 520,
+		setup: async () => { await layout(); await music(); await open(`${C}/Music/Playlists/Tavern night.md`); },
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .inline-title', '.workspace-leaf.mod-active .markdown-reading-view .ev-mu-note'],
+	},
+	// A music card in a location note.
+	'guide-music-card': {
+		lineWidth: 520,
+		setup: async () => { await layout(); await music(); await open(`${C}/Locations/The Alchemists' Guild.md`); await scrollTo('.block-language-music', 0.2); },
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card'],
+	},
+	// An encounter block with its music and ambience.
+	'guide-music-encounter': {
+		viewport: [1200, 1000], lineWidth: 460,
+		setup: async () => { await layout(); await music(); await open(`${CH}/Q3 The Calcinator.md`); await scrollTo('.ev-encounter-block', 0.2); },
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .ev-encounter-block'],
+	},
+	// The landing page's tile: the guild's music card beside the Music panel playing it.
+	'feature-music': {
+		wide: true, viewport: [1300, 760], lineWidth: 480, bg: 'var(--background-secondary)',
+		setup: async () => { await layout(); await music(); await open(`${C}/Locations/The Alchemists' Guild.md`); await scrollTo('.block-language-music', 0.04); await musicPanel(); },
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card', '.ev-mu-view .ev-mu-now', '.ev-mu-view .ev-mu-mix'],
 	},
 	'feature-encounter': {
 		wide: true, lineWidth: 410,

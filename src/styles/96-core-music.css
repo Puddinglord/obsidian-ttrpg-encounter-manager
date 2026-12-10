@@ -151,14 +151,15 @@ body.is-tablet .ev-mu .ev-mu-pill { padding: 0 14px; }
 .ev-mu-lane-i.is-muted { opacity: 0.5; text-decoration: line-through; }
 .ev-mu-lane.is-on .ev-mu-lane-i { color: var(--ev-text); }
 .ev-mu-lane .ev-mu-row-t small { display: flex; align-items: center; gap: 5px; }
-.ev-mu-lane .ev-mu-row-t small .ev-mu-eq { height: 10px; gap: 1px; }
+.ev-mu-lane .ev-mu-row-t small .ev-mu-eq { flex: none; height: 10px; gap: 1px; }
+.ev-mu-clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-mu-lane .ev-mu-row-t small .ev-mu-eq i { width: 2px; }
 .ev-mu-lane .ev-mu-range { flex: 0 1 84px; }
 .ev-mu-lane .ev-mu-ib { color: var(--ev-text); }
 .ev-mu-sep { opacity: 0.6; margin: 0 1px; }
 
 /* Effect pads: a grid of buttons; a firing pad fills left to right over the effect's length */
-.ev-mu .ev-mu-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 6px 6px 2px; }
+.ev-mu .ev-mu-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; padding: 6px 6px 2px; }
 .ev-mu .ev-mu-pad { appearance: none; position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 9px; align-items: center; min-height: 56px; height: auto; padding: 8px 10px; text-align: left; border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); font: 600 13.5px/18px var(--ev-font-ui); cursor: pointer; touch-action: manipulation; }
 .ev-mu .ev-mu-pad:hover { background: var(--ev-surface); border-color: var(--ev-line-strong); }
 .ev-mu .ev-mu-pad:active { transform: scale(0.97); }
@@ -174,7 +175,7 @@ body.is-tablet .ev-mu .ev-mu-pill { padding: 0 14px; }
 .ev-mu .ev-mu-pad.is-loop .ev-mu-pad-fill { width: 100%; animation: none; }
 @keyframes ev-mu-fill { from { width: 0; } to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .ev-mu .ev-mu-pad.is-on .ev-mu-pad-fill { animation: none; width: 100%; } }
-.ev-mu .ev-mu-pads.is-small { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 6px 6px 4px; }
+.ev-mu .ev-mu-pads.is-small { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; padding: 6px 6px 4px; }
 .ev-mu .ev-mu-pad.is-small { min-height: 42px; padding: 4px 10px 4px 5px; grid-template-rows: auto; }
 .ev-mu .ev-mu-pad.is-small .ev-mu-pad-i { grid-row: auto; width: 30px; height: 30px; }
 .ev-mu .ev-mu-pad.is-small .ev-mu-pad-i svg { width: 15px; height: 15px; }

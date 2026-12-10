@@ -1,0 +1,144 @@
+# Music, ambience and effects
+
+Play your campaign's music from Obsidian: playlists for each scene, a loop of rain or a crackling fire under them, and sound effects on pads. Encounters bring their own music when you run them, and the music you had on comes back when the fight ends.
+
+Everything is files and notes in your vault. Ember Vault doesn't stream anything or reach the internet.
+
+![The Music panel: Now playing, the ambience and effects mixer, and the campaign's playlists](images/guide-music-panel.png)
+
+## The Music folder
+
+Put audio files in a folder called **Music** inside your campaign. Subfolders group your tracks, and two subfolders mean something:
+
+```
+The Lantern Road/
+├─ Music/
+│  ├─ Battle/         Clash Defiant.mp3 …      music
+│  ├─ Taverns/        Folk Round.mp3 …         music
+│  ├─ Ambience/       Crackling hearth.mp3 …   ambience: loops under the music
+│  ├─ Effects/        Door creak.wav …         effects: play once, over everything
+│  └─ Playlists/      Tavern night.md …
+└─ …
+```
+
+MP3, OGG, WAV, FLAC, M4A, AAC, OPUS and WEBM files all play. Folder names don't care about capitals, and you can rename all three in [settings](settings.md#music). A shared music folder, set in settings, is seen by every campaign.
+
+There are three channels, each with its own volume:
+
+- **Music:** one track at a time, from a playlist or on its own. A new track crossfades in.
+- **Ambience:** one loop at a time, under the music. Tapping another crossfades to it.
+- **Effects:** short sounds that overlap, up to eight at once.
+
+## The Music panel
+
+Open it with the music button in the ribbon or the **Open music** command. It sits in the right sidebar.
+
+- **Now playing:** the track, where it's from, a progress line you can drag, and Previous, Play/Pause, Next, Shuffle and Repeat.
+- **The mixer:** volumes for the three channels and the master. Long-press a channel's icon (or right-click it) to mute it.
+- **Music:** your playlists, then every track by folder. Tap a playlist to open it; ▶ plays it.
+- **Ambience:** your loops. Tap one to play it under the music.
+- **Effects:** your sounds as pads. Tap a pad to play it, and long-press (or right-click) to loop it until you tap it again.
+- **This note:** the music the open note names, in its cards and its `music:` property.
+
+A track's **⋯** menu has **Loop this track**, **Add to playlist…**, **Play as ambience** and **Play as an effect**. Repeat cycles from off to the whole playlist to the one track.
+
+While something plays, a mini player sits at the foot of the Campaign panel, and on desktop the status bar shows the track. Hotkeys can be set for **Play or pause music**, **Next track**, **Previous track**, **Stop all sound**, **Open music** and **New playlist…**.
+
+After Obsidian restarts, the last playlist and track are back in the panel, paused where you left them.
+
+## Playlists
+
+A playlist is a note with `nimble: playlist` and a list of links:
+
+```markdown
+---
+nimble: playlist
+mode: shuffle
+---
+- [[Folk Round.mp3]]
+- [[Master of the Feast.mp3]]
+- [[Minstrel Guild.mp3]]
+```
+
+`mode: shuffle` shuffles it; without it, it plays in order. Because the tracks are links, Obsidian keeps them right when you rename or move a file. A link to a file that's gone is skipped.
+
+**New playlist** at the foot of the Music tab asks for a name, makes the note in `Music/Playlists`, and opens it ready to fill. **Add tracks** opens a picker with your tracks by folder; **Add all** takes a whole folder. In **Edit**, drag a track by its grip to move it, and × takes it out. **Done** writes the note.
+
+In reading view, a playlist note shows as the playlist: Play, In order or Shuffle, and its tracks. Tap a track to play from there.
+
+![A playlist note in reading view: Play, In order or Shuffle, and five tracks](images/guide-music-playlist.png)
+
+`/playlist tavern` links one of the campaign's playlists where you typed. **New playlist: tavern** makes a new one with that name and links it.
+
+## Music cards
+
+A ```` ```music ```` block puts a card in any note: a location, an NPC, a scene, a session.
+
+````markdown
+```music
+title: At the Goose
+[[Tavern night]]
+[[Tavern crowd.mp3]]
+[[Crackling hearth.mp3]]
+effect: [[Door creak.wav]]
+effect: [[Tankard clink.wav]]
+```
+````
+
+Each line is a link to a playlist or an audio file. The file's folder decides its channel: anything in Ambience loops under the music, anything in Effects is a pad, and the rest is music. Write `ambience:` or `effect:` before a link to play it on that channel instead. `title:` is optional.
+
+![A music card in a location note: a playlist, two loops, and a Play that starts the playlist and the hearth together](images/guide-music-card.png)
+
+When a card has both music and ambience, **Play** in its header starts the first of each together. The pencil opens the picker, with playlists first, then tracks, loops and effects, and writes the block back. `/music` makes a new card from the same picker.
+
+A card with one line and no title is drawn as a single row.
+
+### The music property
+
+For a theme without a card, give a note a `music:` property:
+
+```yaml
+---
+nimble: npc
+music: "[[Tavern night]]"
+---
+```
+
+NPC and location cards show it as a row under the card, and the Music panel's **This note** tab lists it.
+
+## Encounter music
+
+An encounter block takes two more lines, `music:` and `ambience:`:
+
+````markdown
+```nimble-encounter
+name: Common room brawl
+monsters:
+- 2 Bandit
+- 3 Bandit Minion
+music: [[Battle]]
+ambience: [[Rain in the gutter.mp3]]
+```
+````
+
+They show under the monsters, each with ▶ to play it now and **⋯** to change or remove it. A block without them has **Add music**.
+
+![An encounter block with its music and ambience under the monsters, and Run](images/guide-music-encounter.png)
+
+When you **Run** the encounter, the music and ambience crossfade to the fight's, and a notice offers **Undo**. While the fight's music plays, a mini player sits at the top of the tracker. When combat ends, each channel goes back to what was playing before, at the place it left off. If you changed a channel during the fight, it's left alone. A notice offers to keep the fight's music instead.
+
+Turn off **Encounter music** in settings and Run leaves the sound alone; the lines' ▶ still work. Turn off **Come back after the fight** to keep the fight's music playing after combat.
+
+Players don't get encounter music: in a campaign you [play in](players.md), the panel, playlists and cards work, and encounter blocks are your battle notes.
+
+## Omnisearch
+
+Type a playlist's, track's, loop's or effect's name in [Omnisearch](omnisearch.md) and press Enter to play it. Cmd/Ctrl+Enter plays it and keeps Omnisearch open.
+
+## On a phone or tablet
+
+The panel, cards and pads work by touch, and long-press does what right-click does. iPhones and iPads play through Obsidian's own audio, so the volume sliders work there too. On a phone, music pauses when Obsidian goes to the background.
+
+## Where to find music
+
+Look for tracks whose licence lets you use them at your table, and keep the licence with the files. A `Credits.md` note in your Music folder is a good place for it.

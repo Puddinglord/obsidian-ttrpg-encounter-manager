@@ -25,6 +25,8 @@ In a campaign you [play in](players.md), the GM-only commands (`/add`, `/encount
 | `/quest caravan` | Link a quest from this campaign. `/quest` on its own lists them all, open ones first. Quests are made in the [Campaign panel](quests.md#making-a-quest) |
 | `/npc-card` | An NPC card with a portrait slot |
 | `/map hideout` | A GM map block for an image in your vault |
+| `/music` | A [music card](music.md#music-cards): pick playlists, tracks, loops and effects to play from the note |
+| `/playlist tavern` | Link one of the campaign's [playlists](music.md#playlists), or make a new one and link it |
 | `/roll 2d6+3` | Rolls now and writes the result (plain or as a Nimble attack) |
 | `/party`, `/bestiary`, `/tracker`, `/settings` | Jump straight to the party (the Campaign panel in a campaign you run, your sheet in one you play in), the compendium, tracker or settings |
 | `/import` | Open [Import…](import.md): bring in content, NPCs or maps from another tool |
