@@ -1,7 +1,7 @@
 // Music, wired in at load: the player (plugin.music), the panel in the right
 // sidebar, its ribbon button and hotkeys, the status bar item, and the library
 // kept current as files come and go. Cards, playlists and encounters register
-// their own parts (card.ts, playlist-note.ts, encounter-sound.ts).
+// their own parts (card.ts, playlist-card.ts, encounter-sound.ts).
 
 import { debounce, Platform, setIcon, TAbstractFile, TFile, TFolder, WorkspaceLeaf } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
@@ -10,12 +10,14 @@ import { MusicPlayer } from './player';
 import { MUSIC_VIEW_TYPE, MusicView } from './view';
 import { evIcon } from '../icons';
 import { newPlaylist } from './actions';
+import { registerPlaylistNotes } from './playlist-card';
 
 export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 	const player = new MusicPlayer(plugin);
 	plugin.register(() => player.destroy());
 
 	plugin.registerView(MUSIC_VIEW_TYPE, (leaf) => new MusicView(leaf, plugin));
+	registerPlaylistNotes(plugin);
 	plugin.addRibbonIcon('music', 'Music', () => void plugin.openMusic());
 
 	// The library follows the vault: audio files and playlist notes coming, going and moving.

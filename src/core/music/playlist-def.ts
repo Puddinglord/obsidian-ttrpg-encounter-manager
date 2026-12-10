@@ -27,6 +27,17 @@ export function playlistMode(value: unknown): PlaylistMode {
 	return typeof value === 'string' && /^shuffle/i.test(value.trim()) ? 'shuffle' : 'order';
 }
 
+/** `mode:` read from the note's own properties block (the metadata cache can lag a write). */
+export function playlistModeIn(text: string): PlaylistMode {
+	const lines = text.split(/\r?\n/);
+	if (lines[0]?.trim() !== '---') return 'order';
+	for (let i = 1; i < lines.length && lines[i].trim() !== '---'; i++) {
+		const m = /^mode\s*:\s*["']?([^"'#]*)/i.exec(lines[i]);
+		if (m) return playlistMode(m[1]);
+	}
+	return 'order';
+}
+
 /** The list items that are links, in order. */
 export function playlistItems(text: string): PlaylistItem[] {
 	const lines = text.split(/\r?\n/);

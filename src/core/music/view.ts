@@ -6,11 +6,12 @@ import { debounce, ItemView, Menu, Notice, TFile, WorkspaceLeaf } from 'obsidian
 import type EmberVaultPlugin from '../../../main';
 import { applyLook } from '../look';
 import { holdRedraws } from '../hold-redraws';
-import { Channel, formatLong, Track } from './library';
+import { Channel, Track } from './library';
 import { musicLines, parseMusicBlock, propertyLines } from './music-def';
 import type { MusicPlayer, Playlist } from './player';
 import { ambienceRow, cover, eq, fillDurations, groupIcon, icon, iconButton, musicPill, pad, playlistRow, progress, range, rowText, tickProgress, trackRow } from './ui';
-import { addTracks, editPlaylist, makeMusicFolder, newPlaylist, trackMenu, writePlaylistNote } from './actions';
+import { playlistActions, playlistSub, playlistTracks, playOrToggle } from './playlist-card';
+import { editPlaylist, makeMusicFolder, newPlaylist, trackMenu, writePlaylistNote } from './actions';
 import { onLongPress } from '../touch';
 
 export const MUSIC_VIEW_TYPE = 'ember-music';
@@ -220,9 +221,7 @@ export class MusicView extends ItemView {
 	private listSub(path: string): string {
 		const l = this.player.cachedPlaylist(path);
 		if (!l) { void this.player.readPlaylist(path).then(() => this.render()); return ''; }
-		const n = l.items.filter(i => i.track).length;
-		const secs = l.items.reduce((s, i) => s + (i.track ? this.player.duration(i.track.path) ?? 0 : 0), 0);
-		return [`${n} ${n === 1 ? 'track' : 'tracks'}`, secs ? formatLong(secs) : '', l.mode === 'shuffle' ? 'shuffled' : ''].filter(Boolean).join(' · ');
+		return playlistSub(this.player, l);
 	}
 
 	private playlistRow(parent: HTMLElement, l: { path: string; name: string }, tapPlays = false): void {
@@ -242,9 +241,8 @@ export class MusicView extends ItemView {
 		});
 	}
 
-	private playOrToggle(path: string, on: boolean): void {
-		if (on) void this.player.toggle();
-		else void this.player.playPlaylist(path);
+	private playOrToggle(path: string, _on: boolean): void {
+		playOrToggle(this.player, path);
 	}
 
 	private musicTab(body: HTMLElement): void {
@@ -332,49 +330,10 @@ export class MusicView extends ItemView {
 		if (this.editing) iconButton(top, 'check', 'Done', () => void this.finishEdit(l));
 		else iconButton(top, 'edit', 'Edit the playlist', () => { this.editing = l.items.map(i => i.link); this.render(); });
 
-		const acts = panel.createDiv({ cls: 'ev-mu-pl-acts' });
-		const on = p.nowPlaying()?.playlist?.path === path;
-		musicPill(acts, on && p.isPlaying() ? 'pause-fill' : 'play-fill', on && p.isPlaying() ? 'Pause' : 'Play', () => this.playOrToggle(path, on), { cta: true });
-		const seg = acts.createDiv({ cls: 'ev-mu-seg' });
-		for (const [mode, label] of [['order', 'In order'], ['shuffle', 'Shuffle']] as const) {
-			const b = seg.createEl('button', { cls: l.mode === mode ? 'is-on' : '', text: label, attr: { type: 'button', 'aria-pressed': String(l.mode === mode) } });
-			b.addEventListener('click', () => void this.setMode(path, mode));
-		}
-
+		playlistActions(this.plugin, panel, l, () => this.render());
 		const body = panel.createDiv({ cls: 'ev-mu-lib' });
 		if (this.editing) { editPlaylist(this.plugin, body, this.editing, path, () => this.render()); return; }
-		const now = p.nowPlaying();
-		l.items.forEach((it, i) => {
-			if (!it.track) { const r = body.createDiv({ cls: 'ev-mu-row is-missing' }); r.createSpan({ cls: 'ev-mu-n', text: String(i + 1) }); rowText(r, it.link.replace(/^\[\[|\]\]$/g, ''), 'Not found: skipped'); return; }
-			const track = it.track;
-			const isOn = now?.playlist?.path === path && now.track.path === track.path;
-			trackRow(body, p, track, {
-				on: isOn, playing: isOn && p.isPlaying(), n: i + 1,
-				onTap: () => {
-					if (isOn) { void p.toggle(); return; }
-					if (now?.playlist?.path === path) p.jump(p.queueItems().indexOf(track.path));
-					else void p.playPlaylist(path, i);
-				},
-				menu: (m) => trackMenu(this.plugin, m, track),
-			});
-		});
-		if (!l.items.length) {
-			body.createEl('p', { cls: 'ev-mu-hint', text: 'No tracks yet.' });
-			const foot = body.createDiv({ cls: 'ev-mu-foot' });
-			musicPill(foot, 'plus', 'Add tracks', () => void addTracks(this.plugin, path, [], () => this.render()));
-		}
-	}
-
-	private async setMode(path: string, mode: 'order' | 'shuffle'): Promise<void> {
-		const f = this.app.vault.getAbstractFileByPath(path);
-		if (!(f instanceof TFile)) return;
-		await this.app.fileManager.processFrontMatter(f, (fm: Record<string, unknown>) => {
-			if (mode === 'shuffle') fm.mode = 'shuffle';
-			else delete fm.mode;
-		});
-		this.player.invalidate(path);
-		await this.player.readPlaylist(path);
-		this.render();
+		playlistTracks(this.plugin, body, l, () => this.render());
 	}
 
 	private async finishEdit(l: Playlist): Promise<void> {

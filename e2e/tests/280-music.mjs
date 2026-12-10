@@ -119,3 +119,58 @@ test('music: ambience crossfades from one loop to the next, and effects overlap'
 		assert.deepEqual(after, { amb: null, fx: 0, music: null });
 	} finally { await o.eval((_a, plugin) => { plugin.settings.music.crossfade = 3; }); await tearDown(o); }
 });
+
+test('music: New playlist, Add tracks, take one out, Done writes the note; In order / Shuffle writes mode', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (_app, plugin) => { await plugin.openMusic(); });
+		await o.page.locator('.ev-mu-view .ev-mu-pill', { hasText: 'New playlist' }).click();
+		await o.page.locator('.ev-mu-name-input').fill('Road');
+		await o.page.locator('.ev-mu-name-input').press('Enter');
+		// The new playlist opens in Edit, empty.
+		await o.waitFor(async () => (await o.page.locator('.ev-mu-view .ev-mu-edit').count()) === 1, { what: 'the playlist in Edit' });
+		await o.page.locator('.ev-mu-view .ev-mu-foot .ev-mu-pill', { hasText: 'Add tracks' }).click();
+		await o.page.locator('.ev-mu-picker .ev-mu-sec', { hasText: 'Taverns' }).locator('.ev-mu-link').click();
+		await o.page.locator('.ev-mu-picker .ev-mu-row', { hasText: 'Clash' }).click();
+		await o.page.locator('.ev-mu-picker button.mod-cta').click();
+		await o.waitFor(async () => (await o.page.locator('.ev-mu-view .ev-mu-erow').count()) === 3, { what: 'three tracks in Edit' });
+		// Take Ale Song out, then Done.
+		await o.page.locator('.ev-mu-view .ev-mu-erow', { hasText: 'Ale Song' }).locator('.ev-mu-ib').click();
+		await o.page.locator('.ev-mu-view .ev-mu-pl-top [aria-label="Done"]').click();
+		const path = `${M}/Playlists/Road.md`;
+		await o.waitFor(() => o.eval(async (app, _p, path) => { const f = app.vault.getAbstractFileByPath(path); return !!f && (await app.vault.read(f)).includes('[[Clash.wav]]'); }, path), { what: 'Road.md written' });
+		const text = await o.eval(async (app, _p, path) => app.vault.read(app.vault.getAbstractFileByPath(path)), path);
+		assert.equal(text, '---\nnimble: playlist\n---\n- [[Lute.wav]]\n- [[Clash.wav]]\n');
+		// Shuffle writes mode: shuffle; In order takes it away.
+		await o.page.locator('.ev-mu-view .ev-mu-seg button', { hasText: 'Shuffle' }).click();
+		await o.waitFor(() => o.eval(async (app, _p, path) => (await app.vault.read(app.vault.getAbstractFileByPath(path))).includes('mode: shuffle'), path), { what: 'mode: shuffle' });
+		await o.page.locator('.ev-mu-view .ev-mu-seg button', { hasText: 'In order' }).click();
+		await o.waitFor(() => o.eval(async (app, _p, path) => !(await app.vault.read(app.vault.getAbstractFileByPath(path))).includes('mode:'), path), { what: 'mode gone' });
+	} finally { await tearDown(o); }
+});
+
+test('music: a playlist note reads as a card; Play and a track row play it, and /playlist links it', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (app, _p, M) => {
+			await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath(`${M}/Playlists/Battle.md`), { state: { mode: 'preview' } });
+		}, M);
+		const card = o.page.locator('.workspace-leaf.mod-active .markdown-reading-view .ev-mu-note');
+		await o.waitFor(async () => (await card.locator('.ev-mu-row').count()) === 3, { what: 'three rows on the card' });
+		assert.equal(await card.locator('.ev-mu-row.is-missing').count(), 1);
+		assert.equal(await o.page.locator('.workspace-leaf.mod-active .markdown-reading-view ul a.internal-link').count(), 0, 'the list of links is replaced');
+		assert.equal(await card.locator('.ev-mu-seg button.is-on').textContent(), 'Shuffle');
+		// A track row plays the playlist from it.
+		await card.locator('.ev-mu-row', { hasText: 'Drums' }).click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.track.name === 'Drums' && plugin.music.nowPlaying()?.playlist?.name === 'Battle'), { what: 'Battle from Drums' });
+		await o.waitFor(async () => (await card.locator('.ev-mu-pill', { hasText: 'Pause' }).count()) === 1, { what: 'the card says Pause' });
+		// /playlist offers the campaign's playlists, and writes a link to the one picked.
+		await o.openFile(`${C}/Inn.md`, 'source');
+		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; const n = ed.lineCount(); ed.setCursor({ line: n - 1, ch: ed.getLine(n - 1).length }); ed.replaceSelection('\n'); ed.focus(); });
+		await o.page.keyboard.type('/playlist tav', { delay: 15 });
+		const items = o.page.locator('.suggestion-container .ev-slash-item .ev-slash-title');
+		await o.waitFor(async () => (await items.allInnerTexts()).join('|') === 'Tavern night|New playlist: tav', { what: '/playlist rows' });
+		await o.page.keyboard.press('Enter');
+		await o.waitFor(() => o.eval((app) => /\n\[\[Tavern night\]\]\s*$/.test(app.workspace.activeEditor?.editor?.getValue() ?? '')), { what: 'the link written' });
+	} finally { await tearDown(o); }
+});

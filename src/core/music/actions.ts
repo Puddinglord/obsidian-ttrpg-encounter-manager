@@ -32,10 +32,10 @@ function freePath(plugin: EmberVaultPlugin, folder: string, name: string): strin
 }
 
 /** New playlist: a note in Music/Playlists, opened in the panel in Edit. */
-export async function newPlaylist(plugin: EmberVaultPlugin, links: readonly string[] = []): Promise<string | null> {
+export async function newPlaylist(plugin: EmberVaultPlugin, links: readonly string[] = [], suggested?: string): Promise<string | null> {
 	const root = plugin.music.musicRoot();
 	if (!root) { new Notice('Open a note in a campaign first.'); return null; }
-	const name = await askName(plugin, 'New playlist', 'Playlist');
+	const name = await askName(plugin, 'New playlist', 'Playlist', suggested);
 	if (!name) return null;
 	const folder = `${root}/Playlists`;
 	await plugin.campaigns.ensureFolder(folder);
@@ -48,12 +48,12 @@ export async function newPlaylist(plugin: EmberVaultPlugin, links: readonly stri
 }
 
 /** A small dialog asking for a name. */
-function askName(plugin: EmberVaultPlugin, title: string, placeholder: string): Promise<string | null> {
+function askName(plugin: EmberVaultPlugin, title: string, placeholder: string, value = ''): Promise<string | null> {
 	return new Promise((resolve) => {
 		const modal = new Modal(plugin.app);
 		gameDialog(modal, plugin.system().id, { cls: 'ev-mu-name ev-mu', compact: true });
 		modal.titleEl.setText(title);
-		const input = modal.contentEl.createEl('input', { type: 'text', cls: 'ev-mu-name-input', attr: { placeholder, 'aria-label': 'Name' } });
+		const input = modal.contentEl.createEl('input', { type: 'text', cls: 'ev-mu-name-input', value, attr: { placeholder, 'aria-label': 'Name' } });
 		let done = false;
 		const finish = (v: string | null) => { if (done) return; done = true; resolve(v); modal.close(); };
 		const ok = () => { const v = input.value.trim(); if (v) finish(v); };
@@ -80,7 +80,7 @@ export async function writePlaylistNote(plugin: EmberVaultPlugin, path: string, 
 export function linkTo(plugin: EmberVaultPlugin, path: string, from: string): string {
 	const f = plugin.app.vault.getAbstractFileByPath(path);
 	if (f instanceof TFile) {
-		const text = plugin.app.metadataCache.fileToLinktext(f, from, false);
+		const text = plugin.app.metadataCache.fileToLinktext(f, from, true);
 		return `[[${text}]]`;
 	}
 	return linkFor(path);

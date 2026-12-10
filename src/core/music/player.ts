@@ -7,7 +7,7 @@ import { debounce, Events, Notice, TFile } from 'obsidian';
 import type EmberVaultPlugin from '../../../main';
 import { buildLibrary, Channel, findTrack, isAudioPath, Library, linkTarget, looseTrack, Track } from './library';
 import { current, currentIndex, jumpTo, makeQueue, next as nextIn, nextRepeat, previous, Queue, Repeat, setShuffle } from './queue';
-import { PlaylistMode, playlistItems, playlistMode } from './playlist-def';
+import { PlaylistMode, playlistItems, playlistModeIn } from './playlist-def';
 import type { MusicLine } from './music-def';
 import { Mixer } from './mixer';
 
@@ -159,7 +159,7 @@ export class MusicPlayer extends Events {
 		const hit = this.playlistCache.get(path);
 		if (hit && hit.mtime === f.stat.mtime) return hit.list;
 		const text = await app.vault.cachedRead(f);
-		const mode = playlistMode(app.metadataCache.getFileCache(f)?.frontmatter?.mode);
+		const mode = playlistModeIn(text);
 		const items = playlistItems(text).map(({ link }) => {
 			const r = this.resolve(link, path);
 			return { link, track: r?.kind === 'track' ? r.track : undefined };

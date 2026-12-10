@@ -228,4 +228,7 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 /* A playlist note in reading view */
 .ev-mu-note { margin: 4px 0 12px; }
 .ev-mu-note .ev-mu-card-b { padding: 4px 4px 6px; }
+.ev-mu-card-sub { flex: none; color: var(--ev-text-2); font-size: 12.5px; white-space: nowrap; }
+.ev-mu-note .ev-mu-pl-acts { padding: 10px 12px 2px; }
+.markdown-rendered .ev-mu-taken { display: none; }
 .ev-campaign-view > .ev-mu-mini-slot.is-campaign { position: sticky; bottom: 0; z-index: 2; margin: 12px -0.6rem 0; padding: 8px 0.6rem; background: var(--ev-bg, var(--background-secondary)); border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }

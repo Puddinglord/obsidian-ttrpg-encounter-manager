@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildLibrary, findTrack, formatLong, formatTime, isAudioPath, linkTarget, trackAt } from '../src/core/music/library';
 import { current, jumpTo, makeQueue, next, nextRepeat, previous, setShuffle } from '../src/core/music/queue';
-import { newPlaylistText, playlistItems, playlistMode, writePlaylist } from '../src/core/music/playlist-def';
+import { newPlaylistText, playlistItems, playlistMode, playlistModeIn, writePlaylist } from '../src/core/music/playlist-def';
 import { musicBlockSource, musicLines, parseMusicBlock, parseMusicLine, propertyLines, withLines } from '../src/core/music/music-def';
 import { encounterBlockSource, parseEncounterBlock } from '../src/core/encounter-def';
 
@@ -121,6 +121,10 @@ describe('playlist notes', () => {
 		expect(playlistMode('shuffle')).toBe('shuffle');
 		expect(playlistMode('in order')).toBe('order');
 		expect(playlistMode(undefined)).toBe('order');
+		expect(playlistModeIn('---\nnimble: playlist\nmode: shuffle\n---\n- [[A.mp3]]\n')).toBe('shuffle');
+		expect(playlistModeIn('---\nmode: "Shuffled"\n---\n')).toBe('shuffle');
+		expect(playlistModeIn('---\nnimble: playlist\n---\nmode: shuffle\n')).toBe('order');
+		expect(playlistModeIn('mode: shuffle\n')).toBe('order');
 	});
 
 	it('writes a new order and keeps every other line', () => {
