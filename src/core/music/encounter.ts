@@ -99,7 +99,7 @@ export function drawEncounterSound(plugin: EmberVaultPlugin, card: HTMLElement, 
 		const row = wrap.createDiv({ cls: `ev-mu-enc-line${st.on ? ' is-on' : ''}${r ? '' : ' is-missing'}` });
 		icon(row, key === 'ambience' ? 'wave-sine' : r?.kind === 'playlist' ? 'playlist' : 'music-note');
 		const t = row.createSpan({ cls: 'ev-mu-row-t' });
-		t.createEl('b', { text: r ? (r.kind === 'playlist' ? r.name : r.track.name) : nameOf(line.link) });
+		t.createEl('b', { cls: 'ev-mu-name', text: r ? (r.kind === 'playlist' ? r.name : r.track.name) : nameOf(line.link) });
 		t.createEl('small', { text: r ? (key === 'music' ? 'Music' : 'Ambience') : 'Not found' });
 		if (r) {
 			const playing = st.playing;

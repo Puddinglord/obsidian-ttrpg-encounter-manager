@@ -39,7 +39,7 @@ export function drawMusicLines(plugin: EmberVaultPlugin, body: HTMLElement, line
 			const row = body.createDiv({ cls: 'ev-mu-row is-missing' });
 			icon(row.createSpan({ cls: 'ev-mu-n' }), 'x-circle');
 			const t = row.createSpan({ cls: 'ev-mu-row-t' });
-			t.createEl('b', { text: shown(l.link) });
+			t.createEl('b', { cls: 'ev-mu-name', text: shown(l.link) });
 			t.createEl('small', { text: 'Not found' });
 			continue;
 		}

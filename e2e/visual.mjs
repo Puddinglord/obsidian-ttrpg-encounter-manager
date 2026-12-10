@@ -82,6 +82,9 @@ const IGNORE = [
 	{ surface: /condition-picker$/, sel: /^small$/, kind: /truncated/, why: "a condition's one-line summary in the picker; its full rules open beside it" },
 	{ sel: /eb-folder-parent/, kind: /truncated/, why: "the folder path above the note's name in the builder; the name stays whole" },
 	{ sel: /ns-row-detail/, kind: /truncated/, why: "an item's detail line under its name; the row opens to the full text" },
+	// The mini player (the Campaign panel's foot, the tracker's top) is one line by design: a long track name ends in …, the whole of it in the tooltip.
+	// So are music's rows and pads (a track, loop or effect is its file's name, often long): … and the full name as the tooltip.
+	{ kind: /truncated/, sel: /ev-mu-name|ev-mu-sub|ev-mu-pad-t/, why: "a sound's file name on one line, with the full name as its tooltip" },
 	// The narrowest sidebar (260px) has no room for a long campaign, chapter or creature name: it ends in …, with the full name as its tooltip.
 	{ width: 260, kind: /truncated/, sel: /campaign-switch-name|campaign-chapter-name|dnd5e-member/, why: "a long name at the 260px sidebar, with its tooltip" },
 	// A group member's chip in the 260px 5e tracker ("4 / 10 · Frightened"): its HP stays whole, a condition after it may end in …, with the full text as its tooltip.

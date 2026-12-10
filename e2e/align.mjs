@@ -91,6 +91,9 @@ export const PILL_SELECTORS = [
  * as one nor listed as missing from PILL_SELECTORS. Each with why.
  */
 export const NOT_PILLS = [
+	// Music (core/music): icon-only buttons (no label to centre), effect pads (a card: icon, name, time), and the box
+	// that holds In order / Shuffle (its buttons are pills, measured on their own).
+	'.ev-mu-ib', '.ev-mu-pad', '.ev-mu-seg',
 	// Import…'s group headers: a row that folds its group, not a pill.
 	'.ev-import-group-head',
 	// A rules word you can tap (core/rule-term-ui.ts): a word in its sentence, or a label, underlined. Text, not a pill.

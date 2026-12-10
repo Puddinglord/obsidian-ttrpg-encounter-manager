@@ -4,7 +4,7 @@ Issue [#47](https://github.com/Puddinglord/obsidian-ttrpg-encounter-manager/issu
 
 Sound for campaigns, on three channels: **music**, **ambience** under it, and **effects** on top. Audio files go in the campaign's `Music` folder. A side panel plays them. Playlists gather music. A music card in any note (a location, an NPC, a session) plays a scene's music, ambience and effects from there, and an encounter can name its music and ambience so they start with the fight.
 
-**Status:** proposed. Every design decision is made (below); ready to build.
+**Status:** built on the `music-player` branch, all four phases, in `src/core/music/`. The guide is [docs/music.md](../docs/music.md). Two things differ from the plan as drawn: a playlist note in reading view is a card with the playlist's own Play, mode switch and tracks (its pencil opens it in the panel to edit), and `startFight` runs from the block's Run and the encounter builder's Run alike.
 
 ## Decided (2026-12-08)
 

@@ -32,11 +32,12 @@ export class MiniPlayer {
 		row.createEl('i', { cls: 'ev-mu-mini-bar' });
 		cover(row, now ? groupIcon(now.track.group) : 'wave-sine', 30);
 		const t = row.createSpan({ cls: 'ev-mu-row-t' });
-		t.createEl('b', { text: now?.track.name ?? amb?.name ?? '' });
-		const small = t.createEl('small');
+		t.createEl('b', { cls: 'ev-mu-name', text: now?.track.name ?? amb?.name ?? '' });
+		const small = t.createEl('small', { cls: 'ev-mu-sub' });
 		if (now) small.appendText(now.playlist?.name ?? (now.track.group || this.plugin.settings.music.folder));
 		if (now && amb) { small.createSpan({ cls: 'ev-mu-sep', text: '·' }); icon(small, 'wave-sine'); small.appendText(amb.name); }
 		else if (!now && amb) small.appendText(p.ambiencePlaying() ? 'Ambience · playing' : 'Ambience · paused');
+		t.setAttr('title', [t.querySelector('b')?.textContent, small.textContent].filter(Boolean).join('\n'));
 		const playing = now ? p.isPlaying() : p.ambiencePlaying();
 		iconButton(row, playing ? 'pause-fill' : 'play-fill', playing ? 'Pause' : 'Play', () => { if (now) void p.toggle(); else p.toggleAmbience(); });
 		if (now) iconButton(row, 'skip-forward', 'Next', () => void p.next());

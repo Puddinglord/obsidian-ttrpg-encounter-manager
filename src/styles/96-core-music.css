@@ -5,7 +5,7 @@
    (prototypes/music-study/src/10-music.css): change both together.
    ========================================================================== */
 
-.ev-mu-view { padding: 0; background: var(--ev-bg); }
+.ev-mu-view { padding: 0; background: var(--ev-bg); container-type: inline-size; }
 .ev-mu-panel { display: flex; flex-direction: column; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; max-width: 100%; padding-bottom: 12px; }
 .ev-mu-panel *, .ev-mu-card *, .ev-mu-mini *, .ev-mu-enc *, .ev-mu-picker * { box-sizing: border-box; }
 .ev-mu-i { display: inline-flex; flex: none; }
@@ -58,8 +58,9 @@ body.is-tablet .ev-mu .ev-mu-seg button { padding: 0 11px; }
 .ev-mu input[type="range"].ev-mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ev-surface); border: 2px solid var(--ev-text-2); box-shadow: none; }
 
 /* Tabs under the mixer */
-.ev-mu .ev-mu-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 0 10px; padding: 3px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); }
+.ev-mu .ev-mu-tabs { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 2px; margin: 0 10px; padding: 3px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); }
 .ev-mu .ev-mu-tab { justify-content: center; appearance: none; border: 0; box-shadow: none; background: none; height: 32px; padding: 0; border-radius: calc(var(--ev-r-md, 6px) - 2px); color: var(--ev-text-2); font: 600 13px/normal var(--ev-font-ui); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 290px) { .ev-mu .ev-mu-tabs { margin: 0 6px; } .ev-mu .ev-mu-tab { font-size: 12px; } }
 .ev-mu .ev-mu-tab:hover { color: var(--ev-text); background: none; }
 .ev-mu .ev-mu-tab.is-on { background: var(--ev-surface); color: var(--ev-text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.10); }
 
@@ -244,3 +245,4 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 
 /* The tracker's mini player, at the top while the fight's music plays */
 .ev-tracker > .ev-mu-mini-slot.is-tracker { position: sticky; top: 0; z-index: 3; padding: 0 0 4px; background: var(--ev-bg, var(--background-secondary)); }
+

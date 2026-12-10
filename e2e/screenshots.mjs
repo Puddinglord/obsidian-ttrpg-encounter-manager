@@ -590,6 +590,14 @@ async function music() {
 }
 
 /** The Music panel in the right sidebar. */
+/** Open a note and bring its music card into view (reading view only draws the sections near the screen). */
+async function musicCard(path, at) {
+	await open(path);
+	await page.evaluate(() => { const v = document.querySelector('.workspace-leaf.mod-active .markdown-reading-view .markdown-preview-view'); if (v) v.scrollTop = v.scrollHeight; });
+	await page.locator('.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card').first().waitFor({ timeout: 5000 });
+	await scrollTo('.block-language-music', at);
+}
+
 async function musicPanel() {
 	await o.eval(async (app, plugin) => { app.workspace.rightSplit.expand(); await plugin.openMusic(); });
 	await page.waitForTimeout(1200);
@@ -719,7 +727,7 @@ const features = {
 	// A music card in a location note.
 	'guide-music-card': {
 		lineWidth: 520,
-		setup: async () => { await layout(); await music(); await open(`${C}/Locations/The Alchemists' Guild.md`); await scrollTo('.block-language-music', 0.2); },
+		setup: async () => { await layout(); await music(); await musicCard(`${C}/Locations/The Alchemists' Guild.md`, 0.2); },
 		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card'],
 	},
 	// An encounter block with its music and ambience.
@@ -730,9 +738,9 @@ const features = {
 	},
 	// The landing page's tile: the guild's music card beside the Music panel playing it.
 	'feature-music': {
-		wide: true, viewport: [1300, 760], lineWidth: 480, bg: 'var(--background-secondary)',
-		setup: async () => { await layout(); await music(); await open(`${C}/Locations/The Alchemists' Guild.md`); await scrollTo('.block-language-music', 0.04); await musicPanel(); },
-		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card', '.ev-mu-view .ev-mu-now', '.ev-mu-view .ev-mu-mix'],
+		wide: true, viewport: [1240, 700], lineWidth: 600, bg: 'var(--background-secondary)',
+		setup: async () => { await layout(); await music(); await musicCard(`${C}/Locations/The Alchemists' Guild.md`, 0.1); await musicPanel(); },
+		show: () => ['.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card', '.ev-mu-view'],
 	},
 	'feature-encounter': {
 		wide: true, lineWidth: 410,

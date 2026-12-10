@@ -66,8 +66,10 @@ export function durationText(player: MusicPlayer, path: string): string {
 /** A row's title and subtitle. */
 export function rowText(row: HTMLElement, title: string, sub?: string): HTMLElement {
 	const t = row.createSpan({ cls: 'ev-mu-row-t' });
-	t.createEl('b', { text: title });
-	if (sub) t.createEl('small', { text: sub });
+	// One line each, ending in … when it's long: the whole of it is the tooltip.
+	t.setAttr('title', sub ? `${title}\n${sub}` : title);
+	t.createEl('b', { cls: 'ev-mu-name', text: title });
+	if (sub) t.createEl('small', { cls: 'ev-mu-sub', text: sub });
 	return t;
 }
 
@@ -145,7 +147,7 @@ export function pad(parent: HTMLElement, player: MusicPlayer, t: Track, o: { sma
 		fill.style.setProperty('--ev-mu-delay', `-${Math.min(d, (Date.now() - latest.started) / 1000)}s`);
 	}
 	icon(b.createSpan({ cls: 'ev-mu-pad-i' }), padIcon(t.name));
-	b.createSpan({ cls: 'ev-mu-pad-t', text: t.name });
+	b.createSpan({ cls: 'ev-mu-pad-t', text: t.name, attr: { title: t.name } });
 	if (!o.small) {
 		const s = b.createEl('small');
 		if (loop) { icon(s, 'repeat'); s.appendText('Loops'); }
