@@ -1,0 +1,231 @@
+/* ============================================================================
+   Music (core/music): the panel, the mixer and effect pads, the mini player,
+   music cards, playlist notes and encounter sound lines. One anatomy for every
+   game, its look from the game's tokens (--ev-*). Drawn from the music study
+   (prototypes/music-study/src/10-music.css): change both together.
+   ========================================================================== */
+
+.ev-mu-view { padding: 0; background: var(--ev-bg); }
+.ev-mu-panel { display: flex; flex-direction: column; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; max-width: 100%; padding-bottom: 12px; }
+.ev-mu-panel *, .ev-mu-card *, .ev-mu-mini *, .ev-mu-enc *, .ev-mu-picker * { box-sizing: border-box; }
+.ev-mu-i { display: inline-flex; flex: none; }
+.ev-mu-i svg { display: block; width: 1em; height: 1em; }
+.ev-mu-head { display: flex; align-items: center; gap: 4px; padding: 10px 8px 8px 14px; }
+.ev-mu-title { font: var(--ev-display-weight, 700) 18px/24px var(--ev-font-display); font-variant: var(--ev-display-variant, normal); color: var(--ev-text); }
+.ev-sys-nimble .ev-mu-title { font: italic 900 19px/24px var(--ev-font-name); }
+.ev-sys-dnd5e .ev-mu-title { color: var(--ev-accent-text); font-size: 21px; }
+.ev-mu-scope { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; color: var(--ev-text-2); font: 600 12px/normal var(--ev-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mu-scope .ev-mu-i { font-size: 12px; }
+
+/* Icon buttons. 36px; 40 on touch. */
+.ev-mu .ev-mu-ib { appearance: none; border: 0; box-shadow: none; background: none; color: var(--ev-text-2); display: inline-flex; align-items: center; justify-content: center; position: relative; flex: none; width: 36px; height: 36px; padding: 0; border-radius: var(--ev-r-md, 6px); cursor: pointer; }
+.ev-mu .ev-mu-ib:hover { background: color-mix(in srgb, var(--ev-text) 7%, transparent); color: var(--ev-text); }
+.ev-mu .ev-mu-ib.is-on { color: var(--ev-text); background: color-mix(in srgb, var(--ev-text) 10%, transparent); }
+.ev-mu .ev-mu-ib.is-sm { width: 32px; height: 32px; }
+.ev-mu .ev-mu-ib svg { display: block; width: 18px; height: 18px; }
+.ev-mu .ev-mu-ib.ev-mu-play { width: 52px; height: 52px; border-radius: 999px; background: var(--ev-accent); color: var(--ev-on-accent); }
+.ev-mu .ev-mu-ib.ev-mu-play svg { width: 22px; height: 22px; }
+.ev-mu .ev-mu-ib.ev-mu-play:hover { background: var(--ev-accent-hover); color: var(--ev-on-accent); }
+.ev-mu .ev-mu-ib.is-quiet { color: var(--ev-text-2); opacity: 0.55; }
+@media (pointer: coarse) { .ev-mu .ev-mu-ib { width: 40px; height: 40px; } .ev-mu .ev-mu-ib.is-sm { width: 36px; height: 36px; } .ev-mu .ev-mu-ib.ev-mu-play { width: 56px; height: 56px; } }
+body.is-tablet .ev-mu .ev-mu-ib, body.is-tablet .ev-mu .ev-mu-tab, body.is-tablet .ev-mu .ev-mu-seg button, body.is-tablet .ev-mu .ev-mu-link, body.is-tablet .ev-mu .ev-mu-pad { padding: 0; }
+body.is-tablet .ev-mu .ev-mu-pad { padding: 8px 10px; }
+body.is-tablet .ev-mu .ev-mu-seg button { padding: 0 11px; }
+
+/* Now playing */
+.ev-mu-now { margin: 0 10px 10px; padding: 12px 12px 8px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); }
+.ev-sys-dnd5e .ev-mu-now, .ev-sys-dnd5e .ev-mu-mix { box-shadow: var(--x5-card-shadow); }
+.ev-mu-now-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ev-mu-now-t { flex: 1; min-width: 0; }
+.ev-mu-now-t b { display: block; font: 700 16px/21px var(--ev-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-sys-dnd5e .ev-mu-now-t b { font: 600 19px/23px var(--ev-font-display); font-variant: small-caps; color: var(--ev-accent-text); }
+.ev-mu-now-t small { display: flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--ev-text-2); font-size: 12.5px; line-height: 16px; white-space: nowrap; overflow: hidden; }
+.ev-mu-now-t small .ev-mu-i, .ev-mu-row-t small .ev-mu-i, .ev-mu-mini small .ev-mu-i { font-size: 12px; }
+.ev-mu-cover { flex: none; width: var(--ev-mu-s); height: var(--ev-mu-s); display: grid; place-items: center; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); border: 1px solid var(--ev-line); color: var(--ev-text); }
+.ev-mu-cover svg { width: calc(var(--ev-mu-s) * 0.42); height: calc(var(--ev-mu-s) * 0.42); }
+.ev-mu-tag { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--ev-r-chip, 3px); background: var(--ev-accent); color: var(--ev-on-accent); font: 700 10.5px/normal var(--ev-font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.ev-mu-progress { margin: 12px 0 2px; }
+.ev-mu-prog { position: relative; height: 18px; cursor: pointer; touch-action: none; }
+.ev-mu-prog::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: var(--ev-track-empty, var(--ev-line)); }
+.ev-mu-prog::after { content: ""; position: absolute; left: 0; top: 7px; height: 4px; width: var(--ev-mu-p, 0%); border-radius: 2px; background: var(--ev-text); }
+.ev-mu-prog i { position: absolute; left: var(--ev-mu-p, 0%); top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ev-text); z-index: 1; }
+.ev-mu-times { display: flex; justify-content: space-between; min-height: 14px; color: var(--ev-text-2); font: 600 11.5px/14px var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.ev-mu-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 6px 0 2px; }
+.ev-mu-vol { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ev-mu .ev-mu-range { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 28px; background: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
+.ev-mu input[type="range"].ev-mu-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ev-text-2) var(--ev-mu-v), var(--ev-track-empty, var(--ev-line)) var(--ev-mu-v)); }
+.ev-mu input[type="range"].ev-mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ev-surface); border: 2px solid var(--ev-text-2); box-shadow: none; }
+
+/* Tabs under the mixer */
+.ev-mu .ev-mu-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 0 10px; padding: 3px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); }
+.ev-mu .ev-mu-tab { justify-content: center; appearance: none; border: 0; box-shadow: none; background: none; height: 32px; padding: 0; border-radius: calc(var(--ev-r-md, 6px) - 2px); color: var(--ev-text-2); font: 600 13px/normal var(--ev-font-ui); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mu .ev-mu-tab:hover { color: var(--ev-text); background: none; }
+.ev-mu .ev-mu-tab.is-on { background: var(--ev-surface); color: var(--ev-text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.10); }
+
+/* Rows: a track, a playlist, a loop. One centre line: number, name, time, ⋯. */
+.ev-mu-lib { display: flex; flex-direction: column; padding: 6px 4px 8px; }
+.ev-mu-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 4px 10px; border-radius: var(--ev-r-md, 6px); cursor: default; min-width: 0; color: var(--ev-text); }
+.ev-mu-row[role="button"], .ev-mu-row.is-check { cursor: pointer; }
+.ev-mu-row[role="button"]:hover, .ev-mu-row.is-check:hover { background: color-mix(in srgb, var(--ev-text) 5%, transparent); }
+.ev-mu-row:focus-visible { outline: 2px solid var(--ev-accent); outline-offset: -2px; }
+.ev-mu-row.is-on { background: color-mix(in srgb, var(--ev-text) 9%, transparent); }
+.ev-sys-dnd5e .ev-mu-row.is-on { background: color-mix(in srgb, var(--ev-accent) 10%, transparent); }
+.ev-mu-row.is-missing { color: var(--ev-text-2); font-style: italic; min-height: 40px; }
+.ev-mu-row-t { flex: 1; min-width: 0; }
+.ev-mu-row-t b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mu-row.is-on .ev-mu-row-t b { font-weight: 800; }
+.ev-sys-dnd5e .ev-mu-row.is-on .ev-mu-row-t b { color: var(--ev-accent-text); }
+.ev-mu-row-t small { display: block; color: var(--ev-text-2); font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mu-n { flex: none; width: 22px; display: inline-flex; justify-content: center; color: var(--ev-text-2); font: 600 13px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.ev-mu-n .ev-mu-i svg { width: 15px; height: 15px; }
+.ev-mu-dur { flex: none; color: var(--ev-text-2); font: 600 12.5px/normal var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.ev-mu-grip { flex: none; display: inline-flex; color: var(--ev-text-2); margin-left: -4px; cursor: grab; touch-action: none; }
+.ev-mu-lcover { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); border: 1px solid var(--ev-line); color: var(--ev-text); }
+.ev-mu-lcover svg { width: 18px; height: 18px; }
+.ev-mu-lrow .ev-mu-ib { color: var(--ev-text); }
+.ev-mu-check { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; border: 1.5px solid var(--ev-line-strong); color: var(--ev-on-accent); }
+.ev-mu-check.is-on { background: var(--ev-accent); border-color: var(--ev-accent); }
+.ev-mu-check svg { width: 13px; height: 13px; }
+.ev-mu-sec { display: flex; align-items: center; gap: 6px; padding: 12px 10px 4px; color: var(--ev-text-2); font: 700 11px/14px var(--ev-font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.ev-mu-sec .ev-mu-i svg { width: 13px; height: 13px; }
+.ev-mu-sec .ev-mu-link { margin-left: auto; }
+.ev-mu .ev-mu-link { appearance: none; border: 0; box-shadow: none; background: none; height: auto; padding: 4px 0; color: var(--ev-text); font: 600 12.5px/normal var(--ev-font-ui); text-transform: none; letter-spacing: 0; cursor: pointer; border-bottom: 1px solid var(--ev-line-strong); border-radius: 0; }
+.ev-mu-hint { margin: 10px 10px 0; color: var(--ev-text-2); font-size: 12.5px; line-height: 17px; }
+.ev-mu-foot { display: flex; justify-content: center; padding: 8px 10px 4px; }
+
+/* The playing bars: four bars, each bouncing on its own uneven loop (none a multiple of another),
+   so they never ripple like a wave. Paused, they hold at uneven heights; reduced motion keeps them still. */
+.ev-mu-eq { flex: none; display: inline-flex; align-items: flex-end; gap: 1.5px; height: 13px; color: var(--ev-text); }
+.ev-mu-eq i { display: block; width: 2.5px; height: 100%; border-radius: 1px 1px 0 0; background: currentColor; transform-origin: 50% 100%; transform: scaleY(0.3); }
+.ev-mu-eq:not(.is-on) i:nth-child(1) { transform: scaleY(0.45); }
+.ev-mu-eq:not(.is-on) i:nth-child(2) { transform: scaleY(0.8); }
+.ev-mu-eq:not(.is-on) i:nth-child(3) { transform: scaleY(0.35); }
+.ev-mu-eq:not(.is-on) i:nth-child(4) { transform: scaleY(0.6); }
+.ev-mu-eq.is-on i { animation-timing-function: cubic-bezier(.4, 0, .6, 1); animation-iteration-count: infinite; }
+.ev-mu-eq.is-on i:nth-child(1) { animation-name: ev-mu-eq-a; animation-duration: 2.03s; }
+.ev-mu-eq.is-on i:nth-child(2) { animation-name: ev-mu-eq-b; animation-duration: 1.49s; }
+.ev-mu-eq.is-on i:nth-child(3) { animation-name: ev-mu-eq-c; animation-duration: 2.41s; }
+.ev-mu-eq.is-on i:nth-child(4) { animation-name: ev-mu-eq-d; animation-duration: 1.74s; }
+@keyframes ev-mu-eq-a { 0% { transform: scaleY(0.35); } 14% { transform: scaleY(0.9); } 27% { transform: scaleY(0.5); } 41% { transform: scaleY(1); } 58% { transform: scaleY(0.25); } 72% { transform: scaleY(0.7); } 86% { transform: scaleY(0.4); } 100% { transform: scaleY(0.35); } }
+@keyframes ev-mu-eq-b { 0% { transform: scaleY(0.8); } 18% { transform: scaleY(0.3); } 33% { transform: scaleY(1); } 49% { transform: scaleY(0.55); } 63% { transform: scaleY(0.85); } 81% { transform: scaleY(0.2); } 100% { transform: scaleY(0.8); } }
+@keyframes ev-mu-eq-c { 0% { transform: scaleY(0.5); } 11% { transform: scaleY(0.2); } 29% { transform: scaleY(0.75); } 44% { transform: scaleY(0.4); } 57% { transform: scaleY(0.95); } 76% { transform: scaleY(0.3); } 90% { transform: scaleY(0.65); } 100% { transform: scaleY(0.5); } }
+@keyframes ev-mu-eq-d { 0% { transform: scaleY(0.6); } 21% { transform: scaleY(1); } 38% { transform: scaleY(0.3); } 52% { transform: scaleY(0.7); } 69% { transform: scaleY(0.45); } 84% { transform: scaleY(0.9); } 100% { transform: scaleY(0.6); } }
+@media (prefers-reduced-motion: reduce) { .ev-mu-eq.is-on i { animation: none; } .ev-mu-eq.is-on i:nth-child(2) { transform: scaleY(0.8); } .ev-mu-eq.is-on i:nth-child(4) { transform: scaleY(0.6); } }
+.ev-sys-dnd5e .ev-mu-row.is-on .ev-mu-eq { color: var(--ev-accent-text); }
+
+/* Pills (compact icon+label buttons): core's pill(), centred by the shared rule (70-core-pills.css). */
+.ev-mu .ev-mu-pill { appearance: none; height: 34px; padding: 0 14px; border-radius: var(--ev-r-md, 6px); border: 1px solid var(--ev-line-strong); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); font: 600 13px/normal var(--ev-font-ui); cursor: pointer; white-space: nowrap; --ev-pill-icon: 14px; --ev-pill-gap: 6px; }
+.ev-mu .ev-mu-pill:hover { background: var(--ev-surface-2); }
+.ev-mu .ev-mu-pill.is-cta { background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-on-accent); }
+.ev-mu .ev-mu-pill.is-cta:hover { background: var(--ev-accent-hover); }
+body.is-tablet .ev-mu .ev-mu-pill { padding: 0 14px; }
+
+/* A playlist, open */
+.ev-mu-pl-top { display: flex; align-items: center; gap: 6px; padding: 2px 8px 0 6px; }
+.ev-mu-pl-t { flex: 1; min-width: 0; }
+.ev-mu-pl-t b { display: block; font: 700 16px/21px var(--ev-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-sys-dnd5e .ev-mu-pl-t b { font: 600 19px/23px var(--ev-font-display); font-variant: small-caps; color: var(--ev-accent-text); }
+.ev-mu-pl-t small { color: var(--ev-text-2); font-size: 12.5px; }
+.ev-mu-pl-acts { display: flex; align-items: center; gap: 10px; padding: 10px 14px 4px; flex-wrap: wrap; }
+.ev-mu-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); }
+.ev-mu .ev-mu-seg button { justify-content: center; appearance: none; border: 0; box-shadow: none; background: none; height: 28px; padding: 0 11px; border-radius: calc(var(--ev-r-md, 6px) - 2px); color: var(--ev-text-2); font: 600 12.5px/normal var(--ev-font-ui); white-space: nowrap; cursor: pointer; }
+.ev-mu .ev-mu-seg button.is-on { background: var(--ev-surface); color: var(--ev-text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.10); }
+.ev-mu-edit { display: flex; flex-direction: column; }
+.ev-mu-erow { background: var(--ev-bg); }
+
+/* Empty */
+.ev-mu-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 26px 22px 30px; }
+.ev-mu-empty-i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--ev-surface-2); color: var(--ev-text-2); margin-bottom: 4px; }
+.ev-mu-empty-i svg { width: 28px; height: 28px; }
+.ev-mu-empty b { font-size: 15px; }
+.ev-mu-empty p { margin: 0 0 6px; color: var(--ev-text-2); font-size: 13.5px; line-height: 19px; }
+.ev-mu-empty small { color: var(--ev-text-2); font-size: 12px; }
+
+/* The mixer: Ambience and Effects under Now playing */
+.ev-mu-mix { margin: 0 10px 10px; padding: 2px 4px 2px 10px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); }
+.ev-mu-lane { display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0; }
+.ev-mu-lane + .ev-mu-lane { border-top: 1px solid var(--ev-line); }
+.ev-mu-lane-i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); color: var(--ev-text-2); }
+.ev-mu-lane-i svg { width: 16px; height: 16px; }
+.ev-mu-lane-i.is-muted { opacity: 0.5; text-decoration: line-through; }
+.ev-mu-lane.is-on .ev-mu-lane-i { color: var(--ev-text); }
+.ev-mu-lane .ev-mu-row-t small { display: flex; align-items: center; gap: 5px; }
+.ev-mu-lane .ev-mu-row-t small .ev-mu-eq { height: 10px; gap: 1px; }
+.ev-mu-lane .ev-mu-row-t small .ev-mu-eq i { width: 2px; }
+.ev-mu-lane .ev-mu-range { flex: 0 1 84px; }
+.ev-mu-lane .ev-mu-ib { color: var(--ev-text); }
+.ev-mu-sep { opacity: 0.6; margin: 0 1px; }
+
+/* Effect pads: a grid of buttons; a firing pad fills left to right over the effect's length */
+.ev-mu .ev-mu-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 6px 6px 2px; }
+.ev-mu .ev-mu-pad { appearance: none; position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 9px; align-items: center; min-height: 56px; height: auto; padding: 8px 10px; text-align: left; border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); background: var(--ev-surface); box-shadow: none; color: var(--ev-text); font: 600 13.5px/18px var(--ev-font-ui); cursor: pointer; touch-action: manipulation; }
+.ev-mu .ev-mu-pad:hover { background: var(--ev-surface); border-color: var(--ev-line-strong); }
+.ev-mu .ev-mu-pad:active { transform: scale(0.97); }
+.ev-mu .ev-mu-pad-i { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); position: relative; }
+.ev-mu .ev-mu-pad-i svg { width: 20px; height: 20px; }
+.ev-mu .ev-mu-pad-t { position: relative; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mu .ev-mu-pad small { position: relative; display: flex; align-items: center; gap: 4px; min-height: 15px; color: var(--ev-text-2); font: 600 11.5px/15px var(--ev-font-num); font-variant-numeric: tabular-nums lining-nums; }
+.ev-mu .ev-mu-pad small .ev-mu-i svg { width: 11px; height: 11px; }
+.ev-mu .ev-mu-pad-fill { position: absolute; inset: 0; width: 0; background: color-mix(in srgb, var(--ev-text) 10%, transparent); }
+.ev-sys-dnd5e .ev-mu-pad-fill { background: color-mix(in srgb, var(--ev-accent) 12%, transparent); }
+.ev-mu .ev-mu-pad.is-on { border-color: var(--ev-line-strong); }
+.ev-mu .ev-mu-pad.is-on .ev-mu-pad-fill { animation: ev-mu-fill var(--ev-mu-d, 1s) linear var(--ev-mu-delay, 0s) forwards; }
+.ev-mu .ev-mu-pad.is-loop .ev-mu-pad-fill { width: 100%; animation: none; }
+@keyframes ev-mu-fill { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ev-mu .ev-mu-pad.is-on .ev-mu-pad-fill { animation: none; width: 100%; } }
+.ev-mu .ev-mu-pads.is-small { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 6px 6px 4px; }
+.ev-mu .ev-mu-pad.is-small { min-height: 42px; padding: 4px 10px 4px 5px; grid-template-rows: auto; }
+.ev-mu .ev-mu-pad.is-small .ev-mu-pad-i { grid-row: auto; width: 30px; height: 30px; }
+.ev-mu .ev-mu-pad.is-small .ev-mu-pad-i svg { width: 15px; height: 15px; }
+body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
+
+/* The mini player: the Campaign panel's foot, the tracker's top */
+.ev-mu-mini { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 10px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); overflow: hidden; color: var(--ev-text); font: 14px/19px var(--ev-font-ui); min-width: 0; cursor: pointer; }
+.ev-mu-mini-bar { position: absolute; left: 0; top: 0; height: 2px; width: var(--ev-mu-p, 0%); background: var(--ev-text); }
+.ev-mu-mini .ev-mu-ib { color: var(--ev-text); }
+.ev-mu-mini small { display: flex; align-items: center; gap: 4px; }
+.ev-mu-mini.is-tracker { border-radius: var(--ev-r-md, 6px); margin: 0 0 8px; }
+.ev-mu-mini-slot:empty { display: none; }
+.ev-mu-mini-slot { padding: 8px; }
+
+/* The status bar (desktop) */
+.ev-mu-status { display: inline-flex; align-items: center; gap: 5px; }
+.ev-mu-status-i { display: inline-flex; }
+.ev-mu-status-i svg { width: 12px; height: 12px; }
+
+/* The music card in a note */
+.ev-mu-card { background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: var(--ev-r-lg, 8px); color: var(--ev-text); font: 14px/19px var(--ev-font-ui); margin: 4px 0; min-width: 0; }
+.ev-sys-dnd5e.ev-mu-card { box-shadow: var(--x5-card-shadow); }
+.ev-mu-card-h { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--ev-line); color: var(--ev-text-2); }
+.ev-mu-card-h > .ev-mu-i svg { width: 15px; height: 15px; }
+.ev-mu-card-t { flex: 1; min-width: 0; font: var(--ev-display-weight, 700) 13.5px/18px var(--ev-font-display); font-variant: var(--ev-display-variant, normal); color: var(--ev-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-sys-nimble .ev-mu-card-t { text-transform: uppercase; letter-spacing: 0.05em; font-size: 13px; }
+.ev-sys-dnd5e .ev-mu-card-t { color: var(--ev-accent-text); font-size: 16px; }
+.ev-mu-card-b { padding: 4px; }
+.ev-mu-card.is-compact .ev-mu-card-h { display: none; }
+.ev-mu-card .ev-mu-pill { height: 30px; padding: 0 11px; }
+.ev-mu-card-empty { padding: 10px 8px; color: var(--ev-text-2); font-size: 13px; }
+.ev-mu-card-prop { margin: 0 0 10px; }
+
+/* Encounter sound lines (inside the game's encounter card) */
+.ev-mu-enc { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }
+.ev-mu-enc-line { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 4px 4px 10px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); color: var(--ev-text-2); }
+.ev-mu-enc-line > .ev-mu-i svg { width: 15px; height: 15px; }
+.ev-mu-enc-line .ev-mu-row-t b { color: var(--ev-text); }
+.ev-mu-enc-line.is-on { background: color-mix(in srgb, var(--ev-text) 9%, var(--ev-surface-2)); }
+.ev-mu-enc-line .ev-mu-ib { color: var(--ev-text); }
+.ev-mu .ev-mu-add { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 40px; border: 1.5px dashed var(--ev-line-strong); border-radius: var(--ev-r-md, 6px); background: none; box-shadow: none; color: var(--ev-text-2); font: 600 13.5px/normal var(--ev-font-ui); cursor: pointer; }
+.ev-mu .ev-mu-add:hover { color: var(--ev-text); background: none; }
+
+/* The picker and the name dialog */
+.ev-mu-picker .modal-content, .ev-mu-name .modal-content { display: flex; flex-direction: column; gap: 6px; }
+.ev-mu-search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: var(--ev-r-md, 6px); background: var(--ev-surface-2); color: var(--ev-text-2); }
+.ev-mu-search input { flex: 1; min-width: 0; border: 0; box-shadow: none; background: none; height: 34px; padding: 0; color: var(--ev-text); }
+.ev-mu-dlg-b { max-height: min(420px, 55vh); overflow: auto; margin: 0 -8px; padding: 0 4px; }
+.ev-mu-name-input { width: 100%; }
+
+/* A playlist note in reading view */
+.ev-mu-note { margin: 4px 0 12px; }
+.ev-mu-note .ev-mu-card-b { padding: 4px 4px 6px; }
+.ev-campaign-view > .ev-mu-mini-slot.is-campaign { position: sticky; bottom: 0; z-index: 2; margin: 12px -0.6rem 0; padding: 8px 0.6rem; background: var(--ev-bg, var(--background-secondary)); border-top: 1px solid var(--ev-line, var(--background-modifier-border)); }

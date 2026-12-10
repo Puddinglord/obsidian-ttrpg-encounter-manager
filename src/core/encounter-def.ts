@@ -24,6 +24,9 @@ export interface EncounterDef {
 	monsters: EncounterDefMonster[];
 	/** May span several lines. */
 	notes?: string;
+	/** Sound that starts with the fight: `music: [[Battle]]` (a playlist or a track) and `ambience: [[Wind.ogg]]`, as written. */
+	music?: string;
+	ambience?: string;
 	/** Lines this format doesn't understand ("loot: 40 gp"), kept so an edit doesn't delete them. */
 	extra?: string[];
 	/** The same, for lines inside the monsters list ("- 0 Goblin"). */
@@ -89,12 +92,13 @@ export function parseEncounterBlock(source: string): EncounterDef {
 			const key = kv[1].trim().toLowerCase();
 			const value = kv[2].trim();
 			// Under notes, "They flee: north" is more notes. A one-word key ("loot: 40 gp") is a field of its own.
-			const known = ['name', 'title', 'party', 'heroes', 'notes', 'note'].includes(key);
+			const known = ['name', 'title', 'party', 'heroes', 'notes', 'note', 'music', 'ambience'].includes(key);
 			if (inNotes && !known && /\s/.test(key)) { def.notes = def.notes ? `${def.notes}\n${line}` : line; continue; }
 			section = null;
 			inNotes = false;
 			if (key === 'name' || key === 'title') def.name = value || def.name;
 			else if (key === 'party' || key === 'heroes') def.party = /^(true|yes|on|1)$/i.test(value);
+			else if ((key === 'music' || key === 'ambience') && value && def[key] === undefined) def[key] = value;
 			else if (key === 'notes' || key === 'note') { def.notes = value; inNotes = true; }
 			else extra.push(raw.trimEnd());
 			continue;
@@ -111,6 +115,8 @@ export function parseEncounterBlock(source: string): EncounterDef {
 export function encounterBlockSource(def: EncounterDef): string {
 	const lines = [`name: ${def.name}`];
 	if (def.party) lines.push('party: true');
+	if (def.music) lines.push(`music: ${def.music}`);
+	if (def.ambience) lines.push(`ambience: ${def.ambience}`);
 	// Before "monsters:", so nothing here can be read back as a monster or as part of the notes.
 	lines.push(...(def.extra ?? []));
 	lines.push('monsters:');

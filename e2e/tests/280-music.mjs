@@ -1,0 +1,121 @@
+// Music (core/music): the library by channel, the panel, playing, crossfades, effects, playlists,
+// music cards, the music property, and encounter sound. Every sound here is a short silent WAV the test
+// writes, and the master volume is at zero: the tests check the player's state, not what you'd hear.
+
+import assert from 'node:assert/strict';
+import { test } from '../lib/suite.mjs';
+
+const C = 'Campaigns/Bard Hall';
+const M = `${C}/Music`;
+
+/** Make a small GM campaign with a Music folder: two groups of music, two loops, three effects, a playlist. */
+async function setUp(o) {
+	await o.eval(async (app, plugin, [C, M]) => {
+		const old = app.vault.getAbstractFileByPath(C);
+		if (old) await app.vault.delete(old, true);
+		await plugin.campaigns.createCampaign({ name: 'Bard Hall', level: 1, heroes: 4, starter: false, role: 'gm' });
+		// One second of silence (8 kHz, 8-bit mono), or `secs` of it.
+		const wav = (secs = 1) => {
+			const n = Math.round(8000 * secs), b = new ArrayBuffer(44 + n), v = new DataView(b);
+			const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+			s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+			v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+			new Uint8Array(b, 44).fill(128);
+			return b;
+		};
+		for (const d of ['', '/Taverns', '/Battle', '/Ambience', '/Effects', '/Playlists']) await plugin.campaigns.ensureFolder(M + d);
+		for (const [p, secs] of [['Taverns/Lute.wav', 30], ['Taverns/Ale Song.wav', 30], ['Battle/Clash.wav', 30], ['Battle/Drums.wav', 30], ['Ambience/Rain.wav', 20], ['Ambience/Hearth.wav', 20], ['Effects/Door.wav', 1], ['Effects/Bell.wav', 1], ['Effects/Roar.wav', 1]]) {
+			await app.vault.createBinary(`${M}/${p}`, wav(secs));
+		}
+		await app.vault.create(`${M}/Playlists/Tavern night.md`, '---\nnimble: playlist\n---\n- [[Lute.wav]]\n- [[Ale Song.wav]]\n');
+		await app.vault.create(`${M}/Playlists/Battle.md`, '---\nnimble: playlist\nmode: shuffle\n---\n- [[Clash.wav]]\n- [[Missing.wav]]\n- [[Drums.wav]]\n');
+		await app.vault.create(`${C}/Inn.md`, '---\nnimble: location\nmusic: "[[Tavern night]]"\n---\n# Inn\n\n```music\ntitle: The Inn\n[[Tavern night]]\nambience: [[Hearth.wav]]\neffect: [[Door.wav]]\neffect: [[Bell.wav]]\n```\n');
+		await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath(`${C}/Inn.md`));
+		await plugin.campaigns.setActive(C);
+		plugin.music.setVolume('master', 0);
+		plugin.music.invalidate();
+	}, [C, M]);
+	await o.page.waitForTimeout(500);
+}
+
+async function tearDown(o) {
+	await o.eval(async (app, plugin, C) => {
+		plugin.music.stopAll();
+		plugin.music.setVolume('master', 1);
+		const f = app.vault.getAbstractFileByPath(C);
+		if (f) await app.vault.delete(f, true);
+		await plugin.campaigns.setActive(null);
+		app.workspace.getLeavesOfType('ember-music').forEach(l => l.detach());
+	}, C);
+}
+
+test('music: the library sorts a campaign\'s files into music, ambience and effects', async (o) => {
+	await setUp(o);
+	try {
+		const lib = await o.eval((_app, plugin) => {
+			const l = plugin.music.library();
+			return { music: l.music.map(t => `${t.group}/${t.name}`), amb: l.ambience.map(t => t.name), fx: l.effects.map(t => t.name), lists: plugin.music.playlists().map(p => p.name) };
+		});
+		assert.deepEqual(lib.music, ['Battle/Clash', 'Battle/Drums', 'Taverns/Ale Song', 'Taverns/Lute']);
+		assert.deepEqual(lib.amb, ['Hearth', 'Rain']);
+		assert.deepEqual(lib.fx, ['Bell', 'Door', 'Roar']);
+		assert.deepEqual(lib.lists, ['Battle', 'Tavern night']);
+	} finally { await tearDown(o); }
+});
+
+test('music: the panel plays a playlist, pauses, goes to the next track, and skips a missing one', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (_app, plugin) => { await plugin.openMusic(); });
+		await o.page.waitForTimeout(400);
+		// A playlist row's ▶.
+		await o.page.locator('.ev-mu-view .ev-mu-lrow', { hasText: 'Tavern night' }).locator('.ev-mu-lplay').click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.isPlaying() && plugin.music.nowPlaying()?.track.name === 'Lute'), { what: 'Tavern night playing from Lute' });
+		await o.waitFor(async () => (await o.page.locator('.ev-mu-view .ev-mu-now-t b').textContent()) === 'Lute', { what: 'Now playing says Lute' });
+		// Pause in Now playing.
+		await o.page.locator('.ev-mu-view .ev-mu-play').click();
+		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.isPlaying()), { what: 'paused' });
+		// Next.
+		await o.page.locator('.ev-mu-view .ev-mu-controls [aria-label="Next"]').click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.track.name === 'Ale Song' && plugin.music.isPlaying()), { what: 'next track' });
+		// A playlist with a missing file plays what's there.
+		const items = await o.eval(async (_a, plugin, M) => { await plugin.music.playPlaylist(`${M}/Playlists/Battle.md`); return plugin.music.queueItems().map(p => p.split('/').pop()).sort(); }, M);
+		assert.deepEqual(items, ['Clash.wav', 'Drums.wav']);
+		// The mini player at the Campaign panel's foot shows what plays.
+		await o.eval(async (_a, plugin) => { await plugin.openCampaignView(); });
+		await o.waitFor(async () => (await o.page.locator('.ev-campaign-view .ev-mu-mini').count()) === 1, { what: 'mini player' });
+	} finally { await tearDown(o); }
+});
+
+test('music: ambience crossfades from one loop to the next, and effects overlap', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval((_a, plugin) => { plugin.settings.music.crossfade = 1; const lib = plugin.music.library(); plugin.music.playAmbience(lib.ambience.find(t => t.name === 'Rain')); });
+		await o.page.waitForTimeout(1300);
+		await o.eval((_a, plugin) => { const lib = plugin.music.library(); plugin.music.playAmbience(lib.ambience.find(t => t.name === 'Hearth')); });
+		await o.page.waitForTimeout(450);
+		// Half way: the new loop coming up, the old one going down.
+		const mid = await o.eval((_a, plugin) => plugin.music.mixer.levels());
+		assert.ok(mid.ambience > 0.1 && mid.ambience < 0.9, `incoming at ${mid.ambience}`);
+		assert.ok(mid['ambience-out'] > 0.1 && mid['ambience-out'] < 0.9, `outgoing at ${mid['ambience-out']}`);
+		await o.page.waitForTimeout(900);
+		const end = await o.eval((_a, plugin) => ({ l: plugin.music.mixer.levels(), name: plugin.music.ambienceTrack()?.name, on: plugin.music.ambiencePlaying() }));
+		assert.equal(end.name, 'Hearth');
+		assert.ok(end.on);
+		assert.ok(end.l.ambience > 0.95 && end.l['ambience-out'] < 0.05, JSON.stringify(end.l));
+		// Two effects at once.
+		const fx = await o.eval(async (_a, plugin) => {
+			const lib = plugin.music.library();
+			plugin.music.fire(lib.effects.find(t => t.name === 'Door'));
+			plugin.music.fire(lib.effects.find(t => t.name === 'Bell'));
+			await new Promise(r => setTimeout(r, 150));
+			return plugin.music.effects().map(f => f.path.split('/').pop());
+		});
+		assert.deepEqual(fx, ['Door.wav', 'Bell.wav']);
+		// Stop all sound.
+		await o.eval((_a, plugin) => plugin.music.stopAll());
+		await o.page.waitForTimeout(500);
+		const after = await o.eval((_a, plugin) => ({ amb: plugin.music.ambienceTrack(), fx: plugin.music.effects().length, music: plugin.music.nowPlaying() }));
+		assert.deepEqual(after, { amb: null, fx: 0, music: null });
+	} finally { await o.eval((_a, plugin) => { plugin.settings.music.crossfade = 3; }); await tearDown(o); }
+});

@@ -73,7 +73,62 @@ export interface EmberVaultSettings {
 	systemData?: Record<string, Record<string, unknown>>;
 	/** Where content packs (JSON) live; empty means Ember Vault/Content. */
 	contentFolder?: string;
+	/** The music player: its folders and preferences, and where it was (core/music). */
+	music: MusicSettings;
 	settingsVersion: number;
+}
+
+/** The music player's settings and memory. Volumes are 0–1. */
+export interface MusicSettings {
+	/** The folder inside each campaign that holds its sound, and its two channel subfolders. */
+	folder: string;
+	ambienceFolder: string;
+	effectsFolder: string;
+	/** A folder outside every campaign that all of them can play from; '' for none. */
+	sharedFolder: string;
+	/** Seconds a crossfade takes (music and ambience). */
+	crossfade: number;
+	/** An encounter's music and ambience start with Run. */
+	encounterMusic: boolean;
+	/** End combat brings back what the fight's sound replaced. */
+	comeBack: boolean;
+	volume: { master: number; music: number; ambience: number; effects: number };
+	shuffle: boolean;
+	repeat: 'off' | 'all' | 'one';
+	/** What was playing, so it comes back (paused) after a reload. */
+	last?: { music?: string; playlist?: string; position?: number; ambience?: string; campaign?: string };
+}
+
+export const MUSIC_DEFAULTS: MusicSettings = {
+	folder: 'Music', ambienceFolder: 'Ambience', effectsFolder: 'Effects', sharedFolder: '',
+	crossfade: 3, encounterMusic: true, comeBack: true,
+	volume: { master: 1, music: 0.8, ambience: 0.6, effects: 0.9 },
+	shuffle: false, repeat: 'all',
+};
+
+/** Music settings from whatever was saved: wrong types fall back to the defaults. */
+export function migrateMusic(saved: unknown): MusicSettings {
+	const m = (saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}) as Record<string, unknown>;
+	const name = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.trim().replace(/^\/+|\/+$/g, '') : d);
+	const unit = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
+	const vol = (m.volume && typeof m.volume === 'object' ? m.volume : {}) as Record<string, unknown>;
+	const last = m.last && typeof m.last === 'object' && !Array.isArray(m.last) ? m.last as MusicSettings['last'] : undefined;
+	return {
+		folder: name(m.folder, MUSIC_DEFAULTS.folder),
+		ambienceFolder: name(m.ambienceFolder, MUSIC_DEFAULTS.ambienceFolder),
+		effectsFolder: name(m.effectsFolder, MUSIC_DEFAULTS.effectsFolder),
+		sharedFolder: typeof m.sharedFolder === 'string' ? m.sharedFolder.trim().replace(/^\/+|\/+$/g, '') : '',
+		crossfade: typeof m.crossfade === 'number' && Number.isFinite(m.crossfade) ? Math.max(0, Math.min(10, m.crossfade)) : MUSIC_DEFAULTS.crossfade,
+		encounterMusic: typeof m.encounterMusic === 'boolean' ? m.encounterMusic : MUSIC_DEFAULTS.encounterMusic,
+		comeBack: typeof m.comeBack === 'boolean' ? m.comeBack : MUSIC_DEFAULTS.comeBack,
+		volume: {
+			master: unit(vol.master, MUSIC_DEFAULTS.volume.master), music: unit(vol.music, MUSIC_DEFAULTS.volume.music),
+			ambience: unit(vol.ambience, MUSIC_DEFAULTS.volume.ambience), effects: unit(vol.effects, MUSIC_DEFAULTS.volume.effects),
+		},
+		shuffle: typeof m.shuffle === 'boolean' ? m.shuffle : MUSIC_DEFAULTS.shuffle,
+		repeat: m.repeat === 'off' || m.repeat === 'one' || m.repeat === 'all' ? m.repeat : MUSIC_DEFAULTS.repeat,
+		...(last ? { last } : {}),
+	};
 }
 
 /** A game system's part of the settings: its fields' defaults, and how to read an older or damaged save. */
@@ -107,6 +162,7 @@ export const CORE_DEFAULTS = {
 	styleTables: true,
 	activeCampaign: null as string | null,
 	campaigns: {} as Record<string, { party: PartyMember[]; last?: string }>,
+	music: MUSIC_DEFAULTS,
 	// 3: 5e's fight and options moved from systemData.dnd5e to its own fields (dnd5e/settings.ts).
 	settingsVersion: 3,
 };
@@ -137,6 +193,7 @@ export function migrateSettings(saved: unknown, parts: readonly SettingsPart[] =
 	};
 	// 1.0.4 dice styles; older saves only have per-role colours, which carry over.
 	s.dice = migrateDice(data.dice, data);
+	s.music = migrateMusic(data.music);
 	for (const k of ['dicePrimaryColor', 'diceColor', 'diceExplosionColor', 'diceMaterialPrimary', 'diceMaterialNormal', 'diceMaterialCrit'] as const) delete s[k];
 	for (const p of parts) p.migrate?.(data, s);
 	s.settingsVersion = CORE_DEFAULTS.settingsVersion;

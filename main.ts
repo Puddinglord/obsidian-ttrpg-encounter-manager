@@ -50,6 +50,9 @@ import { fetchImport } from './src/core/import/fetch';
 import type { Importer } from './src/core/import/importer';
 import { registerContentBlocks } from './src/core/content/blocks-ui';
 import { registerGameCommands } from './src/core/game-commands';
+import { openMusicView, registerMusic } from './src/core/music/register';
+import type { MusicPlayer } from './src/core/music/player';
+import type { MusicView } from './src/core/music/view';
 import type { GameSystem } from './src/systems/contract';
 import { createSystems } from './src/app/systems';
 import { resolveEdition } from './src/systems/registry';
@@ -70,6 +73,8 @@ export default class EmberVaultPlugin extends Plugin {
 	/** Bumped whenever the monster index changes; Live Preview widgets watch it. */
 	indexVersion = 0;
 	campaigns!: CampaignStore;
+	/** The music player: three channels, the queue, the library (core/music). */
+	music!: MusicPlayer;
 	/** Inline references (`nimble:Goblin`, `5e:Goblin`): each system adds its prefix. */
 	readonly inlineRefs = new InlineRefs();
 	/** The game systems the plugin knows. Nimble is the default (and, for now, the only one). */
@@ -199,6 +204,7 @@ export default class EmberVaultPlugin extends Plugin {
 			styleTablesIn(this, win.document);
 			watchTooltips(this, win.document);
 		}));
+		this.music = registerMusic(this);
 		this.registerMarkdownCodeBlockProcessor('nimble-campaign', (_source, el, ctx) => ctx.addChild(new CampaignBlock(this, el, ctx)));
 		registerMapBlock(this);
 		registerBuilderCommands(this);
@@ -776,6 +782,11 @@ export default class EmberVaultPlugin extends Plugin {
 
 	newCampaign(): void {
 		new NewCampaignModal(this).open();
+	}
+
+	/** Show the Music panel in the right sidebar. */
+	openMusic(): Promise<MusicView | null> {
+		return openMusicView(this);
 	}
 
 	// ------------------------------------------------------------------------

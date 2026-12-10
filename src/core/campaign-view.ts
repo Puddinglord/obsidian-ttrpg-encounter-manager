@@ -5,6 +5,7 @@ import { ItemView, MarkdownPostProcessorContext, MarkdownRenderChild, Platform, 
 import type EmberVaultPlugin from '../../main';
 import { campaignMenu, renderOutline, renderPartyLine } from './campaign-ui';
 import { ROLE_INFO } from './campaign-modals';
+import { MiniPlayer } from './music/mini';
 import { applyLook } from './look';
 import { evIcon } from './icons';
 
@@ -12,6 +13,8 @@ export const CAMPAIGN_VIEW_TYPE = 'nimble-campaign';
 
 export class CampaignView extends ItemView {
 	private collapsed = new Set<string>();
+	/** The mini player at the panel's foot, while music plays or is paused. */
+	private mini: MiniPlayer | null = null;
 
 	constructor(leaf: WorkspaceLeaf, private plugin: EmberVaultPlugin) {
 		super(leaf);
@@ -22,6 +25,7 @@ export class CampaignView extends ItemView {
 	getIcon(): string { return 'castle'; }
 
 	async onOpen(): Promise<void> {
+		this.mini = new MiniPlayer(this.plugin, this, 'campaign');
 		this.registerEvent(this.plugin.campaigns.on('changed', () => this.render()));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.markCurrent()));
 		this.render();
@@ -74,6 +78,7 @@ export class CampaignView extends ItemView {
 			collapsed: this.collapsed,
 			onToggle: () => this.render(),
 		});
+		if (this.mini) root.appendChild(this.mini.el);
 		root.scrollTop = scroll;
 	}
 

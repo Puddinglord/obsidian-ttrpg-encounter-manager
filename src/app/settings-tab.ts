@@ -187,6 +187,7 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 				},
 				...this.diceRows(),
 			] },
+			{ heading: 'Music', rows: this.musicRows() },
 			{ heading: 'Combat', rows: [
 				{
 					name: 'Keep the screen on during combat',
@@ -239,6 +240,43 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 			},
 			...diceAssignmentRows(this.plugin, visible, () => this.refresh()),
 			...diceMotionRows(this.plugin, visible),
+		];
+	}
+
+	/** Music: the folders, crossfade, and what an encounter does with sound. */
+	private musicRows(): Section['rows'] {
+		const m = this.plugin.settings.music;
+		const save = () => this.plugin.saveSettings();
+		const folder = (key: 'folder' | 'ambienceFolder' | 'effectsFolder' | 'sharedFolder', fallback: string) => (setting: Setting) => {
+			setting.addText(t => t.setPlaceholder(fallback || 'None').setValue(m[key]).onChange(async (v) => {
+				m[key] = v.trim().replace(/^\/+|\/+$/g, '') || fallback;
+				await save();
+				this.plugin.music.invalidate();
+				this.plugin.music.trigger('library');
+			}));
+		};
+		return [
+			{ name: 'Music folder', desc: 'The folder inside each campaign that holds its sound.', render: folder('folder', 'Music') },
+			{ name: 'Ambience and effects folders', desc: 'Subfolders of the Music folder whose files loop under the music, and play as one-shots.', render: (setting: Setting) => { folder('ambienceFolder', 'Ambience')(setting); folder('effectsFolder', 'Effects')(setting); } },
+			{ name: 'Shared music folder', desc: 'A folder outside your campaigns that every campaign can play from.', render: folder('sharedFolder', '') },
+			{
+				name: 'Crossfade',
+				desc: 'Seconds a change of music or ambience takes.',
+				render: (setting: Setting) => {
+					setting.addSlider(sl => sl.setLimits(0, 8, 0.5).setValue(m.crossfade).onChange(async (v) => { m.crossfade = v; await save(); }));
+				},
+			},
+			{
+				name: 'Encounter music',
+				desc: 'Run starts an encounter block\'s music and ambience.',
+				render: (setting: Setting) => { setting.addToggle(t => t.setValue(m.encounterMusic).onChange(async (v) => { m.encounterMusic = v; await save(); this.refresh(); })); },
+			},
+			{
+				name: 'Come back after the fight',
+				desc: 'End combat brings back what was playing before Run.',
+				visible: () => m.encounterMusic,
+				render: (setting: Setting) => { setting.addToggle(t => t.setValue(m.comeBack).onChange(async (v) => { m.comeBack = v; await save(); })); },
+			},
 		];
 	}
 

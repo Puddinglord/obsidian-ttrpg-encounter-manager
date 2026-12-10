@@ -45,6 +45,7 @@ import './tests/240-import.mjs';
 import './tests/250-5e-compendium-and-sheets.mjs';
 import './tests/260-entities-nimble.mjs';
 import './tests/270-entities-5e.mjs';
+import './tests/280-music.mjs';
 
 // A fresh artifacts folder for each run, keeping the visual check's and the timings the parallel runs split by. A slice of a
 // parallel run (E2E_SHARD) leaves it alone: parallel.mjs cleans it once, before starting the slices. So does a listing.
