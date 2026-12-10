@@ -76,7 +76,7 @@ export abstract class TrackerView extends ItemView {
 
 	/** Focus a row once the change just made has redrawn (Alt+↑/↓ keeps the moved row under the keys). */
 	protected refocusRow(id: string): void {
-		activeWindow.requestAnimationFrame(() => this.contentEl.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(id)}"]`)?.focus());
+		this.contentEl.win.requestAnimationFrame(() => this.contentEl.querySelector<HTMLElement>(`[data-flow-row="${CSS.escape(id)}"]`)?.focus());
 	}
 }
 
