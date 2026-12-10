@@ -146,7 +146,7 @@ export function writeAt(editor: Editor, start: EditorPosition, end: EditorPositi
 export class SlashSuggest extends EditorSuggest<SlashItem> {
 	constructor(app: App, private plugin: EmberVaultPlugin) {
 		super(app);
-		this.limit = 40;
+		this.limit = 60; // every command fits the bare menu (it scrolls)
 		this.setInstructions([
 			{ command: '↑↓', purpose: 'navigate' },
 			{ command: '↵', purpose: 'choose' },
