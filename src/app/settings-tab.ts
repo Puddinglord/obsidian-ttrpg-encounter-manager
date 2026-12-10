@@ -267,6 +267,18 @@ export class EmberVaultSettingsTab extends PluginSettingTab {
 				},
 			},
 			{
+				name: 'Loop music',
+				desc: 'A playlist or track starts over when it ends. The Music panel\'s repeat button sets it too.',
+				render: (setting: Setting) => {
+					setting.addToggle(t => t.setValue(m.repeat !== 'off').onChange((v) => { this.plugin.music.setRepeat(v ? 'all' : 'off'); }));
+				},
+			},
+			{
+				name: 'Tap a playing effect to stop it',
+				desc: 'Off: the tap starts it again from the beginning.',
+				render: (setting: Setting) => { setting.addToggle(t => t.setValue(m.effectTapStops).onChange(async (v) => { m.effectTapStops = v; await save(); })); },
+			},
+			{
 				name: 'Encounter music',
 				desc: 'Run starts an encounter block\'s music and ambience.',
 				render: (setting: Setting) => { setting.addToggle(t => t.setValue(m.encounterMusic).onChange(async (v) => { m.encounterMusic = v; await save(); this.refresh(); })); },

@@ -81,6 +81,9 @@ export class MusicView extends ItemView {
 		head.createSpan({ cls: 'ev-mu-title', text: 'Music' });
 		const scope = head.createSpan({ cls: 'ev-mu-scope' });
 		if (c) { icon(scope, c.role === 'player' ? 'shield' : 'crown'); scope.appendText(c.name); }
+		// Cutting every sound is one tap, in sight whenever there's something to cut (a one-shot ends on its own).
+		const p = this.player;
+		if (p.nowPlaying() || p.ambienceTrack() || p.effects().some(f => f.loop)) musicPill(head, 'stop-fill', 'Stop all', () => p.stopAll(), { cls: 'ev-mu-stop-all', title: 'Stop all sound' });
 		iconButton(head, 'search', 'Search the sounds', () => this.plugin.openOmnisearch());
 		iconButton(head, 'more', 'More', (e) => this.moreMenu(e));
 

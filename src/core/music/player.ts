@@ -360,10 +360,17 @@ export class MusicPlayer extends Events {
 
 	// ---- Effects: they overlap
 
-	/** Fire an effect. A looping one stops on the next tap. */
+	/**
+	 * Fire an effect, always from its beginning. Other effects overlap it, but it never plays over itself: a tap while
+	 * it plays stops it (or, with effectTapStops off, starts it again). A looping one always stops on the next tap.
+	 */
 	fire(track: Track, o: { loop?: boolean } = {}): void {
-		const on = this.mixer.effects().find(f => f.path === track.path && f.loop);
-		if (on) { this.mixer.stopEffect(track.path); return; }
+		const playing = this.mixer.effects().filter(f => f.path === track.path);
+		if (playing.some(f => f.loop)) { this.mixer.stopEffect(track.path); return; }
+		if (playing.length) {
+			this.mixer.stopEffect(track.path);
+			if (this.s.effectTapStops && !o.loop) return;
+		}
 		this.mixer.fire(track.path, o);
 	}
 

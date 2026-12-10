@@ -97,6 +97,8 @@ export interface MusicSettings {
 	volume: { master: number; music: number; ambience: number; effects: number };
 	shuffle: boolean;
 	repeat: 'off' | 'all' | 'one';
+	/** A tap on an effect that's still playing stops it; off, the tap starts it again from the beginning. */
+	effectTapStops: boolean;
 	/** What was playing, so it comes back (paused) after a reload. */
 	last?: { music?: string; playlist?: string; position?: number; ambience?: string; campaign?: string };
 }
@@ -105,7 +107,7 @@ export const MUSIC_DEFAULTS: MusicSettings = {
 	folder: 'Music', ambienceFolder: 'Ambience', effectsFolder: 'Effects', sharedFolder: '',
 	crossfade: 3, encounterMusic: true, comeBack: true,
 	volume: { master: 1, music: 0.8, ambience: 0.6, effects: 0.9 },
-	shuffle: false, repeat: 'all',
+	shuffle: false, repeat: 'all', effectTapStops: true,
 };
 
 /** Music settings from whatever was saved: wrong types fall back to the defaults. */
@@ -129,6 +131,7 @@ export function migrateMusic(saved: unknown): MusicSettings {
 		},
 		shuffle: typeof m.shuffle === 'boolean' ? m.shuffle : MUSIC_DEFAULTS.shuffle,
 		repeat: m.repeat === 'off' || m.repeat === 'one' || m.repeat === 'all' ? m.repeat : MUSIC_DEFAULTS.repeat,
+		effectTapStops: typeof m.effectTapStops === 'boolean' ? m.effectTapStops : MUSIC_DEFAULTS.effectTapStops,
 		...(last ? { last } : {}),
 	};
 }

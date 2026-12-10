@@ -362,3 +362,45 @@ test('music: inline sounds in a read-aloud and a callout play on a tap, show wha
 		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .cm-content .ev-sound-ref').count()) >= 1, { what: 'pills in Live Preview' });
 	} finally { await tearDown(o); }
 });
+
+test('music: the panel\'s header has Stop all while anything plays, and it stops every channel', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (_a, plugin) => {
+			await plugin.openMusic();
+			const lib = plugin.music.library();
+			plugin.music.playAmbience(lib.ambience.find(t => t.name === 'Rain'), { toggle: false });
+			plugin.music.fire(lib.effects.find(t => t.name === 'Bell'), { loop: true });
+		});
+		const stop = o.page.locator('.ev-mu-view .ev-mu-head .ev-mu-stop-all');
+		await o.waitFor(async () => (await stop.count()) === 1, { what: 'Stop all in the header' });
+		await stop.click();
+		await o.waitFor(() => o.eval((_a, plugin) => !plugin.music.ambienceTrack() && !plugin.music.effects().length && !plugin.music.isPlaying()), { what: 'everything stopped' });
+		await o.waitFor(async () => (await stop.count()) === 0, { what: 'Stop all gone with nothing to stop' });
+	} finally { await tearDown(o); }
+});
+
+test('music: a tap on a playing effect stops it, and the next starts it from the beginning; with the setting off a tap restarts it', async (o) => {
+	await setUp(o);
+	try {
+		const got = await o.eval(async (_a, plugin) => {
+			const p = plugin.music, door = p.library().effects.find(t => t.name === 'Door'), bell = p.library().effects.find(t => t.name === 'Bell');
+			const doors = () => p.effects().filter(f => f.path === door.path);
+			p.fire(door); p.fire(bell);
+			const both = p.effects().length;
+			p.fire(door); // stops the door; the bell plays on
+			const stopped = doors().length, bellOn = p.effects().some(f => f.path === bell.path);
+			p.fire(door); // from the beginning again
+			const again = doors().length;
+			plugin.settings.music.effectTapStops = false;
+			const first = doors()[0].started;
+			await new Promise(r => setTimeout(r, 30));
+			p.fire(door); // restarts: still one door, started anew
+			const restarted = { count: doors().length, later: doors()[0].started > first };
+			plugin.settings.music.effectTapStops = true;
+			p.stopEffects();
+			return { both, stopped, bellOn, again, restarted };
+		});
+		assert.deepEqual(got, { both: 2, stopped: 0, bellOn: true, again: 1, restarted: { count: 1, later: true } });
+	} finally { await tearDown(o); }
+});

@@ -31,13 +31,13 @@ There are three channels, each with its own volume:
 
 ## The Music panel
 
-It has its own tab in the right sidebar, beside the Encounter tracker's. The music button in the ribbon and the **Open music** command open it too.
+It has its own tab in the right sidebar, beside the Encounter tracker's. The music button in the ribbon and the **Open music** command open it too. While anything plays, **Stop all** in its header cuts every sound at once.
 
 - **Now playing:** the track, where it's from, a progress line you can drag, and Previous, Play/Pause, Next, Shuffle and Repeat.
 - **The mixer:** volumes for the three channels and the master. Long-press a channel's icon (or right-click it) to mute it.
 - **Music:** your playlists, then every track by folder. Tap a playlist to open it; ▶ plays it.
 - **Ambience:** your loops. Tap one to play it under the music.
-- **Effects:** your sounds as pads. Tap a pad to play it, and long-press (or right-click) to loop it until you tap it again.
+- **Effects:** your sounds as pads. Tap a pad to play it, from the beginning; tap it again while it plays to stop it. Long-press (or right-click) to loop it until you tap it again.
 - **This note:** the music the open note names, in its cards and its `music:` property.
 
 A track's **⋯** menu has **Loop this track**, **Add to playlist…**, **Play as ambience** and **Play as an effect**. Repeat cycles from off to the whole playlist to the one track.

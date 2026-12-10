@@ -185,3 +185,13 @@ describe('encounter sound lines', () => {
 		expect(encounterBlockSource(def)).toBe(src);
 	});
 });
+
+describe('music settings', () => {
+	it('stop a playing effect on a tap, unless told otherwise', async () => {
+		const { migrateMusic } = await import('../src/core/settings');
+		expect(migrateMusic({}).effectTapStops).toBe(true);
+		expect(migrateMusic({ effectTapStops: false }).effectTapStops).toBe(false);
+		expect(migrateMusic({ effectTapStops: 'no' }).effectTapStops).toBe(true);
+		expect(migrateMusic({}).repeat).toBe('all');
+	});
+});
