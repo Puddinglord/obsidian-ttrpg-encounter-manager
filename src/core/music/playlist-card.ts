@@ -10,6 +10,7 @@ import { playlistItems } from './playlist-def';
 import type { MusicPlayer, Playlist } from './player';
 import { fillDurations, icon, iconButton, musicPill, rowText, trackRow } from './ui';
 import { addTracks, trackMenu } from './actions';
+import { glideSegment } from '../segmented';
 
 /** "12 tracks · 41 min · shuffled": what a playlist row and a playlist's title say under the name. */
 export function playlistSub(player: MusicPlayer, l: Playlist): string {
@@ -48,6 +49,7 @@ export function playlistActions(plugin: EmberVaultPlugin, parent: HTMLElement, l
 		const b = seg.createEl('button', { cls: l.mode === mode ? 'is-on' : '', text: label, attr: { type: 'button', 'aria-pressed': String(l.mode === mode) } });
 		b.addEventListener('click', () => { if (l.mode !== mode) void setPlaylistMode(plugin, l.path, mode).then(redraw); });
 	}
+	glideSegment(seg, { key: `music-mode:${l.path}` });
 	return acts;
 }
 

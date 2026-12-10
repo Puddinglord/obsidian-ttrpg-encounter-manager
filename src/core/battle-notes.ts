@@ -12,6 +12,7 @@ import { EvIconName, evIcon } from './icons';
 import { pill } from './pill';
 import { linkPill } from './campaign-model';
 import { dialogFoot, gameDialog } from './dialog';
+import { glideSegment } from './segmented';
 
 /** Each outcome: its word, its Lucide icon for Obsidian's menu, and its Phosphor glyph on the card. */
 export const OUTCOME_INFO: Record<Outcome, { label: string; icon: string; glyph: EvIconName }> = {
@@ -197,6 +198,7 @@ export class BattleNotesModal extends Modal {
 			b.toggleClass('is-active', o === current);
 			b.addEventListener('click', () => { this.draft = withBattleField(this.draft, 'outcome', o === current ? '' : o); this.render(); });
 		}
+		glideSegment(seg, { key: 'battle-outcome' });
 
 		const field = (key: 'where' | 'when' | 'loot', name: string, placeholder: string) => new Setting(c).setName(name).addText(t => t
 			.setPlaceholder(placeholder).setValue(battleField(this.draft, key)).onChange(v => { this.draft = withBattleField(this.draft, key, v); }));

@@ -18,6 +18,7 @@ import {
 } from './rules';
 import { nimble } from './runtime';
 import type { NimbleMonster } from './types';
+import { glideSegment } from '../../core/segmented';
 
 const TARGETS = Object.keys(BALANCE_TARGETS) as BalanceTarget[];
 
@@ -92,6 +93,7 @@ export function nimbleEncounterGuide(plugin: EmberVaultPlugin, path?: string): E
 				b.createSpan({ cls: 'eb-t', text: on && Math.abs(shift) > 1 ? `${label} ${shift > 0 ? '+' : '−'}${Math.abs(shift)}` : label });
 				b.addEventListener('click', () => { if (on) return; if (v) m.shift = v; else delete m.shift; host.changed(); });
 			}
+			glideSegment(row, { key: `xb-strength:${m.name}` });
 		},
 		preview: (el, def) => previewEncounterBlock(plugin, el, def, path ?? ''),
 		run: def => runEncounter(plugin, def, path),

@@ -282,3 +282,27 @@ test('music: the first run gives the right sidebar a Music tab and a tracker tab
 		assert.deepEqual(got, { music: 1, tracker: 1, note: true, saved: true, again: 0 });
 	} finally { await tearDown(o); }
 });
+
+test('music: the tabs\' highlight glides to the tab picked, and keeps the picked tab\'s look', async (o) => {
+	await setUp(o);
+	try {
+		await o.eval(async (_app, plugin) => { await plugin.openMusic(); });
+		const bar = o.page.locator('.ev-mu-view .ev-mu-tabs');
+		const at = () => bar.evaluate((el) => {
+			const g = el.querySelector(':scope > .ev-glide'), b = el.querySelector(':scope > .is-on');
+			if (!g || !b) return null;
+			const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
+			return { text: b.textContent, dx: Math.round(gr.left - br.left), dw: Math.round(gr.width - br.width), clear: getComputedStyle(b).backgroundColor, fill: getComputedStyle(g).backgroundColor };
+		});
+		await o.waitFor(async () => (await at())?.text === 'Music', { what: 'the highlight under Music' });
+		await bar.locator('.ev-mu-tab', { hasText: 'Effects' }).click();
+		// Mid-glide it isn't under Effects yet; then it is, as wide as the tab.
+		const mid = await at();
+		assert.equal(mid.text, 'Effects');
+		assert.ok(mid.dx < -2, `the highlight starts where it was (${mid.dx}px)`);
+		await o.waitFor(async () => { const a = await at(); return a.dx === 0 && a.dw === 0; }, { what: 'the highlight under Effects' });
+		const end = await at();
+		assert.equal(end.clear, 'rgba(0, 0, 0, 0)', 'the picked tab goes clear over the highlight');
+		assert.notEqual(end.fill, 'rgba(0, 0, 0, 0)', 'the highlight wears the picked tab\'s fill');
+	} finally { await tearDown(o); }
+});

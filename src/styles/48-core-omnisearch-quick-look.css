@@ -166,3 +166,14 @@ body.is-phone .ev-record-modal .record-actions .record-btn { flex: 1; justify-co
 	.modal.ev-record-modal[class*="ev-sys-"] button.record-btn, .ev-sys-nimble .ev-sheet.ns-embed button.ns-actions-end { height: 42px; }
 }
 
+
+/* A highlight that glides to the picked segment of any segmented control (glideSegment, segmented.ts). It wears
+   the picked button's look; the button goes clear over it. */
+.has-glide { position: relative; isolation: isolate; }
+.has-glide > :not(.ev-glide) { position: relative; z-index: 1; }
+.has-glide > .is-glided:not(#ev-glide), .has-glide > .is-glided:not(#ev-glide):hover { background: transparent; box-shadow: none; }
+.has-glide > .is-glide-reading:not(#ev-glide) { transition: none; }
+.has-glide > .ev-glide { position: absolute; z-index: 0; top: 0; left: 0; background-color: var(--g-bg); background-image: var(--g-img); box-shadow: var(--g-shadow); border-radius: var(--g-r); width: var(--g-w, 0); height: var(--g-h, 0); transform: translate(var(--g-x, 0), var(--g-y, 0)); pointer-events: none; transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), height 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.28s; }
+.has-glide > .ev-glide.is-still { transition: none; }
+.has-glide > .ev-glide.is-gone { display: none; }
+@media (prefers-reduced-motion: reduce) { .has-glide > .ev-glide { transition: none; } }

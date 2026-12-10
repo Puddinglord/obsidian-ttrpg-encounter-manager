@@ -14,6 +14,7 @@ import { drawMusicLines } from './card';
 import { playlistActions, playlistSub, playlistTracks, playOrToggle } from './playlist-card';
 import { editPlaylist, makeMusicFolder, newPlaylist, trackMenu, writePlaylistNote } from './actions';
 import { onLongPress } from '../touch';
+import { glideSegment } from '../segmented';
 
 export const MUSIC_VIEW_TYPE = 'ember-music';
 
@@ -217,6 +218,7 @@ export class MusicView extends ItemView {
 			const b = bar.createEl('button', { cls: `ev-mu-tab${id === this.tab ? ' is-on' : ''}`, text: label, attr: { role: 'tab', 'aria-selected': String(id === this.tab), type: 'button' } });
 			b.addEventListener('click', () => { this.tab = id; this.render(); });
 		}
+		glideSegment(bar, { key: 'music-tabs' });
 	}
 
 	private listSub(path: string): string {
