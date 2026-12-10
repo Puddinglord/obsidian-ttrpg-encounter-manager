@@ -11,10 +11,15 @@ import { noteKind } from './campaign-model';
 import { fieldsKey, NoteKindExtension, noteStats, SHARED_NOTE_KINDS, SharedNoteKind } from './note-kinds';
 import { applyLook } from './look';
 import { drawCampaignCard, isCardKind, registerCardSections } from './campaign-cards';
+import { drawMusicProperty } from './music/card';
 
-/** The system's stats ("AC 15 · HP 22") and its own drawing, for a note of `kind`. */
-export function drawSystemExtras(plugin: EmberVaultPlugin, el: HTMLElement, ext: NoteKindExtension | undefined, path: string, fm: Record<string, unknown>): void {
-	if (!ext) return;
+/** The system's stats ("AC 15 · HP 22") and its own drawing, for a note of `kind`; then the note's music, if it names some. */
+export function drawSystemExtras(plugin: EmberVaultPlugin, el: HTMLElement, ext: NoteKindExtension | undefined, path: string, fm: Record<string, unknown>, o: { music?: boolean } = {}): void {
+	if (ext) drawStats(plugin, el, ext, path, fm);
+	if (o.music !== false) drawMusicProperty(plugin, el, path, fm);
+}
+
+function drawStats(plugin: EmberVaultPlugin, el: HTMLElement, ext: NoteKindExtension, path: string, fm: Record<string, unknown>): void {
 	const player = plugin.playerView(path);
 	const stats = noteStats(ext.fields, fm, player);
 	if (stats.length) {
@@ -35,10 +40,10 @@ export function extensionFor(plugin: EmberVaultPlugin, path: string, kind: strin
 	return plugin.system(path).noteKinds?.[kind as SharedNoteKind];
 }
 
-/** What a card depends on, so it redraws when any of it changes: the system, and its fields' values. */
+/** What a card depends on, so it redraws when any of it changes: the system, its fields' values, and its music. */
 export function extrasKey(plugin: EmberVaultPlugin, path: string, kind: string, fm: Record<string, unknown>): string {
 	const ext = extensionFor(plugin, path, kind);
-	return `${plugin.system(path).id}|${plugin.playerView(path)}|${fieldsKey(ext?.fields, fm)}`;
+	return `${plugin.system(path).id}|${plugin.playerView(path)}|${fieldsKey(ext?.fields, fm)}|${JSON.stringify(fm.music ?? null)}`;
 }
 
 export function registerNoteCard(plugin: EmberVaultPlugin): void {

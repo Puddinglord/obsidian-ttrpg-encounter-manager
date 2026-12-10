@@ -23,6 +23,8 @@ import { kindsOf, openBuilder } from './builder/frame';
 import { applyLook } from './look';
 import { openImport } from './import/dialog';
 import { linkTo, newPlaylist } from './music/actions';
+import { pickCardLines } from './music/card';
+import { musicFence } from './music/music-def';
 
 /** One row in the menu. */
 export interface SlashItem {
@@ -353,6 +355,10 @@ function baseCommands(plugin: EmberVaultPlugin, path?: string): SlashCommand[] {
 		})),
 		{ name: 'box', aliases: ['callout'], icon: 'square-dashed', desc: 'Any box type', hint: '/box treasure', items: (arg) => boxItems(arg) },
 		{ name: 'map', icon: 'map', desc: 'GM map with pins', hint: '/map hideout', items: (arg) => imageItems(p, arg) },
+		{
+			name: 'music', aliases: ['sound', 'ambience', 'sfx'], icon: 'music', desc: 'A music card: playlists, ambience and effects to play from the note',
+			run: (w) => void pickCardLines(p, w.path ?? '', []).then((lines) => { if (lines?.length) w.write(musicFence({ entries: lines.map(line => ({ kind: 'link', line })) }), { block: true }); }),
+		},
 		{ name: 'playlist', aliases: ['playlists'], icon: 'list-music', desc: 'Link a playlist, or make one', hint: '/playlist tavern', items: (arg, q) => playlistItems(p, arg, q.path) },
 		{ name: 'roll', aliases: ['r', 'dice'], icon: 'dices', desc: 'Roll and write the result', hint: '/roll 2d6+3', items: (arg) => rollItems(p, arg) },
 		{ name: 'condition', aliases: ['cond', 'status'], icon: 'activity', desc: 'Condition rules', hint: '/condition prone', items: (arg, q) => conditionItems(p, arg, q.path) },

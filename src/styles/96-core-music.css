@@ -206,7 +206,9 @@ body.is-tablet .ev-mu .ev-mu-pad.is-small { padding: 4px 10px 4px 5px; }
 .ev-mu-card.is-compact .ev-mu-card-h { display: none; }
 .ev-mu-card .ev-mu-pill { height: 30px; padding: 0 11px; }
 .ev-mu-card-empty { padding: 10px 8px; color: var(--ev-text-2); font-size: 13px; }
-.ev-mu-card-prop { margin: 0 0 10px; }
+.ev-mu-card.ev-mu-card-prop { margin: 10px 0 0; border: 0; background: none; box-shadow: none; }
+.ev-mu-card-prop > .ev-mu-card-b { padding: 0; }
+.ev-npc-card > .ev-mu-card-prop { grid-column: 1 / -1; order: 2; }
 
 /* Encounter sound lines (inside the game's encounter card) */
 .ev-mu-enc { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }

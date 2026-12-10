@@ -6,10 +6,11 @@ import { debounce, ItemView, Menu, Notice, TFile, WorkspaceLeaf } from 'obsidian
 import type EmberVaultPlugin from '../../../main';
 import { applyLook } from '../look';
 import { holdRedraws } from '../hold-redraws';
-import { Channel, Track } from './library';
+import { Channel } from './library';
 import { musicLines, parseMusicBlock, propertyLines } from './music-def';
 import type { MusicPlayer, Playlist } from './player';
 import { ambienceRow, cover, eq, fillDurations, groupIcon, icon, iconButton, musicPill, pad, playlistRow, progress, range, rowText, tickProgress, trackRow } from './ui';
+import { drawMusicLines } from './card';
 import { playlistActions, playlistSub, playlistTracks, playOrToggle } from './playlist-card';
 import { editPlaylist, makeMusicFolder, newPlaylist, trackMenu, writePlaylistNote } from './actions';
 import { onLongPress } from '../touch';
@@ -286,7 +287,6 @@ export class MusicView extends ItemView {
 
 	/** What the open note names: its cards' lines and its music property, every channel. */
 	private noteTab(body: HTMLElement): void {
-		const p = this.player;
 		const f = this.app.vault.getAbstractFileByPath(this.notePath);
 		if (!(f instanceof TFile) || f.extension !== 'md') { body.createEl('p', { cls: 'ev-mu-hint', text: 'Open a note to see the music it names.' }); return; }
 		const sec = body.createDiv({ cls: 'ev-mu-sec' });
@@ -299,20 +299,7 @@ export class MusicView extends ItemView {
 			const seen = new Set<string>();
 			const uniq = lines.filter(l => { const k = `${l.channel ?? ''}${l.link.toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
 			if (!uniq.length) { holder.createEl('p', { cls: 'ev-mu-hint', text: 'This note names no music. Add a music card (/music) or a music property.' }); return; }
-			const pads: { t: Track }[] = [];
-			for (const l of uniq) {
-				const st = p.lineState(l, f.path);
-				const r = st.resolved;
-				if (!r) { holder.createDiv({ cls: 'ev-mu-row is-missing', text: `${l.link.replace(/^\[\[|\]\]$/g, '')} (not found)` }); continue; }
-				if (r.kind === 'playlist') { this.playlistRow(holder, { path: r.path, name: r.name }, true); continue; }
-				if (st.channel === 'effects') { pads.push({ t: r.track }); continue; }
-				if (st.channel === 'ambience') ambienceRow(holder, p, r.track, { on: st.on, playing: st.playing, onTap: () => p.playAmbience({ ...r.track, channel: 'ambience' }) });
-				else trackRow(holder, p, r.track, { on: st.on, playing: st.playing, onTap: () => p.playOn('music', r.track), menu: (m) => trackMenu(this.plugin, m, r.track) });
-			}
-			if (pads.length) {
-				const grid = holder.createDiv({ cls: 'ev-mu-pads is-small' });
-				for (const { t } of pads) pad(grid, p, t, { small: true, fire: (loop) => p.fire(t, { loop }) });
-			}
+			drawMusicLines(this.plugin, holder, uniq, f.path);
 		});
 	}
 

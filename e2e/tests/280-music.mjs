@@ -174,3 +174,54 @@ test('music: a playlist note reads as a card; Play and a track row play it, and 
 		await o.waitFor(() => o.eval((app) => /\n\[\[Tavern night\]\]\s*$/.test(app.workspace.activeEditor?.editor?.getValue() ?? '')), { what: 'the link written' });
 	} finally { await tearDown(o); }
 });
+
+test('music: a music card plays its scene and fires its pads; its pencil rewrites the block; the place shows its music property', async (o) => {
+	await setUp(o);
+	try {
+		await o.openFile(`${C}/Inn.md`, 'preview');
+		const card = o.page.locator('.workspace-leaf.mod-active .markdown-reading-view .block-language-music .ev-mu-card');
+		await o.waitFor(async () => (await card.locator('.ev-mu-pad').count()) === 2, { what: 'the card with two pads' });
+		assert.equal(await card.locator('.ev-mu-card-t').textContent(), 'The Inn');
+		assert.equal(await card.locator('.ev-mu-lrow').count(), 1);
+		assert.equal(await card.locator('.ev-mu-arow').count(), 1);
+		// The place's own card shows its music property as a row.
+		await o.waitFor(async () => (await o.page.locator('.workspace-leaf.mod-active .ev-mu-card-prop .ev-mu-lrow', { hasText: 'Tavern night' }).count()) === 1, { what: 'the music property row' });
+		// Play: the playlist and the hearth together.
+		await card.locator('.ev-mu-card-h .ev-mu-pill', { hasText: 'Play' }).click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.nowPlaying()?.playlist?.name === 'Tavern night' && plugin.music.ambienceTrack()?.name === 'Hearth' && plugin.music.ambiencePlaying()), { what: 'the scene playing' });
+		await o.waitFor(async () => (await card.locator('.ev-mu-card-h .ev-mu-pill', { hasText: 'Pause' }).count()) === 1, { what: 'Play turned to Pause' });
+		// A pad fires its effect.
+		await card.locator('.ev-mu-pad', { hasText: 'Door' }).click();
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.effects().some(f => f.path.endsWith('Door.wav'))), { what: 'Door fired' });
+		// The pencil: take Bell out, add Rain. The ambience prefix and the title stay.
+		await card.locator('.ev-mu-card-h [aria-label="Edit the music"]').click();
+		await o.page.locator('.ev-mu-picker .ev-mu-row', { hasText: 'Bell' }).click();
+		await o.page.locator('.ev-mu-picker .ev-mu-row', { hasText: 'Rain' }).click();
+		await o.page.locator('.ev-mu-picker button.mod-cta').click();
+		const want = '```music\ntitle: The Inn\n[[Tavern night]]\nambience: [[Hearth.wav]]\neffect: [[Door.wav]]\n[[Rain.wav]]\n```';
+		await o.waitFor(() => o.eval(async (app, _p, [path, want]) => (await app.vault.read(app.vault.getAbstractFileByPath(path))).includes(want), [`${C}/Inn.md`, want]), { what: 'the block rewritten' });
+	} finally { await tearDown(o); }
+});
+
+test('music: /music writes a card from the picker, and Omnisearch plays a loop', async (o) => {
+	await setUp(o);
+	try {
+		await o.openFile(`${C}/Inn.md`, 'source');
+		await o.eval((app) => { const ed = app.workspace.activeEditor.editor; const n = ed.lineCount(); ed.setCursor({ line: n - 1, ch: ed.getLine(n - 1).length }); ed.replaceSelection('\n'); ed.focus(); });
+		await o.page.keyboard.type('/music', { delay: 15 });
+		await o.waitFor(async () => (await o.page.locator('.suggestion-container .ev-slash-item .ev-slash-title').allInnerTexts()).includes('/music'), { what: '/music in the menu' });
+		await o.page.keyboard.press('Enter');
+		await o.page.locator('.ev-mu-picker .ev-mu-row', { hasText: 'Battle' }).first().click();
+		await o.page.locator('.ev-mu-picker .ev-mu-row', { hasText: 'Rain' }).click();
+		await o.page.locator('.ev-mu-picker button.mod-cta').click();
+		await o.waitFor(() => o.eval((app) => (app.workspace.activeEditor?.editor?.getValue() ?? '').includes('```music\n[[Battle]]\n[[Rain.wav]]\n```')), { what: 'the card written' });
+		// Omnisearch: a loop, by name.
+		await o.eval((app) => { document.querySelectorAll('.modal-container').forEach(n => n.remove()); app.commands.executeCommandById('nimble-gm:spotlight'); });
+		const SP = '.modal-container .prompt.ev-omnisearch';
+		await o.page.locator(`${SP} .prompt-input`).fill('hearth');
+		let rows = [];
+		await o.waitFor(async () => { rows = await o.page.locator(`${SP} .suggestion-item`).allInnerTexts(); return /ambience/i.test(rows[0] ?? ''); }, { what: 'Hearth on top' });
+		await o.page.keyboard.press('Enter');
+		await o.waitFor(() => o.eval((_a, plugin) => plugin.music.ambienceTrack()?.name === 'Hearth'), { what: 'Hearth playing' });
+	} finally { await tearDown(o); }
+});

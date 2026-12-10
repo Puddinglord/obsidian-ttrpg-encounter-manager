@@ -11,6 +11,7 @@ import { MUSIC_VIEW_TYPE, MusicView } from './view';
 import { evIcon } from '../icons';
 import { newPlaylist } from './actions';
 import { registerPlaylistNotes } from './playlist-card';
+import { registerMusicCards } from './card';
 
 export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 	const player = new MusicPlayer(plugin);
@@ -18,6 +19,7 @@ export function registerMusic(plugin: EmberVaultPlugin): MusicPlayer {
 
 	plugin.registerView(MUSIC_VIEW_TYPE, (leaf) => new MusicView(leaf, plugin));
 	registerPlaylistNotes(plugin);
+	registerMusicCards(plugin);
 	plugin.addRibbonIcon('music', 'Music', () => void plugin.openMusic());
 
 	// The library follows the vault: audio files and playlist notes coming, going and moving.

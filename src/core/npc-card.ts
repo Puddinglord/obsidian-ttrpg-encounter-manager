@@ -17,6 +17,7 @@ import { appendRichText } from './markdown';
 import { Portrait, portraitImage, resolvePortrait } from './portrait';
 import { guardLinks, oneLineLinks, wireWikiLinks } from './wiki-links';
 import { cardWithoutBlock, drawSystemExtras, extensionFor, extrasKey } from './note-card';
+import { drawMusicProperty } from './music/card';
 import { isNpc } from './campaigns';
 import { applyLook } from './look';
 import { evIcon, EvIconName } from './icons';
@@ -107,7 +108,9 @@ class NpcCard extends MarkdownRenderChild {
 		head.createDiv({ cls: 'ev-npc-name', text: name });
 		if (role) head.createDiv({ cls: 'ev-npc-role', text: role });
 		this.renderFacts(head, fm);
-		drawSystemExtras(this.plugin, head, ext, this.path, fm);
+		drawSystemExtras(this.plugin, head, ext, this.path, fm, { music: false });
+		// The NPC's theme, the card's full width.
+		drawMusicProperty(this.plugin, card, this.path, fm);
 
 		const fields = player ? def.fields.filter(f => !SECRET_KEYS.includes(f.key)) : def.fields;
 		if (!fields.length) { card.addClass('is-brief'); return; }

@@ -32,6 +32,7 @@ import { portraitOf, renderAvatar } from '../core/portrait';
 import { parseOmnisearch, rankByName, rankOmnisearch, OmnisearchCandidate, OmnisearchQuery } from '../core/omnisearch-def';
 import type { OmnisearchFilters, OmnisearchRow, OmnisearchSource } from '../core/omnisearch-source';
 import type { ConditionDef } from '../core/types';
+import { musicRows } from '../core/music/omnisearch';
 
 type Item =
 	| { kind: 'roll'; expression: string }
@@ -213,6 +214,7 @@ export class OmnisearchModal extends SuggestModal<Item> {
 		const conditions = [...this.plugin.system().conditions(this.plugin.edition()), ...this.plugin.settings.customConditions];
 		for (const condition of conditions.filter(c => !c.auto)) found.push({ item: { kind: 'condition', condition }, names: [condition.name], order: 3 });
 		for (const c of this.commands(q.text, 8)) if (c.kind === 'command') found.push({ item: c, names: [c.name], order: 5 });
+		for (const row of musicRows(this.plugin)) found.push({ item: { kind: 'row', row }, names: row.names, others: row.others, order: row.order });
 		return [...rankOmnisearch(found, q.text), ...lookup];
 	}
 
@@ -250,7 +252,8 @@ export class OmnisearchModal extends SuggestModal<Item> {
 		}
 		for (const s of c.sections) for (const n of s.notes) out.push({ kind: 'note', note: n, where: s.name });
 		for (const n of c.loose) out.push({ kind: 'note', note: n, where: c.name });
-		return out.filter(x => !npc.has(x.note.path));
+		// Playlists come with the campaign's sound (musicRows), where choosing one plays it.
+		return out.filter(x => !npc.has(x.note.path) && x.note.kind !== 'playlist');
 	}
 
 	/** The plugin's commands that can run right now. Editor-only ones are left to the editor. */
