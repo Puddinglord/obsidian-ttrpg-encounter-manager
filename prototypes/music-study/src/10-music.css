@@ -61,7 +61,10 @@ body.mu-noscroll { overflow: hidden; }
 .mu-title { font: var(--g-display-weight, 700) 18px/24px var(--g-font-display); font-variant: var(--g-display-variant, normal); color: var(--g-text); }
 .g-nimble .mu-title { font: italic 900 19px/24px var(--g-font-name); }
 .g-5e .mu-title { color: var(--g-accent-text); font-size: 21px; }
-.mu-scope { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; color: var(--g-text-2); font: 600 12px/normal var(--g-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-head-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mu-scope { min-width: 0; display: flex; align-items: center; gap: 5px; color: var(--g-text-2); font: 600 12px/16px var(--g-font-ui); white-space: nowrap; overflow: hidden; }
+.mu-scope-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mu-stop-all { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-right: 2px; padding: 0 10px; border: 0; border-radius: var(--g-r-md, 6px); background: var(--g-surface-2); color: var(--g-text); font: 600 12.5px/normal var(--g-font-ui); cursor: pointer; }
 .mu-scope svg { flex: none; }
 
 /* Icon buttons. 36px; 40 on touch. */

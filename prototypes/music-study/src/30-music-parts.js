@@ -178,7 +178,10 @@ function muPanel(g, { st, live, view, tab, open, note, w } = {}) {
 	return muPanelDraw(g, { st, view, tab, open, note, w });
 }
 function muPanelDraw(g, { st, view = 'library', tab = 'music', open, note, w, live }) {
-	const head = h('div.mu-head', h('span.mu-title', 'Music'), h('span.mu-scope', icon('crown', 12), MU_CAMP[g]), muIb('search', { title: 'Search the sounds' }), muIb('more', { title: 'More' }));
+	// Music over the campaign, so the name has the width; Stop all whenever anything plays, then search and ⋯.
+	const head = h('div.mu-head', h('div.mu-head-t', h('span.mu-title', 'Music'), h('span.mu-scope', icon('crown', 12), h('span.mu-scope-n', MU_CAMP[g]))),
+		st && (st.playing || st.ambOn) ? h('button.mu-stop-all', icon('stop-fill', 10), h('span', 'Stop all')) : null,
+		muIb('search', { title: 'Search the sounds' }), muIb('more', { title: 'More' }));
 	let body;
 	if (view === 'empty') body = h('div.mu-empty', h('span.mu-empty-i', icon('music-notes', 28)), h('b', 'No music in this campaign yet'), h('p', 'Put audio files in a Music folder inside the campaign. Its Ambience and Effects folders play on their own channels.'), muPill('folder-simple', 'Make the Music folder', { kind: 'cta' }), h('small', 'mp3, m4a, ogg, wav, flac, webm'));
 	else body = [muNow(st, { live }), muMixer(st, { live }), view === 'library' ? [muTabs(tab, { live }), muLibrary(st, { tab, live, note })] : muPlaylist(st, open || st.list, { live, edit: view === 'edit' })];
