@@ -947,7 +947,7 @@ export class HeroWizard implements KindBuilder {
 		const head = this.stepHead(panel, 'Skills');
 		const status = head.createDiv({ cls: 'lu-skill-status' });
 		pill(status, { cls: `lu-skill-budget${budget > 0 ? ' is-open' : ''}`, icon: evIcon('plus'), text: `${budget} to place`, attr: { 'aria-label': `${budget} to place` } });
-		if (!dr.isNew) pill(status, { cls: `lu-skill-move${moves ? '' : ' is-used'}`, icon: evIcon('arrows-down-up'), text: `${moves} ${moves === 1 ? 'move' : 'moves'} left` });
+		if (dr.gained.length) pill(status, { cls: `lu-skill-move${moves ? '' : ' is-used'}`, icon: evIcon('arrows-down-up'), text: `${moves} ${moves === 1 ? 'move' : 'moves'} left` });
 		if (Object.keys(d.skills).length) {
 			const reset = pill(status, { tag: 'button', cls: 'lu-skill-reset', icon: evIcon('undo'), text: 'Reset' });
 			reset.addEventListener('click', () => { d.skills = {}; this.refresh(); });
@@ -980,12 +980,10 @@ export class HeroWizard implements KindBuilder {
 			}
 		}
 
-		const before = dr.baseSheet();
 		const after = dr.previewSheet();
 		const list = panel.createDiv({ cls: 'lu-skill-list' });
 		for (const sk of after.skills) {
 			const delta = d.skills[sk.key] ?? 0;
-			const points = before.skills.find(x => x.key === sk.key)?.points ?? 0;
 			const row = list.createDiv({ cls: `lu-skill-row${delta > 0 ? ' is-up' : delta < 0 ? ' is-down' : ''}` });
 			const label = row.createDiv({ cls: 'lu-skill-label' });
 			label.createSpan({ cls: 'lu-skill-stat', text: sk.stat });
@@ -997,8 +995,8 @@ export class HeroWizard implements KindBuilder {
 				nums.createSpan({ cls: 'lu-stat-new', text: fmtMod(sk.total + delta) });
 			}
 			const step = row.createDiv({ cls: 'ev-keys lu-skill-step' });
-			// − takes back a placed point, or (levelling up) moves one off a skill you put points in.
-			const canMinus = delta > 0 || (delta <= 0 && moves > 0 && points + delta > 0);
+			// − takes back a placed point, or moves one off a skill that isn't negative (one a level gained).
+			const canMinus = dr.canTakeFrom(sk.total, delta);
 			const minus = step.createEl('button', { cls: 'lu-step-btn', attr: { 'aria-label': delta > 0 ? `Take the point back from ${sk.name}` : `Move a point off ${sk.name}`, 'data-k': `sk-${sk.key}-minus` } });
 			setIcon(minus, evIcon('minus'));
 			minus.disabled = !canMinus;

@@ -168,11 +168,19 @@ export class HeroDraft {
 		return skillPointsFor(this.plans, this.isNew ? this.heroic : 0) + v.filter(n => n < 0).reduce((a, n) => a - n, 0) - v.filter(n => n > 0).reduce((a, n) => a + n, 0);
 	}
 
-	/** Points moved off a skill: one a level gained, when levelling up (a new hero has nothing to move). */
+	/** Points that can still move off a skill: one a level gained (Core Rules 3.3, More Skilled), for a new hero made above level 1 too. */
 	movesLeft(): number {
-		if (this.isNew) return 0;
 		const moved = Object.values(this.choices.skills).filter(n => n < 0).reduce((a, n) => a - n, 0);
 		return Math.max(0, this.gained.length - moved);
+	}
+
+	/**
+	 * Can − take a point off this skill? A point placed this run comes back; otherwise it's a move
+	 * (Core Rules 3.3: "move 1 point from one skill to another, as long as the skill isn't already negative").
+	 * `total` is the skill before this run's points, `delta` what's been placed on or moved off it so far.
+	 */
+	canTakeFrom(total: number, delta: number): boolean {
+		return delta > 0 || (this.movesLeft() > 0 && total + delta >= 0);
 	}
 
 	/** Heroic Skills up or down; points placed past what's left go back. */
