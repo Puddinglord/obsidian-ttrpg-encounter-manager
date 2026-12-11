@@ -289,6 +289,7 @@ body.is-tablet :is(.round-btn, .phase-pill, .group-attack, .laststand-btn, .hp-b
 body.is-tablet .nimble-encounter-tracker .remove-condition { padding: 0; }
 body.is-tablet :is(.ev-card-btn, .ev-foot-primary, .ev-foot-second, .hp-pad-qa, .hp-pad-choice, .hp-pad-mode, .hp-pad-cancel, .hp-pad-apply) { padding-left: 10px; padding-right: 10px; }
 body.is-tablet .ev-segmented button { padding: 0.4rem 0.7rem; }
+body.is-tablet button.ev-switch { padding: 0; }
 body.is-tablet .condition-picker .condition-option { padding: 0.25rem 0.5rem; }
 body.is-mobile .ev-bestiary .bestiary-level-input { width: 4.5rem; flex: none; }
 

@@ -108,7 +108,18 @@ describe('hero-draft: done, hit points, skills, and what a change drops', () => 
 		expect(d.skillBudget()).toBe(0);
 		d.setHeroic(0);
 		expect(d.choices.skills, 'too many placed: they go back').toEqual({});
-		expect(d.movesLeft(), 'a new hero has nothing to move').toBe(0);
+		expect(d.movesLeft(), 'a new hero at level 1 has nothing to move').toBe(0);
+	});
+
+	it('Skilled Hero off: the preview drops its bonuses and its feature, and the new hero is written without it', () => {
+		const d = new HeroDraft(comp, null, { name: 'B', className: 'Berserker', level: 1 });
+		const might = () => d.previewSheet().skills.find(k => k.key === 'might')?.total;
+		expect(might()).toBe(4);
+		expect(d.featuresNow().some(f => f.name === 'Skilled Hero')).toBe(true);
+		d.hero.skilledHero = false;
+		expect(might()).toBe(2);
+		expect(d.featuresNow().some(f => f.name === 'Skilled Hero')).toBe(false);
+		expect(newCharacterFrontmatter(d.newHero(), comp).skilled_hero).toBe(false);
 	});
 
 	it('levelling up, one point a level can move off a skill', () => {
@@ -118,6 +129,26 @@ describe('hero-draft: done, hit points, skills, and what a change drops', () => 
 		d.choices.skills = { might: -1, stealth: 2 };
 		expect(d.movesLeft()).toBe(0);
 		expect(d.skillBudget()).toBe(1 + 1 - 2);
+	});
+
+	it('Core Rules 3.3: a point moves off any skill that isn\'t already negative, placed there or not', () => {
+		// Standard array as the Berserker places it: STR 2, DEX 2, INT −1, WIL 0. No points placed.
+		const fm = newCharacterFrontmatter({ name: 'L', className: 'Berserker', level: 2, array: 'Standard', mine: true }, comp);
+		const d = new HeroDraft(comp, { s: readCharacter(fm, comp, 'L'), fm });
+		const total = (k: string) => d.previewSheet().skills.find(x => x.key === k)!.total;
+		expect(total('influence'), 'WIL 0, Skilled Hero −1').toBe(-1);
+		expect(total('insight')).toBe(0);
+		expect(d.canTakeFrom(total('influence'), 0), 'already negative').toBe(false);
+		expect(d.canTakeFrom(total('insight'), 0), '+0 can give a point and go to −1').toBe(true);
+		d.choices.skills = { insight: -1, might: 2 };
+		expect(d.skillBudget()).toBe(0);
+		expect(d.canTakeFrom(total('might'), 2), 'a point placed this run comes back').toBe(true);
+		expect(d.canTakeFrom(total('stealth'), 0), 'one move a level, used').toBe(false);
+	});
+
+	it('a new hero made above level 1 has a move for each level gained', () => {
+		expect(new HeroDraft(comp, null, { name: 'B', className: 'Berserker', level: 1 }).movesLeft()).toBe(0);
+		expect(new HeroDraft(comp, null, { name: 'B', className: 'Berserker', level: 4 }).movesLeft()).toBe(3);
 	});
 
 	it('another class drops what was chosen for the last one, and the array goes back to its placement', () => {

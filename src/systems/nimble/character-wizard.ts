@@ -24,7 +24,7 @@ import { Compendium, STATS, StatKey, Subclass } from './compendium';
 import { nameKey } from '../../core/compendium/query';
 import { heroCompendium } from './compendium-data';
 import { renderRulesText, renderSource } from './compendium-card';
-import { CharacterSheet, fmtMod, Frontmatter, keyStatsOf, keyStatsShort, NewCharacterOptions, sizesOf, startingGold, statArray, statArrays, swapStats, assignStats } from './character-def';
+import { CharacterSheet, fmtMod, Frontmatter, keyStatsOf, keyStatsShort, NewCharacterOptions, sizesOf, skilledHeroMods, bonusLines, traitBonuses, startingGold, statArray, statArrays, swapStats, assignStats } from './character-def';
 import { increaseKey, PickGroup, RepeatableOption, subclassTimeline, utilitySpells } from './level-plan';
 import { newCharacterFrontmatter } from './new-character';
 import { createCharacterNote, defaultCharacterFolder } from './character-modals';
@@ -33,6 +33,7 @@ import { plainMod, saveTriangle } from './sheet-marks';
 import { dialogLabel } from '../../core/dialog';
 import { damageIcon, evIcon, EvIconName } from '../../core/icons';
 import { pill } from '../../core/pill';
+import { renderSwitch } from '../../core/switch';
 import { cluster } from '../../core/cluster';
 import { slideThumb } from '../../core/segmented';
 import { drawSvg } from '../../core/svg';
@@ -389,6 +390,15 @@ export class HeroWizard implements KindBuilder {
 		const cls = d.cls;
 		if (cls) this.classCard(panel, cls.name);
 
+		// The ancestry and background picked: what each does, and the numbers it changes on the sheet.
+		const anc = comp.ancestry(h.ancestry);
+		const bg = comp.background(h.background);
+		if (anc || bg) {
+			const origins = panel.createDiv({ cls: 'lu-origins' });
+			if (anc) this.originCard(origins, 'Ancestry', anc.name, (anc.traits ?? []).map(t => ({ name: t.name, text: t.text ?? '' })), anc.size);
+			if (bg) this.originCard(origins, 'Background', bg.name, [{ text: bg.text ?? '' }]);
+		}
+
 		// Starting gear, or the gold to buy it (25 gp a level).
 		const gear = (cls?.startingGear ?? []).filter(g => typeof g === 'string' && g.trim());
 		const gf = panel.createDiv({ cls: 'lu-field lu-gear' });
@@ -425,6 +435,21 @@ export class HeroWizard implements KindBuilder {
 		});
 		if (cls.armor) fact('Armor', v => v.setText(cls.armor ?? ''), 'is-wide');
 		if (cls.weapons) fact('Weapons', v => v.setText(cls.weapons ?? ''), 'is-wide');
+	}
+
+	/** An ancestry or background at a glance: its name, the sheet changes its words make, then the words. */
+	private originCard(parent: HTMLElement, kind: 'Ancestry' | 'Background', name: string, parts: { name?: string; text: string }[], size?: string): void {
+		const card = parent.createDiv({ cls: 'lu-feature lu-origin', attr: { 'data-k': `origin-${kind.toLowerCase()}` } });
+		const top = card.createDiv({ cls: 'lu-feature-top' });
+		top.createSpan({ cls: 'lu-feature-name', text: name });
+		pill(top, { cls: 'lu-tag is-quiet', text: kind });
+		if (size) pill(top, { cls: 'lu-tag is-quiet', text: size });
+		const changes = bonusLines(traitBonuses(parts.map(p => p.text)));
+		if (changes.length) {
+			const chips = card.createDiv({ cls: 'lu-chips lu-origin-changes', attr: { 'aria-label': 'On your sheet' } });
+			for (const c of changes) pill(chips, { cls: 'lu-chip', text: c });
+		}
+		for (const p of parts) if (p.text) renderRulesText(card.createDiv({ cls: 'lu-feature-text' }), p.name ? `**${p.name}.** ${p.text}` : p.text);
 	}
 
 	/** A row of equal segments (the keypad's), its thumb sliding to the one picked. */
@@ -922,7 +947,7 @@ export class HeroWizard implements KindBuilder {
 		const head = this.stepHead(panel, 'Skills');
 		const status = head.createDiv({ cls: 'lu-skill-status' });
 		pill(status, { cls: `lu-skill-budget${budget > 0 ? ' is-open' : ''}`, icon: evIcon('plus'), text: `${budget} to place`, attr: { 'aria-label': `${budget} to place` } });
-		if (!dr.isNew) pill(status, { cls: `lu-skill-move${moves ? '' : ' is-used'}`, icon: evIcon('arrows-down-up'), text: `${moves} ${moves === 1 ? 'move' : 'moves'} left` });
+		if (dr.gained.length) pill(status, { cls: `lu-skill-move${moves ? '' : ' is-used'}`, icon: evIcon('arrows-down-up'), text: `${moves} ${moves === 1 ? 'move' : 'moves'} left` });
 		if (Object.keys(d.skills).length) {
 			const reset = pill(status, { tag: 'button', cls: 'lu-skill-reset', icon: evIcon('undo'), text: 'Reset' });
 			reset.addEventListener('click', () => { d.skills = {}; this.refresh(); });
@@ -941,13 +966,24 @@ export class HeroWizard implements KindBuilder {
 			minus.addEventListener('click', () => { dr.setHeroic(dr.heroic - 1); this.refresh(); });
 			plus.addEventListener('click', () => { dr.setHeroic(dr.heroic + 1); this.refresh(); });
 		}
+		// Skilled Hero (the 3.1 class books' level 1 line): on as printed; a table that plays without it turns it off.
+		const mods = skilledHeroMods(dr.cls);
+		if (dr.isNew && mods.length) {
+			const on = dr.hero.skilledHero !== false;
+			const sh = panel.createDiv({ cls: 'lu-heroic lu-skilled' });
+			dialogLabel(sh, 'Skilled Hero');
+			renderSwitch(sh, { on, label: 'Skilled Hero', key: 'skilled', onChange: v => { dr.hero.skilledHero = v ? undefined : false; this.refresh(); } });
+			// The class's spread, while it counts.
+			if (on) {
+				const chips = sh.createDiv({ cls: 'lu-chips lu-skilled-mods' });
+				for (const m of mods) pill(chips, { cls: 'lu-chip', text: `${m.skill} ${fmtMod(m.value)}` });
+			}
+		}
 
-		const before = dr.baseSheet();
 		const after = dr.previewSheet();
 		const list = panel.createDiv({ cls: 'lu-skill-list' });
 		for (const sk of after.skills) {
 			const delta = d.skills[sk.key] ?? 0;
-			const points = before.skills.find(x => x.key === sk.key)?.points ?? 0;
 			const row = list.createDiv({ cls: `lu-skill-row${delta > 0 ? ' is-up' : delta < 0 ? ' is-down' : ''}` });
 			const label = row.createDiv({ cls: 'lu-skill-label' });
 			label.createSpan({ cls: 'lu-skill-stat', text: sk.stat });
@@ -959,8 +995,8 @@ export class HeroWizard implements KindBuilder {
 				nums.createSpan({ cls: 'lu-stat-new', text: fmtMod(sk.total + delta) });
 			}
 			const step = row.createDiv({ cls: 'ev-keys lu-skill-step' });
-			// − takes back a placed point, or (levelling up) moves one off a skill you put points in.
-			const canMinus = delta > 0 || (delta <= 0 && moves > 0 && points + delta > 0);
+			// − takes back a placed point, or moves one off a skill that isn't negative (one a level gained).
+			const canMinus = dr.canTakeFrom(sk.total, delta);
 			const minus = step.createEl('button', { cls: 'lu-step-btn', attr: { 'aria-label': delta > 0 ? `Take the point back from ${sk.name}` : `Move a point off ${sk.name}`, 'data-k': `sk-${sk.key}-minus` } });
 			setIcon(minus, evIcon('minus'));
 			minus.disabled = !canMinus;
@@ -1020,6 +1056,7 @@ export class HeroWizard implements KindBuilder {
 		if (dr.plans.some(p => p.boons.length)) line('gem', 'Epic Boon', c.boon || 'Choose later', 'boon', undefined, !c.boon);
 		const skills = Object.entries(c.skills).map(([k, n]) => { const sk = after.skills.find(x => x.key === k); return sk ? `${sk.name} ${fmtMod(sk.total)} → ${fmtMod(sk.total + n)}` : ''; }).filter(Boolean).join(', ');
 		line('target', 'Skills', skills || (dr.skillBudget() ? 'Not placed' : 'No points'), 'skill', undefined, dr.skillBudget() !== 0);
+		if (dr.isNew && skilledHeroMods(dr.cls).length) line('target', 'Skilled Hero', dr.hero.skilledHero === false ? 'Off' : 'On', 'skill');
 		// Features that were a step of their own are in the list above already.
 		if (!dr.isNew) {
 			const stepped = new Set([...dr.plans.flatMap(p => p.picks.map(x => x.feature)), ...dr.plans.flatMap(p => p.stats.map(x => x.feature)), ...dr.slots.map(s => s.feature)]);

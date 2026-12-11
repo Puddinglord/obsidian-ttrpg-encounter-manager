@@ -6,6 +6,15 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+### Added
+
+- **New character** shows the ancestry and background you pick as cards: their rules, and what they change on your sheet (Max Hit Dice +2, Initiative +1, Defense −1). See the [character sheets guide](docs/character-sheets.md#making-a-character).
+- **Skilled Hero** can be turned off. A table that plays without the class's level 1 skill spread switches it off on New character's Skills step, or sets `skilled_hero: false` on the note, and the sheet drops the bonuses. See the [character sheets guide](docs/character-sheets.md#making-a-character).
+
+### Changed
+
+- Levelling up follows Core Rules 3.3 for moving a skill point: any skill that isn't already negative can give one, not only skills you put points in. A hero made above level 1 gets a move for each level too. See the [character sheets guide](docs/character-sheets.md#levelling-up).
+
 ## [2.5.0] - 2026-12-10
 
 Music, ambience and sound effects for your campaigns

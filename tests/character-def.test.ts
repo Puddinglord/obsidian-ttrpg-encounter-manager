@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { Compendium } from '../src/systems/nimble/compendium';
 import {
 	addCondition, addFeature, addItem, addLanguage, addSpell, adjustResource, applyDamage, assignStats, classOptions, damageRoll, evalFormula,
-	fieldRest, fmtMod, Frontmatter, heal, hitDiceHealing, hpAverage, levelUp, parseArmor, parseDamage, readCharacter,
+	fieldRest, fmtMod, Frontmatter, heal, hitDiceHealing, hpAverage, levelOneFrontmatter, levelUp, parseArmor, parseDamage, readCharacter,
 	readInventoryEntry, regainMana, removeCondition, removeFeature, removeItem, removeLanguage, removeSpell, safeRest, setCoins,
 	setEquipped, setField, setHp, setMana, setOverride, setQty, setResource, setSave, setSkill, setStat, setTempHp, setWounds,
-	spendMana, traitBonuses,
+	bonusLines, skilledHeroMods, spendMana, traitBonuses,
 } from '../src/systems/nimble/character-def';
 import { newCharacterFrontmatter } from '../src/systems/nimble/new-character';
 import { FIXTURE } from './compendium-fixture';
@@ -481,6 +481,54 @@ describe('Core Rules 3.3 and the 3.x class books', () => {
 		const sk = Object.fromEntries(s.skills.map(k => [k.key, k.total]));
 		// +2 Might, +1 Naturecraft; –2 Finesse, –1 Influence
 		expect(sk).toMatchObject({ might: 4, naturecraft: 1, finesse: 0, influence: -1, arcana: -1 });
+	});
+
+	it('leaves Skilled Hero out when the note turns it off', () => {
+		const base = { nimble: 'character', class: 'Berserker', level: 1, str: 2, dex: 2, int: -1, wil: 0 };
+		for (const off of [false, 'false', 'off', 'No']) {
+			const s = readCharacter({ ...base, skilled_hero: off }, comp);
+			const sk = Object.fromEntries(s.skills.map(k => [k.key, k.total]));
+			expect(s.skilledHero, String(off)).toBe(false);
+			expect(sk).toMatchObject({ might: 2, naturecraft: 0, finesse: 2, influence: 0 });
+			expect(s.features.some(f => f.name === 'Skilled Hero'), String(off)).toBe(false);
+		}
+		const on = readCharacter({ ...base, skilled_hero: true }, comp);
+		expect(on.skilledHero).toBe(true);
+		expect(on.features.some(f => f.name === 'Skilled Hero')).toBe(true);
+	});
+
+	it('writes skilled_hero: false for a new hero who plays without it, and nothing otherwise', () => {
+		const o = { name: 'Thorga', className: 'Berserker' };
+		expect(levelOneFrontmatter({ ...o, skilledHero: false }, comp).skilled_hero).toBe(false);
+		expect('skilled_hero' in levelOneFrontmatter(o, comp)).toBe(false);
+		// A class without Skilled Hero (still on its 3.0 book) has nothing to turn off.
+		expect('skilled_hero' in levelOneFrontmatter({ name: 'Vex', className: 'The Cheat', skilledHero: false }, comp)).toBe(false);
+		expect(skilledHeroMods(comp.classByName('Berserker'))).toEqual([{ skill: 'Might', value: 2 }, { skill: 'Naturecraft', value: 1 }, { skill: 'Finesse', value: -2 }, { skill: 'Influence', value: -1 }]);
+	});
+
+	it('a hero made above level 1 without Skilled Hero keeps it off through every level, and so does a level up', () => {
+		const fm = newCharacterFrontmatter({ name: 'B', className: 'Berserker', level: 3, array: 'Standard', skilledHero: false }, comp);
+		expect(fm.skilled_hero).toBe(false);
+		const s = readCharacter(fm, comp);
+		expect(s.skills.find(k => k.key === 'might')?.total).toBe(2);
+		expect(s.features.some(f => f.name === 'Skilled Hero')).toBe(false);
+		levelUp(fm, s, 6);
+		expect(fm.level).toBe(4);
+		expect(fm.skilled_hero).toBe(false);
+		expect(readCharacter(fm, comp).skills.find(k => k.key === 'might')?.total).toBe(2);
+		const on = newCharacterFrontmatter({ name: 'B', className: 'Berserker', level: 3, array: 'Standard' }, comp);
+		expect(readCharacter(on, comp).skills.find(k => k.key === 'might')?.total).toBe(4);
+	});
+
+	it('says what an ancestry or background changes on the sheet', () => {
+		const comp33 = comp;
+		const lines = (texts: string[]) => bonusLines(traitBonuses(texts));
+		expect(lines([comp33.background('Fearless')?.text ?? ''])).toEqual(['Defense −1', 'Initiative +1']);
+		expect(lines((comp33.ancestry('Dwarf')?.traits ?? []).map(t => t.text ?? ''))).toEqual(['Max Hit Dice +2', 'Max Wounds +1', 'Speed −1']);
+		expect(lines((comp33.ancestry('Human')?.traits ?? []).map(t => t.text ?? ''))).toEqual(['All skills +1']);
+		// "+3 max Wounds as long as they are nearby" only sometimes applies.
+		expect(lines([comp33.background('Devoted Protector')?.text ?? ''])).toEqual([]);
+		expect(lines([comp33.background('Back Out of Retirement')?.text ?? ''])).toEqual(['Max Wounds −1']);
 	});
 
 	it('gives every updated core class its Skilled Hero line', () => {
