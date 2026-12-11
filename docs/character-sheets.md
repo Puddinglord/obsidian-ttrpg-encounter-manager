@@ -10,10 +10,10 @@ A Nimble character is an ordinary note. Its properties hold the numbers, a ```` 
 
 **New character** (command palette, or **Add your character** in a [player campaign](players.md)'s party) walks you through making a hero the way Core Rules 3.3 does, one screen at a time. Chips along the top jump between the screens, and your hero as they'll be sits beside them: stats, HP, Hit Dice, Armor, Speed, skills, features and spells (on a phone, behind the eye button). Nothing is written until you press **Create** on the last screen, or **Create now** from any of them.
 
-1. **Hero**: name, ancestry, class, background, level and player. The class shows its Hit Die, starting HP, key stats, saves, armor and weapons. Pick **Class gear** or **25 gp** a level to buy your own. An ancestry that can be Small or Medium asks which.
+1. **Hero**: name, ancestry, class, background, level and player. The class shows its Hit Die, starting HP, key stats, saves, armor and weapons. Pick **Class gear** or **25 gp** a level to buy your own. An ancestry that can be Small or Medium asks which. The ancestry and background you pick show as cards under the class: their rules, and chips for the numbers they change on your sheet (a Dwarf's **Max Hit Dice +2**, Fearless's **Initiative +1** and **Defense −1**). Bonuses that only sometimes apply, like Devoted Protector's extra Wounds while your ally is nearby, aren't chipped.
 2. **Stats**: pick Standard (2, 2, 0, −1), Balanced (2, 1, 1, 0) or Min-Max (3, 1, −1, −1). The numbers start where your class puts them: the highest on its two **KEY** stats, the lowest on its ▼ save. Tap a stat, then another, to swap their numbers. Your class's ▲ and ▼ saves are marked on the boxes, as on the sheet. If a key stat ends up below another stat, the dialog says so and **Class's placement** puts the numbers back. A background with a stat requirement ("0 or negative INT") warns you too.
 3. **Above level 1**, the same screens as [levelling up](#levelling-up), for every level up to the one you start at: Hit points (the flat bonus unless you roll), your subclass, your class's picks (Savage Arsenal, Sacred Decrees…), spells, stat increases and an Epic Boon. A list you choose from at several levels is one screen: a level 8 Berserker picks 3 Savage Arsenal abilities together.
-4. **Skills**: a point for every level above 1 to place, and **Heroic Skills**, the optional rule where your GM gives you 1 to 4 more.
+4. **Skills**: a point for every level above 1 to place, and **Heroic Skills**, the optional rule where your GM gives you 1 to 4 more. Classes from the 3.1 books (Berserker, Commander, Mage, Shadowmancer, Shepherd, Songweaver, Stormshifter, Zephyr) also have **Skilled Hero**, a level 1 spread like +2 Might, +1 Naturecraft, −2 Finesse, −1 Influence. Its switch is on, as the book prints it, with the spread under it. If your table plays without it, switch it off: the spread goes and the skills drop it.
 5. **Review**: every choice in a line. Tap one to go back to it.
 
 Choices your class or background gives at level 1 come up too: an Academy Dropout picks a Utility Spell, a Hexbinder starts knowing the Withered and Frenzied Afflictions.
@@ -189,6 +189,7 @@ cssclasses: [nimble-sheet-note]
 | `hit_die`, `hit_dice_max` | The class's Hit Die; max is your level (plus ancestry bonuses) |
 | `armor` (your Defense), `initiative`, `speed`, `wounds_max`, `mana_max` | Worked out from your stats, gear, class and ancestry. Set one to override it |
 | `skills` | 0 points: each skill equals its stat, plus your class's Skilled Hero bonuses |
+| `skilled_hero` | On. `skilled_hero: false` plays without your class's Skilled Hero bonuses |
 | `languages` | Common, your ancestry's language, and one more per point of INT |
 | `resources` | Nothing held or spent: no class dice, every use of a feature left |
 | `quarry` | No quarry for Hunter's Mark (`quarry: Goblin Taskmaster` once you mark one) |

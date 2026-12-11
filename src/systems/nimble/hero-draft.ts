@@ -190,9 +190,10 @@ export class HeroDraft {
 		return { text: bg.requirement.replace(/^Req\.\s*/i, 'Needs '), unmet };
 	}
 
-	/** Features at the new level(s), the chosen subclass's included. */
+	/** Features at the new level(s), the chosen subclass's included (and Skilled Hero only when it's on). */
 	featuresNow(): ResolvedFeature[] {
-		return this.plans.flatMap(p => p.features).filter(f => !(f.from === 'class' && /^(?:\w+ )?subclass$/i.test(f.name.trim())));
+		const noSkilled = this.isNew && this.hero.skilledHero === false;
+		return this.plans.flatMap(p => p.features).filter(f => !(f.from === 'class' && (/^(?:\w+ )?subclass$/i.test(f.name.trim()) || (noSkilled && /^skilled hero$/i.test(f.name.trim())))));
 	}
 
 	/** The steps, in order: who and the stats (new) or what the level brings, then one decision each, then the review. */

@@ -49,6 +49,16 @@
 :is(.ev-dialog, .ev-entity-builder) .ev-keys > button:disabled { opacity: 0.35; cursor: default; }
 :is(.ev-dialog, .ev-entity-builder) .ev-keys > button svg { width: 16px; height: 16px; display: block; }
 :is(.ev-dialog, .ev-entity-builder).ev-sys-dnd5e .ev-keys > button { background: var(--ev-bg); box-shadow: inset 0 0 0 1px var(--ev-line); }
+/* Switch (core/switch.ts): one thing on or off. The track fills with the bar colour and the knob slides right. */
+button.ev-switch { position: relative; flex: none; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--ev-line-strong, var(--background-modifier-border)); box-shadow: none; cursor: pointer; transition: background-color 160ms ease; }
+button.ev-switch:hover { background: color-mix(in srgb, var(--ev-text, #000) 22%, var(--ev-line-strong, var(--background-modifier-border))); }
+button.ev-switch.is-on { background: var(--ev-bar, var(--interactive-accent)); }
+button.ev-switch:focus-visible { outline: 2px solid var(--ev-text, var(--text-normal)); outline-offset: 2px; }
+.ev-switch-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 160ms ease; }
+button.ev-switch.is-on .ev-switch-knob { background: var(--ev-on-bar, #fff); transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) {
+	button.ev-switch, .ev-switch-knob { transition: none; }
+}
 @media (pointer: coarse) {
 	:is(.ev-dialog, .ev-entity-builder) .ev-keys > button { width: 44px; height: 44px; }
 	:is(.ev-dialog, .ev-entity-builder) .ev-seg > button { height: 38px; font-size: 14px; }

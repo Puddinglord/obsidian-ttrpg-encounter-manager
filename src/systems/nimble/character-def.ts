@@ -161,6 +161,8 @@ export interface CharacterSheet {
 	/** Highest spell tier the class can cast at this level (0: cantrips only). */
 	maxTier: number;
 	skills: { name: string; key: string; stat: StatKey; points: number; total: number }[];
+	/** The class's level 1 Skilled Hero adjustments count toward skills (`skilled_hero: false` turns them off). */
+	skilledHero: boolean;
 	languages: string[];
 	/** How many languages INT allows (Common + 1 per point). */
 	languagesMax: number;
@@ -207,6 +209,11 @@ export function text(v: unknown): string {
 	return '';
 }
 
+/** A frontmatter switch that's off: false, or "false", "no", "off". */
+export function isOff(v: unknown): boolean {
+	return v === false || /^(?:false|no|off)$/i.test(text(v));
+}
+
 function list(v: unknown): unknown[] {
 	if (Array.isArray(v)) return v.filter(x => x !== null && x !== undefined && x !== '');
 	if (typeof v === 'string' && v.trim()) return v.split(',').map(s => s.trim()).filter(Boolean);
@@ -250,6 +257,20 @@ export function traitBonuses(texts: string[]): { hitDice: number; wounds: number
 			for (const m of t.matchAll(new RegExp(`${N} (?:to )?${sk.name}\\b`, 'gi'))) out.skills[sk.key] = (out.skills[sk.key] ?? 0) + signed(m[1]);
 		}
 	}
+	return out;
+}
+
+/** traitBonuses as the sheet changes they make, in the sheet's words: "Max Wounds +1", "Speed −1", "Might +1". */
+export function bonusLines(b: ReturnType<typeof traitBonuses>): string[] {
+	const out: string[] = [];
+	const add = (label: string, n: number) => { if (n) out.push(`${label} ${fmtMod(n)}`); };
+	add('Max Hit Dice', b.hitDice);
+	add('Max Wounds', b.wounds);
+	add('Defense', b.armor);
+	add('Initiative', b.initiative);
+	add('Speed', b.speed);
+	add('All skills', b.allSkills);
+	for (const sk of SKILLS) add(sk.name, b.skills[sk.key] ?? 0);
 	return out;
 }
 
@@ -517,10 +538,11 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 	// A spell named in the note but already granted counts as granted; one only in the note keeps its place.
 	const caster = !!casting || spells.length > 0 || manaMax > 0;
 
-	// Skills: stat + points (+ ancestry/background bonuses and the class's Skilled Hero adjustments).
+	// Skills: stat + points (+ ancestry/background bonuses and the class's Skilled Hero adjustments, unless the note turns them off).
 	const pts = isObj(fm.skills) ? fm.skills : {};
+	const skilledHero = !isOff(fm.skilled_hero);
 	const classSkills: Record<string, number> = {};
-	for (const [name, v] of Object.entries(cls?.skillMods ?? {})) if (typeof v === 'number') classSkills[name.toLowerCase()] = v;
+	if (skilledHero) for (const [name, v] of Object.entries(cls?.skillMods ?? {})) if (typeof v === 'number') classSkills[name.toLowerCase()] = v;
 	const skillPoints = (k: string): number => {
 		for (const [name, v] of Object.entries(pts)) if (name.toLowerCase() === k) return num(v) ?? 0;
 		return 0;
@@ -570,6 +592,8 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 	for (const f of classFeatures) {
 		// "Subclass: Choose a Berserker subclass" / "Gain your subclass feature" says nothing once the subclass's own features are listed.
 		if (hasSubclass && f.from === 'class' && /^subclass$/i.test(f.name)) continue;
+		// A hero who plays without Skilled Hero doesn't have it.
+		if (!skilledHero && f.from === 'class' && f.level === 1 && /^skilled hero$/i.test(f.name.trim())) continue;
 		features.push({ name: f.name, text: f.text, group: f.from === 'class' ? 'Class' : 'Subclass', level: f.level, source: f.source, page: f.page, draft: f.draft, ...(f.uses !== undefined ? { uses: f.uses } : {}) });
 	}
 	list(fm.features).forEach((v, index) => {
@@ -659,6 +683,7 @@ export function readCharacter(fmIn: Frontmatter | null | undefined, comp: Compen
 		armor, initiative, speed,
 		caster, mana, manaMax, maxTier,
 		skills,
+		skilledHero,
 		languages, languagesMax,
 		gp: num(fm.gp) ?? 0, sp: num(fm.sp) ?? 0, cp: num(fm.cp) ?? 0,
 		conditions: list(fm.conditions).map(text).filter(Boolean),
@@ -1040,6 +1065,8 @@ export interface NewCharacterOptions {
 	mine?: boolean;
 	/** Start above level 1 (a campaign that starts at level 5); new-character.ts levels the hero up to it. */
 	level?: number;
+	/** false: play without the class's Skilled Hero adjustments (written as `skilled_hero: false`). */
+	skilledHero?: boolean;
 }
 
 export const STAT_ARRAYS: { name: string; values: number[] }[] = [
@@ -1133,6 +1160,7 @@ export function levelOneFrontmatter(o: NewCharacterOptions, comp: Compendium): F
 	if (cls || o.className) fm.class = cls?.name ?? o.className;
 	fm.level = 1;
 	if (bg || o.background) fm.background = bg?.name ?? o.background;
+	if (o.skilledHero === false && hasSkilledHero(cls)) fm.skilled_hero = false;
 	const sizes = sizesOf(anc?.size);
 	const size = sizes.find(x => nameKey(x) === nameKey(o.size ?? '')) ?? (sizes.length === 1 ? sizes[0] : undefined);
 	if (size) fm.size = size;
@@ -1154,6 +1182,13 @@ export function levelOneFrontmatter(o: NewCharacterOptions, comp: Compendium): F
 	fm.cssclasses = ['nimble-sheet-note'];
 	return fm;
 }
+
+/** The class's level 1 Skilled Hero adjustments (3.1 class books), as numbers; empty for a class without them. */
+export function skilledHeroMods(cls?: ClassEntry): { skill: string; value: number }[] {
+	return Object.entries(cls?.skillMods ?? {}).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] !== 0).map(([skill, value]) => ({ skill, value }));
+}
+
+export const hasSkilledHero = (cls?: ClassEntry): boolean => skilledHeroMods(cls).length > 0;
 
 /** "Small or Medium" → Small, Medium. */
 export function sizesOf(size: string | undefined): string[] {

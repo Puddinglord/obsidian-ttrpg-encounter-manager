@@ -111,6 +111,17 @@ describe('hero-draft: done, hit points, skills, and what a change drops', () => 
 		expect(d.movesLeft(), 'a new hero has nothing to move').toBe(0);
 	});
 
+	it('Skilled Hero off: the preview drops its bonuses and its feature, and the new hero is written without it', () => {
+		const d = new HeroDraft(comp, null, { name: 'B', className: 'Berserker', level: 1 });
+		const might = () => d.previewSheet().skills.find(k => k.key === 'might')?.total;
+		expect(might()).toBe(4);
+		expect(d.featuresNow().some(f => f.name === 'Skilled Hero')).toBe(true);
+		d.hero.skilledHero = false;
+		expect(might()).toBe(2);
+		expect(d.featuresNow().some(f => f.name === 'Skilled Hero')).toBe(false);
+		expect(newCharacterFrontmatter(d.newHero(), comp).skilled_hero).toBe(false);
+	});
+
 	it('levelling up, one point a level can move off a skill', () => {
 		const fm = { ...newCharacterFrontmatter({ name: 'L', className: 'Berserker', level: 3, array: 'Standard', mine: true }, comp), skills: { might: 2 } };
 		const d = new HeroDraft(comp, { s: readCharacter(fm, comp, 'L'), fm });

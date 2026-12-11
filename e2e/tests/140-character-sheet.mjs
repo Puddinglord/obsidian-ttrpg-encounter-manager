@@ -482,6 +482,90 @@ test('character sheet: Live Preview renders it too, and New character writes a n
 	await o.eval(async (app, _p, p) => { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f); }, WREN);
 });
 
+test('character sheet: New character shows what the ancestry and background change, and can leave Skilled Hero off', async (o) => {
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
+	const m = o.page.locator('.modal.nimble-newchar-modal');
+	await m.waitFor();
+	await m.locator('input.lu-name-input').fill('Brakka Plain');
+	await m.locator('select[data-k="ancestry"]').selectOption('Dwarf');
+	await m.locator('select[data-k="class"]').selectOption('Berserker');
+	await m.locator('select[data-k="background"]').selectOption('Fearless');
+	const card = (k) => m.locator(`.eb-panel.is-active .lu-origin[data-k="origin-${k}"]`);
+	assert.deepEqual(await card('ancestry').locator('.lu-origin-changes .lu-chip').allInnerTexts(), ['Max Hit Dice +2', 'Max Wounds +1', 'Speed −1']);
+	assert.match(await card('ancestry').innerText(), /Stout/);
+	assert.deepEqual(await card('background').locator('.lu-origin-changes .lu-chip').allInnerTexts(), ['Defense −1', 'Initiative +1']);
+	assert.match(await card('background').innerText(), /immune to being Frightened/);
+	await card('background').scrollIntoViewIfNeeded();
+	await m.screenshot({ path: join(ARTIFACTS, 'new-character-origins.png') });
+	await m.locator('.eb-dot', { hasText: 'Skills' }).click();
+	await o.page.waitForTimeout(450);
+	const skills = m.locator('.eb-panel.is-active');
+	const total = (name) => skills.locator('.lu-skill-row', { hasText: name }).locator('.lu-stat-old').innerText();
+	// Standard array as the Berserker places it: STR 2, DEX 2. Skilled Hero: +2 Might, –2 Finesse.
+	assert.deepEqual([await total('Might'), await total('Finesse')], ['+4', '+0']);
+	const sw = skills.locator('button.ev-switch[data-k="skilled"]');
+	assert.equal(await sw.getAttribute('aria-checked'), 'true');
+	assert.match(await skills.locator('.lu-skilled').innerText(), /Might \+2/);
+	await m.screenshot({ path: join(ARTIFACTS, 'new-character-skilled-hero-on.png') });
+	await sw.click();
+	assert.equal(await skills.locator('button.ev-switch[data-k="skilled"]').getAttribute('aria-checked'), 'false');
+	assert.equal(await skills.locator('.lu-skilled-mods').count(), 0, 'the spread is hidden while it\'s off');
+	assert.deepEqual([await total('Might'), await total('Finesse')], ['+2', '+2']);
+	assert.ok(!(await m.locator('.lu-brief .lu-chip').allInnerTexts()).some(t => /Skilled Hero/.test(t)), 'the preview drops the feature');
+	await m.screenshot({ path: join(ARTIFACTS, 'new-character-skilled-hero-off.png') });
+	await m.locator('.eb-dot', { hasText: 'Review' }).click();
+	await o.page.waitForTimeout(450);
+	assert.match(await m.locator('.eb-panel.is-active .lu-review-row', { hasText: 'Skilled Hero' }).innerText(), /Off/);
+	await m.locator('.eb-next', { hasText: 'Create' }).click();
+	const plain = await madeHero(o, 'Brakka Plain');
+	try {
+		assert.equal(plain.fm.skilled_hero, false);
+		assert.equal(plain.fm.background, 'Fearless');
+		// The sheet it opens to: STR 2, DEX 2, WIL 0, no spread; Fearless's Initiative, no Skilled Hero feature.
+		assert.deepEqual(plain.skills, { Might: '+2', Finesse: '+2', Naturecraft: '+0', Influence: '+0' });
+		assert.ok(plain.features.includes('Fearless'), `the background is a feature: ${plain.features}`);
+		assert.ok(!plain.features.includes('Skilled Hero'), `no Skilled Hero feature: ${plain.features}`);
+	} finally {
+		await deleteNote(o, plain.path);
+	}
+
+	// The same hero with the switch left on: the spread is on the sheet, and the note says nothing about it.
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
+	await m.waitFor();
+	await m.locator('input.lu-name-input').fill('Brakka Skilled');
+	await m.locator('select[data-k="ancestry"]').selectOption('Dwarf');
+	await m.locator('select[data-k="class"]').selectOption('Berserker');
+	await m.locator('select[data-k="background"]').selectOption('Fearless');
+	await m.locator('.eb-dot', { hasText: 'Review' }).click();
+	await o.page.waitForTimeout(450);
+	assert.match(await m.locator('.eb-panel.is-active .lu-review-row', { hasText: 'Skilled Hero' }).innerText(), /On/);
+	await m.locator('.eb-next', { hasText: 'Create' }).click();
+	const skilled = await madeHero(o, 'Brakka Skilled');
+	try {
+		assert.equal('skilled_hero' in skilled.fm, false);
+		assert.deepEqual(skilled.skills, { Might: '+4', Finesse: '+0', Naturecraft: '+1', Influence: '−1' });
+		assert.ok(skilled.features.includes('Skilled Hero'), `the Skilled Hero feature: ${skilled.features}`);
+	} finally {
+		await deleteNote(o, skilled.path);
+	}
+});
+
+/** A hero New character just made: its note, its frontmatter, and the sheet's Might, Finesse, Naturecraft and Influence and feature names. */
+async function madeHero(o, name) {
+	const path = await o.waitFor(() => o.eval((app, _p, n) => app.vault.getMarkdownFiles().find(f => f.basename === n)?.path ?? null, name), { what: `${name}'s note` });
+	const fm = await o.waitFor(() => o.eval((app, _p, p) => app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(p))?.frontmatter ?? null, path), { what: 'its frontmatter' });
+	await o.openFile(path);
+	const sheet = o.page.locator(`${R} .ev-sheet`);
+	await sheet.waitFor();
+	const skills = {};
+	for (const k of ['Might', 'Finesse', 'Naturecraft', 'Influence']) skills[k] = await sheet.locator('.ns-skill', { hasText: k }).locator('.ns-skill-total').innerText();
+	await sheet.locator('.ns-tab[data-tab="features"]').click();
+	const features = await sheet.locator('.ns-row .ns-row-name').allInnerTexts();
+	return { path, fm, skills, features };
+}
+
+const deleteNote = (o, path) => o.eval(async (app, _p, p) => { const f = app.vault.getAbstractFileByPath(p); if (f) await app.vault.delete(f); }, path);
+
 test('character sheet: New character starts a Berserker at level 4, taking each level’s steps (level)', async (o) => {
 	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
 	const m = o.page.locator('.modal.nimble-newchar-modal');
