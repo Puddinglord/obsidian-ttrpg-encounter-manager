@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-11
+
 ### Added
 
 - **New character** shows the ancestry and background you pick as cards: their rules, and what they change on your sheet (Max Hit Dice +2, Initiative +1, Defense −1). See the [character sheets guide](docs/character-sheets.md#making-a-character).
