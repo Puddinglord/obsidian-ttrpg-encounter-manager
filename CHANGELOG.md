@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-11
+
 ### Changed
 
 - 5e character sheets look up their spells, items and features faster, so they redraw quicker after each change.
