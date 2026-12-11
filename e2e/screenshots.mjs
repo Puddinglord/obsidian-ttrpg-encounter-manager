@@ -452,6 +452,20 @@ async function brakka() {
 	await hero(`Campaigns/Brakka's Journal/Party/Brakka.md`);
 }
 
+/** New character open over Brakka's sheet, its Hero step filled in. Returns the dialog. */
+async function newCharacter(name, ancestry, cls, background) {
+	await brakka();
+	await o.eval((app) => app.commands.executeCommandById('nimble-gm:new-character'));
+	const m = page.locator('.modal.nimble-newchar-modal');
+	await m.waitFor();
+	await m.locator('input.lu-name-input').fill(name);
+	await m.locator('select[data-k="ancestry"]').selectOption(ancestry);
+	await m.locator('select[data-k="class"]').selectOption(cls);
+	await m.locator('select[data-k="background"]').selectOption(background);
+	await page.waitForTimeout(300);
+	return m;
+}
+
 /** A hero's sheet in reading view, 3D dice off. The note's text is kept, so restoreHeroes() can undo what a shot did to it. */
 async function hero(path) {
 	await layout();
@@ -1544,6 +1558,30 @@ const features = {
 			await page.waitForTimeout(500);
 			await m.locator('.eb-panel.is-active .ev-seg button', { hasText: 'Balanced' }).click();
 			await m.locator('.eb-panel.is-active .lu-place', { hasText: 'DEX' }).locator('.ns-stat-box').click();
+			await page.mouse.move(0, 0);
+			await page.waitForTimeout(500);
+		},
+		show: () => ['.modal.nimble-newchar-modal'],
+	},
+	// character-sheets.md "Making a character": the Hero step's ancestry and background cards, with what they change on the sheet.
+	'guide-new-character-origins': {
+		viewport: [1200, 1600], bg: 'var(--background-secondary)',
+		setup: async () => {
+			const m = await newCharacter('Hild Ironsong', 'Dwarf', 'Berserker', 'Fearless');
+			await m.locator('.eb-panel.is-active .lu-origins').evaluate(n => n.scrollIntoView({ block: 'center' }));
+			await page.mouse.move(0, 0);
+			await page.waitForTimeout(500);
+		},
+		show: () => ['.modal.nimble-newchar-modal .eb-panel.is-active .lu-origins'],
+	},
+	// character-sheets.md "Making a character": the Skills step with Skilled Hero on and its spread under the switch.
+	'guide-new-character-skilled-hero': {
+		viewport: [1200, 860], bg: 'var(--background-secondary)',
+		setup: async () => {
+			const m = await newCharacter('Hild Ironsong', 'Dwarf', 'Berserker', 'Fearless');
+			await m.locator('.eb-dot', { hasText: 'Skills' }).click();
+			await page.waitForTimeout(500);
+			await m.locator('.eb-panel.is-active .lu-skilled').evaluate(n => n.scrollIntoView({ block: 'center' }));
 			await page.mouse.move(0, 0);
 			await page.waitForTimeout(500);
 		},
