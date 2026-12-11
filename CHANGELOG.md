@@ -6,6 +6,11 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+### Changed
+
+- 5e character sheets look up their spells, items and features faster, so they redraw quicker after each change.
+- The character sheets guide pictures the ancestry and background cards and the Skilled Hero switch. See the [character sheets guide](docs/character-sheets.md#making-a-character).
+
 ## [2.5.1] - 2026-12-11
 
 ### Added

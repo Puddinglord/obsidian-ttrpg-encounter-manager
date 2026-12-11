@@ -172,10 +172,21 @@ export interface Suggestion {
 // ----------------------------------------------------------------------------
 // The parts that don't depend on a game's words
 
+const nameKeys = new Map<string, string>();
+
 /** A name as every game compares names: lower-case letters and digits only, so case, punctuation, curly quotes
  *  and spacing don't matter ("Lay on Hands" → "layonhands", "Short Sword" = "shortsword"). */
 export function nameKey(name: string): string {
-	return String(name ?? '').toLowerCase().replace(/[’‘`]/g, '\'').replace(/[^a-z0-9]+/g, '');
+	const s = String(name ?? '');
+	let key = nameKeys.get(s);
+	if (key === undefined) {
+		key = s.toLowerCase().replace(/[’‘`]/g, '\'').replace(/[^a-z0-9]+/g, '');
+		// Lookups compare the same compendium names over and over (a 5e sheet checks its spells, items and
+		// features against every entry), so each name is keyed once. The cap keeps a long session's typing from piling up.
+		if (nameKeys.size >= 20000) nameKeys.clear();
+		nameKeys.set(s, key);
+	}
+	return key;
 }
 
 /** Two names that are the same name (`nameKey`). */
