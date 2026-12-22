@@ -47,5 +47,10 @@
 	},
 	"dependencies": {
 		"fflate": "^0.8.3"
+	},
+	"overrides": {
+		"@microsoft/eslint-plugin-sdl": {
+			"eslint-plugin-n": "^17.24.0"
+		}
 	}
 }
