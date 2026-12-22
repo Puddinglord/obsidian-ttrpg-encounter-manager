@@ -361,7 +361,7 @@ export function subclassSchema(rt: Dnd5eRuntime): EntitySchema<Subclass5eDraft> 
 							{ type: 'number', key: 'level', label: 'Class level', min: 1, max: 20, placeholder: () => '1', rebuilds: true },
 							{
 								type: 'chips', key: 'spells', label: 'Spells', options: () => [],
-								groups: () => classSpellNames(d.edition, d.className, maxSpellLevel(cls(d), levelOf(s as { level: number })) || Math.min(9, Math.ceil(levelOf(s as { level: number }) / 2))).map(g => ({ label: g.level === 1 ? (d.edition === '2014' ? '1st level' : 'Level 1') : d.edition === '2014' ? `${ord(g.level)} level` : `Level ${g.level}`, options: g.names })),
+								groups: () => classSpellNames(d.edition, d.className, maxSpellLevel(cls(d), levelOf(s)) || Math.min(9, Math.ceil(levelOf(s) / 2))).map(g => ({ label: g.level === 1 ? (d.edition === '2014' ? '1st level' : 'Level 1') : d.edition === '2014' ? `${ord(g.level)} level` : `Level ${g.level}`, options: g.names })),
 							},
 						],
 					}],
