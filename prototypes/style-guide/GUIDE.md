@@ -73,7 +73,7 @@ In Nimble red is HP, blue is mana and ochre belongs to the class. In 5e it’s t
 
 ### Follow the table
 
-Any creature can act at any time. Offer the usual next step, never block another one, and make everything undoable.
+Any creature can act at any time. Offer the usual next step, never block another one, and let people step back.
 
 - Do: Tap whoever speaks up. Back if it was a mistake.
 - Don’t: A dialog about whose turn it is.
@@ -89,7 +89,7 @@ The same in every game:
 - The big card, then who’s still to act, then who has acted
 - HP on every row; tap it for the keypad
 - Damage and Heal as an equal pair
-- Back beside the main button, which undoes any step
+- Back beside the main button, to step back a turn
 - Conditions as pills, with what’s left of their time
 
 Up to the game:
@@ -155,7 +155,7 @@ The same in every game:
 
 - The book’s own order
 - Dice you can click and rules words you can open
-- The same row of actions underneath: roll, add to the fight, copy
+- The same row of buttons underneath, like Add and Copy to vault
 
 Up to the game:
 
@@ -186,13 +186,12 @@ The same in every game:
 - A header with the portrait and name
 - HP as a bar that opens the shared keypad
 - Tabs for everything that isn’t needed mid-fight
-- Dice rolled at the table can be typed in
 - The sheet writes to the note’s properties and nowhere else
 
 Up to the game:
 
 - The shapes, taken from the game’s printed sheet
-- What the class panel holds
+- A class’s own things: Nimble’s Fury dice, 5e’s spell slots. Dice a hero holds can be typed in from the table
 - The scrollwork around a class’s name
 
 Build it with:
@@ -338,7 +337,7 @@ Choose:
 
 - **Paper.** What the page is made of. Take it from the book: parchment, white stock, newsprint. Then make its dark version. (`--g-bg`, `--g-surface`, `--g-line`)
 - **One accent.** For the main button and what’s chosen. If the book uses three colours, pick one for this and give the others jobs. (`--g-accent`, `--g-on-accent`, `--g-accent-text`)
-- **Type.** A face for names that feels like the book’s, a plain one for everything else, and numbers that line up. Only fonts we’re allowed to ship. (`--g-font-display`, `--g-font-ui`, `--g-font-num`)
+- **Type.** A face for names that feels like the book’s, a plain one for everything else, and numbers that line up. Only fonts we’re allowed to ship, bundled by `scripts/fonts/build-fonts.mjs`. (`--g-font-display`, `--g-font-ui`, `--g-font-num`)
 - **One ornament.** A corner, a rule, a ribbon. Use it on the thing that matters most and leave it off the rest. (drawn in SVG, in the game’s own styles)
 - **Shapes.** How round corners are, and the odd shape from the printed sheet, like 5e’s AC shield. (`--g-r-sm`, `--g-r-md`, `--g-r-lg`)
 
@@ -364,4 +363,4 @@ Where it goes:
 1. [prototypes/design-study/src/](../../prototypes/design-study/src/): Draw the tracker, the sheet and a stat block here first. Set the game’s `--g-*` tokens on `.g-<game>`, light and dark.
 2. [scripts/design-tokens.mjs](../../scripts/design-tokens.mjs): Add the game to `GAMES` and run it. It copies the tokens into the plugin as `--ev-*`, so don’t type them twice.
 3. [src/systems/AGENTS.md](../../src/systems/AGENTS.md): Follow the checklist for adding a game. `applyLook(el, id)` puts the look on anything you draw.
-4. [prototypes/style-guide/content.mjs](../../prototypes/style-guide/content.mjs): Add the game to this guide.
+4. [prototypes/style-guide/src/guide.js](../../prototypes/style-guide/src/guide.js): Add the game to `SG_GAMES` and give it its own drawings in `DRAW_SURFACE`, so it shows up here. `LEAVE_OUT` in `build.mjs` may be skipping its files.

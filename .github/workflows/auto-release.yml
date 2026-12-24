@@ -25,14 +25,14 @@ permissions:
   contents: write
   actions: write
 
-# One release at a time, in merge order.
-concurrency:
-  group: auto-release
-  cancel-in-progress: false
-
 jobs:
   release:
     if: "github.event.pull_request.merged && !contains(github.event.pull_request.labels.*.name, 'release: skip')"
+    # One release at a time. On the job, not the workflow, so a PR closed without merging doesn't join the queue
+    # and push a waiting release out of it.
+    concurrency:
+      group: auto-release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main

@@ -64,20 +64,20 @@ Files: `prototypes/style-guide/{content.mjs,build.mjs,check.mjs,README.md,GUIDE.
 
 - `content.mjs` exports `RULES` (`{ id, title, text, good, bad }`), `SURFACES` (`{ id, title, lede, same[], differs[], reuse: [path, what][], checks[] }`) and `THEMING`. Surface ids: `encounter`, `inline`, `statblock`, `sheet`, `campaign`, `compendium`, `builders`, `music`.
 - `build.mjs` exports `buildGuide(): { html, md, images }` and writes both files when run.
-- [ ] Tests first: built files match `buildGuide()`; every `reuse` path exists; every surface id has a drawing in both games; no `refs/` or embedded JPEG in the page; every image exists.
-- [ ] Build the page, then `check.mjs`: every section, phone and laptop, light and dark; `--shots=<dir> [section]` saves pictures.
-- [ ] Look at every shot. Commit.
+- [x] Tests first: built files match `buildGuide()`; every `reuse` path exists; every surface id has a drawing in both games; no `refs/` or embedded JPEG in the page; every image exists.
+- [x] Build the page, then `check.mjs`: every section, phone and laptop, light and dark; `--shots=<dir> [section]` saves pictures.
+- [x] Look at every shot. Commit.
 
 ### Task 2: On the website
 Files: `scripts/build-site.mjs`, `site/index.html` (footer link), `site/sitemap.xml`, `.github/workflows/pages.yml`.
-- [ ] `_site/style-guide/index.html` plus the images it uses. Check it served from `_site`. Commit.
+- [x] `_site/style-guide/index.html` plus the images it uses. Check it served from `_site`. Commit.
 
 ### Task 3: The guides
 Files: `CONTRIBUTING.md`, `AGENTS_CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `prototypes/design-study/README.md`, `prototypes/music-study/README.md`, `scripts/check-docs.mjs`, `tests/check-docs.test.ts`.
-- [ ] Link check covers both contributing guides (test first).
-- [ ] Write them; read `CONTRIBUTING.md` aloud and cut. Commit.
+- [x] Link check covers both contributing guides (test first).
+- [x] Write them; read `CONTRIBUTING.md` aloud and cut. Commit.
 
 ### Task 4: GitHub
 Files: `.github/ISSUE_TEMPLATE/{bug,idea,new-game}.yml`, `config.yml`, `.github/pull_request_template.md`, `.github/workflows/auto-release.yml`, `RELEASING.md`, `CHANGELOG.md`.
-- [ ] Release on `pull_request_target`, `closed`, merged only, checking out `main`.
-- [ ] Lint the YAML, run the full unit tests, lint and build. Commit.
+- [x] Release on `pull_request_target`, `closed`, merged only, checking out `main`.
+- [x] Lint the YAML, run the full unit tests, lint and build. Commit.

@@ -31,7 +31,7 @@ Then copy `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/ni
 
 ## Changing how something looks
 
-Open the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) first. It shows every part of the plugin in Nimble and 5e, and what to think about when you're theming a new game.
+Open the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) first. It shows the main parts of the plugin in Nimble and 5e, and what to think about when you're theming a new game.
 
 ## Sending it
 
