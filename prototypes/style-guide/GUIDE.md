@@ -22,9 +22,16 @@ Icon and label share one centre line, within 1px, measured on the letters. Build
 - Do: Icon and capitals line up.
 - Don’t: The label rides high because the text box was centred, not the letters.
 
-### Keep a label near its value
+### Put attributes in tiles
 
-Rows are fine where people expect them, like 5e’s skills: name on the left, number on the right. Keep them inside something narrow, like a card, a column or a dialog. Don’t stretch them across a whole page.
+For a handful of values, like Armor, Speed and Initiative, give each one a small tile with its label and number together. Let the tiles wrap when space runs out. This is the first choice.
+
+- Do: Each number sits with its name.
+- Don’t: Three values spread out as a list.
+
+### Use rows for a long list
+
+When there are too many for tiles, like 5e’s skills, use rows: name on the left, number on the right. Keep them inside something narrow, like a card, a column or a dialog.
 
 - Do: A skill list in its own column.
 - Don’t: The same rows across a full page.
@@ -36,12 +43,19 @@ Show that something is active with a full tint, a full outline, an icon or a wor
 - Do: The whole row is tinted.
 - Don’t: A stripe down one side.
 
-### Size shows importance
+### Equal actions get equal space
 
-Equal actions get equal space: Damage and Heal are the same width. When one action matters more, make it the primary button and give it more room than the secondary one.
+Damage and Heal are a pair, so they’re the same width at every size, and they look the same too.
 
-- Do: Equals match. The main action is bigger than Cancel.
-- Don’t: Heal looks less important than Damage, and Cancel outweighs Apply.
+- Do: Half each.
+- Don’t: One button is whatever was left over.
+
+### Different widths mean primary and secondary
+
+If two buttons side by side have different widths, the wider one is the primary button and the narrower one is the secondary. Style them that way too, so the size and the colour agree.
+
+- Do: Apply is wider and filled in. Cancel is smaller and quiet.
+- Don’t: Two widths, but nothing says which one matters.
 
 ### Pips move one at a time
 

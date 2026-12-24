@@ -49,15 +49,20 @@ const sgPips = (on) => pips({ max: 6, on });
 const sgCard = (g) => h('div.g-' + g, { style: { background: 'var(--g-surface)', color: 'var(--g-text)', borderRadius: 'var(--g-r-lg)', padding: '10px 14px' } },
 	h('div', { style: { font: g === '5e' ? '600 19px/24px var(--g-font-display)' : 'italic 900 19px/24px var(--g-font-name)', fontVariant: g === '5e' ? 'small-caps' : 'normal', color: 'var(--g-accent-text)' } }, 'The missing assayer'),
 	h('small', { style: { color: 'var(--g-text-2)', font: '500 13px/18px var(--g-font-ui)' } }, 'Active · 1 of 3 done'));
-const sgSkills = () => h('div.sg-far', [['Acrobatics', '+2'], ['Arcana', '+10'], ['Athletics', '−1'], ['Insight', '+4']].map(([k, v]) => h('div', h('span', k), h('b', v))));
+const sgHpTiles = () => h('div.sg-tiles', SG_STATS.map(([k, v]) => h('div.sg-tile', h('small', k), h('b', v))));
+const SG_STATS = [['Armor', '15'], ['Speed', '6'], ['Initiative', '+2']];
+const sgFar = (rows) => h('div.sg-far', rows.map(([k, v]) => h('div', h('span', k), h('b', v))));
+const sgSkills = () => sgFar([['Acrobatics', '+2'], ['Arcana', '+10'], ['Athletics', '−1'], ['Insight', '+4'], ['Perception', '+4'], ['Stealth', '+2']]);
 const sgTwo = (cols, a, b, primary) => h('div.sg-btns', { style: { gridTemplateColumns: cols } }, h('span', a), h('span' + (primary ? '.primary' : ''), b));
 const sgBars = (rows) => h('div.sg-rows', rows.map(([k, c, w]) => h('div', h('small', k), h('div.sg-bar', h('i', { style: { width: w + '%', background: c } })))));
 const DRAW_RULE = {
 	anatomy: [() => h('div.sg-rows', sgCard('nimble'), sgCard('5e')), () => h('div.sg-rows', sgCard('nimble'), h('div.sg-row', { style: { justifyContent: 'center', flexDirection: 'column', gap: '2px', borderRadius: '24px' } }, h('small', '33%'), h('span', { style: { fontWeight: 700 } }, 'QUEST: The missing assayer')))],
 	centre: [() => h('span.sg-pill.sg-c', icon('tag-bold', 16), h('span', 'Prone')), () => h('span.sg-pill.high.sg-c', icon('tag-bold', 16), h('span', 'Prone'))],
-	values: [() => h('div.sg-col.sg-c', sgSkills()), () => sgFit(h('div.sg-col.is-page', sgSkills()), 640)],
+	values: [sgHpTiles, () => sgFar(SG_STATS)],
+	rows: [() => h('div.sg-col.sg-c', sgSkills()), () => sgFit(h('div.sg-col.is-page', sgSkills()), 640)],
 	stripes: [() => h('div.sg-rows', h('div.sg-row.tint', h('b', 'Brakka'), '21'), h('div.sg-row', h('b', 'Orren'), '18')), () => h('div.sg-rows', h('div.sg-row.stripe', h('b', 'Brakka'), '21'), h('div.sg-row', h('b', 'Orren'), '18'))],
-	pairs: [() => h('div.sg-rows', sgTwo('1fr 1fr', 'Damage', 'Heal'), sgTwo('1fr 2fr', 'Cancel', 'Apply 12', true)), () => h('div.sg-rows', sgTwo('1fr 72px', 'Damage', 'Heal'), sgTwo('2fr 1fr', 'Cancel', 'Apply 12', true))],
+	pairs: [() => sgTwo('1fr 1fr', 'Damage', 'Heal'), () => sgTwo('1fr 72px', 'Damage', 'Heal')],
+	primary: [() => sgTwo('1fr 2fr', 'Cancel', 'Apply 12', true), () => sgTwo('1fr 2fr', 'Cancel', 'Apply 12')],
 	pips: [() => h('div.sg-pips', sgPips(3), h('span', '→'), sgPips(4)), () => h('div.sg-pips', sgPips(3), h('span', '→'), sgPips(6))],
 	words: [() => h('div.sg-help.sg-c', h('b', 'Mana'), ' 9 / 12'), () => h('div.sg-help.sg-c', h('b', 'Mana'), ' 9 / 12', h('small', 'This is your mana. Your maximum mana is INT × 3 + level. Spend mana to cast spells.'))],
 	tags: [() => h('div.sg-tiles', h('span.sg-tag.dark', 'Legendary'), h('span.sg-tag.dark', 'Homebrew')), () => h('div.sg-tiles', h('span.sg-tag.pale', 'Legendary'), h('span.sg-tag.pale', 'Homebrew'))],

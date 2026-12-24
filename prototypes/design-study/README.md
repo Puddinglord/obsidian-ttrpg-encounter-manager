@@ -35,10 +35,10 @@ These came out of reviewing every screen. They apply to the plugin as much as to
 ### Layout
 
 5. **No coloured left-edge stripes.** Mark state with a full tint, a full outline, or a glyph or label.
-6. **Keep a label near its value.** A tile, a pill, a stacked pair, or a row inside something narrow. Rows with the number on the right are right where people expect them (5e's skills), in a card, a column or a dialog; never across a full page.
+6. **Keep a label near its value.** A few attributes go in tiles (or a pill, or a stacked pair), each label with its number, and the units wrap: that's the first choice. A long list, like 5e's skills, goes in rows with the number on the right, inside a card, a column or a dialog; never across a full page.
 7. **Nothing trails or floats loose at narrow widths.** Group what belongs together (HP with its Damage and Heal) and keep the group whole as it wraps. Don't stretch a small thing to fill a row (a Wounds chain in a 600px box); give the width to what uses it (the HP bar). Check every surface from 320px to 900px wide.
 8. **Names don't wrap when there's room.** Size a name column to its longest name (`fit-content`, subgrid so rows still line up), and only wrap when space is really short.
-9. **Pairs are equal, and size shows importance.** Damage | Heal is 50/50 and as wide as it can be on small widths; a cluster of equal actions shares the width equally. A primary button gets more room than the secondary one beside it (Cancel and Apply, 1 : 2).
+9. **Pairs are equal.** Damage | Heal is 50/50 and as wide as it can be on small widths; a cluster of equal actions shares the width equally. Two buttons side by side with different widths are a primary (wider, filled) and a secondary (Cancel and Apply, 1 : 2).
 
 ### Content
 
