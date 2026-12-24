@@ -94,7 +94,9 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md), or the [changelog on
 
 ## Contributing
 
-Contributions are welcome, from typos to whole new games. [CONTRIBUTING.md](CONTRIBUTING.md) has what you need to start, and the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) shows how things should look.
+Contributions are welcome, from typos to whole new games. [CONTRIBUTING.md](CONTRIBUTING.md) has what you need to start.
+
+**Read the [Ember Vault style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) first.** It shows you how everything should look, in Nimble and 5e, in light and dark.
 
 ## Privacy
 

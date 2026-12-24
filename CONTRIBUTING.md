@@ -4,6 +4,8 @@ Yes, you can contribute. Bug fixes, features, new games, better docs, a typo you
 
 It doesn't have to be perfect. If it's close, I'll help you get it the rest of the way.
 
+**Look through the [Ember Vault style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) before you start.** It's a page of pictures: the tracker, the sheets, the cards and the music player, in Nimble and 5e. It's the quickest way to see what we're going for.
+
 ## What to do first
 
 **Most things:** open a pull request. You don't need to ask.
@@ -31,7 +33,7 @@ Then copy `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/ni
 
 ## Changing how something looks
 
-Open the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) first. It shows the main parts of the plugin in Nimble and 5e, and what to think about when you're theming a new game.
+Find the part you're changing in the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) and keep it open while you work. If you're adding a game, read "Theming a new game" at the end.
 
 ## Sending it
 
