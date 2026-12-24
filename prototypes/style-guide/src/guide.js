@@ -97,7 +97,7 @@ function sgTheming(t) {
 	const quest = (g) => sgPaper(g, 420, CQ.quest({ ...SG_QUEST }));
 	return sgSection(t.id, t.title, t.lede,
 		h('div.sg-three', [...SG_GAMES, ['starfall', 'Starfall']].map(([g, name]) => h('figure.sg-stage', h('figcaption', name), quest(g)))),
-		h('div.sg-choose', h('h3', 'What you choose'), t.choose.map(([k, text, how]) => h('div', h('b', k), h('p', text), h('small', sgText(how))))),
+		h('div.sg-choose', h('h3', 'What you choose'), t.choose.map(([k, text, how]) => h('div', h('b', k), h('p', sgText(text)), h('small', sgText(how))))),
 		h('div.sg-lists',
 			h('div', h('h3', 'What you leave alone'), sgList(t.never)),
 			h('div', h('h3', 'Before you open the PR'), sgList(t.checklist)),

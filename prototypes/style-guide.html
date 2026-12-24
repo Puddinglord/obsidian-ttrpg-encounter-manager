@@ -2667,6 +2667,7 @@ html[data-theme="dark"] :where(.cq-banner) { --cq-grid: 0.12; --cq-rose: 0.24; }
 .g-5e .cq-sec { border-bottom: 1.5px solid #C9AD6A; font: 700 16px/20px var(--g-font-display); font-variant: small-caps; text-transform: none; letter-spacing: .02em; color: var(--x5-sb14-name); }
 .g-5e .cq-stamp { background: transparent; color: var(--x5-sb14-rule); box-shadow: inset 0 0 0 1.5px var(--x5-sb14-rule); font: 700 15px/18px var(--g-font-display); font-variant: small-caps; text-transform: none; letter-spacing: .04em; }
 .g-5e .cq-read { background: #F1E6CF; box-shadow: inset 0 0 0 1px #D5BE95, 0 1px 2px rgb(88 24 13 / 0.08); }
+html[data-theme="dark"] .g-5e .cq-read { background: #2C2218; box-shadow: inset 0 0 0 1px #5E4A2E; }
 .g-5e .cq-prose h2 { font-variant: small-caps; color: var(--x5-sb14-name); }
 .g-5e .cq-camp b { font: 700 17px/20px var(--g-font-display); font-variant: small-caps; color: var(--x5-sb14-name); }
 .g-5e .cq-banner { --cq-ground: #EFE0C2; --cq-grid: 0.17; --cq-rose: 0.34; background-image: var(--x5-paper); color: #922610; }
@@ -7717,7 +7718,7 @@ function sgTheming(t) {
 	const quest = (g) => sgPaper(g, 420, CQ.quest({ ...SG_QUEST }));
 	return sgSection(t.id, t.title, t.lede,
 		h('div.sg-three', [...SG_GAMES, ['starfall', 'Starfall']].map(([g, name]) => h('figure.sg-stage', h('figcaption', name), quest(g)))),
-		h('div.sg-choose', h('h3', 'What you choose'), t.choose.map(([k, text, how]) => h('div', h('b', k), h('p', text), h('small', sgText(how))))),
+		h('div.sg-choose', h('h3', 'What you choose'), t.choose.map(([k, text, how]) => h('div', h('b', k), h('p', sgText(text)), h('small', sgText(how))))),
 		h('div.sg-lists',
 			h('div', h('h3', 'What you leave alone'), sgList(t.never)),
 			h('div', h('h3', 'Before you open the PR'), sgList(t.checklist)),
