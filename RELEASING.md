@@ -70,6 +70,8 @@ The PR's labels pick the bump:
 | `release: major` | major: 1.2.3 → 2.0.0 |
 | `release: skip` | no release |
 
+This works for PRs from forks too. Contributors can't set labels, so check a PR's labels before you merge it: a change to the docs or the tests alone usually wants `release: skip`.
+
 Set the label before merging. If a PR already sets a new, untagged version in `manifest.json` (say, to raise `minAppVersion` at the same time), that version ships as is.
 
 If you raise `minAppVersion`, change it in `manifest.json` in the PR; the bump records the new minimum in `versions.json`.

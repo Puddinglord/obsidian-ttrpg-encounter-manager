@@ -1,0 +1,31 @@
+name: Something's broken
+description: A bug, a crash, or a number that's wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      description: If it's about a note, paste the block that goes wrong.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options: [Nimble, 5e (2024), 5e (2014), It isn't about a game]
+  - type: input
+    id: version
+    attributes:
+      label: Ember Vault version
+      description: In Settings → Community plugins.
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Mac, iPad, Android phone…

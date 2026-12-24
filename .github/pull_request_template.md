@@ -1,13 +1,26 @@
 ## What changed
 
-<!-- A sentence or two, then screenshots if it's visible. -->
+<!-- A sentence or two about what's different for the person using it. "Fixes #12" if there's an issue. -->
 
-## Shipping checklist
+## Before and after
 
-<!-- The "Docs check" workflow fails on the first three for a new feature. Label the PR "docs: skip" or "site: skip" when one really isn't needed. -->
+<!-- Screenshots, if it's something you can see. Delete this if it isn't. -->
 
-- [ ] `CHANGELOG.md`: bullets under `## [Unreleased]` (Added / Changed / Fixed), plus a one-line headline for a release worth announcing
-- [ ] User guide (`docs/`): explained with an example; new pages listed in `docs/README.md`
-- [ ] Landing page: a tile in the features bento (`#features` in `site/index.html`) linking its guide page, tagged New
-- [ ] Screenshots retaken if the guide or tile shows it (`node e2e/screenshots.mjs <name>`)
-- [ ] Release label if it isn't a patch: `release: minor`, `release: major` or `release: skip`
+## How I tried it
+
+<!-- What you did in Obsidian, and which commands you ran. Say what you couldn't check. That's fine, just say so. -->
+
+## Checklist
+
+<!-- Not sure about one? Leave it unticked and we'll sort it out here. -->
+
+- [ ] `npm test`, `npm run lint` and `npm run build` pass
+- [ ] If it changes how something looks: I checked it against the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/), in light and dark
+- [ ] Any text or art I added is ours to share ([NOTICE.md](https://github.com/Puddinglord/obsidian-ttrpg-encounter-manager/blob/main/NOTICE.md))
+
+For something people will notice:
+
+- [ ] A line in `CHANGELOG.md` under `## [Unreleased]`
+- [ ] For a new feature, its page in `docs/` and a tile in `site/index.html`
+
+<!-- Maintainer: `docs: skip` or `site: skip` when one isn't needed; `release: minor`, `major` or `skip` if it isn't a patch. -->

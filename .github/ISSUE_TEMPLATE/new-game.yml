@@ -1,0 +1,33 @@
+name: New game
+description: Add a game besides Nimble and 5e
+title: "New game: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [How to add a game](https://github.com/Puddinglord/obsidian-ttrpg-encounter-manager/blob/main/src/systems/AGENTS.md) and [how to theme one](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/#theming) are worth a look first.
+  - type: input
+    id: game
+    attributes:
+      label: Which game?
+    validations:
+      required: true
+  - type: textarea
+    id: licence
+    attributes:
+      label: What are we allowed to include?
+      description: A link to its SRD, open licence or creator licence. If there isn't one, the game can still work with text people type in themselves.
+    validations:
+      required: true
+  - type: textarea
+    id: different
+    attributes:
+      label: What does it do that Nimble and 5e don't?
+      description: How turns work, what gets tracked, how dice are read.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself
