@@ -22,12 +22,12 @@ Icon and label share one centre line, within 1px, measured on the letters. Build
 - Do: Icon and capitals line up.
 - Don’t: The label rides high because the text box was centred, not the letters.
 
-### Keep a label with its value
+### Keep a label near its value
 
-If the space grows, let the pairs wrap or sit together. Don’t push them to opposite edges.
+Rows are fine where people expect them, like 5e’s skills: name on the left, number on the right. Keep them inside something narrow, like a card, a column or a dialog. Don’t stretch them across a whole page.
 
-- Do: Each number sits with its name.
-- Don’t: Your eye has to cross the gap.
+- Do: A skill list in its own column.
+- Don’t: The same rows across a full page.
 
 ### No coloured left edges
 
@@ -36,12 +36,12 @@ Show that something is active with a full tint, a full outline, an icon or a wor
 - Do: The whole row is tinted.
 - Don’t: A stripe down one side.
 
-### Equal actions get equal space
+### Size shows importance
 
-Damage and Heal are a pair, so they’re the same width at every size.
+Equal actions get equal space: Damage and Heal are the same width. When one action matters more, make it the primary button and give it more room than the secondary one.
 
-- Do: Half each.
-- Don’t: One button is whatever was left over.
+- Do: Equals match. The main action is bigger than Cancel.
+- Don’t: Heal looks less important than Damage, and Cancel outweighs Apply.
 
 ### Pips move one at a time
 
@@ -66,10 +66,10 @@ At least 4.5:1 contrast, in light and dark.
 
 ### Colour has a job
 
-In Nimble red is HP, blue is mana and ochre belongs to the class. In 5e it’s the book’s oxblood and gold. Nothing gets a colour to look nice.
+Pick up to three colours for a game, on top of its paper and ink, and give each one a job. Which colours is up to you and the book. If you need a fourth, ask the maintainer before you build with it.
 
-- Do: One red thing, and it’s HP.
-- Don’t: Four colours that mean nothing.
+- Do: Each colour means one thing everywhere it’s used.
+- Don’t: So many colours that none of them mean anything.
 
 ### Follow the table
 
@@ -336,7 +336,7 @@ A new game should be recognisable from across the room, and still work the way t
 Choose:
 
 - **Paper.** What the page is made of. Take it from the book: parchment, white stock, newsprint. Then make its dark version. (`--g-bg`, `--g-surface`, `--g-line`)
-- **One accent.** For the main button and what’s chosen. If the book uses three colours, pick one for this and give the others jobs. (`--g-accent`, `--g-on-accent`, `--g-accent-text`)
+- **One accent.** For the main button and what’s chosen. You can have two more colours, each with its own job. A fourth needs the maintainer’s OK. (`--g-accent`, `--g-on-accent`, `--g-accent-text`)
 - **Type.** A face for names that feels like the book’s, a plain one for everything else, and numbers that line up. Only fonts we’re allowed to ship, bundled by `scripts/fonts/build-fonts.mjs`. (`--g-font-display`, `--g-font-ui`, `--g-font-num`)
 - **One ornament.** A corner, a rule, a ribbon. Use it on the thing that matters most and leave it off the rest. (drawn in SVG, in the game’s own styles)
 - **Shapes.** How round corners are, and the odd shape from the printed sheet, like 5e’s AC shield. (`--g-r-sm`, `--g-r-md`, `--g-r-lg`)

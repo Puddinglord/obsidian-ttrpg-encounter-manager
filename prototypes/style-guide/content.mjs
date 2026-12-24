@@ -9,13 +9,13 @@ export const INTRO = 'How Ember Vault looks, and why. Every game shares the same
 export const RULES = [
 	{ id: 'anatomy', title: 'Same parts, different book', text: 'A quest card has the same pieces in the same order in every game. The colour, paper, type and ornament change.', good: 'Restyle the shared card with the game’s tokens.', bad: 'Build a second card for one game.' },
 	{ id: 'centre', title: 'Centre pills on their capitals', text: 'Icon and label share one centre line, within 1px, measured on the letters. Build pills with `pill()` and the tests measure them for you.', good: 'Icon and capitals line up.', bad: 'The label rides high because the text box was centred, not the letters.' },
-	{ id: 'values', title: 'Keep a label with its value', text: 'If the space grows, let the pairs wrap or sit together. Don’t push them to opposite edges.', good: 'Each number sits with its name.', bad: 'Your eye has to cross the gap.' },
+	{ id: 'values', title: 'Keep a label near its value', text: 'Rows are fine where people expect them, like 5e’s skills: name on the left, number on the right. Keep them inside something narrow, like a card, a column or a dialog. Don’t stretch them across a whole page.', good: 'A skill list in its own column.', bad: 'The same rows across a full page.' },
 	{ id: 'stripes', title: 'No coloured left edges', text: 'Show that something is active with a full tint, a full outline, an icon or a word.', good: 'The whole row is tinted.', bad: 'A stripe down one side.' },
-	{ id: 'pairs', title: 'Equal actions get equal space', text: 'Damage and Heal are a pair, so they’re the same width at every size.', good: 'Half each.', bad: 'One button is whatever was left over.' },
+	{ id: 'pairs', title: 'Size shows importance', text: 'Equal actions get equal space: Damage and Heal are the same width. When one action matters more, make it the primary button and give it more room than the secondary one.', good: 'Equals match. The main action is bigger than Cancel.', bad: 'Heal looks less important than Damage, and Cancel outweighs Apply.' },
 	{ id: 'pips', title: 'Pips move one at a time', text: 'Tap a filled pip to take one away, an empty one to add one. Never jump to the pip that was tapped. `renderPipRow` does this.', good: 'Tap any empty one and one more fills.', bad: 'Tap the sixth and all six fill.' },
 	{ id: 'words', title: 'Don’t explain the label', text: 'No help text that repeats the label, no formulas, no basic rules. A formula can go in a tooltip.', good: 'The label and the number.', bad: 'A sentence saying what the label already said.' },
 	{ id: 'tags', title: 'Tags are dark with white text', text: 'At least 4.5:1 contrast, in light and dark.', good: 'Readable across a table.', bad: 'Pale on pale.' },
-	{ id: 'colour', title: 'Colour has a job', text: 'In Nimble red is HP, blue is mana and ochre belongs to the class. In 5e it’s the book’s oxblood and gold. Nothing gets a colour to look nice.', good: 'One red thing, and it’s HP.', bad: 'Four colours that mean nothing.' },
+	{ id: 'colour', title: 'Colour has a job', text: 'Pick up to three colours for a game, on top of its paper and ink, and give each one a job. Which colours is up to you and the book. If you need a fourth, ask the maintainer before you build with it.', good: 'Each colour means one thing everywhere it’s used.', bad: 'So many colours that none of them mean anything.' },
 	{ id: 'table', title: 'Follow the table', text: 'Any creature can act at any time. Offer the usual next step, never block another one, and let people step back.', good: 'Tap whoever speaks up. Back if it was a mistake.', bad: 'A dialog about whose turn it is.' },
 ];
 
@@ -107,7 +107,7 @@ export const THEMING = {
 	lede: 'A new game should be recognisable from across the room, and still work the way the last one did. These three cards are the same component. Starfall is made up: it has a set of tokens and no styles of its own.',
 	choose: [
 		['Paper', 'What the page is made of. Take it from the book: parchment, white stock, newsprint. Then make its dark version.', '`--g-bg`, `--g-surface`, `--g-line`'],
-		['One accent', 'For the main button and what’s chosen. If the book uses three colours, pick one for this and give the others jobs.', '`--g-accent`, `--g-on-accent`, `--g-accent-text`'],
+		['One accent', 'For the main button and what’s chosen. You can have two more colours, each with its own job. A fourth needs the maintainer’s OK.', '`--g-accent`, `--g-on-accent`, `--g-accent-text`'],
 		['Type', 'A face for names that feels like the book’s, a plain one for everything else, and numbers that line up. Only fonts we’re allowed to ship, bundled by `scripts/fonts/build-fonts.mjs`.', '`--g-font-display`, `--g-font-ui`, `--g-font-num`'],
 		['One ornament', 'A corner, a rule, a ribbon. Use it on the thing that matters most and leave it off the rest.', 'drawn in SVG, in the game’s own styles'],
 		['Shapes', 'How round corners are, and the odd shape from the printed sheet, like 5e’s AC shield.', '`--g-r-sm`, `--g-r-md`, `--g-r-lg`'],

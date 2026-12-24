@@ -38,6 +38,8 @@ That saves the section as PNGs, phone and laptop, light and dark. It needs Chrom
 
 Each section lists the shared code to build it with. Use it. If you're about to write a second version of something in `src/core/`, change the one that's there.
 
+A game gets three colours at most, on top of its paper and ink. If the change needs a fourth, stop and have your person ask the maintainer.
+
 If the design itself changes, change the [design study](prototypes/design-study/README.md) too, then run `node prototypes/style-guide/build.mjs`.
 
 ## 3. While you work
