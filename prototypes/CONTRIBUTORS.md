@@ -42,3 +42,42 @@ People are asking whether they can contribute. Yes. The goal is growth, even wit
 ## Left to the builder
 
 Page layout, file names inside the style guide's folder, the wording of the forms, and how the check is wired in.
+
+# The build plan
+
+One PR, a commit per task, built in one session with a fresh review of the whole branch at the end.
+
+**Always true**
+- One source for the guide's words: `prototypes/style-guide/content.mjs`. The page (`prototypes/style-guide.html`) and the text version agents read (`prototypes/style-guide/GUIDE.md`) are both built from it.
+- The page is drawn with the design study's and music study's own parts. No other game's files, and no reference screenshots, go into it.
+- User-facing words are plain and short.
+
+**What could bite**
+1. Someone edits the study and forgets to rebuild the guide: the unit tests fail and name the command.
+2. The guide names a source file that has since moved: the unit tests fail and name the file.
+3. The page opened from the website, a phone, or straight from disk: no missing images, no script errors, no sideways scroll, light and dark.
+4. A fork's PR is closed without merging: no release, and none of its code runs with a write token.
+5. A docs-only PR from a contributor: the docs check still passes with no changelog entry.
+
+### Task 1: The style guide
+Files: `prototypes/style-guide/{content.mjs,build.mjs,check.mjs,README.md,GUIDE.md}`, `prototypes/style-guide/src/`, `prototypes/style-guide.html`, `tests/style-guide.test.ts`.
+
+- `content.mjs` exports `RULES` (`{ id, title, text, good, bad }`), `SURFACES` (`{ id, title, lede, same[], differs[], reuse: [path, what][], checks[] }`) and `THEMING`. Surface ids: `encounter`, `inline`, `statblock`, `sheet`, `campaign`, `compendium`, `builders`, `music`.
+- `build.mjs` exports `buildGuide(): { html, md, images }` and writes both files when run.
+- [ ] Tests first: built files match `buildGuide()`; every `reuse` path exists; every surface id has a drawing in both games; no `refs/` or embedded JPEG in the page; every image exists.
+- [ ] Build the page, then `check.mjs`: every section, phone and laptop, light and dark; `--shots=<dir> [section]` saves pictures.
+- [ ] Look at every shot. Commit.
+
+### Task 2: On the website
+Files: `scripts/build-site.mjs`, `site/index.html` (footer link), `site/sitemap.xml`, `.github/workflows/pages.yml`.
+- [ ] `_site/style-guide/index.html` plus the images it uses. Check it served from `_site`. Commit.
+
+### Task 3: The guides
+Files: `CONTRIBUTING.md`, `AGENTS_CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `prototypes/design-study/README.md`, `prototypes/music-study/README.md`, `scripts/check-docs.mjs`, `tests/check-docs.test.ts`.
+- [ ] Link check covers both contributing guides (test first).
+- [ ] Write them; read `CONTRIBUTING.md` aloud and cut. Commit.
+
+### Task 4: GitHub
+Files: `.github/ISSUE_TEMPLATE/{bug,idea,new-game}.yml`, `config.yml`, `.github/pull_request_template.md`, `.github/workflows/auto-release.yml`, `RELEASING.md`, `CHANGELOG.md`.
+- [ ] Release on `pull_request_target`, `closed`, merged only, checking out `main`.
+- [ ] Lint the YAML, run the full unit tests, lint and build. Commit.
