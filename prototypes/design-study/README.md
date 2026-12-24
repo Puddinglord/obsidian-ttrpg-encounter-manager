@@ -2,6 +2,8 @@
 
 [`../encounter-design-study.html`](../encounter-design-study.html) shows how every part of Ember Vault looks and behaves in each game it supports or plans to: the tracker, the character sheet, NPCs, stat blocks, campaign notes (the Campaign panel, quests, locations, sessions) and each game's design system. It's built from the files in `src/`.
 
+New here? Start with the [style guide](../style-guide/README.md), the short version. It's drawn with this study's parts, so after changing anything in `src/`, run `node prototypes/style-guide/build.mjs` too.
+
 **It's the reference for every UI change.** Build the plugin's screens from it, check them against it, and when a design changes, change the study in the same PR. If the plugin and the study disagree, one of them is wrong: fix it, don't leave the drift.
 
 ```bash

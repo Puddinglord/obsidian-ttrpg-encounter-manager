@@ -1,6 +1,10 @@
 # Ember Vault: guide for coding agents
 
-An Obsidian plugin (TypeScript, esbuild) for running and playing tabletop RPG campaigns from your notes. It supports more than one game system: today **Nimble** and **5e** (2024 and 2014 rules, from the SRD). Read this first, then the guide for the part you're changing:
+An Obsidian plugin (TypeScript, esbuild) for running and playing tabletop RPG campaigns from your notes. It supports more than one game system: today **Nimble** and **5e** (2024 and 2014 rules, from the SRD).
+
+**Making a change? Follow [AGENTS_CONTRIBUTING.md](AGENTS_CONTRIBUTING.md)**: what needs an issue first, what to run, and what the pull request has to show. **If anyone will see the change, open the [style guide](prototypes/style-guide/GUIDE.md) before you write any of it.**
+
+Read this first, then the guide for the part you're changing:
 
 | You're changing | Read |
 |---|---|
@@ -9,7 +13,8 @@ An Obsidian plugin (TypeScript, esbuild) for running and playing tabletop RPG ca
 | Nimble | [src/systems/nimble/AGENTS.md](src/systems/nimble/AGENTS.md) |
 | 5e | [src/systems/dnd5e/AGENTS.md](src/systems/dnd5e/AGENTS.md) |
 | File-by-file map, test harness, Obsidian review rules | [CLAUDE_CODE_GUIDE.md](CLAUDE_CODE_GUIDE.md) |
-| How anything the user sees should look (every game, every surface) | [prototypes/design-study/README.md](prototypes/design-study/README.md): the design study, our living design archive, and its rules |
+| How anything the user sees should look, and how to theme a new game | [prototypes/style-guide/GUIDE.md](prototypes/style-guide/GUIDE.md), with pictures in `prototypes/style-guide.html`: the short version, a section per surface |
+| The designs behind it, screen by screen | [prototypes/design-study/README.md](prototypes/design-study/README.md): the design study, our living design archive, and its rules |
 | Where the architecture is going | [prototypes/SYSTEMLESS.md](prototypes/SYSTEMLESS.md), then [prototypes/MULTI-SYSTEM.md](prototypes/MULTI-SYSTEM.md) for how we got here |
 | Music, ambience and effects (#47) | [prototypes/MUSIC.md](prototypes/MUSIC.md): the plan and its decisions; [prototypes/music-study/README.md](prototypes/music-study/README.md): its design study |
 | Ideas explored, not built yet | [prototypes/gm-screen-study/README.md](prototypes/gm-screen-study/README.md): the GM screen (parked, with its open questions) |
@@ -60,7 +65,7 @@ The e2e Obsidians run hidden; don't run them in the foreground (the maintainer w
 
 ## Rules that don't bend
 
-- **The design study is the reference for UI.** Build screens from [prototypes/encounter-design-study.html](prototypes/encounter-design-study.html), check them against it, and change the study in the same PR when a design changes. Its rules (prototypes/design-study/README.md) hold everywhere; above all, every pill, tag and compact button is centred on its capitals within 1px and measured by the `pills:` e2e tests.
+- **The design study is the reference for UI.** Build screens from [prototypes/encounter-design-study.html](prototypes/encounter-design-study.html), check them against it, and change the study in the same PR when a design changes, then rebuild the style guide (`node prototypes/style-guide/build.mjs`; a unit test fails if you forget). Its rules (prototypes/design-study/README.md) hold everywhere; above all, every pill, tag and compact button is centred on its capitals within 1px and measured by the `pills:` e2e tests.
 
 - **Never break a saved format.** Fence names (```` ```nimble ````, ```` ```5e ````, ```` ```nimble-encounter ````…), reference prefixes (`nimble:`, `5e:`), frontmatter keys and `data.json` fields are read from users' vaults forever. Add, don't rename. Missing means the old meaning: no `system:` is Nimble.
 - **Never put note text into `innerHTML`.** Use `appendRichText()` (core/markdown.ts) or `createEl({ text })`. A stat block pasted from anywhere must not run script.

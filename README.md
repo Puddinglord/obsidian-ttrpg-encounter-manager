@@ -92,6 +92,10 @@ The full guide is in **[docs/](docs/README.md)**:
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md), or the [changelog on the site](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/changelog/).
 
+## Contributing
+
+Contributions are welcome, from typos to whole new games. [CONTRIBUTING.md](CONTRIBUTING.md) has what you need to start, and the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) shows how things should look.
+
 ## Privacy
 
 - **No network use.** The plugin makes no network requests and sends no data anywhere. There are three exceptions, all things you ask for: an NPC portrait you set to an `https://` image URL loads from that address, **Import link** in the 3D dice settings downloads the dice set at the link you paste, and **Fetch from…** in Import… asks the site of a link you paste (Nimble Nexus, Open5e) for that page's data.

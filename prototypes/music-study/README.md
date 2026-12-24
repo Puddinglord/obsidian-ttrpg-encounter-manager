@@ -2,7 +2,7 @@
 
 [`../music-study.html`](../music-study.html) explores a music player for campaigns (issue #47): a Music folder in each campaign, a side panel that plays it on three channels (music, ambience, effects), playlists kept as notes, a music card for any note, and sound that starts with an encounter. The plan behind it is [`../MUSIC.md`](../MUSIC.md).
 
-**Status:** proposed. Decisions so far are on the study’s last page; questions go to the user in the chat, never in the study. Nothing in the plugin uses it yet.
+**Status:** built, in 2.5.0 (`src/core/music/`). The decisions are on the study’s last page; questions go to the user in the chat, never in the study. The [style guide](../style-guide/README.md) is drawn with its parts: after changing them, run `node prototypes/style-guide/build.mjs`.
 
 ```bash
 node prototypes/music-study/build.mjs   # src/ + the design study's library → ../music-study.html
