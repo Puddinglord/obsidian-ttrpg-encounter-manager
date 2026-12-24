@@ -13,23 +13,62 @@ name: Auto release
 # for the tag, which uses the same changelog as the release notes. (A tag pushed with the workflow
 # token doesn't trigger workflows by itself.)
 
-# pull_request_target, not pull_request: GitHub gives a pull_request run from a fork a read-only token, even once
-# it's merged, so a contributor's PR would merge and never release. This one can write, so it must never touch a
-# PR's own code: it runs only after a merge, from main's copy of this file, and checks out main.
+# On the push a merge makes to main, not on the pull request: a pull_request run from a fork gets a read-only
+# token, so a contributor's PR would merge and never release, and GitHub blocks pull_request_target in public
+# repositories. The first job finds the PR behind the push. The release commit is pushed with the workflow token,
+# which doesn't start another run.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
+  merged:
+    name: Find the merged PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.pr.outputs.release }}
+      number: ${{ steps.pr.outputs.number }}
+      title: ${{ steps.pr.outputs.title }}
+      labels: ${{ steps.pr.outputs.labels }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # GitHub can take a moment to link a merge to its PR.
+          for try in 1 2 3 4 5 6; do
+            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$SHA\")][0] // empty | {number, title, labels: [.labels[].name]}")
+            if [ -n "$PR" ]; then break; fi
+            if [ "$try" -lt 6 ]; then sleep 10; fi
+          done
+          if [ -z "$PR" ]; then
+            echo "::notice::No merged pull request for $SHA, so nothing to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "number=$(jq -r .number <<< "$PR")"
+            echo "title=$(jq -r .title <<< "$PR")"
+            echo "labels=$(jq -c .labels <<< "$PR")"
+            echo "release=$(jq '.labels | index("release: skip") == null' <<< "$PR")"
+          } >> "$GITHUB_OUTPUT"
+
   release:
-    if: "github.event.pull_request.merged && !contains(github.event.pull_request.labels.*.name, 'release: skip')"
-    # One release at a time. On the job, not the workflow, so a PR closed without merging doesn't join the queue
-    # and push a waiting release out of it.
+    needs: merged
+    if: needs.merged.outputs.release == 'true'
+    permissions:
+      contents: write
+      actions: write
+    # One release at a time. On the job, not the workflow, so a merge that doesn't release never joins the queue
+    # and pushes a waiting release out of it.
     concurrency:
       group: auto-release
       cancel-in-progress: false
@@ -49,7 +88,7 @@ jobs:
       - name: Work out the version
         id: version
         env:
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          LABELS: ${{ needs.merged.outputs.labels }}
         run: |
           CURRENT=$(node -p "require('./manifest.json').version")
           if [ -z "$(git tag -l "$CURRENT")" ]; then
@@ -76,9 +115,9 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUMPED: ${{ steps.version.outputs.bumped }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ needs.merged.outputs.number }}
           # Through env, never interpolated into the script: a PR title is user text.
-          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_TITLE: ${{ needs.merged.outputs.title }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
