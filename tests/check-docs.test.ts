@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkLinks, headingIds, markdownLinks, prRules, slug, unreleased } from '../scripts/check-docs.mjs';
 import { parseChangelog } from '../scripts/build-changelog.mjs';
@@ -65,6 +67,20 @@ describe('links', () => {
 
 	it('finds nothing broken in the repo', () => {
 		expect(checkLinks(join(__dirname, '..')).errors).toEqual([]);
+	});
+
+	it('catches a broken link in the contributing guides', () => {
+		const root = mkdtempSync(join(tmpdir(), 'ev-docs-'));
+		try {
+			mkdirSync(join(root, 'docs'));
+			writeFileSync(join(root, 'docs/README.md'), '# Guide\n');
+			writeFileSync(join(root, 'CONTRIBUTING.md'), '[gone](nowhere.md)\n');
+			writeFileSync(join(root, 'AGENTS_CONTRIBUTING.md'), '[heading](docs/README.md#nope)\n');
+			expect(checkLinks(root).errors).toEqual([
+				expect.stringContaining('CONTRIBUTING.md:1 links to nowhere.md'),
+				expect.stringContaining('AGENTS_CONTRIBUTING.md:1 links to docs/README.md#nope'),
+			]);
+		} finally { rmSync(root, { recursive: true, force: true }); }
 	});
 });
 

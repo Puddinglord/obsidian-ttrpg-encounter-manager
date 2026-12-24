@@ -1,0 +1,21 @@
+name: Idea
+description: Something you'd like it to do, or a change to something every game uses
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you trying to do?
+      description: The moment at the table, or while prepping, when you wanted this.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself

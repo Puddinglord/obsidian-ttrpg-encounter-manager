@@ -6,6 +6,10 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+### Changed
+
+- Want to help build Ember Vault? [How to contribute](CONTRIBUTING.md) says how to start, and the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) shows how the main parts look in Nimble and 5e, and how to theme a new game.
+
 ## [2.5.2] - 2026-12-11
 
 ### Changed

@@ -1,0 +1,2 @@
+# The same line endings everywhere: the tests and builds read these files as text, and Windows would check them out as CRLF.
+* text=auto eol=lf

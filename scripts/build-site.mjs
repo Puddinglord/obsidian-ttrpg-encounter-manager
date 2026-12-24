@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { buildDocs } from './build-docs.mjs';
 import { buildChangelog } from './build-changelog.mjs';
 import { buildStyles } from './build-styles.mjs';
+import { buildGuide } from '../prototypes/style-guide/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
@@ -33,6 +34,11 @@ if (latest) {
 for (const f of readdirSync(join(root, 'docs/images'))) {
 	if (f.endsWith('.png')) cpSync(join(root, 'docs/images', f), join(out, 'images', f));
 }
+// The style guide, built fresh, with the pictures it shows beside it.
+const guide = buildGuide();
+mkdirSync(join(out, 'style-guide'), { recursive: true });
+writeFileSync(join(out, 'style-guide', 'index.html'), guide.html);
+for (const f of guide.images) cpSync(join(root, 'prototypes', f), join(out, 'style-guide', f));
 buildStyles(); // styles.css from src/styles/
 cpSync(join(root, 'styles.css'), join(out, 'plugin.css'));
 

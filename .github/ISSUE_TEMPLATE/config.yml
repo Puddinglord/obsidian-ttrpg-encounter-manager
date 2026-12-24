@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How do I…?
+    url: https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/docs/
+    about: The user guide covers every feature. If it isn't there, open an issue and ask.
+  - name: Want to contribute?
+    url: https://github.com/Puddinglord/obsidian-ttrpg-encounter-manager/blob/main/CONTRIBUTING.md
+    about: Most changes don't need an issue. Just open a pull request.

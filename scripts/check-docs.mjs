@@ -1,7 +1,8 @@
 // Keeps the user guide, the landing page and the changelog in step with the code.
 //
 //   node scripts/check-docs.mjs
-//       Links: every relative link and image in docs/*.md, README.md and CHANGELOG.md points at a
+//       Links: every relative link and image in docs/*.md, README.md, CHANGELOG.md and the
+//       contributing guides points at a
 //       file (and heading) that exists, and every guide page and screenshot the landing page links to
 //       is there. Runs on every push and pull request.
 //
@@ -62,7 +63,10 @@ export function markdownLinks(md) {
 	return out;
 }
 
-/** Problems with links in the guide, README, changelog and landing page. */
+/** Pages outside docs/ whose links are checked too. */
+const GUIDES = ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'AGENTS_CONTRIBUTING.md', 'AGENTS.md', 'prototypes/style-guide/GUIDE.md', 'prototypes/style-guide/README.md'];
+
+/** Problems with links in the guide, README, changelog, contributing guides and landing page. */
 export function checkLinks(root) {
 	const errors = [];
 	const warnings = [];
@@ -72,7 +76,7 @@ export function checkLinks(root) {
 		return ids.get(file);
 	};
 	const docs = readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md'));
-	const sources = [...docs.map((f) => `docs/${f}`), 'README.md', 'CHANGELOG.md'].filter((f) => existsSync(join(root, f)));
+	const sources = [...docs.map((f) => `docs/${f}`), ...GUIDES].filter((f) => existsSync(join(root, f)));
 
 	for (const src of sources) {
 		const md = readFileSync(join(root, src), 'utf8');

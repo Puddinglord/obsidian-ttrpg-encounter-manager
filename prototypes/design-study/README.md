@@ -2,6 +2,8 @@
 
 [`../encounter-design-study.html`](../encounter-design-study.html) shows how every part of Ember Vault looks and behaves in each game it supports or plans to: the tracker, the character sheet, NPCs, stat blocks, campaign notes (the Campaign panel, quests, locations, sessions) and each game's design system. It's built from the files in `src/`.
 
+New here? Start with the [style guide](../style-guide/README.md), the short version. It's drawn with this study's parts, so after changing anything in `src/`, run `node prototypes/style-guide/build.mjs` too.
+
 **It's the reference for every UI change.** Build the plugin's screens from it, check them against it, and when a design changes, change the study in the same PR. If the plugin and the study disagree, one of them is wrong: fix it, don't leave the drift.
 
 ```bash
@@ -33,10 +35,10 @@ These came out of reviewing every screen. They apply to the plugin as much as to
 ### Layout
 
 5. **No coloured left-edge stripes.** Mark state with a full tint, a full outline, or a glyph or label.
-6. **Never stretch a label away from its value.** Keep each label and value together (a tile, a pill, a stacked pair) and let the units wrap.
+6. **Keep a label near its value.** A few attributes go in tiles (or a pill, or a stacked pair), each label with its number, and the units wrap: that's the first choice. A long list, like 5e's skills, goes in rows with the number on the right, inside a card, a column or a dialog; never across a full page.
 7. **Nothing trails or floats loose at narrow widths.** Group what belongs together (HP with its Damage and Heal) and keep the group whole as it wraps. Don't stretch a small thing to fill a row (a Wounds chain in a 600px box); give the width to what uses it (the HP bar). Check every surface from 320px to 900px wide.
 8. **Names don't wrap when there's room.** Size a name column to its longest name (`fit-content`, subgrid so rows still line up), and only wrap when space is really short.
-9. **Pairs are equal.** Damage | Heal is 50/50 and as wide as it can be on small widths; a cluster of equal actions shares the width equally.
+9. **Pairs are equal.** Damage | Heal is 50/50 and as wide as it can be on small widths; a cluster of equal actions shares the width equally. Two buttons side by side with different widths are a primary (wider, filled) and a secondary (Cancel and Apply, 1 : 2).
 
 ### Content
 
@@ -51,4 +53,4 @@ These came out of reviewing every screen. They apply to the plugin as much as to
 
 16. **One anatomy, each game's look.** Every game draws the same cards (sheet band, NPC card, quest, location, session, the Campaign panel); the game's tokens (`.ev-sys-<id>`, `--ev-*`) give the colour, paper and type, and the game adds what its books add (a 5e read-aloud box, a Daggerheart Environment, a Pathfinder settlement line).
 17. **Icons are Phosphor Bold on game surfaces**; Obsidian's own chrome stays Lucide. Damage types are icons (the dice say how much, the icon says what kind). Initiative shows a d20; the HP keypad is a calculator, never a die.
-18. **Colour has jobs.** Nimble: red is HP, blue is mana, ochre is a class's own things, everything else charcoal on parchment. 5e: the book's red and gold. Don't spend accent colour on decoration.
+18. **Colour has jobs, and a game gets three at most**, on top of its paper and ink; a fourth needs the maintainer's OK. Nimble: red is HP, blue is mana, ochre is a class's own things, everything else charcoal on parchment. 5e: the book's red and gold. Don't spend accent colour on decoration.

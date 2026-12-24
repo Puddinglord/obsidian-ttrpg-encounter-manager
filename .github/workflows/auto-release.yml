@@ -13,8 +13,11 @@ name: Auto release
 # for the tag, which uses the same changelog as the release notes. (A tag pushed with the workflow
 # token doesn't trigger workflows by itself.)
 
+# pull_request_target, not pull_request: GitHub gives a pull_request run from a fork a read-only token, even once
+# it's merged, so a contributor's PR would merge and never release. This one can write, so it must never touch a
+# PR's own code: it runs only after a merge, from main's copy of this file, and checks out main.
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
     branches: [main]
 
@@ -22,14 +25,14 @@ permissions:
   contents: write
   actions: write
 
-# One release at a time, in merge order.
-concurrency:
-  group: auto-release
-  cancel-in-progress: false
-
 jobs:
   release:
     if: "github.event.pull_request.merged && !contains(github.event.pull_request.labels.*.name, 'release: skip')"
+    # One release at a time. On the job, not the workflow, so a PR closed without merging doesn't join the queue
+    # and push a waiting release out of it.
+    concurrency:
+      group: auto-release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
