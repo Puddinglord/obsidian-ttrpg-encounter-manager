@@ -36,11 +36,13 @@ export function heartGlyph(parent: HTMLElement, size = 16): SVGElement {
 }
 
 /** The armor shield with its letter: a khaki M for medium, a charcoal H for heavy, an outline – for none. */
-export function armorGlyph(parent: HTMLElement, armor: ArmorType | undefined, cls = ''): HTMLElement {
-	const kind = armor === 'medium' || armor === 'heavy' ? armor : 'none';
-	const el = parent.createSpan({ cls: `nb-armor is-${kind} ${cls}`.trim(), attr: { 'aria-label': armorLabel(armor), role: 'img' } });
+/** The armor shield: its letter (M, H), or the Defense number Monsters & More v0.2 prints, a dash for none. */
+export function armorGlyph(parent: HTMLElement, armor: ArmorType | undefined, cls = '', defense?: number): HTMLElement {
+	const hasDefense = typeof defense === 'number' && defense > 0;
+	const kind = hasDefense ? (defense >= 20 ? 'heavy' : 'medium') : armor === 'medium' || armor === 'heavy' ? armor : 'none';
+	const el = parent.createSpan({ cls: `nb-armor is-${kind}${hasDefense ? ' is-defense' : ''} ${cls}`.trim(), attr: { 'aria-label': armorLabel(armor, defense), role: 'img' } });
 	svg(el, 'shield', `<svg xmlns="${NS}" viewBox="0 0 22 24"><path d="${SHIELD}"/></svg>`, 'nb-armor-shape');
-	el.createSpan({ cls: 'badge-value', text: kind === 'medium' ? 'M' : kind === 'heavy' ? 'H' : '–' });
+	el.createSpan({ cls: 'badge-value', text: hasDefense ? String(defense) : kind === 'medium' ? 'M' : kind === 'heavy' ? 'H' : '–' });
 	return el;
 }
 

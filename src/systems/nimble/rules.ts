@@ -50,13 +50,16 @@ export function scaledHp(m: NimbleMonster, partySize: number): number {
 	return m.hp;
 }
 
-export function armorReduction(armor: ArmorType | undefined): number {
+/** Damage a hit loses to armor: the printed Defense when there is one, else Medium −10, Heavy −20. */
+export function armorReduction(armor: ArmorType | undefined, defense?: number): number {
+	if (typeof defense === 'number') return Math.max(0, defense);
 	if (armor === 'medium') return 10;
 	if (armor === 'heavy') return 20;
 	return 0;
 }
 
-export function armorLabel(armor: ArmorType | undefined): string {
+export function armorLabel(armor: ArmorType | undefined, defense?: number): string {
+	if (typeof defense === 'number') return `Defense ${defense}`;
 	return armor === 'medium' ? 'Medium armor' : armor === 'heavy' ? 'Heavy armor' : 'No armor';
 }
 
@@ -86,14 +89,17 @@ export interface DamageResult {
 	breakdown: string;
 }
 
-/** Damage a monster takes from one attack (GM Guide 3.0: Medium armor −10, Heavy −20, crits ignore it; vulnerable +10, resistant −10). */
-export function monsterDamage(armor: ArmorType | undefined, amount: number, crit: boolean, opts: { autoArmor: boolean; mod?: DamageMod }): DamageResult {
+/**
+ * Damage a monster takes from one attack (GM Guide 3.0: Medium armor −10, Heavy −20; Monsters & More v0.2: its Defense;
+ * crits ignore either; vulnerable +10, resistant −10).
+ */
+export function monsterDamage(armor: ArmorType | undefined, amount: number, crit: boolean, opts: { autoArmor: boolean; mod?: DamageMod; defense?: number }): DamageResult {
 	const parts: string[] = [String(amount)];
 	let dmg = amount;
-	const reduce = opts.autoArmor ? armorReduction(armor) : 0;
+	const reduce = opts.autoArmor ? armorReduction(armor, opts.defense) : 0;
 	if (reduce) {
-		if (crit) parts.push('(crit ignores armor)');
-		else { dmg -= reduce; parts.push(`− ${reduce} (${armorLabel(armor)})`); }
+		if (crit) parts.push(typeof opts.defense === 'number' ? '(crit ignores Defense)' : '(crit ignores armor)');
+		else { dmg -= reduce; parts.push(`− ${reduce} (${armorLabel(armor, opts.defense)})`); }
 	}
 	if (opts.mod === 'vulnerable') { dmg += 10; parts.push('+ 10 (vulnerable)'); }
 	if (opts.mod === 'resisted') { dmg -= 10; parts.push('− 10 (resistant)'); }
@@ -152,21 +158,34 @@ export function groupAttack(count: number, die: number, rng: () => number = Math
 // ----------------------------------------------------------------------------
 
 export type LastStandEffect =
-	| { kind: 'regain'; hp: number }
-	| { kind: 'pool'; hp: number; armor?: ArmorType };
+	| { kind: 'regain'; hp: number; armor?: ArmorType; defense?: number }
+	| { kind: 'pool'; hp: number; armor?: ArmorType; defense?: number };
 
-/** Reads a Last Stand's text for an HP effect the tracker can apply. */
+/**
+ * The armor a Last Stand leaves the monster with, if its text says: "Lose Defense 10" or "Lose Heavy Armor"
+ * (none), "Defense 20" (Monsters & More v0.2), or "Medium/Heavy Armor" (the GM Guide).
+ */
+function lastStandArmor(text: string): { armor: ArmorType; defense?: number } | null {
+	if (/\blos(?:e|es|ing)\s+(?:its\s+|their\s+|your\s+|his\s+|her\s+)?(?:Defense\b|(?:Medium\s+|Heavy\s+)?Armou?r\b)/i.test(text)) return { armor: 'none', defense: 0 };
+	const defense = text.match(/\bDefense\s+(\d+)/i);
+	if (defense) {
+		const n = Number(defense[1]);
+		return { armor: n >= 20 ? 'heavy' : n > 0 ? 'medium' : 'none', defense: n };
+	}
+	const armor = text.match(/\b(Medium|Heavy)\s+armou?r/i);
+	return armor ? { armor: armor[1].toLowerCase() as ArmorType } : null;
+}
+
+/** Reads a Last Stand's text for an HP effect the tracker can apply, and the armor it leaves. */
 export function lastStandEffect(text: string | undefined, partySize: number): LastStandEffect | null {
 	if (!text) return null;
+	const armor = lastStandArmor(text) ?? {};
 	const perHero = text.match(/regains?\s+(\d+)\s*HP\s*(?:per|\/)\s*hero/i);
-	if (perHero) return { kind: 'regain', hp: Number(perHero[1]) * Math.max(1, partySize) };
+	if (perHero) return { kind: 'regain', hp: Number(perHero[1]) * Math.max(1, partySize), ...armor };
 	const flat = text.match(/regains?\s+(\d+)\s*HP\b/i);
-	if (flat) return { kind: 'regain', hp: Number(flat[1]) };
+	if (flat) return { kind: 'regain', hp: Number(flat[1]), ...armor };
 	const pool = text.match(/(\d+)\s+more\s+damage/i);
-	if (pool) {
-		const armor = text.match(/\b(Medium|Heavy)\s+armor/i);
-		return { kind: 'pool', hp: Number(pool[1]), armor: armor ? (armor[1].toLowerCase() as ArmorType) : undefined };
-	}
+	if (pool) return { kind: 'pool', hp: Number(pool[1]), ...armor };
 	return null;
 }
 
@@ -266,8 +285,8 @@ export function rateEncounter(groups: { monster: NimbleMonster; count: number }[
 		const role = monsterRole(monster);
 		if (role === 'legendary') hasLegendary = true;
 		if (role !== 'minion') nonMinions += count;
-		if (monster.armor === 'medium' && avg < 3) warnings.push(`${monster.name} has Medium armor; the GM Guide holds armor back until level 3.`);
-		if (monster.armor === 'heavy' && avg < 8) warnings.push(`${monster.name} has Heavy armor; the GM Guide holds it back until level 8.`);
+		if (monster.armor === 'medium' && avg < 3) warnings.push(`${monster.name} has ${armorLabel(monster.armor, monster.defense)}; the GM Guide holds armor back until level 3.`);
+		if (monster.armor === 'heavy' && avg < 8) warnings.push(`${monster.name} has ${armorLabel(monster.armor, monster.defense)}; the GM Guide holds it back until level 8.`);
 	}
 	if (!hasLegendary && nonMinions && nonMinions / heroes > 3) {
 		warnings.push(`${nonMinions} monsters for ${heroes} heroes: more than 3 per hero can swamp the party with attacks, whatever the budget says. Consider minions instead.`);

@@ -160,20 +160,20 @@ test('compendium history: Back and Forward go between entries, and a reloaded ta
 		await o.eval(async (app, plugin) => { await plugin.campaigns.setActive(null); });
 		await openCompendiumTab(o);
 		const NV = '.workspace-leaf-content[data-type="nimble-bestiary"]';
-		await o.page.locator(`${NV} .ev-cmpx-input`).fill('krogg');
-		await o.waitFor(async () => (await cmpRows(o, NV).count()) === 2, { timeout: 3000, what: 'the two Kroggs' });
-		const [king, gmg] = [await idOf(NV, 'Krogg, Goblin King'), await idOf(NV, 'Krogg, Goblin King (GM Guide)')];
-		await cmpRow(o, 'Krogg, Goblin King (GM Guide)', NV).click();
-		await cmpRow(o, 'Krogg, Goblin King', NV).click();
-		await o.waitFor(async () => (await place('nimble-bestiary')).selected === king, { what: 'the King shown' });
+		await o.page.locator(`${NV} .ev-cmpx-input`).fill('basilisk');
+		await o.waitFor(async () => (await cmpRows(o, NV).count()) === 2, { timeout: 3000, what: 'the two Basilisks' });
+		const [king, gmg] = [await idOf(NV, 'Basilisk'), await idOf(NV, 'Basilisk (GM Guide)')];
+		await cmpRow(o, 'Basilisk (GM Guide)', NV).click();
+		await cmpRow(o, 'Basilisk', NV).click();
+		await o.waitFor(async () => (await place('nimble-bestiary')).selected === king, { what: 'the Monsters & More Basilisk shown' });
 		await go('nimble-bestiary', 'back');
-		await o.waitFor(async () => (await place('nimble-bestiary')).row === gmg, { timeout: 3000, what: 'Back to the GM Guide Krogg' });
-		assert.equal((await place('nimble-bestiary')).query, 'krogg', 'Back keeps the search');
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === gmg, { timeout: 3000, what: 'Back to the GM Guide Basilisk' });
+		assert.equal((await place('nimble-bestiary')).query, 'basilisk', 'Back keeps the search');
 		await go('nimble-bestiary', 'forward');
-		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'Forward to the King' });
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'Forward to the Monsters & More Basilisk' });
 		await reload('nimble-bestiary');
-		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'the reloaded Nimble tab on the King' });
-		assert.equal(await o.page.locator(`${NV} .ev-cmpx-detail .monster-name`).textContent(), 'Krogg, Goblin King');
+		await o.waitFor(async () => (await place('nimble-bestiary')).row === king, { timeout: 3000, what: 'the reloaded Nimble tab on the Monsters & More Basilisk' });
+		assert.equal(await o.page.locator(`${NV} .ev-cmpx-detail .monster-name`).textContent(), 'Basilisk');
 		// The state saved before the tab moved into core still restores.
 		await o.eval(async (app, _p, gmg) => {
 			await app.workspace.getLeavesOfType('nimble-bestiary')[0].setViewState({ type: 'nimble-bestiary', state: { segment: 'adversaries', query: '', sorts: [], selected: gmg } });

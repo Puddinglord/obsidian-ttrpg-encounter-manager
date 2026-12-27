@@ -1,5 +1,5 @@
-// The Nimble bestiary that ships with the plugin. Text from the Nimble GM Guide
-// and Monsters & More, included with permission from Nimble's creator.
+// The Nimble bestiary that ships with the plugin. Text from the Nimble GM Guide,
+// Monsters & More and official supplements, included with permission from Nimble's creator.
 // Pure module: no Obsidian imports.
 
 import { formatLevel } from './rules';
@@ -17,7 +17,11 @@ interface NamedText { name: string; text: string }
 export interface BestiaryEntry {
 	id: string;
 	name: string;
-	book: 'M&M' | 'GMG';
+	/** Names it shipped under before (a rename in a newer printing), so old references still find it. */
+	aliases?: string[];
+	/** M&M is Monsters & More v0.2; M&M v0.1 keeps the monsters v0.2 dropped; Supplement names its book in bookTitle. */
+	book: 'M&M' | 'GMG' | 'M&M v0.1' | 'Supplement';
+	bookTitle?: string;
 	page: number | null;
 	group?: string | null;
 	habitat?: string | null;
@@ -25,8 +29,13 @@ export interface BestiaryEntry {
 	level?: number | null;
 	size?: string | null;
 	kind?: string | null;
+	/** Monsters & More v0.2's tactic word ("Skirmisher", "Fixation: Ranged"). */
+	tactic?: string | null;
 	role: 'regular' | 'minion' | 'legendary' | 'solo';
+	/** Derived from defense for Monsters & More v0.2 (10 = M, 20 = H). */
 	armor: 'none' | 'M' | 'H';
+	/** Monsters & More v0.2's Defense number, when it has one. */
+	defense?: number | null;
 	hp?: number | null;
 	hpPerHero?: number | null;
 	hpText?: string | null;
@@ -35,6 +44,7 @@ export interface BestiaryEntry {
 	swim?: number | null;
 	climb?: number | null;
 	burrow?: number | null;
+	leap?: number | null;
 	movementText?: string | null;
 	saves?: string | null;
 	resist?: string[];
@@ -51,7 +61,7 @@ export interface BestiaryEntry {
 	tactics?: { easier?: string | null; harder?: string | null } | null;
 }
 
-const BOOK_NAME: Record<BestiaryEntry['book'], string> = { 'M&M': 'Monsters & More', GMG: 'GM Guide' };
+const BOOK_NAME: Record<BestiaryEntry['book'], string> = { 'M&M': 'Monsters & More', GMG: 'GM Guide', 'M&M v0.1': 'Monsters & More v0.1', Supplement: 'Nimble supplement' };
 const ARMOR: Record<BestiaryEntry['armor'], ArmorType> = { none: 'none', M: 'medium', H: 'heavy' };
 
 function movement(e: BestiaryEntry): string {
@@ -61,6 +71,7 @@ function movement(e: BestiaryEntry): string {
 	if (e.swim) parts.push(`swim ${e.swim}`);
 	if (e.climb) parts.push(`climb ${e.climb}`);
 	if (e.burrow) parts.push(`burrow ${e.burrow}`);
+	if (e.leap) parts.push(`leap ${e.leap}`);
 	return parts.join(', ');
 }
 
@@ -82,6 +93,8 @@ export function fromBestiary(e: BestiaryEntry, defaultPartySize = 4): NimbleMons
 		role,
 		roleLabel: e.role === 'solo' ? 'Solo' : e.role === 'legendary' ? 'Legendary' : undefined,
 		armor: ARMOR[e.armor] ?? 'none',
+		defense: typeof e.defense === 'number' ? e.defense : undefined,
+		tactic: e.tactic || undefined,
 		hp: e.hpPerHero ? e.hpPerHero * defaultPartySize : (e.hp ?? 0),
 		hpPerHero: e.hpPerHero || undefined,
 		movement: movement(e),
@@ -103,7 +116,7 @@ export function fromBestiary(e: BestiaryEntry, defaultPartySize = 4): NimbleMons
 		tactics: e.tactics && (e.tactics.easier || e.tactics.harder)
 			? { easier: e.tactics.easier || undefined, harder: e.tactics.harder || undefined }
 			: undefined,
-		source: `${BOOK_NAME[e.book]}${e.page ? ` p.${e.page}` : ''}`,
+		source: `${(e.book === 'Supplement' && e.bookTitle) || BOOK_NAME[e.book]}${e.page ? ` p.${e.page}` : ''}`,
 		group: e.group || undefined,
 		habitat: e.habitat || undefined,
 		bundledId: e.id,
@@ -112,5 +125,5 @@ export function fromBestiary(e: BestiaryEntry, defaultPartySize = 4): NimbleMons
 }
 
 export function bestiaryEntries(raw: BestiaryEntry[], defaultPartySize = 4): MonsterIndexEntry[] {
-	return raw.map(e => ({ name: e.name, filePath: '', monster: fromBestiary(e, defaultPartySize), bundled: true }));
+	return raw.map(e => ({ name: e.name, filePath: '', monster: fromBestiary(e, defaultPartySize), bundled: true, aliases: e.aliases?.length ? e.aliases : undefined }));
 }

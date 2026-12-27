@@ -49,6 +49,8 @@
 .nb-armor.is-none .nb-armor-shape path { fill: none; stroke: var(--ev-line-strong); stroke-width: 1.4; }
 .nb-armor > .badge-value { position: relative; display: block; height: 12px; font: italic 700 12px/12px var(--ev-font-num); }
 .nb-armor.is-none > .badge-value { font-style: normal; color: var(--ev-text-2); }
+/* Monsters & More's Defense is a number (5, 10, 20): two digits sit a touch smaller and tighter in the shield. */
+.nb-armor.is-defense > .badge-value { font-size: 11px; letter-spacing: -0.4px; }
 .theme-dark .nb-armor { --nb-armor-fill: #5A544B; }
 .theme-dark .nb-armor.is-heavy { --nb-armor-fill: #E9E3D7; color: #1B1916; }
 

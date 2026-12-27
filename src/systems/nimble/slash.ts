@@ -12,7 +12,7 @@ import type EmberVaultPlugin from '../../../main';
 import { EncounterDef, parseEncounterArg } from '../../core/encounter-def';
 import { addRows, battleNotesRows, encounterRows, monsterRow, rollItems as coreRollItems, SlashCommand, SlashItem, SlashWriter, TYPED_FILTER } from '../../core/slash';
 import { nimbleBattleEdit } from './battle-notes';
-import type { Segment } from './compendium-entries';
+import { bookOf, type Segment } from './compendium-entries';
 import { compendiumEntries, entryReference } from './compendium-browser';
 import { insertFromCompendium, InsertMode, openAddMonsterPicker } from './compendium-pickers';
 import { search as searchCompendium } from './compendium-query';
@@ -94,7 +94,7 @@ const findMonster = (name: string, path: string | undefined): MonsterIndexEntry 
 
 function monsterBadge(e: MonsterIndexEntry) {
 	const lvl = formatLevel(e.monster.level);
-	return { text: e.pack ?? (e.bundled ? (e.monster.source?.startsWith('GM') ? 'GMG' : 'M&M') : 'note'), cls: lvl ? '' : 'is-muted' };
+	return { text: e.pack ?? (e.bundled ? bookOf(e).short : 'note'), cls: lvl ? '' : 'is-muted' };
 }
 
 /** /spell fire, /feature lay on hands: the compendium's search, inline; the last row opens the full dialog. */

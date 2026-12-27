@@ -100,6 +100,26 @@ describe('damage with Nimble rules', () => {
 		expect(store.creature(enc, k.id)!.currentHp).toBe(15);
 	});
 
+	it('takes a Monsters & More Last Stand\'s Defense change: the Young Red Dragon loses Defense 10', () => {
+		const { store } = setup();
+		const dragon: NimbleMonster = {
+			name: 'Young Red Dragon', hp: 180, armor: 'medium', defense: 10, movement: '6', role: 'legendary',
+			lastStand: 'At 0 HP, the Young Red Dragon is dying! 60 more damage and it dies! Until then, it is Enraged. Lose Defense 10, roll d20s instead of d12s.',
+		};
+		const [d] = store.add(dragon);
+		const enc = store.active!.id;
+		store.applyHp(enc, d.id, dmg('50'));
+		expect(store.creature(enc, d.id)!.currentHp).toBe(140); // 50 − 10
+		store.applyHp(enc, d.id, dmg('200'));
+		expect(store.applyLastStand(enc, d.id)).toContain('now no armor');
+		const after = store.creature(enc, d.id)!;
+		expect(after).toMatchObject({ currentHp: 60, lastStand: true });
+		expect(after.monster).toMatchObject({ armor: 'none', defense: 0 });
+		store.applyHp(enc, d.id, dmg('15'));
+		expect(store.creature(enc, d.id)!.currentHp).toBe(45); // no Defense now
+		expect(dragon.defense).toBe(10); // the bestiary's copy is untouched
+	});
+
 	it('uses temp HP first', () => {
 		const { store } = setup();
 		const [g] = store.add(goblin);

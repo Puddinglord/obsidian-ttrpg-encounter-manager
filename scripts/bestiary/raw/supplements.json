@@ -1,0 +1,804 @@
+[
+ {
+  "name": "Giant Bog Hornet",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Meat! For the Crab King",
+  "page": null,
+  "pdfPage": 2,
+  "group": null,
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sting",
+    "text": "1d4+8. On crit: Dazed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Mini block inside the 'Swarm Scouts' traveling encounter (4/hero). No size, armor, speed or flavour printed; only a hornet icon beside it. Not in M&M v0.1 or v0.2."
+ },
+ {
+  "name": "Salt Golem",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Tears of a Parched God",
+  "page": null,
+  "pdfPage": 2,
+  "group": null,
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Brittle",
+    "text": "Armor degrades when crit: Medium » None."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam (2x)",
+    "text": "(Reach 2) 1d10+5. Advantage VS Dehydrated targets. On crit: Knockback 4, landing Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Armor printed H (Heavy), so Defense 20; Brittle drops it to Medium then None on crits. Book prints '1d10 +5' (stray space). Dehydrated is the adventure's condition: 'Lose 1 Hit Die and suffer a -1 penalty to movement speed. Healing ends movement penalty.'"
+ },
+ {
+  "name": "Cultist",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Tears of a Parched God",
+  "page": null,
+  "pdfPage": 3,
+  "group": "Cultists",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 28,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Oblation of Blood!",
+    "text": "(If undamaged) Attack self for 2 damage and afflict adjacent enemies with Despair. Otherwise choose 1:"
+   },
+   {
+    "name": "Blood Boil",
+    "text": "(Range 12, Bloodied creature) 3d6+6."
+   },
+   {
+    "name": "Dreadful Blade",
+    "text": "1d6+6. On crit inflict Despair."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Fanatical Zeal",
+    "text": "Roll with advantage while damaged."
+   },
+   {
+    "name": "Despair",
+    "text": "Disadvantage on your next roll this encounter."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "GMG Cultist is 22 HP with Fanatical Offering!. Not the GM Guide block of the same name (different HP and abilities). Despair banner is printed inside the Cultist's box and applies to the family."
+ },
+ {
+  "name": "Fanatic",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Tears of a Parched God",
+  "page": null,
+  "pdfPage": 3,
+  "group": "Cultists",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 41,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Oblation of Blood!",
+    "text": "(If undamaged) Attack self for 2 damage and afflict adjacent enemies with Despair. Otherwise choose 1:"
+   },
+   {
+    "name": "Ecstatic Grip",
+    "text": "1d6+6. On damage, gain Riding. (escape DC 12, or any radiant damage)"
+   },
+   {
+    "name": "Whispers of Madness",
+    "text": "Deal 3d6+6 unpreventable psychic damage to a creature you are Riding."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Fanatical Zeal",
+    "text": "Roll with advantage while damaged."
+   },
+   {
+    "name": "Despair",
+    "text": "Disadvantage on your next roll this encounter."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "GMG Fanatic is 44 HP. Ado the Desiccated is run as a Fanatic. Not the GM Guide block of the same name (different HP and abilities). Despair banner is printed inside the Cultist's box and applies to the family."
+ },
+ {
+  "name": "Doomsayer",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Tears of a Parched God",
+  "page": null,
+  "pdfPage": 3,
+  "group": "Cultists",
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 58,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Feverish Chant",
+    "text": "(Concentration) Reduce all damage done to allies who can hear you to 1. OR:"
+   },
+   {
+    "name": "Ecstatic Ravings",
+    "text": "2d6 psychic damage to all enemies who can hear you."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Fanatical Zeal",
+    "text": "Roll with advantage while damaged."
+   },
+   {
+    "name": "Despair",
+    "text": "Disadvantage on your next roll this encounter."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "GMG Doomsayer is 66 HP with Ecstatic Outburst. The final fight uses one 'with 20 hp/hero'. Not the GM Guide block of the same name (different HP and abilities). Despair banner is printed inside the Cultist's box and applies to the family."
+ },
+ {
+  "name": "Troglodyte Stenchmaster",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "Troglodytes",
+  "page": 2,
+  "pdfPage": 2,
+  "group": "Troglodytes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pervading Stench",
+    "text": "(AoE, Reach 12) 1d6+3 to all enemies, they are Dazed and Poisoned for 1 turn. (AoEs don't miss or crit, and ignore armor)"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Overwhelming Stench",
+    "text": "When rolling initiative VS Troglodytes, make a STR save instead."
+   },
+   {
+    "name": "Death Stench",
+    "text": "On death: Poison adjacent enemies for 1 round."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "No armor printed. Family tagline: 'Ruthless, cave-dwelling brutes—you'll smell them before you see them.' The supplement's other five Troglodytes are already in the bestiary."
+ },
+ {
+  "name": "Tarrasque, Cataclysmic Titan",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Tarrasque",
+  "page": 2,
+  "pdfPage": 1,
+  "group": null,
+  "habitat": null,
+  "levelText": "20",
+  "level": 20,
+  "size": "Gargantuan",
+  "tactic": null,
+  "kind": "Worldbreaker",
+  "role": "solo",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 400,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Indomitable",
+    "text": "Immune to all conditions that would Hamper. Can take no more than 25 damage/turn."
+   },
+   {
+    "name": "Reflective Carapace",
+    "text": "Ranged attackers suffer half as much damage they deal."
+   },
+   {
+    "name": "Opening Move: Cataclysm",
+    "text": "Reach 12. All structures in the area are destroyed. DC 20 DEX save, 50 damage minus the save result. On failure, Restrained underneath rubble (escape DC 20)."
+   },
+   {
+    "name": "Consumed",
+    "text": "At the end of each of your turns suffer 1d20+20 damage (ignoring armor) and 1 Wound. Your attacks have advantage and ignore armor (teleport or DC 20 STR save to escape)."
+   }
+  ],
+  "actionsIntro": "After each hero's turn, choose 1:",
+  "actions": [
+   {
+    "name": "Consume",
+    "text": "Reach 6 (VS a Hampered target). 1d20+20 damage and Consumed."
+   },
+   {
+    "name": "Crush",
+    "text": "Reach 6. 1d20+20 and Prone, advantage vs smaller targets. On damage: deal 1 Wound."
+   },
+   {
+    "name": "Charge",
+    "text": "(If no target is within Reach 6) next turn use Worldheart Beam. Line 40 (3 spaces wide), 2d100 damage. Flying targets fall, landing Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "Rage of the Earthsplitter",
+   "text": "(Reach 24) At 200 HP enemies suffer 2d20 psychic damage. Then make a DC 20 WIL save. On a 20+ they suffer their choice of the following conditions during their next turn: Dazed, Frightened, or Dying (lose all of your HP). 10-19: they must choose 2. <10: Suffer all 3."
+  },
+  "lastStand": {
+   "name": "Throes of the Worldbreaker",
+   "text": "At 0 HP the Tarrasque is weakening, 200 more damage and it is banished back into the heart of the earth! Until then, at the beginning of each of its turns it deals 1d20 damage to all enemies within Reach 12."
+  },
+  "flavor": "An earth Titan of horrific power and primordial origin—The Tarrasque is a cataclysmic force whose footsteps reshape continents. It cannot be defeated, only sent back into depths to slumber for a time before it inevitably reemerges to bring devastation to the world.",
+  "tactics": {
+   "easier": "\"Waste\" a Worldheart Beam on a single annoying hero.\nSpend a turn letting loose a Terrifying Roar that can Daze or Frighten heroes who fail a DC 20 STR or WIL save.",
+   "harder": "The Tarrasque may vomit up any consumed heroes dealing too much damage from the inside then Crush them.\nHeroes staying close enough to each other to Interpose can be taken out with a Worldheart Beam."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Armor printed H (Heavy). Consumed is a banner printed between Consume and Crush (the condition Consume inflicts); Opening Move printed above ACTIONS. Tips are two bullets each ('To reduce/increase the difficulty'), joined with a newline. 'Running The Tarrasque' sidebar and 'Titans' box not transcribed."
+ },
+ {
+  "name": "Auntie Fae",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Emerald Vow",
+  "page": null,
+  "pdfPage": 1,
+  "group": "The In-Laws",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stop Hitting Yourselves!",
+    "text": "(Reaction, 1/Round) Swap the position of two creatures within Reach 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tricksy Magic",
+    "text": "Move 8, then (Range 6) 1d4+10 psychic damage (ignores armor)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Runic Protection",
+    "text": "Both have Heavy armor until the couple is freed."
+   },
+   {
+    "name": "Legendary Duo",
+    "text": "Either one acts after each Hero."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level, size or armor printed (adventure for level 6 heroes); Runic Protection gives Heavy armor (Defense 20) until the couple is freed. role legendary from 'Legendary Duo'."
+ },
+ {
+  "name": "Uncle Fae",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Emerald Vow",
+  "page": null,
+  "pdfPage": 1,
+  "group": "The In-Laws",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Clobber",
+    "text": "Move 6, then attack for 1d4+20 damage. On hit: Grappled (escape DC 12)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Runic Protection",
+    "text": "Both have Heavy armor until the couple is freed."
+   },
+   {
+    "name": "Legendary Duo",
+    "text": "Either one acts after each Hero."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level or size printed; armor printed M (Medium) = Defense 10, but Runic Protection gives Heavy armor until the couple is freed. role legendary from 'Legendary Duo'."
+ },
+ {
+  "name": "Bewitched Cake",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Emerald Vow",
+  "page": null,
+  "pdfPage": 2,
+  "group": null,
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": "50 (+10/hero)",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sweet Allure",
+    "text": "(Range 8) DC 14 WIL save. On failure they move toward you."
+   },
+   {
+    "name": "Food Fight!",
+    "text": "2d8 damage to all adjacent enemies. On damage, Bewitched: You immediately spend one of their actions, ending the effect."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level printed. HP printed '50 (+10/hero)'. Two bulleted options with no 'choose' line. Fights with 3 Bewitched Utensils (d6 minions)/hero, which have no stat block."
+ },
+ {
+  "name": "Captain Bloodbraids",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Last Song of the Cloudwhales",
+  "page": null,
+  "pdfPage": 1,
+  "group": "Pirate Duo",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Pirate",
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": "40+ (10/Hero)",
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mighty",
+    "text": "She may choose either die to be her Primary Die."
+   },
+   {
+    "name": "Barbed Hooks",
+    "text": "Heroes suffer 10 damage when Restrain ends. If anyone is already Impaled, withdraw the Harpoon before attacking again."
+   },
+   {
+    "name": "Timely Departure",
+    "text": "At 0 HP, Captain Bloodbraids is Dying! She will attempt to escape on her flying whale boat."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Whalebone Harpoon",
+    "text": "2d6+(3/hero). On Crit: Impaled (Restrained, escape DC 13)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Pirate Duo",
+    "text": "Capt. Bloodbraids acts halfway through each round. Mr. Cranston acts at the end of each round. They can Interpose for one another within Reach 6."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level printed (adventure for level 5 heroes). Armor printed M. HP printed '40+ (10/Hero)'. 'TIMELY DEPARTURE:' sits where a LAST STAND label would; put in lastStand. Barbed Hooks is a sub-banner under Whalebone Harpoon. role left regular (acts once a round, not after each hero). Timely Departure is printed like a Last Stand box; kept as a trait since she is not legendary."
+ },
+ {
+  "name": "Mr. Cranston",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Last Song of the Cloudwhales",
+  "page": null,
+  "pdfPage": 1,
+  "group": "Pirate Duo",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Feathered Henchman",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": "20+ (10/Hero)",
+  "speed": null,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": "8 Fly",
+  "saves": "DEX+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Piercing Squawk",
+    "text": "3d6 damage (ignoring armor) to all enemies who can hear."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Pirate Duo",
+    "text": "Capt. Bloodbraids acts halfway through each round. Mr. Cranston acts at the end of each round. They can Interpose for one another within Reach 6."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level, size or armor printed (an 'eagle-sized parrot' in the text). Movement printed only as '8 Fly'."
+ },
+ {
+  "name": "Errol, Cursed Octopus",
+  "v01Name": null,
+  "book": "Supplement",
+  "bookTitle": "The Last Song of the Cloudwhales",
+  "page": null,
+  "pdfPage": 2,
+  "group": null,
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "solo",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "After each hero's turn, choose 1:",
+  "actions": [
+   {
+    "name": "Tentacle",
+    "text": "(Reach 8) 1d8, on hit: Grappled (escape DC 12)."
+   },
+   {
+    "name": "Beak Bite",
+    "text": "(VS a grappled target) 2d8+8."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "At 60 HP Releases all Grappled foes, *you think the monster gurgled something?\" (DC 12 Insight check) \"pLeAsE, nO…\" On failure: Just your imagination?"
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No level, size or armor printed. role solo from 'After each hero's turn, choose 1'. Bloodied quoted as printed, including the stray '*' and unbalanced quote (book typo)."
+ }
+]

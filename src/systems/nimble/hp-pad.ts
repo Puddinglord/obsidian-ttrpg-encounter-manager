@@ -60,7 +60,7 @@ export function openHpCalculator(
 		start: opts.start,
 		sub: minions
 			? `${c.alive} of ${c.count} standing · any hit drops one`
-			: `HP ${c.currentHp} of ${c.maxHp}${c.tempHp ? ` +${c.tempHp} temp` : ''}${!hero && c.monster.armor !== 'none' ? ` · ${c.monster.armor === 'medium' ? 'Medium' : 'Heavy'} armor` : ''}`,
+			: `HP ${c.currentHp} of ${c.maxHp}${c.tempHp ? ` +${c.tempHp} temp` : ''}${hero ? '' : c.monster.defense ? ` · Defense ${c.monster.defense}` : c.monster.armor !== 'none' ? ` · ${c.monster.armor === 'medium' ? 'Medium' : 'Heavy'} armor` : ''}`,
 		modes,
 		// Minions can't crit; heroes and minions have no vulnerable/resisted (armor is a monster's).
 		crit: !minions,

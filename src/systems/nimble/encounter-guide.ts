@@ -50,7 +50,7 @@ export function nimbleEncounterGuide(plugin: EmberVaultPlugin, path?: string): E
 					...(f.npc ? ['NPC'] : []),
 					...(role === 'minion' ? ['Minion'] : [mon.hpPerHero ? `${mon.hpPerHero * l.length} HP` : `${mon.hp} HP`]),
 					...(role === 'legendary' ? [mon.roleLabel || 'Legendary'] : []),
-					...(mon.armor === 'medium' ? ['Medium armor'] : mon.armor === 'heavy' ? ['Heavy armor'] : []),
+					...(mon.defense ? [`Defense ${mon.defense}`] : mon.armor === 'medium' ? ['Medium armor'] : mon.armor === 'heavy' ? ['Heavy armor'] : []),
 				],
 				worth: role !== 'minion' && levelValue(mon.level) === null ? 'No level' : levelsPhrase(monsterValue(mon, m.count, average(l), l.length)),
 				npc: !!f.npc,

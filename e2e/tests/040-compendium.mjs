@@ -15,11 +15,12 @@ test('compendium: search, role filter, add to the tracker', async (o) => {
 	// The detail pane shows a stat block with an action bar.
 	assert.ok(await o.page.locator(`${CMP} .ev-cmpx-detail .ev-stat-block .statblock-actions`).count());
 
-	await input.fill('krogg');
-	await o.waitFor(async () => (await cmpRows(o).count()) === 2, { timeout: 3000, what: 'search to narrow to the two Kroggs' });
-	assert.deepEqual(await cmpNames(o), ['Krogg, Goblin King', 'Krogg, Goblin King (GM Guide)']);
+	// Both books print a Basilisk: Monsters & More keeps the name.
+	await input.fill('basilisk');
+	await o.waitFor(async () => (await cmpRows(o).count()) === 2, { timeout: 3000, what: 'search to narrow to the two Basilisks' });
+	assert.deepEqual(await cmpNames(o), ['Basilisk', 'Basilisk (GM Guide)']);
 	assert.match(await o.page.locator(`${CMP} .ev-cmpx-count`).textContent(), new RegExp(`^2 of ${total} · best match$`));
-	assert.equal(await o.page.locator(`${CMP} .ev-cmpx-detail .monster-name`).textContent(), 'Krogg, Goblin King');
+	assert.equal(await o.page.locator(`${CMP} .ev-cmpx-detail .monster-name`).textContent(), 'Basilisk');
 
 	// Role filter, typed: it becomes a chip once a space follows it.
 	await input.fill('role:legendary ');
@@ -53,7 +54,7 @@ test('compendium: search, role filter, add to the tracker', async (o) => {
 	await o.page.waitForTimeout(200);
 	const list = await creatures(o);
 	assert.deepEqual(list.map(c => [c.label, c.count]), [['Krogg, Goblin King-1', undefined], ['Goblin Minion', 2]]);
-	assert.equal(list[0].max, 90);
+	assert.equal(list[0].max, 112);
 	// Saved as Krogg, Goblin King-1; a lone monster shows without its number.
 	assert.equal(await card(o, 'Krogg, Goblin King').count(), 1);
 

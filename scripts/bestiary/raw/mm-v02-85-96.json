@@ -1,0 +1,4148 @@
+[
+ {
+  "name": "Rakshasa",
+  "v01Name": "Rakshasa",
+  "book": "M&M",
+  "page": 168,
+  "pdfPage": 85,
+  "group": null,
+  "habitat": "Magical Domain",
+  "levelText": "9",
+  "level": 9,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": "Tiger-headed fiend",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 80,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Arcane Nullification",
+    "text": "Defense 10 vs magic."
+   }
+  ],
+  "actionsIntro": "After each hero's, Teleport 4 then choose one (rec. in order):",
+  "actions": [
+   {
+    "name": "Mystical Claw",
+    "text": "1d8+10. On damage, Teleport 4."
+   },
+   {
+    "name": "Lightning Bolt",
+    "text": "(Line12) 4d8+10."
+   },
+   {
+    "name": "Mystical Claw",
+    "text": "1d8+10. On damage, Teleport 4."
+   },
+   {
+    "name": "Rime Wall",
+    "text": "(Any 12 spaces in a line). Creatures who move through it suffer 10 damage and are slowed, attacks that do so deal 10 damage less."
+   },
+   {
+    "name": "Mystical Claw",
+    "text": "1d8+10. On damage, Teleport 4."
+   },
+   {
+    "name": "Fireblast",
+    "text": "(AoE, Reach 2) 4d8+10, Knockback 2."
+   }
+  ],
+  "bloodied": {
+   "name": "Arcane Rebound",
+   "text": "(1 use) Negate any damage taken, reflect it back at the attacker."
+  },
+  "lastStand": {
+   "name": "Tiger's Swiftness",
+   "text": "Regain 25 HP per hero. Your Teleport abilities gain +2 Reach. Your Mystical Claw crits on 4+."
+  },
+  "flavor": null,
+  "tactics": {
+   "easier": "Teleport Ranged heroes away or nearer to their allies.",
+   "harder": "Separate heroes with Rime Wall, or teleport them into optimal areas for your other spells (in lines, or clumped together), or into traps, pits, or cages."
+  },
+  "groupTraits": [],
+  "changes": [
+   "role legendary (was solo)",
+   "HP 80 per hero (was 250)",
+   "Arcane Nullification now Defense 10 vs magic (was Medium armor VS spells, ignore all damage modifiers)",
+   "Mystical Claw: On damage, Teleport 4 (was Teleport the target 4)",
+   "Fireblast now AoE, adds Knockback 2",
+   "Freezing Blades replaced by Rime Wall",
+   "Bloodied Arcane Rebound reworded: no 125 HP threshold, negates any damage",
+   "Last Stand Tiger's Swiftness reworked: regain 25 HP per hero, Teleport +2 Reach, Mystical Claw crits on 4+ (was 90 more damage and Mystical Claw gains 2x)",
+   "harder tip reworded (adds Rime Wall and spell areas)"
+  ],
+  "notes": "Header 'Legendary lvl 9, cruel, tiger-headed fiend.'; actions printed under the label 'Legendary.'. Intro reads 'After each hero's,' (missing 'turn') as printed. Mystical Claw appears three times in the recommended order. Long lore paragraph above the block not used as flavour."
+ },
+ {
+  "name": "Chimera",
+  "v01Name": "Chimera",
+  "book": "M&M",
+  "page": 169,
+  "pdfPage": 85,
+  "group": null,
+  "habitat": "Magical Domain",
+  "levelText": "11",
+  "level": 11,
+  "size": "Large",
+  "tactic": "Cunning, Bestial, Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 140,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Venomous Tail",
+    "text": "(When crit, Reach 2) Poison an enemy."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Immolate",
+    "text": "(1 use, Cone 5) 7d10. Half on save: DC 15 DEX. OR choose twice:"
+   },
+   {
+    "name": "Ram",
+    "text": "1d10+10. On damage, Knockback 2, Prone."
+   },
+   {
+    "name": "Maul",
+    "text": "(vs Prone) 2d10+10."
+   }
+  ],
+  "bloodied": {
+   "name": "Fiery Anger",
+   "text": "Recharge Immolate."
+  },
+  "lastStand": null,
+  "flavor": "An unnatural fusion of different beasts, cooked up in aberration labs for unknown ends. Traditionally made of a lion, ram, dragon, and snake, but other, stranger combinations exist.",
+  "tactics": {
+   "easier": "Use Fire Breath later and even when hitting allies.",
+   "harder": "Open with Fire Breath if you can get 2 or more heroes. Use your Mobility to position safely out of melee reach."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 140 (was 130)",
+   "Fire Breath renamed Immolate; save reads 'Half on save: DC 15 DEX'",
+   "Ram: Knockback 2, Prone (was Knockback 2 & Prone)",
+   "Maul: (vs Prone) (was VS Prone creature)",
+   "Bloodied now named Fiery Anger: Recharge Immolate (was at 65 HP, recharge Fire Breath)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "Flavour is the drop-cap intro printed above the block (no italic line in the block). Tips still say 'Fire Breath' (old name of Immolate). No family heading in v0.2 (was Aberrations)."
+ },
+ {
+  "name": "Naga Skeleton",
+  "v01Name": "Naga Skeleton",
+  "book": "M&M",
+  "page": 169,
+  "pdfPage": 85,
+  "group": "Naga",
+  "habitat": "Magical Domain",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undead",
+    "text": "The first time this dies, reset to 20 HP then move or attack once immediately."
+   },
+   {
+    "name": "Corrupted",
+    "text": "Suffer+10 damage from all sources (healing ends)."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Opportunistic Hunter",
+    "text": "(Reach 8) Enemies make a DEX save; move to and Restrain whoever rolled lowest (escape DC 13, or any Radiant damage)."
+   },
+   {
+    "name": "Necrotic Fangs",
+    "text": "(vs Restrained, or any who dealt Radiant damage this round) 1d10+10. Corrupted."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Although its belly will never be full again, there is still hunger.",
+  "tactics": {
+   "easier": "Remind heroes that they can choose to fail a save!",
+   "harder": "Leave a few heroes within Reach 8 to force hard choices."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Undead: reset to 20 HP then move or attack once immediately (was reset to 16 hp)",
+   "Corrupted condition reworded: Suffer +10 damage from all sources (was rolls against you are maximized, 1/turn)",
+   "flavour added",
+   "harder tip added"
+  ],
+  "notes": "'Corrupted' is a condition box under the attacks. Printed 'Suffer+10' with no space."
+ },
+ {
+  "name": "Naga Warden",
+  "v01Name": "Naga Warden",
+  "book": "M&M",
+  "page": 169,
+  "pdfPage": 85,
+  "group": "Naga",
+  "habitat": "Magical Domain",
+  "levelText": "13",
+  "level": 13,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 130,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Overwhelming Presence",
+    "text": "(1 use, when Crit) Use Charm immediately, they roll with disadvantage."
+   },
+   {
+    "name": "Pestilent",
+    "text": "(Reach 2) At the start of your next turn, deal 10 damage to allies, ending the condition on you and giving it to them."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Pestilent Spit",
+    "text": "(Range 10) 2d10, Pestilent."
+   },
+   {
+    "name": "Charm",
+    "text": "Spend a hero's action moving them. DC 13 WIL save; half as far and no action spent."
+   }
+  ],
+  "bloodied": {
+   "name": "Virulence",
+   "text": "Pestilent increases to Reach 4."
+  },
+  "lastStand": null,
+  "flavor": "A guardian of the lands between the mundane world and the mystical realms.",
+  "tactics": {
+   "easier": "Prioritize heroes who go later in the round or allow heroes to take their turns in a different order.",
+   "harder": "Prioritize heroes that go earlier in the round. Charm melee heroes to make them spend actions moving back into reach with you."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Pestilent: deals 10 damage to allies (was 2d10 damage to others)",
+   "Charm reworded: Spend a hero's action moving them. DC 13 WIL save; half as far and no action spent",
+   "Pestilent Spit: '2d10, Pestilent' (was '2d10, and Pestilent')",
+   "Bloodied now named Virulence (was unnamed, at 65hp)"
+  ],
+  "notes": "Flavour printed with a leftover 'XX.' prefix. 'Pestilent' is a condition box under the block."
+ },
+ {
+  "name": "Chaos Tadpole",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 170,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "",
+  "level": null,
+  "size": "Tiny",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mindcontrolled",
+    "text": "You choose their next target."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chaos Strike",
+    "text": "1d6. On damage, Mindcontrolled."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "'Mindcontrolled' is a condition box. Family trait Bringers of Chaos is worded for Spawntoads; kept on the tadpole as part of the family. Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Red Spawntoad",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 170,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 112,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Larvalhost",
+    "text": "When crit, teleport 6, summon 1 Chaos Tadpole."
+   },
+   {
+    "name": "On Death",
+    "text": "Summon 2 Chaos Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chaotic Strike",
+    "text": "(Reach 2) 2d6+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Blue Spawntoad",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 171,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "12",
+  "level": 12,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 140,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Larvalhost",
+    "text": "When crit, teleport 6, summon 1 Chaos Tadpole."
+   },
+   {
+    "name": "On Death",
+    "text": "Summon 2 Chaos Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chaotic Strike",
+    "text": "(Reach 2) 4d6+20, Grappled (escape DC 15)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Green Spawntoad",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 171,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "13",
+  "level": 13,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Larval Carrier",
+    "text": "When crit, teleport 6, then summon 2 Chaos Tadpoles."
+   },
+   {
+    "name": "On Death",
+    "text": "Summon 2 Chaos Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Conflagration",
+    "text": "(Reach 8, AoE 5x5 area) 8d8 (cannot use this attack next round). Or:"
+   },
+   {
+    "name": "Chaotic Strike",
+    "text": "(Reach 2) 1d8+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Gray Spawntoad",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 171,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "15",
+  "level": 15,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 180,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Larval Carrier",
+    "text": "When crit, teleport 6 then summon 2 Chaos Tadpoles."
+   },
+   {
+    "name": "On Death",
+    "text": "Summon 2 Chaos Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chaotic Strike (2x)",
+    "text": "2d10+20. Then:"
+   },
+   {
+    "name": "Summon a tadpole minion",
+    "text": ""
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Second option is a bold name with no further text. Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Black Spawntoad",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 171,
+  "pdfPage": 86,
+  "group": "Spawntoads",
+  "habitat": "Magical Domain",
+  "levelText": "16",
+  "level": 16,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Larval Carrier",
+    "text": "When crit, teleport 6, summon 2 Chaos Tadpoles."
+   },
+   {
+    "name": "On Death",
+    "text": "Summon 2 Chaos Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chaotic Strike",
+    "text": "2d12+20. Then:"
+   },
+   {
+    "name": "Planar Hop",
+    "text": "Teleport yourself and any tadpole minions 6. Then:"
+   },
+   {
+    "name": "Chaotic Strike",
+    "text": "2d12+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Bringers of Chaos",
+    "text": "Whenever Spawntoads deal damage, apply an additional effect based upon the Primary Die:\n2: Warping Claws. Teleport them 6.\n3. Disorienting Strike. Dazed.\n4. Toxic Secretions. Poisoned (1 round).\n5. Psychic Horrors. Weakend 10 (1 round).\n6. Sudden Paralysis. Restrained (1 round).\n7. Debilitate Nerves. Blind, (1 round), +10 damage.\n8+. Imminent Mortality. Lose ALL HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed."
+ },
+ {
+  "name": "Oni",
+  "v01Name": "Oni",
+  "book": "M&M",
+  "page": 172,
+  "pdfPage": 87,
+  "group": null,
+  "habitat": "Magical Domain",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Nightmare mage",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 44,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "All+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Odd Shapeshifter",
+    "text": "(1/round) When attacked, on an odd primary die roll, exchange places with an enemy, they are damaged instead."
+   }
+  ],
+  "actionsIntro": "After each hero, move 4 then choose 1:",
+  "actions": [
+   {
+    "name": "Darkness",
+    "text": "(opening move:1 use) Create an 8×8 area of magical darkness. Enemies here attack with disadvantage, you attack here with advantage."
+   },
+   {
+    "name": "Naginata",
+    "text": "(Reach 2) 2d12, Fearmarked."
+   },
+   {
+    "name": "Twisted Charm",
+    "text": "Spend 1 action for a Fearmarked enemy, ending the condition."
+   },
+   {
+    "name": "Cruel Nightmare",
+    "text": "(Reach 12, vs target in Darkness) 3d12 psychic damage (cannot be Interposed)"
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "All enemies are Fearmarked. Before or after you attack, you can swap places with a Fearmarked creature."
+  },
+  "lastStand": {
+   "name": "Malevolence",
+   "text": "Regain 15 HP per hero. Spend 1 action for each enemy."
+  },
+  "flavor": "To many, the Oni is a bedtime fairy tale; a scary story used to keep children from wandering too deep into the dark caves or mountain mists where it is said to dwell. But those who have returned from the darkest corners of the world know Oni are no mere legend, but ancient, malevolent puppet masters that thrive on the confusion they cause in their enemies, making friend seem like foe, ally seem like enemy. And when the damage is done, they close in for the kill.",
+  "tactics": {
+   "easier": "Cast Darkness in an area it is easy for heroes to move out of, lessening the chance of using Cruel Nightmare. Use Twisted Charm to reposition heroes rather than attacking their allies",
+   "harder": "Keep heroes enveloped in Darkness, casting it again if they move out. Use Malevolent heroes to attack their weakest allies with their strongest attacks. Stay out of melee range, using Odd Shapeshifter where possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "role legendary (was solo)",
+   "kind Nightmare mage (was Shapeshifting Nightmare Mage)",
+   "HP 44 per hero (was 200)",
+   "intro reworded: After each hero, move 4 then choose 1",
+   "Opening Move: Darkness renamed Darkness, now '(opening move:1 use)'",
+   "Naginata and Twisted Charm use Fearmarked (was marked with Malevolence / Malevolent)",
+   "Cruel Nightmare 3d12 (was 4d12), no longer ignores armor",
+   "Bloodied reworded: all enemies Fearmarked, can swap places with a Fearmarked creature (was at 100hp, every enemy marked with Malevolence)",
+   "Last Stand renamed Malevolence: regain 15 HP per hero (was Overwhelming Malevolence, 70hp)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "Header 'lvl 7, legendary large nightmare mage' (no tactic word). Cruel Nightmare has no closing period as printed. Fearmarked is not defined on the page; the harder tip still says 'Malevolent heroes'."
+ },
+ {
+  "name": "Couatl",
+  "v01Name": "Couatl",
+  "book": "M&M",
+  "page": 173,
+  "pdfPage": 87,
+  "group": null,
+  "habitat": "Magical Domain",
+  "levelText": "9",
+  "level": 9,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Resplendent",
+    "text": "Couatls take no additional damage from crits, the attacker does instead. Attacks against Couatls crit on 1 less than the max."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Searing Bite (2x)",
+    "text": "(Reach 2) 2d10. On damage, target gains advantage on their next attack."
+   }
+  ],
+  "bloodied": {
+   "name": "Fateseal",
+   "text": "Enemies roll d20s when they crit."
+  },
+  "lastStand": null,
+  "flavor": "Seeing the shimmering, color-shifting plumage of these winged serpents is often thought to be a portent of good fortune. However, their resplendent scales and feathers are said to harbor magical properties that have made them targets to paochers and hunters.",
+  "tactics": {
+   "easier": "Target heroes with larger damage dice to limit crits.",
+   "harder": "Use your speed to bite and then move away again. Target heroes who may crit more often so Resplendent damage takes effect."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 100 (was 104)",
+   "Resplendent reworded (Couatls, sentences swapped)",
+   "Searing Bite: On damage, target gains advantage on their next attack (was gain advantage on your next attack)",
+   "Bloodied Fateseal added",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "Flavour typo 'paochers' as printed."
+ },
+ {
+  "name": "Animated Silverware",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "",
+  "level": null,
+  "size": "Tiny",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Poke, Cut, Gouge",
+    "text": "1d4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Animated Sword",
+  "v01Name": "Animated Sword",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 12,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Parry",
+    "text": "Attacks miss you on 1 or 2."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slice",
+    "text": "1d6+2. Can't crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "Defense unlisted (was Heavy armor)",
+   "HP 12 (was 10)",
+   "Slice 1d6+2, can't crit (was 1d6+3)"
+  ],
+  "notes": "Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Animated Armor",
+  "v01Name": "Animated Armor",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 28,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam (2x)",
+    "text": "2d6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "Defense 10 (was Heavy armor)",
+   "HP 28 (was 25)"
+  ],
+  "notes": "Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Possessed Sword",
+  "v01Name": "Possessed Sword",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "3",
+  "level": 3,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 28,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Equip",
+    "text": "Equip yourself to a creature (cannot unequip). Increase their melee attack damage by 2d6. Whenever they attack more than once on a turn, you can choose a different target within Reach."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Possessed swords will fuse themselves to a targets hand, swinging wildly to strike enemy and friend alike.",
+  "tactics": {
+   "easier": "Equip a hero strong in melee that makes few attacks (e.g., The Cheat, Oathsworn).",
+   "harder": "Equip to an Animated Armor, or to heroes who prefer making multiple attacks (e.g., Berserker, Zephyr)."
+  },
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "Defense 10 (was Heavy armor)",
+   "size Small (was Medium)",
+   "HP 28 (was 23)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Possessed Armor",
+  "v01Name": "Possessed Armor",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Equip",
+    "text": "Equip yourself on a creature, they gain +10 Defense (if they lack proficiency with Plate armor, Defending requires +1 action). When you are attacked, they are damaged instead (unless they Defend)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Possessed Attack",
+    "text": "Force the equipped creature to move then make a basic melee attack against a target in Reach (this does not cost them any of their own actions)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Armor with a mind of its own. It traps heroes inside and puppeteers their bodies.",
+  "tactics": {
+   "easier": null,
+   "harder": "Equip Heroes without Plate proficiency, or ones equipped with a Possessed Sword."
+  },
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "level 4 (was 5)",
+   "Defense 10 (was Heavy armor)",
+   "Equip reworded: when you are attacked, they are damaged instead unless they Defend (was they take the same damage, and you suffer 10 when they Defend)",
+   "flavour added",
+   "harder tip added"
+  ],
+  "notes": "Only a harder tip printed. Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Animated Rug",
+  "v01Name": "Animated Rug",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Perfectly Normal Rug",
+    "text": "Knock Prone any creature standing on you as you take your first turn."
+   },
+   {
+    "name": "Mutual Harm",
+    "text": "You take half damage from attacks while Grappling (they take the other half)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Constrict",
+    "text": "2d6+6. Grappled (escape DC 13, or any slashing damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A haunted carpet can quickly entangle any heroes that underestimate the threat it poses.",
+  "tactics": {
+   "easier": null,
+   "harder": "Enter combat when many heroes are standing on you."
+  },
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "size Large (was Medium)",
+   "Constrict: '2d6+6. Grappled' (was '2d6+6 on hit, Grappled')",
+   "flavour added",
+   "harder tip added"
+  ],
+  "notes": "Only a harder tip printed. Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Animated Mirror",
+  "v01Name": "Animated Mirror",
+  "book": "M&M",
+  "page": 175,
+  "pdfPage": 88,
+  "group": "Animated Objects",
+  "habitat": "Grim Domain",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mirror, Mirror",
+    "text": "Can Interpose for allies within Reach 6. Vulnerable to Bludgeoning."
+   },
+   {
+    "name": "On Death: Animated Shards",
+    "text": "Summon 10 d4 minions."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Reflective",
+    "text": "Reflect spells back at caster (up to 20 damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Appears whimsical at first, but its reflective surface serves a dangerous purpose.",
+  "tactics": {
+   "easier": null,
+   "harder": "Keep allies within Reach 6. Focus on Interposing vs spells and non-bludgeoning attacks."
+  },
+  "groupTraits": [
+   {
+    "name": "Perfectly Normal Item",
+    "text": "Undetected Animated Objects always start combat first (or join as they please)."
+   }
+  ],
+  "changes": [
+   "Mirror, Mirror: Vulnerable to Bludgeoning (was Bludgeoning crits deal 2x damage)",
+   "On Death renamed Animated Shards: Summon 10 d4 minions (was Animated Shard Swarm, 10 tiny d4 minions)",
+   "flavour added",
+   "harder tip added"
+  ],
+  "notes": "Only a harder tip printed. On Death line printed after the actions. Family tips printed once under 'Animated Object Tactics': easier 'Join combat over a few rounds, or not at all if the encounter is already difficult enough.' harder 'Being unsure how many enemies there are can lead to great tension—who knows what else could be haunted!'"
+ },
+ {
+  "name": "Porcelain Doll",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death: Filled with Horrors",
+    "text": "Frightened (1 round)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Creepy Stare",
+    "text": "(Reach 8) 1d4 psychic damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. On Death line printed after the attack."
+ },
+ {
+  "name": "Shadow",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 15,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "From the Darkness",
+    "text": "Starts combat hidden."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Draining Strike",
+    "text": "1d6+2. On damage, gain 1 Wound unless you expend 1 Hit Die."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder."
+ },
+ {
+  "name": "Gravehound",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Dread",
+    "text": "–1 to your next Primary Die."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Inflict Dread",
+    "text": "(Reach 12) Dread. Then:"
+   },
+   {
+    "name": "Grave Bite",
+    "text": "1d8+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. 'Dread' is a condition box."
+ },
+ {
+  "name": "Claw Swarm",
+  "v01Name": "Claw Swarm",
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "7",
+  "level": 7,
+  "size": "Huge",
+  "tactic": "Fanatic, Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Reach 0. Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   },
+   {
+    "name": "Grasp of the Dead",
+    "text": "The Claw Swarm's area is Difficult Terrain. Creatures who end their turn here are knocked Prone, they also move wherever the swarm moves."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Choke & Scratch",
+    "text": "(AoE) HPd4 divided among any creatures in the area (ignoring Defense). Silenced."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "It is not only scales that scrape against the stone.",
+  "tactics": {
+   "easier": "Have the swarm chase after isolated heroes.",
+   "harder": "Use other creatures' movement abilities to herd the heroes into close ranks."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Swarm reworded: Reach 0, reduce all damage taken to 1 (AoEs deal 2) (was reduce HP by 1 when damaged, 2 vs AoE)",
+   "Choke & Scratch: (AoE), ignoring Defense, Silenced (was Reach 0, On damage silenced with definition)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "Moved from Underlings (Magical Domain) to Grim Servants & Henchmen."
+ },
+ {
+  "name": "Nightmare",
+  "v01Name": "Nightmare",
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 10,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Brimstone Aura",
+    "text": "(Reach 2) Enemies here gain Frightened (DC 13 WIL save or ends, or when crit)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Fiery Charge",
+    "text": "2d10. +2 damage for each space you moved toward your target this turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Black haired spectral horses with fiery manes, Nightmares are mounts belonging to the fiendish rulers of the Horrible Beyond.",
+  "tactics": {
+   "easier": "Charge through your enemies, ending with them outside your aura.",
+   "harder": "Have a rider engage from atop the Nightmare. Vampires or Fiends make for a good combination."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Flavour and tips printed at the top of the next column."
+ },
+ {
+  "name": "Bone Golem",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cacophonous Rattling",
+    "text": "The distance of sound is halved."
+   },
+   {
+    "name": "On Death: Crushing Weight",
+    "text": "Anyone Restrained suffers 1d20 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bone Shards",
+    "text": "(AoE, Reach 3) 1d8+10. Then:"
+   },
+   {
+    "name": "Rib Cage",
+    "text": "1d8+10, Restrained (escape DC:13). Then:"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Rib Cage ends with a stray 'Then:' as printed. On Death line printed after the actions."
+ },
+ {
+  "name": "Flesh Golem",
+  "v01Name": "Flesh Golem",
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 4,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Dead Nerves",
+    "text": "Cannot be crit or Slowed."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "2d12+25, Knockback 2. On crit, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Terrible abominations stitched from tissue of dead things. Slow, indomitable, and barely sentient.",
+  "tactics": {
+   "easier": "Telegraph your slow speed, allow enemies to kite you.",
+   "harder": "Pretend to be a dead body, surprising enemies that draw near. Engage in an enclosed space, or with Grappling allies (e.g., an animated rug)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Slam 2d12+25, Knockback 2, On crit Prone (was 4d12+10, Knockback 2)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Autumn Golem",
+  "v01Name": "Autumn Golem",
+  "book": "M&M",
+  "page": 176,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haunting Glare",
+    "text": "When dealt fire damage or Crit, Frighten attacker, move them 6 spaces."
+   },
+   {
+    "name": "Vulnerable to Fire",
+    "text": "When dealt Fire damage, Combust: your attacks deal +1d10 fire damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Harvest Scythe",
+    "text": "(Reach 2, AoE) 2d10+10, On damage, Bleeding: take 1 damage for each space you move or are moved (healing ends)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Scarecrows and effigies brought to life. Beware its scythe, lest you become part of the harvest.",
+  "tactics": {
+   "easier": "Aim scythe attacks to hit only 1 or 2 targets.",
+   "harder": "Have an ally or minion intentionally set the Golem ablaze."
+  },
+  "groupTraits": [],
+  "changes": [
+   "flavour added"
+  ],
+  "notes": "'Vulnerable to Fire' is a box under the actions."
+ },
+ {
+  "name": "Monster Hunter",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 177,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [
+   "Necrotic"
+  ],
+  "vuln": [],
+  "immune": [
+   "Frightened"
+  ],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Paranoid Zealot",
+    "text": "Advantage vs Uncommon or Exotic ancestries, and any who can deal necrotic damage."
+   },
+   {
+    "name": "Grizzled Hunter",
+    "text": "Immune to Frightened. Resistant to necrotic damage."
+   }
+  ],
+  "actionsIntro": "Choose one:",
+  "actions": [
+   {
+    "name": "Silvered Bolt",
+    "text": "(Range 8) 1d20+20."
+   },
+   {
+    "name": "Heart Stake",
+    "text": "1d4 with advantage. On crit+40."
+   },
+   {
+    "name": "Alchemical Fire",
+    "text": "(Reach 6, AoE 3x3 area) 2d20."
+   }
+  ],
+  "bloodied": {
+   "name": "Snare",
+   "text": "(Reach 8) Restrain any creature (escape DC:14, or any slashing damage)."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder."
+ },
+ {
+  "name": "Bodak",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 177,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "11",
+  "level": 11,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Radiant"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Evil Husk",
+    "text": "Vulnerable to Radiant: advantage this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Deathgaze",
+    "text": "(Reach 8) d88 damage minus a WIL save (+10 to your save if you are Blinded this round.)"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. 'd88' as printed."
+ },
+ {
+  "name": "Headless Horseman",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 177,
+  "pdfPage": 89,
+  "group": "Grim Servants & Henchmen",
+  "habitat": "Grim Domain",
+  "levelText": "14",
+  "level": 14,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 180,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Ebon Charger",
+    "text": "(1/round) when damaged, move."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Charge Down",
+    "text": "1d4+20. Advantage for every 2 spaces you move toward your target this turn. On crit, Prone."
+   },
+   {
+    "name": "Cruel Whip",
+    "text": "(Reach 6) 1d4+20. On hit, Restrained (escape DC:15). They suffer 2 damage/space you move while Restrained."
+   },
+   {
+    "name": "Rusted Saber",
+    "text": "1d20. On crit, beheaded."
+   }
+  ],
+  "bloodied": {
+   "name": "Marked for Death",
+   "text": "Speak the name of the one who struck you. Gain permanent advantage vs them."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Beheaded could be 3 Wounds instead.",
+   "harder": "Use movement to yoru advantage"
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Harder tip typo 'yoru' as printed, followed by a stray 'Spooky Adventure Hook:' line (left out)."
+ },
+ {
+  "name": "Wererat",
+  "v01Name": "Wererat",
+  "book": "M&M",
+  "page": 178,
+  "pdfPage": 90,
+  "group": "Lycans",
+  "habitat": "Grim Domain",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 48,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undying Curse",
+    "text": "Does not die at 0 HP. Only silvered weapons, radiant, or a crit while at 0 HP can kill it."
+   },
+   {
+    "name": "Skitter",
+    "text": "When damaged, move 3."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws",
+    "text": "2d10+7. OR:"
+   },
+   {
+    "name": "Cursed Bite",
+    "text": "(vs Dying) 2d10. On damage, Lycanthropy."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Avoid using Bite. Instead, turn your focus to the heroes still standing. Skitter to areas within Range of heroes.",
+   "harder": "Focus on weak heroes and use Bite at every opportunity. Skitter to block movement of enemies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Undying Curse now printed in the block (was a family trait)",
+   "Bite renamed Cursed Bite: (vs Dying) 2d10. On damage, Lycanthropy (was VS a Dying creature, cursed with Lycanthropy)"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'"
+ },
+ {
+  "name": "Werewolf",
+  "v01Name": "Werewolf",
+  "book": "M&M",
+  "page": 178,
+  "pdfPage": 90,
+  "group": "Lycans",
+  "habitat": "Grim Domain",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undying Curse",
+    "text": "Does not die at 0 HP. Only silvered weapons, radiant, or a crit while at 0 HP can kill it."
+   },
+   {
+    "name": "Pack Hunter",
+    "text": "Advantage if an ally is adjacent to target."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws (2x)",
+    "text": "2d10 OR:"
+   },
+   {
+    "name": "Cursed Bite",
+    "text": "(vs Dying) 2d10. On damage, Lycanthropy."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Attack enemies far away from your allies.",
+   "harder": "Maximize use of Pack Hunter: charge a Wereboar in first, then bring in the Werewolves."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Undying Curse now printed in the block (was a family trait)",
+   "Bite renamed Cursed Bite, 2d10 (was 3d10)"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'"
+ },
+ {
+  "name": "Wereboar",
+  "v01Name": "Wereboar",
+  "book": "M&M",
+  "page": 179,
+  "pdfPage": 90,
+  "group": "Lycans",
+  "habitat": "Grim Domain",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 94,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undying Curse",
+    "text": "Does not die at 0 HP. Only silvered weapons, radiant, or a crit while at 0 HP can kill it."
+   },
+   {
+    "name": "Charge",
+    "text": "+1 damage/space moved toward target this turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gore",
+    "text": "1d10+20 OR:"
+   },
+   {
+    "name": "Cursed Bite",
+    "text": "(vs Dying) 2d10. On damage, Lycanthropy."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Large, hairy creatures with huge tusks and ravenous, glowing eyes. Surprisingly quick and agile for their size.",
+  "tactics": {
+   "easier": "Attack the nearest creatures, limiting Charge damage.",
+   "harder": "Maximize your use of Charge"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Undying Curse now printed in the block (was a family trait)",
+   "Charge adds 'this turn'",
+   "Bite renamed Cursed Bite, 2d10 (was 1d10)"
+  ],
+  "notes": "Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'"
+ },
+ {
+  "name": "Werebear",
+  "v01Name": "Werebear",
+  "book": "M&M",
+  "page": 179,
+  "pdfPage": 90,
+  "group": "Lycans",
+  "habitat": "Grim Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undying Curse",
+    "text": "Does not die at 0 HP. Only silvered weapons, radiant, or a crit while at 0 HP can kill it."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Maul (2x)",
+    "text": "2d10+5. Knockback 1 & Prone. OR:"
+   },
+   {
+    "name": "Cursed Bite",
+    "text": "(vs Dying) 2d10. On damage, Lycanthropy."
+   }
+  ],
+  "bloodied": {
+   "name": "Rage",
+   "text": "Roll d20s instead."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use the Knockback of Maul to turn off the Werewolves' Pack Hunter ability. Maul 2 different targets rather than attacking a Prone one.",
+   "harder": "Knock heroes into their own allies, or knockback to increase Wereboar's Charge damage or adjacent to allied Werewolves, giving them Advantage 2 (Prone + Pack Hunter)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Undying Curse now printed in the block (was a family trait)",
+   "Maul: Knockback 1 & Prone (was Knockback & Prone)",
+   "Bite renamed Cursed Bite, 2d10 (was 1d10)",
+   "Bloodied Rage added"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'"
+ },
+ {
+  "name": "Werewolf Packleader",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 179,
+  "pdfPage": 90,
+  "group": "Lycans",
+  "habitat": "Grim Domain",
+  "levelText": "12",
+  "level": 12,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undying Curse",
+    "text": "Does not die at 0 HP. Only silvered weapons, radiant, or a crit while at 0 HP can kill it."
+   },
+   {
+    "name": "Pack Leader",
+    "text": "You and allies have advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws (2x)",
+    "text": "2d10+10 OR:"
+   },
+   {
+    "name": "Cursed Bite",
+    "text": "(vs Dying) 2d10. On damage, Lycanthropy."
+   }
+  ],
+  "bloodied": {
+   "name": "Call the Pack",
+   "text": "Summon 1 Were Rat, 1 Werewolf, and 1 Wereboar."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use your mobility to stay out of melee, protect the Packleader until all other enemies are defeated.",
+   "harder": "Maximuze difficulty by playing aggressively with the Packleader. Try and trigger your Bloodied condition ASAP."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is an 'xx' placeholder. Harder tip typo 'Maximuze' as printed. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'"
+ },
+ {
+  "name": "Swarm of Bats",
+  "v01Name": "Swarm of Bats",
+  "book": "M&M",
+  "page": 181,
+  "pdfPage": 91,
+  "group": "Vampiric Servants",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 3,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Reach 0. Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Horrible Distraction",
+    "text": "(AoE) HPd4, Blinded. May move with a creature it is Blinding."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Countless claws, teeth, and horrible screeching make combat very difficult for anyone subject to a swarm of bats.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "level 1 (was unlisted)",
+   "Swarm reworded: Reach 0, reduce all damage taken to 1 (AoEs deal 2) (was cut off mid-sentence)",
+   "Horrible Distraction: (AoE), 'May move with a creature it is Blinding' (was Reach 0, AoE)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Timberwolf",
+  "v01Name": "Timberwolf",
+  "book": "M&M",
+  "page": 181,
+  "pdfPage": 91,
+  "group": "Vampiric Servants",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mangle",
+    "text": "1d4+10 (advantage vs Bloodied)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Timberwolves are a favorite pet of Vampires, giant beasts that are physically imposing but easy to dominate.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Mangle reworded: (advantage vs Bloodied) (was Advantage VS bloodied creatures)",
+   "flavour shortened (drops 'as easy to dominate as any other animal')"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Blood Thrall",
+  "v01Name": "Blood Thrall",
+  "book": "M&M",
+  "page": 181,
+  "pdfPage": 91,
+  "group": "Vampiric Servants",
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 75,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Nothing Without Master!",
+    "text": "Defense 0 and Frightened when beyond Reach 6 of a Vampire."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cursed Dagger",
+    "text": "1d4+25."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Weak-willed, servile humans who willingly submit as servants in exchange for a vampire's favor. A Thrall lures victims to their master, and performs other errands and tasks beneath their master. The more powerful a vampire, the more thralls it may have at its command.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Nothing Without Master!: Defense 0 (was Unarmored)",
+   "Cursed Dagger 1d4+25 (was 1d4, on hit +25 damage)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Gargoyle",
+  "v01Name": "Gargoyle",
+  "book": "M&M",
+  "page": 181,
+  "pdfPage": 91,
+  "group": "Vampiric Servants",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Protector: Building",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 36,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Ungainly Movement",
+    "text": "Always attacks with disadvantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Crush",
+    "text": "1d4+30 (with disadvantage) and Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Stone statues of terrifying design, imbued with a mote of a vampire's magical essence. Used by vampires to protect their castle homes, they attack by flying above enemies and crushing them with terrible force.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 36 (was 40)",
+   "Ungainly Movement added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bloodstain",
+  "v01Name": "Bloodstain",
+  "book": "M&M",
+  "page": 181,
+  "pdfPage": 91,
+  "group": "Vampiric Servants",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blood Spatter",
+    "text": "Melee attackers and creatures you hit become Bloodsoaked: considered Bloodied until washed."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Crimson Lash",
+    "text": "1d4+10 (Reach 2), up to 3 targets."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Thralls that live out their purpose may be granted a form of immortality, dissolved into puddles of animated blood. They remain telepathically connected to the Vampire that created them and seek to fulfil their master's every desire.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Defense unlisted (was Medium armor)",
+   "HP 120 (was 75)"
+  ],
+  "notes": "Ability names printed with colons ('Blood Spatter:', 'Crimson Lash:')."
+ },
+ {
+  "name": "Vampire Spawn",
+  "v01Name": "Vampire Spawn",
+  "book": "M&M",
+  "page": 182,
+  "pdfPage": 92,
+  "group": "Vampires",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Radiant"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sunscorn",
+    "text": "Vulnerable to Radiant: gain advantage on your next attack."
+   },
+   {
+    "name": "Predation",
+    "text": "Advantage vs Bloodied."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Rend (2x)",
+    "text": "1d10+10. OR:"
+   },
+   {
+    "name": "Feed",
+    "text": "(If you have advantage) 1d20+30."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Humanoids who began the vampiric transformation but their minds were broken in the process. They mindlessly thirst for blood, lacking any trace of their former humanity.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 120 (was 118)",
+   "Sunscorn now printed in the block and reworded: Vulnerable to Radiant (was Radiant deals +10 damage to you, family trait)",
+   "Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures)",
+   "Rend now (2x), 1d10+10 (was 1d10+20)",
+   "Feed 1d20+30 (was 1d20+20)"
+  ],
+  "notes": "Predation is a box between the traits and the attacks."
+ },
+ {
+  "name": "Vampire Thinblood",
+  "v01Name": "Vampire Thinblood",
+  "book": "M&M",
+  "page": 182,
+  "pdfPage": 92,
+  "group": "Vampires",
+  "habitat": null,
+  "levelText": "14",
+  "level": 14,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 170,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Radiant"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sunscorn",
+    "text": "Vulnerable to Radiant: gain advantage on your next attack."
+   },
+   {
+    "name": "Predation",
+    "text": "Advantage vs Bloodied."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mesmerize",
+    "text": "(Reach 8) Spend 1 action moving where the Vampire wishes. DC 16 WIL Save to resist. Then:"
+   },
+   {
+    "name": "Rapier (2x)",
+    "text": "2d10+10 OR:"
+   },
+   {
+    "name": "Feed",
+    "text": "(If you have advantage) 1d20+40, 1 Wound."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The weakest of the vampire kin. Their powers have been diluted by many generations of transmission of the blood curse. They hide amongst humans, beguiling and seducing them in order to feed.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Sunscorn now printed in the block and reworded: Vulnerable to Radiant (was Radiant deals +10 damage to you, family trait)",
+   "Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures)",
+   "Mesmerize reworded, now (Reach 8)",
+   "Rapier 2d10+10 (was 1d10+10)",
+   "Feed 1d20+40, 1 Wound (was 1d20+30)"
+  ],
+  "notes": "Predation is a box between the traits and the attacks."
+ },
+ {
+  "name": "Vampire Gorger",
+  "v01Name": "Vampire Gorger",
+  "book": "M&M",
+  "page": 182,
+  "pdfPage": 92,
+  "group": "Vampires",
+  "habitat": null,
+  "levelText": "15",
+  "level": 15,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Piercing",
+   "Slashing"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodgorged",
+    "text": "Vulnerable to Piercing and Slashing: adjacent targets become Bloodsoaked: considered Bloodied until washed."
+   },
+   {
+    "name": "Predation",
+    "text": "Advantage vs Bloodied."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Thrash",
+    "text": "2d10+10 to all adjacent targets OR:"
+   },
+   {
+    "name": "Devour",
+    "text": "(If you have advantage) 1d20+40, 1 Wound."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A vampire that imbibes too deeply and for too long, becoming bloated and disfigured from overindulgence. Characterized by swollen, misshappen bodies and mouths that hang permanaently agape.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 200 (was 230)",
+   "Bloodgorged reworded",
+   "Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures)",
+   "Devour 1d20+40 (was 1d20+30)"
+  ],
+  "notes": "Predation is a box between the traits and the attacks. Flavour typos 'misshappen', 'permanaently' as printed."
+ },
+ {
+  "name": "Vampire Outlander",
+  "v01Name": "Vampire Outlander",
+  "book": "M&M",
+  "page": 182,
+  "pdfPage": 92,
+  "group": "Vampires",
+  "habitat": null,
+  "levelText": "17",
+  "level": 17,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hunter's Bola",
+    "text": "(1/round) When crit, Restrain the attacker (escape DC 16, or 2 actions)."
+   },
+   {
+    "name": "Predation",
+    "text": "Advantage vs Bloodied."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Call of the Wild",
+    "text": "(If you have no minions) Summon 3 Wolf Minions (d10, speed 10). Then:"
+   },
+   {
+    "name": "Crossbow",
+    "text": "(Range 8) 1d10+20 OR:"
+   },
+   {
+    "name": "Feed",
+    "text": "(If you have advantage) 1d20+40, 1 Wound."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "These vampires embrace their rightful place as an apex predator. Nothing is more satisfying to them than the thrill cornering of their terrified prey.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Hunter's Bola: Restrain the attacker, escape DC 16 (was them, DC 18)",
+   "Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures)",
+   "Call of the Wild summons 3 Wolf Minions (was 1 Wolf minion/hero)",
+   "Crossbow now listed before Feed",
+   "Feed 1d20+40, 1 Wound (was 1d20+30)"
+  ],
+  "notes": "Predation is a box between the traits and the attacks."
+ },
+ {
+  "name": "Vampire",
+  "v01Name": "Vampire (fullblood)",
+  "book": "M&M",
+  "page": 182,
+  "pdfPage": 92,
+  "group": "Vampires",
+  "habitat": null,
+  "levelText": "19",
+  "level": 19,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 230,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Batform",
+    "text": "(1/round) Temporarily turn into a cloud of bats and teleport 6 spaces (can be used as a Reaction to avoid an attack)."
+   },
+   {
+    "name": "Predation",
+    "text": "Advantage vs Bloodied."
+   },
+   {
+    "name": "Enthralled",
+    "text": "You can't Defend against them, nor allow anyone to Interpose for you against it; it spends one action on each of your turns; damage ends."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Enthrall",
+    "text": "(Reach 12) DC 17 WIL Save or Enthralled. On save 10 psychic damage. Then:"
+   },
+   {
+    "name": "Sanguine Strike (2x)",
+    "text": "(Reach 2) 2d10+20. OR:"
+   },
+   {
+    "name": "Feed",
+    "text": "(vs Enthralled, or If you have advantage) 1d20+50, 1 Wound."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Fullblooded Vampires are afflicted by the most ancient and potent strains of the blood curse. Fullbloods are frequently arrogant and imperious, choosing to assume positions of wealth and power, command leagues of servants and familiars, and maintain an impressive castle or manor home.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "name Vampire (was Vampire (fullblood))",
+   "Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures)",
+   "Enthrall: Reach 12, DC 17 (was Range 12, DC 20)",
+   "Sanguine Strike 2d10+20 (was 1d10+20), now listed before Feed",
+   "Feed 1d20+50 (was 1d20+40)",
+   "Enthralled reworded slightly ('against them')"
+  ],
+  "notes": "'Enthralled' is a condition box under the attacks; Predation a box under Batform."
+ },
+ {
+  "name": "Cranial Hound",
+  "v01Name": "Cranial Hound",
+  "book": "M&M",
+  "page": 185,
+  "pdfPage": 93,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death: Psiwave",
+    "text": "(Reach 1, AoE) Daze enemies."
+   },
+   {
+    "name": "Seed Thought",
+    "text": "Make them move or perform a basic attack (without spending one of their actions)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mind Bend",
+    "text": "3d6. On damage, Daze & Seed Thought"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Shock troops of the Psionic Despots. These slimy, dog-like creatures have exposed brain tissue all over their bodies.",
+  "tactics": {
+   "easier": "Use Seed Thought to make heroes run away, then chase after them next turn!",
+   "harder": "Partner with Psionic Scourges or Despots. Rush in, Daze heroes, and use Seed Thought to move them towards your masters to finish off."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Header 'lvl 4' (no size or tactic). 'Seed Thought' is a definition box; On Death line printed after the attack."
+ },
+ {
+  "name": "Psionic Scourge",
+  "v01Name": "Psionic Scourge",
+  "book": "M&M",
+  "page": 185,
+  "pdfPage": 93,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "12",
+  "level": 12,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 130,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death: Psiwave",
+    "text": "(Reach 3, AoE) Daze enemies."
+   },
+   {
+    "name": "Seed Thought",
+    "text": "Make them move or perform a basic attack (without spending one of their actions)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Psi Blast",
+    "text": "(Reach 6) 3d6+20. Daze & Seed Thought"
+   },
+   {
+    "name": "XX",
+    "text": "(vs Dazed Creature) Grapple, gain Cover, attack that miss you damage them (escape DC 15)."
+   },
+   {
+    "name": "Consume!",
+    "text": "(vs Grappled) 3d20+20 & 2 Wounds."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Coiled masses of tentacles concealing massive cerebral bodies…",
+  "tactics": {
+   "easier": "Engage heroes 1-on-1 using Psi Blast, use Seed Though to move heroes randomly.",
+   "harder": "Gang up with allies, Grapple the heroes they leave Dazed!"
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Second action's name is an 'XX' placeholder. Flavour unfinished ('…'). Tip typo 'Seed Though' as printed."
+ },
+ {
+  "name": "Cerebral Hulks",
+  "v01Name": "Cerebral Hulks",
+  "book": "M&M",
+  "page": 185,
+  "pdfPage": 93,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "16",
+  "level": 16,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Brawn",
+    "text": "Advantage vs Dazed creatures. Can freely move smaller creatures it is Grappling."
+   },
+   {
+    "name": "On Death: Psiwave",
+    "text": "(Reach 3, AoE) Daze enemies."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bring to Master (2x)",
+    "text": "3d6+10, Grappled (escape DC 16)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Giant, hunch-backed humanoids with four strong arms terminating in masses of sticky suction cups.",
+  "tactics": {
+   "easier": "Refrain from moving your Grappled target.",
+   "harder": "Immediately retreat with a Grappled creature to a Psionic Scourge or Despot for the finishing blow."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Name printed plural."
+ },
+ {
+  "name": "Psionic Despot",
+  "v01Name": "Psionic Despot",
+  "book": "M&M",
+  "page": 185,
+  "pdfPage": 93,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "18",
+  "level": 18,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 230,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": "6 (levitate)",
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Etherquake",
+    "text": "When crit, (1 use, Reach 8, AoE) 3d6+20. On damage, Daze & Seed Thought."
+   },
+   {
+    "name": "Seed Thought",
+    "text": "Make them move or perform a basic attack (without spending one of their actions)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Psi Blast (2x)",
+    "text": "(Reach 9) 3d6+10. On damage, Daze & Seed Thought. OR:"
+   },
+   {
+    "name": "XX",
+    "text": "(vs Dazed Creature) Grapple, gain Cover, attack that miss you damage them (escape DC 18)."
+   },
+   {
+    "name": "Consume!",
+    "text": "(vs Grappled) 4d20+20 & 2 Wounds."
+   }
+  ],
+  "bloodied": {
+   "name": "Gravity Break",
+   "text": "(Reach 8) Restrain all enemies in the air this round (they cannot move normally but can BE moved)."
+  },
+  "lastStand": null,
+  "flavor": "The masterminds of psychic forces from beyond the void. These tentacle-faced humanoids are unmatched in their intelligence, psychic powers, and casual cruelty.",
+  "tactics": {
+   "easier": "Take a break on the back lines - issue psychic commands to your forces, and psychic taunts to the heroes.",
+   "harder": "Have allies isolate a hero with Seed Thought or Bring to Master, then, Consume!"
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Speed printed '6 (levitate)'. Second action's name is an 'XX' placeholder. Has a BLOODIED entry but is not marked legendary."
+ },
+ {
+  "name": "Gibbering Mouther",
+  "v01Name": "Gibbering Mouther",
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Reality Warping Utterings!",
+    "text": "Enemies are Warped."
+   },
+   {
+    "name": "Warped",
+    "text": "Attacks are disadvantaged. The GM chooses a new target for attacks that miss (ignoring Range/Reach)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gnashing Teeth, Blinding Spittle",
+    "text": "(Reach ANY) 1d4+10. On miss, Blinded. On crit, swap places with another creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Horrible babbling piles of eyes, tentacles, and toothed orifices. Their words burrow into the minds hearer, driving them mad.",
+  "tactics": {
+   "easier": "Choose another enemy to be struck, or choose randomly.",
+   "harder": "Force heroes to attack allies or self when Warped."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 40 (was 34)",
+   "Reality Warping Utterings! now 'Enemies are Warped.' with a Warped condition box (was enemies begin combat Confused)",
+   "harder tip says Warped (was confused)",
+   "flavour added"
+  ],
+  "notes": "'Warped' is a condition box under the attack."
+ },
+ {
+  "name": "Otyugh",
+  "v01Name": "Otyugh",
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Aberrations",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 104,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Overwhelming Belch",
+    "text": "When crit, Daze or Poison others within Reach 3 (their choice)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tentacles (2x)",
+    "text": "(Reach 2) 1d8+10. On damage, Grappled. OR:"
+   },
+   {
+    "name": "Bite",
+    "text": "(if Grappling 1 creature)1d8+20. OR:"
+   },
+   {
+    "name": "Slam",
+    "text": "(if Grappling 2 creatures)1d8+20 to both, ending Grapple."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Overgrown, 3-legged vermin that thrive in filth and garbage.",
+  "tactics": {
+   "easier": "Seek out isolated heroes, act after other monsters.",
+   "harder": "Keep as many heroes within reach 3 as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "No space after ')' in Bite and Slam as printed."
+ },
+ {
+  "name": "Voreesh Larva",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Voreesh",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chattering Claws",
+    "text": "1d6"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family flavour printed once under the Voreesh heading: 'Insectile monstrosities with black and yellow barbed chitinous plating.Ever hungry, ever teeming, ever angry.' No block flavour or tips."
+ },
+ {
+  "name": "Voreesh Adult",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Voreesh",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Enraged",
+    "text": "Empowered 10 for each ally that has died."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chattering Claws",
+    "text": "2d6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family flavour printed once under the Voreesh heading: 'Insectile monstrosities with black and yellow barbed chitinous plating.Ever hungry, ever teeming, ever angry.' No block flavour or tips."
+ },
+ {
+  "name": "Voreesh Spawnsire",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Voreesh",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Enraged",
+    "text": "Empowered 10 for each ally that has died."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Spawn Larvae",
+    "text": "Summon 2 Kruthik Larvae. Then:"
+   },
+   {
+    "name": "Reaping Claws",
+    "text": "(AoE, Cone 2). 2d6+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Spawn Larvae says 'Kruthik Larvae' (likely the Voreesh Larva's old name). Family flavour printed once under the Voreesh heading: 'Insectile monstrosities with black and yellow barbed chitinous plating.Ever hungry, ever teeming, ever angry.' No block flavour or tips."
+ },
+ {
+  "name": "Suspension Vat",
+  "v01Name": "Suspension Vat",
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Aberration Traps & Hazards",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 1,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Inanimate Object",
+    "text": "Reduce all damage taken by 10."
+   },
+   {
+    "name": "Volatile Hazard!",
+    "text": "When damaged, the vat shatters in a rush of green liquid. (Reach 3), 2d6. Knockback to edge of Reach. On crit, Prone as well. Psychic abilities cannot be used this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "An enormous glass tube containing a transparent green liquid and, in some cases, a half-conscious body suspended upright.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Header 'lvl 1, hazard'. Immobile object, speed null."
+ },
+ {
+  "name": "Dampening Bell",
+  "v01Name": "Dampening Bell",
+  "book": "M&M",
+  "page": 186,
+  "pdfPage": 94,
+  "group": "Aberration Traps & Hazards",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Inanimate Object",
+    "text": "Reduce all damage taken by 10."
+   },
+   {
+    "name": "Static Weapon",
+    "text": "Instead of attacking, a creature can ring this: (Reach 6), Non-Aberrations are Dazed on a failed DC 12 INT save."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A large bell-like device covered with knobs, buttons, and glass panels displaying obscurely backlit runes.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Static Weapon: DC 12 INT save (was WIL)"
+  ],
+  "notes": "Header 'lvl 3, hazard'. Immobile object, speed null."
+ },
+ {
+  "name": "Eye Sprout",
+  "v01Name": "Eye Sprout",
+  "book": "M&M",
+  "page": 188,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Obvious Hazard!",
+    "text": "Ocular Beings have advantage against creatures an Eye Sprout can see. Eye Rays can be fired from the position of the Eye Sprout."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Ocular Tyrants are always keeping an eye out for potential threats. They plant pieces of themselves around their lairs, which sprout into gazing eye-stalks.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "no longer under Traps & Hazards (kind was Hazard)",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)"
+  ],
+  "notes": "Header 'minion, small'; no level, HP or attack printed. Speed null (stationary)."
+ },
+ {
+  "name": "Lidless Pest",
+  "v01Name": "Lidless Pest",
+  "book": "M&M",
+  "page": 188,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Eye Ray",
+    "text": "(Reach 8) 2d6. Gain an additional effect based on the Primary Die:"
+   },
+   {
+    "name": "2: Fear Ray",
+    "text": "Frightened (1 round)."
+   },
+   {
+    "name": "3: Gravitation Ray",
+    "text": "Knockback 2."
+   },
+   {
+    "name": "4: Frost Ray",
+    "text": "Slowed."
+   },
+   {
+    "name": "5+: Fire Ray",
+    "text": "+10 damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Cast off floating eyes, lacking any will of their own and subject only to their master's whim. Their abilities are a faint shadow of their progenitor's power.",
+  "tactics": {
+   "easier": "Hit an ally when an eye ray misses!",
+   "harder": "Use Fear Ray on strong attackers, Gravitation Ray to limit teamwork, and Fire Ray to pressure low-Defense heroes."
+  },
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "size Small (was Medium)",
+   "HP 18 (was 26)",
+   "Eye Ray reworked: 2d6 with an effect by Primary Die (2 Fear, 3 Gravitation, 4 Frost, 5+ Fire +10) (was roll 1d4 or choose, each ray its own damage)",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)",
+   "tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Farseer",
+  "v01Name": "Farseer",
+  "book": "M&M",
+  "page": 188,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "7",
+  "level": 7,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Farsight",
+    "text": "When combat begins, roll 4d4. (1/turn) You may replace ANY die rolled with one of those."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Piercing Ray",
+    "text": "(Reach 12) 1d4+10. On crit, +10 to EVERY additional die rolled. OR:"
+   },
+   {
+    "name": "Void Ray",
+    "text": "Reroll ALL of your Farsight dice."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Ocular Beings that grew only a pair of massive eyes—one that sees the future, and one that sees the past. Less intelligent than their peers, but equally cruel.",
+  "tactics": {
+   "easier": "Use Farsight dice minimally, use Void Ray to refresh dice intead of attacking.",
+   "harder": "Replace ANY roll using Farsight—causing heroes to miss or fail important saves."
+  },
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "Farsight: (1/turn) replace ANY die (was 1/round, any die)",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)",
+   "tips added"
+  ],
+  "notes": "Easier tip typo 'intead' as printed."
+ },
+ {
+  "name": "Ocular Tyrant",
+  "v01Name": "Ocular Tyrant",
+  "book": "M&M",
+  "page": 188,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "18",
+  "level": 18,
+  "size": "Large",
+  "tactic": "Cunning, Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 250,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Eye Rays",
+    "text": "(Reach 10) Roll 1d6 (or choose) twice:"
+   },
+   {
+    "name": "1: Warping Ray",
+    "text": "1d20+10, Dazed. Exchange places with target."
+   },
+   {
+    "name": "2: Petrification Ray",
+    "text": "1d20+10. On crit, permanently Dazed (healing ends; 3 stacks: Petrified)."
+   },
+   {
+    "name": "3: Heat Ray",
+    "text": "1d20+10 psychic damage."
+   },
+   {
+    "name": "4: Gravitation Ray",
+    "text": "1d20+10. Knockback 4."
+   },
+   {
+    "name": "5: Charm Ray",
+    "text": "Spend 2 actions for the target (they regain spent actions afterward). 1 action instead on save: DC 16 WIL."
+   },
+   {
+    "name": "6: Death Ray",
+    "text": "1d20+30, 1 Wound. Half on save: DC 16 STR."
+   }
+  ],
+  "bloodied": {
+   "name": "Backup Plan",
+   "text": "Immediately use Warping Ray and spawn 1d6 Eye Sprouts."
+  },
+  "lastStand": null,
+  "flavor": "Six eyes sprung from a ever-grimacing floating head. Each eye possesses a unique and dangerous magical gaze, and two never look in the same place.",
+  "tactics": {
+   "easier": "Roll for your Eye Ray. \"Take out\" eyes as Ocular Beings becomes damaged. The Ocular Tyrant rolled a 6? That eye is already gouged out, the attack fails.",
+   "harder": "Don't roll, choose Eye Ray results. Warping Ray when surrounded or Grappled. Petrification Ray when an ally can increase odds of crit. Heat Ray vs defensive tanks. Gravitation Ray when dangerous hazards are nearby. Charm Ray to turn an offensively-buffed attacker against their friends. Death Ray vs low-HP or already-Wounded targets."
+  },
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "size Large (was Medium)",
+   "HP 250 (was 240)",
+   "Eye Rays: Roll 1d6 (or choose) twice, save DCs moved into each ray (was roll 2d6 or choose twice, save DC 16)",
+   "Warping Ray 1d20+10 (was 2d6+10)",
+   "Petrification Ray 1d20+10 (was 2d4+10)",
+   "Heat Ray 1d20+10 psychic, no longer ignores defense (was 2d6+10)",
+   "Gravitation Ray 1d20+10, Knockback 4 (was 4d6+10, Knockback Primary Die spaces)",
+   "Charm Ray reworked: spend 2 actions for the target, 1 on a DC 16 WIL save (was move and 2 basic attacks)",
+   "Death Ray 1d20+30, 1 Wound, half on DC 16 STR save (was 2d20+10)",
+   "Bloodied now named Backup Plan, also spawns 1d6 Eye Sprouts (was at 130hp, Warping Ray only)",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)",
+   "tips added"
+  ],
+  "notes": "Tips continue at the top of the next page. Rays numbered by the d6 result."
+ },
+ {
+  "name": "Hollow Tyrant",
+  "v01Name": "Hollow Tyrant",
+  "book": "M&M",
+  "page": 189,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "20",
+  "level": 20,
+  "size": "Large",
+  "tactic": "Cruel",
+  "kind": "Undead",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 280,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Undead",
+    "text": "The first time this dies, reset to 30 HP and immediately attack once."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Eye Rays",
+    "text": "(Reach 10) Roll 1d6 (or choose) twice:"
+   },
+   {
+    "name": "1: Rot Ray",
+    "text": "1d20+15. Weakend 10 (1 round)."
+   },
+   {
+    "name": "2: Arc Ray",
+    "text": "1d20+15, also hits next closest target."
+   },
+   {
+    "name": "3: Monstrous Ray",
+    "text": "1d20+15. Taunt ALL allies (damage ends)."
+   },
+   {
+    "name": "4: Phantasmal Ray",
+    "text": "1d20+10. Your next target is chosen randomly on a failed DC 18 INT save."
+   },
+   {
+    "name": "5: Exsanguination Ray",
+    "text": "1d20 damage for each action you spend (healing ends)."
+   },
+   {
+    "name": "6: Obliteration Ray",
+    "text": "1d100, 2 Wounds. Half on save: DC 18 STR."
+   }
+  ],
+  "bloodied": {
+   "name": "Deathly Vigor",
+   "text": "Immediately use Gravesight: (Reach 10) Mark a Wounded hero, you have advantage against them. Attack once."
+  },
+  "lastStand": null,
+  "flavor": "Made immortal through ancient and forbidden magics, these tyrants retain their intelligence in undeath, but become more and more paranoid as the ages pass.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "size Large (was Medium)",
+   "kind Undead",
+   "HP 280 (was 300)",
+   "Undead: reset to 30 HP and immediately attack once (was drops to 0hp, reset to 30 hp)",
+   "Eye Rays replaced with a new set: Rot, Arc, Monstrous, Phantasmal, Exsanguination, Obliteration (was the Ocular Tyrant's six rays, save DC 17)",
+   "Bloodied now Deathly Vigor: Gravesight mark and attack (was at 130hp, Warping Ray)",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)"
+  ],
+  "notes": "Header 'lvl 20, large, cruel undead'. 'Weakend' as printed. No tips printed."
+ },
+ {
+  "name": "Gnosis (Dark Oracle)",
+  "v01Name": "Gnosis (Dark Oracle)",
+  "book": "M&M",
+  "page": 189,
+  "pdfPage": 95,
+  "group": "Ocular Beings",
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Deepsight",
+    "text": "When combat begins, roll 1d4 and 1d12. You may replace ANY number rolled with one of those values (up to the original die's max). Reroll them at the end of your turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Rake & Bite",
+    "text": "1d4+8. On crit, Dazed. And:"
+   },
+   {
+    "name": "Gorging Gaze",
+    "text": "(Reach 12). 1d4+8. On crit, Frightened."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Gaunt, craggy-skinned humanoids with a single huge, brightly-colored eye. They can peer into the future and sense surface thoughts and motives of others.",
+  "tactics": {
+   "easier": "Use Deepsight less often, or lower enemy rolls.",
+   "harder": "Use Deepsight to easily change your d4 attacks to their max value; or any 1s rolled can sabotage important hero rolls."
+  },
+  "groupTraits": [
+   {
+    "name": "Eye HATE you!",
+    "text": "When crit with Piercing or Slashing damage, the attacker rolls d20s for the exploding damage instead. Immediately use 1 ray."
+   }
+  ],
+  "changes": [
+   "Deepsight reworded: replace ANY number, up to the original die's max",
+   "Rake & Bite now first, 1d4+8, joined with 'And:' (was second, 1d4+10)",
+   "Gorging Gaze 1d4+8 (was 1d4+10, 'Then:')",
+   "family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Aboleth",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 191,
+  "pdfPage": 96,
+  "group": null,
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": "Ancient horror",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 50,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+, INT/WIL++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Precognition",
+    "text": "Choose ALL Primary Dice."
+   },
+   {
+    "name": "Slime Host",
+    "text": "When crit, Slime an adjacent creature."
+   },
+   {
+    "name": "Slime",
+    "text": "Slowed (healing or spending 1 action washing in water ends)."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Call Servant",
+    "text": "Summon 1 Mindless Thrall/hero."
+   },
+   {
+    "name": "Tentacle Strike",
+    "text": "(Reach 10) 2d4+10. On crit, Slimed OR throw 4 spaces."
+   },
+   {
+    "name": "Seed Desire",
+    "text": "You may choose the target of an attack this round."
+   },
+   {
+    "name": "Deepest Fear",
+    "text": "20 psychic damage minus an INT save. On 10+ damage, move them 6, and Frighten 1 round."
+   }
+  ],
+  "bloodied": {
+   "name": "Psionic Attunement",
+   "text": "You and allies are Empowered 10 vs Slimed creatures."
+  },
+  "lastStand": {
+   "name": "Hidden Legions",
+   "text": "Regain 20 HP per hero. Your Thralls' attacks also Slime. Before you attack each turn choose one:\n• Call. Summon 1 Mindless Thrall/hero.\n• Command. Command your Thralls to attack."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'lvl 6 legendary, large, cunning ancient horror'. 'Slime' is a condition box under Last Stand. Intro text on the page is lorem ipsum (no flavour or tips). Sidebar 'Ancient Secrets': when an Aboleth is slain, the heroes gain 1 valuable piece of ancient information (optionally a false memory too)."
+ },
+ {
+  "name": "Mindless Thrall",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 191,
+  "pdfPage": 96,
+  "group": null,
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Numb",
+    "text": "Reduce all damage received by 10."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Strike",
+    "text": "1d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'minion'. Summoned by the Aboleth."
+ }
+]

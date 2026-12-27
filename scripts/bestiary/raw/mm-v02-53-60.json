@@ -1,0 +1,3650 @@
+[
+ {
+  "name": "Swamp Critter",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite, Sting, Pinch",
+    "text": "1d4."
+   },
+   {
+    "name": "2–3",
+    "text": "Poisoned (1 round)."
+   },
+   {
+    "name": "4",
+    "text": "Dazed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header just 'minion' (*follows minion rules). The bulleted 2–3 / 4 lines are the results of the 1d4 attack roll."
+ },
+ {
+  "name": "Bogleech",
+  "v01Name": "Bogleech",
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 4,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Waterborne",
+    "text": "Land is Difficult Terrain; in water, move twice as fast."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Drain Blood",
+    "text": "1d6+5. Daze & Riding (escape DC 11). Subsequent attacks can’t miss, be Defended, or Interposed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Take care of shadows in the swampwater. It only takes a few to drain a traveler dry.",
+  "tactics": {
+   "easier": "Leap from the water, revealing yourself, and chase targets onto dry land.",
+   "harder": "Remain hidden underwater until heroes are weakened."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Waterborne reworded (land is Difficult Terrain)",
+   "Drain Blood: Daze & Riding (escape DC 11) replaces Daze & Latched On; subsequent attacks can't miss, be Defended, or Interposed",
+   "harder tip reworded (until heroes are weakened)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Birds of Dread",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Opportunistic Scavenger",
+    "text": "Begins combat hidden."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Deathly Omen",
+    "text": "2d6 psychic. Frightened (1 round)."
+   },
+   {
+    "name": "Hasten the End",
+    "text": "(vs Frightened) 2d6+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Diretoad",
+  "v01Name": "Diretoad",
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "3",
+  "level": 3,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 46,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Voracious Eater",
+    "text": "Whenever you hit a smaller creature with your tongue, pull it to you and swallow it. Swallowed creatures deal double damage to you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sticky Tongue",
+    "text": "(Reach 6) 2d8+6 to all swallowed creatures, then to an outside creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They never stop eating, until they eventually swallow something more dangerous than themselves.",
+  "tactics": {
+   "easier": "Gorge yourself! Fill up with heroes hitting for 2× damage.",
+   "harder": "Attack from max reach, and hop away with your prize!"
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Giant Constrictor Snake",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "4",
+  "level": 4,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 52,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Death Grip",
+    "text": "Can Grapple up to 4 creatures. Escape DC increases by 1 for each round a creature is Grappled."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Enwrap",
+    "text": "2d8+8, Grappled (escape DC 13). OR:"
+   },
+   {
+    "name": "Squeeze",
+    "text": "(vs Grappled) 2d10+10, Silenced. OR:"
+   },
+   {
+    "name": "Crush",
+    "text": "(vs Squeezed) 2d12+12, 1 Wound. OR:"
+   },
+   {
+    "name": "Kill",
+    "text": "(vs Crushed) 2d20+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bog Strider",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 54,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stilted Walker",
+    "text": "Ignores Difficult Terrain. If knocked Prone, cannot stand back up or use Pin."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sweep the Leg",
+    "text": "(Reach 2) 2d6. On damage, Prone. OR:"
+   },
+   {
+    "name": "Pin",
+    "text": "(Reach 2, vs Prone) 2d6+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Giant Crocodile",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "10",
+  "level": 10,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Ambusher",
+    "text": "Acts first if undetected. Deals +20 damage on its first attack."
+   },
+   {
+    "name": "Drowning",
+    "text": "Silenced, suffer 1 Wound at the end of your turn (spend 2 actions retching to end)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chomp",
+    "text": "2d12+20, Grappled (escape DC 15). OR:"
+   },
+   {
+    "name": "Doom Roll",
+    "text": "(vs Grappled) 2d12+30. If in water, Drowning; if on land crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Drowning is a boxed condition note under the actions."
+ },
+ {
+  "name": "Swamp Ogre",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 104,
+  "pdfPage": 53,
+  "group": "Swamp Critters",
+  "habitat": "Swamp & Bog",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Fixation: Noisy",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "THIS IS MY SWAMP!",
+    "text": "Ignores Difficult Terrain in swamps."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Muddy Buddy",
+    "text": "(Reach 8) Pull a Swamp Critter out of the muck and throw at a target (roll its die). THEN:"
+   },
+   {
+    "name": "Muck Bash",
+    "text": "2d6+20, Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "Enraged",
+   "text": "Frighten enemies within Reach 4. Roll d12s for your attacks instead."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Crabman",
+  "v01Name": "Crabman",
+  "book": "M&M",
+  "page": 105,
+  "pdfPage": 53,
+  "group": "Crabmen",
+  "habitat": "Swamp & Bog",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Gullible",
+    "text": "Will believe nearly anything."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Crushing Claw",
+    "text": "2d6. Grapple (escape DC 10)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Formidable warriors, but famously gullible, it's often easier to trick a Crabman than face them head-on.",
+  "tactics": {
+   "easier": "Start a conversation! Crabmen will believe almost anything they are told. Give heroes an opening to trick them a temporary truce or surrender. Distract them! Start an argument about which Crabman is strongest!",
+   "harder": "A Lobstrock or Hermit crab and bring their allies back to their senses."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 22 (was 26)",
+   "Gullible trait added",
+   "Claw (2x) 1d8+1, Grapple on crit replaced by Crushing Claw 2d6, Grapple (escape DC 10)",
+   "flavour reworded (often easier)",
+   "tips now the family's Crabman Tactics (easier reworded, harder replaced)"
+  ],
+  "notes": "Tips printed once for the family under 'Crabman Tactics'; copied here. Book typo in the easier tip ('to trick them a temporary truce') kept."
+ },
+ {
+  "name": "Crabman Brute",
+  "v01Name": "Crabman Brute",
+  "book": "M&M",
+  "page": 105,
+  "pdfPage": 53,
+  "group": "Crabmen",
+  "habitat": "Swamp & Bog",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Gullible",
+    "text": "Will believe nearly anything."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Charge!",
+    "text": "2d6+10. On crit, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Crustacean warriors that love a good scrap. Their massive bulk and natural armor demands constant meat as fuel. Embroiled in constant struggles for control of beaches, bogs and caves.",
+  "tactics": {
+   "easier": "Start a conversation! Crabmen will believe almost anything they are told. Give heroes an opening to trick them a temporary truce or surrender. Distract them! Start an argument about which Crabman is strongest!",
+   "harder": "A Lobstrock or Hermit crab and bring their allies back to their senses."
+  },
+  "groupTraits": [],
+  "changes": [
+   "level 3 (was 2)",
+   "HP 30 (was 40)",
+   "Gullible trait added",
+   "Bash (2x) 2d8+1, Knockback 2 replaced by Charge! 2d6+10, Prone on crit",
+   "tips now the family's Crabman Tactics (both replaced)"
+  ],
+  "notes": "Tips printed once for the family under 'Crabman Tactics'; copied here."
+ },
+ {
+  "name": "Lobstrock",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 105,
+  "pdfPage": 53,
+  "group": "Crabmen",
+  "habitat": "Swamp & Bog",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Greatclaw",
+    "text": "2d6+10."
+   }
+  ],
+  "bloodied": {
+   "name": "Go For the Krill",
+   "text": "Roll d20s instead."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Start a conversation! Crabmen will believe almost anything they are told. Give heroes an opening to trick them a temporary truce or surrender. Distract them! Start an argument about which Crabman is strongest!",
+   "harder": "A Lobstrock or Hermit crab and bring their allies back to their senses."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Tips printed once for the family under 'Crabman Tactics'; copied here. May take the place of v0.1's Huskwalker (also a Crabmen Greatclaw block), but nothing else matches."
+ },
+ {
+  "name": "Hermit Crab",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 105,
+  "pdfPage": 53,
+  "group": "Crabmen",
+  "habitat": "Swamp & Bog",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Scuttle",
+    "text": "(1 use) Can Interpose for an ally."
+   },
+   {
+    "name": "Grouchy",
+    "text": "Deals 2x damage when an ally is within Reach 2."
+   },
+   {
+    "name": "Loner",
+    "text": "Takes 10 psychic damage if he starts his turn within Reach 2 of an ally."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Concussive Snap",
+    "text": "(Reach 2) 2d6 ignoring defense). On crit, Dazed (THEN:"
+   },
+   {
+    "name": "Crush",
+    "text": "2d6+10. On crit, Empower allies 10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The reluctant leaders of a crabman warren (but mostly wants to be left alone, far from their stupidity).",
+  "tactics": {
+   "easier": "Start a conversation! Crabmen will believe almost anything they are told. Give heroes an opening to trick them a temporary truce or surrender. Distract them! Start an argument about which Crabman is strongest!",
+   "harder": "A Lobstrock or Hermit crab and bring their allies back to their senses."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Tips printed once for the family under 'Crabman Tactics'; copied here. Stray parentheses in Concussive Snap printed as-is. May take the place of v0.1's The Bog Tyrant (Large Crabmen leader, Heavy armor), but the abilities are all different."
+ },
+ {
+  "name": "Croakoa Tadpole",
+  "v01Name": "Croakoa Tadpole",
+  "book": "M&M",
+  "page": 106,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "1",
+  "level": 1,
+  "size": "Tiny",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Legless Flop",
+    "text": "Tadpoles treat dry ground as difficult terrain and water as normal terrain."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Poison Touch",
+    "text": "2d6. On damage, Poisoned."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Poison Touch no longer says (healing ends)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Croakoa Darter",
+  "v01Name": "Croakoa Darter",
+  "book": "M&M",
+  "page": 106,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Blowgun",
+    "text": "(Range 8) 2d6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Excellent when combined with Writhing Baloons."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Blowgun 2d6 (was 1d6) and no longer (1x)"
+  ],
+  "notes": "Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Croakoa Venomslicer",
+  "v01Name": "Croakoa Venomslicer",
+  "book": "M&M",
+  "page": 106,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Fixation: Movement",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 32,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Nearsighted",
+    "text": "Creatures beyond Reach 3 have advantage against you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Venom Slice",
+    "text": "2d6+10 (with advantage), Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Excellent when combined with Writhing Baloons."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Venom Slice 2d6+10 (was 1d6+10)",
+   "harder tip added"
+  ],
+  "notes": "Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Croakoa Brute",
+  "v01Name": "Croakoa Brute",
+  "book": "M&M",
+  "page": 106,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Leap Squash",
+    "text": "(Reach 6) 2d6+10, Prone & Grapple (escape DC 13, when target escapes, the Brute falls Prone). OR:"
+   },
+   {
+    "name": "Squish",
+    "text": "(vs Grappling) 4d6+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A solid mass of wet, mossy muscle that loves to crush its foes.",
+  "tactics": {
+   "easier": "Instead of using Squish, Leap Squash from hero to hero.",
+   "harder": "Target Weak heroes to Leap Squash then Squish."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Leap Squash: 'Prone & Grapple' (was 'knock Prone & Grapple')",
+   "Squish (vs Grappling) 4d6+10 (was (If Grappling) 3d6+10)"
+  ],
+  "notes": "Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Croakoa Hunter",
+  "v01Name": "Croakoa Hunter",
+  "book": "M&M",
+  "page": 106,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Voracious Eater",
+    "text": "Whenever you hit a smaller creature with your tongue, pull it to you and swallow it. Swallowed creatures deal double damage to you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sticky Tongue",
+    "text": "(Reach 6) 4d6+10 to all Swallowed creatures, then to an outside creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Jump away with Swallowed heroes, near allies or tadpoles."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Sticky Tongue 4d6+10 (was 3d6+10)"
+  ],
+  "notes": "Flavour is a placeholder ('XX'); omitted. Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Croakoa Royal Defender",
+  "v01Name": "Croakoa Royal Defender",
+  "book": "M&M",
+  "page": 107,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": "Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": 6,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Protect the Brood!",
+    "text": "Can leap to Interpose for allies within Reach 6. Adjacent enemies are knocked Prone when you land."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polliwhomp",
+    "text": "2d6+10. Double damage if you took damage this round."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Speedy, tough and loyal guards to their tribe.",
+  "tactics": {
+   "easier": "Use Protect the Brood minimally.",
+   "harder": "If undamaged this round, use Darters to make you deal additional damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Polliwhomp 2d6+10 (was 1d6+10)"
+  ],
+  "notes": "Leap 6 printed in place of the Speed icon."
+ },
+ {
+  "name": "Croakoa Brood Queen",
+  "v01Name": "Croakoa Brood Queen",
+  "book": "M&M",
+  "page": 107,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "7",
+  "level": 7,
+  "size": "Huge",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 1,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Crushing Weight",
+    "text": "The brood queen can occupy the space of enemies."
+   },
+   {
+    "name": "Death: Eggsplosion",
+    "text": "Summon 100 Croakoa Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hatch Brood",
+    "text": "Summon 1 Croakoa Tadpole/hero. Then:"
+   },
+   {
+    "name": "Poisonous Spit",
+    "text": "(Range 8) 2d6+10, Poisoned OR:"
+   },
+   {
+    "name": "Crushing Roll",
+    "text": "Move into the space of an adjacent enemy, d66 damage, Prone, Restrained (escape DC 14)."
+   }
+  ],
+  "bloodied": {
+   "name": "Danger Croak!",
+   "text": "Enemies are Dazed until she dies."
+  },
+  "lastStand": null,
+  "flavor": "The innumerable egg sacs on her back shimmer like pearls—dangerous, deadly pearls.",
+  "tactics": {
+   "easier": "Telegraph that she BADLY wants to get next to a hero to roll over them.",
+   "harder": "Use Poisonous Spit to encourage heroes to approach, then use Crushing Roll to restrain."
+  },
+  "groupTraits": [],
+  "changes": [
+   "On Death is now named Eggsplosion (printed as DEATH: Eggsplosion)",
+   "Hatch Brood: 'Then:' (was 'Then choose 1:')",
+   "Crushing Roll adds escape DC 14 to Restrained",
+   "Danger Croak! no longer triggers at 40 HP (plain Bloodied)"
+  ],
+  "notes": "Sidebar under the block: \"100 Tadpoles?! Yes, she’s full of them. The heroes should probably run.\""
+ },
+ {
+  "name": "Writhing Balloons",
+  "v01Name": "Writhing Balloons",
+  "book": "M&M",
+  "page": 107,
+  "pdfPage": 54,
+  "group": "Croakoa",
+  "habitat": "Swamp & Bog",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 4,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [
+   "bludgeoning"
+  ],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Balloony",
+    "text": "Immune to bludgeoning damage."
+   },
+   {
+    "name": "Obvious Weapon!",
+    "text": "(3 balloons) Inflated skins filled with a surprise! When damaged: Summon 1d4 Crokoa Tadpoles."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Winds can shift, directing the Balloon in a different direction. Heroes can kick it back towards enemies. \"Waste\" a powerful attack popping a balloon.",
+   "harder": "Float them near a hero using AoE attacks."
+  },
+  "groupTraits": [],
+  "changes": [
+   "harder tip completed (was cut off mid-sentence)"
+  ],
+  "notes": "Header 'lvl 1, trap'; Fly 4, no HP printed. Flavour is a placeholder ('xx'). Bog Spikes and Muck Net Trap (same section, 'lvl 1, trap', no HP) skipped as traps, as in v0.1."
+ },
+ {
+  "name": "Young Black Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 109,
+  "pdfPage": 55,
+  "group": "Black Dragons",
+  "habitat": "Swamp & Bog",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "legendary",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 56,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+, WIL/INT+++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mistwalk",
+    "text": "When damaged, disappear into the swampy mist, reappear at the beginning of your next turn anywhere within Reach 6."
+   },
+   {
+    "name": "Acid",
+    "text": "Moving through this space deals 1 damage. Ending your turn here deals 5 more; 10 instead if Prone)."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Spit Acid",
+    "text": "(Range 8, 2×2 area) 2d6+6, fill the area with Acid."
+   },
+   {
+    "name": "Sweeping Claws",
+    "text": "(Reach 2) 2d6+6 to all in front."
+   },
+   {
+    "name": "Bite",
+    "text": "(Reach 3) 2d6+14 Fill the space with Acid."
+   },
+   {
+    "name": "Whiptail",
+    "text": "(AoE, Cone 3) 2d6, Prone. If in acid, take acid damage immediately."
+   }
+  ],
+  "bloodied": {
+   "name": "Corrosive Expulsion",
+   "text": "(Cone 6, AoE, 1 use) Fill the area with Acid. Creatures there make a STR save and take 20 damage minus their result. They are Blinded Weakened 5 if they take 10+ damage this way (healing ends)."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 20 HP per hero. Caustic Deluge. ALL spaces are considered filled with Acid."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'Lvl 6 Legendary, Large, Skirmisher'. Acid is a boxed terrain note under the block. The Black Dragons intro paragraph repeats the Croakoa intro (draft copy-paste). These may replace v0.1's Mist Wyrm (Swamp Critters solo with Mist Veiled), but the block is entirely different."
+ },
+ {
+  "name": "Adult Black Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 109,
+  "pdfPage": 55,
+  "group": "Black Dragons",
+  "habitat": "Swamp & Bog",
+  "levelText": "10",
+  "level": 10,
+  "size": "Huge",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "legendary",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 86,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+, WIL/INT+++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Caustic Predator",
+    "text": "Advantage vs creatures in Acid."
+   },
+   {
+    "name": "Mistwalk",
+    "text": "When damaged, disappear in the swampy mists. Reappear at the beginning of your next turn anywhere within Reach 8."
+   },
+   {
+    "name": "Mighty Acid",
+    "text": "Moving through this space deals 2 damage. Ending your turn here deals 10 more; 20 instead if Prone)."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Spit Acid",
+    "text": "(Range 12, 2×2 area) 2d6+10, fill the area with Mighty Acid."
+   },
+   {
+    "name": "Sweeping Claws",
+    "text": "(Reach 2) 2d6+10 to all in front."
+   },
+   {
+    "name": "Bite",
+    "text": "(Reach 3) 2d6+20 Fill the space w/ Mighty Acid."
+   },
+   {
+    "name": "Whiptail",
+    "text": "(AoE, Cone 4) 4d6, Prone. If in acid, take its damage immediately."
+   }
+  ],
+  "bloodied": {
+   "name": "Corrosive Expulsion",
+   "text": "(1 use). (Cone 8, AoE) The area is filled with Mighty Acid, creatures there make a STR save and take 30 damage minus their result. Any creature that takes 20 or more damage this way is Blinded and Weakened 10 (healing ends)."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 36 HP per hero. Caustic Deluge. ALL spaces are considered filled with Mighty Acid."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'Lvl 10 Legendary, Huge, Skirmisher'. Mighty Acid is a boxed terrain note under the block. The Black Dragons intro paragraph repeats the Croakoa intro (draft copy-paste). These may replace v0.1's Mist Wyrm (Swamp Critters solo with Mist Veiled), but the block is entirely different."
+ },
+ {
+  "name": "Snakeman Minion",
+  "v01Name": "Snakeman Minion",
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "minion",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Has all benefits of Prone with no drawbacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Strike",
+    "text": "(Reach 8) 1d6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Unique for minions, Snakemen can strike from a distance, us it to your advantage to stay away from danger!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Slither trait added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Snakeman",
+  "v01Name": "Snakeman",
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Has all benefits of Prone with no drawbacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Coiling Strike",
+    "text": "1d6+3, Grappled (escape DC 10). OR:"
+   },
+   {
+    "name": "Squeeze",
+    "text": "(vs Grappled) 1d6+6, Silenced."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Notoriously dangerous vs spellcasters."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 22 (was 26)",
+   "Slither trait added",
+   "Coiling Strike is now an attack (1d6+3, Grappled) instead of a grapple-on-crit trait",
+   "Slash 1d6+6 (or Spit, Range 8) replaced by Squeeze (vs Grappled) 1d6+6, Silenced",
+   "harder tip added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Snakeman Ambusher",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Has all benefits of Prone with no drawbacks."
+   },
+   {
+    "name": "Ambusher",
+    "text": "Begins combat hidden, first attack is a crit."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Twin Fang Daggers",
+    "text": "2d6+6. Vicious 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Cobra Captain",
+  "v01Name": "Cobra Captain",
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Has all benefits of Prone with no drawbacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Command Cobra!",
+    "text": "Give an ally 1 action. Then choose 1:"
+   },
+   {
+    "name": "Venom Bow",
+    "text": "(Range 8) 1d6+3. On damage, Poisoned."
+   },
+   {
+    "name": "Coiling Strike",
+    "text": "1d6+3, Grappled (escape DC 10). OR:"
+   },
+   {
+    "name": "Squeeze",
+    "text": "(vs Grappled) 1d6+6, Silenced."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Slither trait added",
+   "Slash (2×) 1d6+6 (or Spit, Range 8) replaced by Command Cobra! (give an ally 1 action, then Venom Bow, Coiling Strike or Squeeze)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Giant Cobra",
+  "v01Name": "Giant Cobra",
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 84,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Has all benefits of being Prone with no drawback."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Coiling Strike",
+    "text": "(Reach 2) 1d6+5. Grappled (max 2 creatures, escape DC 13)."
+   },
+   {
+    "name": "Crush",
+    "text": "(vs Grappled) Silenced. Cumulative 1d6+5 for each time you’ve been Crushed (resets on escape)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 84 (was 76)",
+   "Slither trait added",
+   "Crush 2d6+20, advantage vs smaller replaced by Choose Twice: Coiling Strike / Crush (vs Grappled, cumulative 1d6+5)"
+  ],
+  "notes": "Flavour ('XX') and tips ('xx') are placeholders; omitted."
+ },
+ {
+  "name": "Cobra Matriarch",
+  "v01Name": "Lindworm",
+  "book": "M&M",
+  "page": 111,
+  "pdfPage": 56,
+  "group": "Snakemen",
+  "habitat": "Desert Sands",
+  "levelText": "6",
+  "level": 6,
+  "size": "Huge",
+  "tactic": null,
+  "kind": "Serpent",
+  "role": "legendary",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 56,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR/DEX++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Acid Blood",
+    "text": "When crit, (Reach 1) deal 2d6 damage."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. alternate):",
+  "actions": [
+   {
+    "name": "Coil",
+    "text": "Move 6. 2d6, Grapple (escape DC 10)."
+   },
+   {
+    "name": "Squeeze",
+    "text": "(vs Grappled Creature) 2d6+10."
+   }
+  ],
+  "bloodied": {
+   "name": "Acid Spray",
+   "text": "Move 8, Poison any enemies adjacent to your path."
+  },
+  "lastStand": {
+   "name": "Spitting Mad",
+   "text": "Regain 12 HP per hero. Each turn it may also Spit Acid. (Range 8) 1d6+10."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "renamed Cobra Matriarch (was Lindworm)",
+   "level 6 (was 4)",
+   "legendary (was solo)",
+   "HP 56 per hero (was 120)",
+   "saves STR/DEX++ added",
+   "intro now 'After each hero, choose 1 (rec. alternate):'",
+   "Bloodied now named Acid Spray, plain Bloodied (was at 60 HP), poisons enemies (not any creature) with no 'until healed'",
+   "Last Stand now Spitting Mad: regain 12 HP per hero (was 40 more damage and it dies)"
+  ],
+  "notes": "Header 'lvl 6 Legendary, huge serpent'. Flavour ('XX') and tips ('xx') are placeholders; omitted."
+ },
+ {
+  "name": "Dune Stalker",
+  "v01Name": "Dune Stalker",
+  "book": "M&M",
+  "page": 112,
+  "pdfPage": 57,
+  "group": "Persistence Hunters",
+  "habitat": "Desert Sands",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Skirmisher",
+    "text": "After attacking, move 4."
+   },
+   {
+    "name": "Rended",
+    "text": "Take 2 damage/space moved. Healing ends."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Rend",
+    "text": "1d8+2. On damage, Rended."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A hazy mirage keeps appearing on the horizon—Hunched over, sometimes on two feet, sometimes four. Always following.",
+  "tactics": {
+   "easier": "Decline to use Skirmisher or make it 1/encounter.",
+   "harder": "Combine with Knockback or ranged attackers and pressure Rended heroes to move quickly to engage."
+  },
+  "groupTraits": [
+   {
+    "name": "Unyielding Stalkers",
+    "text": "Initiative is a STR save instead (disadvantage if most of your Hit Dice are spent)."
+   }
+  ],
+  "changes": [
+   "HP 30 (was 34)",
+   "Skirmisher reworded (After attacking, move 4)",
+   "Rended reworded (2 damage/space moved)",
+   "flavour added",
+   "tips added",
+   "Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)"
+  ],
+  "notes": "Rended is a boxed condition note, stored as a trait."
+ },
+ {
+  "name": "Giant Vulture",
+  "v01Name": "Giant Vulture",
+  "book": "M&M",
+  "page": 112,
+  "pdfPage": 57,
+  "group": "Persistence Hunters",
+  "habitat": "Desert Sands",
+  "levelText": "3",
+  "level": 3,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Feathery Gale",
+    "text": "(Cone 4) 1d8+2. Knockback half as many spaces. OR:"
+   },
+   {
+    "name": "Beak and Talon",
+    "text": "2d8+4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Be wary when vultures circle—these don't wait until death…",
+  "tactics": {
+   "easier": "Land before attacking. Kick up sand with Feathery Gale, giving the heroes some Cover to strike from.",
+   "harder": "Use your Fly speed to get in and out, ending your turn out of melee reach."
+  },
+  "groupTraits": [
+   {
+    "name": "Unyielding Stalkers",
+    "text": "Initiative is a STR save instead (disadvantage if most of your Hit Dice are spent)."
+   }
+  ],
+  "changes": [
+   "Feathery Gale 1d8+2, Knockback half as many spaces (was 1d4+2, Knockback that many)",
+   "Beak and Talon 2d8+4 (was 2d8+2)",
+   "flavour added",
+   "tips added",
+   "Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Chalice Beetle",
+  "v01Name": "Chalice Beetle",
+  "book": "M&M",
+  "page": 112,
+  "pdfPage": 57,
+  "group": "Persistence Hunters",
+  "habitat": "Desert Sands",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ram",
+    "text": "2d8+4. On damage, Knockback 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Thick silver shells reflect the heat of the sun, and do a decent job deflecting swords as well. They use a single great horn to toss their prey around—off dunes and cliffs.",
+  "tactics": {
+   "easier": "Beetles shells make them clumsy, get stuck in the sand or roll down sand dunes.",
+   "harder": "Combo with Stalkers for extra Rend damage."
+  },
+  "groupTraits": [
+   {
+    "name": "Unyielding Stalkers",
+    "text": "Initiative is a STR save instead (disadvantage if most of your Hit Dice are spent)."
+   }
+  ],
+  "changes": [
+   "Ram 2d8+4 (was 2d8+5)",
+   "flavour added",
+   "tips added",
+   "Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Mummified Beast",
+  "v01Name": "Mummified Beast",
+  "book": "M&M",
+  "page": 112,
+  "pdfPage": 57,
+  "group": "Persistence Hunters",
+  "habitat": "Desert Sands",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 4,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "fire"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bound, Embalmed",
+    "text": "Vulnerable to fire: +2 speed and your attacks deal +5 fire damage (until extinguished)."
+   },
+   {
+    "name": "Optional: Dead-Eye Curse",
+    "text": "After combat, anyone that took damage from a mummified beast makes a DC 12 STR save or falls victim to the Dead-Eyed Curse: They gain advantage on STR saves, +2 damage to their melee attacks and they suffer 1 Wound at the beginning of each day (or slower at GM discretion) until cleansed. If killed while cursed, they return to life as a hostile dead-eyed foe. A level appropriate quest could have them cured of the curse—possibly even after death if you like!"
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cursed Bite",
+    "text": "3d8+6. Grappled (escape DC 12)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Dessiccated and wrapped in ancient cloth, this monstrosity is unrecognizable as whatever creature it what was. Botched funeral rites or a necromantic curse have doomed the animal to wander and kill.",
+  "tactics": {
+   "easier": "Cursed Bite only Grapples on crit, or 1/Encounter.",
+   "harder": "Have an ally light it for a damage boost. Grappling a flaming foe may deal extra damage each turn."
+  },
+  "groupTraits": [
+   {
+    "name": "Unyielding Stalkers",
+    "text": "Initiative is a STR save instead (disadvantage if most of your Hit Dice are spent)."
+   }
+  ],
+  "changes": [
+   "Bound and Embalmed renamed Bound, Embalmed and reworded",
+   "Cursed Bite 3d8+6, Grappled (was 2d10+5, Grappled on damage)",
+   "Dead-Eye Curse reworded (hostile dead-eyed foe; mindless-monster aside dropped)",
+   "flavour added",
+   "tips added",
+   "Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)"
+  ],
+  "notes": "Optional: Dead-Eye Curse is a boxed sidebar beside the block. Harder tip continues at the top of the next column. Book typo 'it what was' kept."
+ },
+ {
+  "name": "Sand Elemental",
+  "v01Name": "Sand Elemental",
+  "book": "M&M",
+  "page": 112,
+  "pdfPage": 57,
+  "group": "Persistence Hunters",
+  "habitat": "Desert Sands",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Arid Ephemeral",
+    "text": "Reduce all damage to 1 unless wet."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sandstorm",
+    "text": "(AoE, Reach 2) 2d8+4. Move all affected creatures up to 2 spaces."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Born in the eye of an eternal sandstorm, Sand Elementals are the union of wind and earth energies. Their whirlwinds can strip the meat off bone.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Unyielding Stalkers",
+    "text": "Initiative is a STR save instead (disadvantage if most of your Hit Dice are spent)."
+   }
+  ],
+  "changes": [
+   "Arid Ephemeral reworded (unless wet)",
+   "Sandstorm 2d8+4 (was 2d8+3)",
+   "flavour added",
+   "Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Cactus Viper",
+  "v01Name": "Cactus Viper",
+  "book": "M&M",
+  "page": 113,
+  "pdfPage": 57,
+  "group": "Ambush Predators",
+  "habitat": "Desert Sands",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Serpentine Camoflauge",
+    "text": "Invisible until you attack. You benefit twice as much from advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Venomous Bite",
+    "text": "(Reach 2) 1d4. On crit: +20 damage and Poisoned until healed (except Dwarves & Hunters)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They bury themselves beneath the sands, protected from the sun and the watchful eyes of their prey.",
+  "tactics": {
+   "easier": "Reveal all vipers after the first attack.",
+   "harder": "Combo with allies that Grapple for extra advantage."
+  },
+  "groupTraits": [
+   {
+    "name": "Something Feels… Off",
+    "text": "Combat begin with 1 hero making a DC 15 Insight check. Another hero makes a DC 15 Perception check (with disadvantage, if the Survival check failed). If the Perception check fails, the monsters go first! (heroes skip their first turn, but start combat with 3 actions)!"
+   }
+  ],
+  "changes": [
+   "Serpentine Movements renamed Serpentine Camoflauge",
+   "flavour added",
+   "tips added",
+   "Something Feels… Off reworded (first check is now Insight)"
+  ],
+  "notes": "Group trait says Insight check but then refers to 'the Survival check' (book inconsistency)."
+ },
+ {
+  "name": "Flying Centipede",
+  "v01Name": "Flying Centipede",
+  "book": "M&M",
+  "page": 113,
+  "pdfPage": 57,
+  "group": "Ambush Predators",
+  "habitat": "Desert Sands",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "lightning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bug Zap",
+    "text": "Vulnerable to lightning: adjacent creatures take 10 acid damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Snap!",
+    "text": "1d4+6. On damage: Riding (Escape DC 10). OR:"
+   },
+   {
+    "name": "Dissolving Saliva",
+    "text": "(If Riding) 1d20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A horrifying chain of segmented chitin and countless legs.",
+  "tactics": {
+   "easier": null,
+   "harder": "Combo with monsters that Poison or Blind—when heroes miss you, they hit the hero you're Riding!"
+  },
+  "groupTraits": [
+   {
+    "name": "Something Feels… Off",
+    "text": "Combat begin with 1 hero making a DC 15 Insight check. Another hero makes a DC 15 Perception check (with disadvantage, if the Survival check failed). If the Perception check fails, the monsters go first! (heroes skip their first turn, but start combat with 3 actions)!"
+   }
+  ],
+  "changes": [
+   "Defense 0 (was Heavy armor)",
+   "Bug Zap deals 10 acid damage (was 5)",
+   "Snap! escape DC 10 (was 8)",
+   "flavour added",
+   "harder tip added",
+   "Something Feels… Off reworded (first check is now Insight)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Giant Scorpion",
+  "v01Name": "Giant Scorpion",
+  "book": "M&M",
+  "page": 113,
+  "pdfPage": 57,
+  "group": "Ambush Predators",
+  "habitat": "Desert Sands",
+  "levelText": "7",
+  "level": 7,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 72,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": 6,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "cold"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Diapause",
+    "text": "Vulnerable to cold, advantage on next attack."
+   },
+   {
+    "name": "Double Claws",
+    "text": "If Grappling a creature with both claws, gain advantage 2 on attacks. Each claw must be escaped individually to end the Grapple."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claw (2×)",
+    "text": "1d4+10, Grappled (escape DC 13). OR:"
+   },
+   {
+    "name": "Sting",
+    "text": "(if advantaged) 1d4+30."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The archetypal desert predator. A drop of scorpion poison can easily take down a horse or camel trekking the wastes.",
+  "tactics": {
+   "easier": "Strike wildly, spreading out attacks.",
+   "harder": "Focus all attacks on a low-Defense hero. Remember attacks cannot be Interposed if Grappled in your Claws!"
+  },
+  "groupTraits": [
+   {
+    "name": "Something Feels… Off",
+    "text": "Combat begin with 1 hero making a DC 15 Insight check. Another hero makes a DC 15 Perception check (with disadvantage, if the Survival check failed). If the Perception check fails, the monsters go first! (heroes skip their first turn, but start combat with 3 actions)!"
+   }
+  ],
+  "changes": [
+   "size Medium (was Large; no size printed)",
+   "Defense 10 (was Heavy armor)",
+   "HP 72 (was 50)",
+   "Climb 6 (was unnumbered)",
+   "Grappling box renamed Double Claws",
+   "Claw (2×) 1d4+10, joined by OR (was 1d10+1, THEN)",
+   "Sting (if advantaged) 1d4+30 (was 1d4+5, +20 envenomed on damage)",
+   "flavour added",
+   "tips added",
+   "Something Feels… Off reworded (first check is now Insight)"
+  ],
+  "notes": "Header 'lvl 7, bestial' prints no size. Double Claws is a boxed note under the actions."
+ },
+ {
+  "name": "Sand Shark",
+  "v01Name": "Sand Shark",
+  "book": "M&M",
+  "page": 113,
+  "pdfPage": 57,
+  "group": "Ambush Predators",
+  "habitat": "Desert Sands",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": 8,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "From Below",
+    "text": "1st attack deals max damage, ignores Def."
+   },
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage vs damaged targets."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "2d20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A creature of immense strength, with muscles strong enough to propell itself through sand as if it were water.",
+  "tactics": {
+   "easier": "Dive back underground and wait a turn while the heroes regroup. Steal a hero out of the claws of a Scorpion.",
+   "harder": null
+  },
+  "groupTraits": [
+   {
+    "name": "Something Feels… Off",
+    "text": "Combat begin with 1 hero making a DC 15 Insight check. Another hero makes a DC 15 Perception check (with disadvantage, if the Survival check failed). If the Perception check fails, the monsters go first! (heroes skip their first turn, but start combat with 3 actions)!"
+   }
+  ],
+  "changes": [
+   "Ambusher (max damage on first attack) replaced by From Below (1st attack max damage, ignores Def.)",
+   "Bloodthirsty reworded",
+   "Bite 2d20 (was 3d12)",
+   "flavour added",
+   "easier tip added",
+   "Something Feels… Off reworded (first check is now Insight)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Elder Sand Shark",
+  "v01Name": "Elder Sand Shark",
+  "book": "M&M",
+  "page": 113,
+  "pdfPage": 57,
+  "group": "Ambush Predators",
+  "habitat": "Desert Sands",
+  "levelText": "12",
+  "level": 12,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 140,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": 10,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "From Below",
+    "text": "1st attack deals max damage, ignores Def."
+   },
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage vs Wounded targets."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "3d20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Can travel so deeply beneath the dunes that no sign of their oncoming ambush is felt by its prey on the surface.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Something Feels… Off",
+    "text": "Combat begin with 1 hero making a DC 15 Insight check. Another hero makes a DC 15 Perception check (with disadvantage, if the Survival check failed). If the Perception check fails, the monsters go first! (heroes skip their first turn, but start combat with 3 actions)!"
+   }
+  ],
+  "changes": [
+   "Ambusher (max damage on first attack) replaced by From Below (1st attack max damage, ignores Def.)",
+   "Bloodthirsty now vs Wounded targets (was damaged)",
+   "flavour added",
+   "Something Feels… Off reworded (first check is now Insight)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Dust Mephit",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Minor Setback",
+    "text": "Conditions you cause last only 1 round."
+   },
+   {
+    "name": "On Death: Dusty Eruption",
+    "text": "(Reach 2, AoE) 2d4 Blinded."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Throw Sand",
+    "text": "(AoE, Cone 2) 2d4. On damage, Blinded."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Scarab Swarm",
+  "v01Name": "Scarab Swarm",
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 4,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Reach 0. Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Crunch!",
+    "text": "(AoE) HPd8, Grappled (escape DC 14)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "level 4 (was 8)",
+   "size Medium (was Large; no size printed)",
+   "Mighty Swarm and Swarm Note replaced by Swarm (Reach 0, enter spaces, all damage reduced to 1, AoEs deal 2)",
+   "Crunch! now grapples (escape DC 14)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Mummy",
+  "v01Name": "Mummy",
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": "Undead",
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "1d4+20. On crit: Dazed."
+   }
+  ],
+  "bloodied": {
+   "name": "Infested",
+   "text": "Summon a Scarab Swarm."
+  },
+  "lastStand": null,
+  "flavor": "Once a figure of prominence, their body preserved for an afterlife they never reached.",
+  "tactics": {
+   "easier": "Target high-defense or already Dazed heroes. If guarding a tomb, it will not pursue the heroes if they escape.",
+   "harder": "Target Grappled heroes and ones not already Dazed."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 54)",
+   "Slam 1d4+20, Dazed on crit (was Slam (2×) 1d8+4, Dazed on damage)",
+   "Bloodied now named Infested, plain Bloodied (was at 27 HP)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Scarab Swarm Horde",
+  "v01Name": "Scarab Swarm Horde",
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 8,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Reach 0. Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Crunch!",
+    "text": "(AoE) HPd8, Grappled (escape DC 16)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": null,
+   "harder": "Move Grappled creatures to Crunch additional targets."
+  },
+  "groupTraits": [],
+  "changes": [
+   "size Large (was Huge)",
+   "HP 8 (was 6)",
+   "Mighty Swarm and Swarm Note replaced by Swarm (Reach 0, enter spaces, all damage reduced to 1, AoEs deal 2)",
+   "Crunch! now grapples (escape DC 16)",
+   "harder tip added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Mummy Lord",
+  "v01Name": "Mummy Lord",
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "21",
+  "level": 21,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": "Undead",
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 240,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cursed Gaze",
+    "text": "When crit, the attacker must make a DC 20 INT save, or gain 1 Wound."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Infest",
+    "text": "Summon a Scarab Swarm. THEN:"
+   },
+   {
+    "name": "Slam (2×)",
+    "text": "1d4+20. On crit: Dazed."
+   }
+  ],
+  "bloodied": {
+   "name": "Cursed Contagion",
+   "text": "Each hero chooses 1: Poisoned until healed; suffer 2 Wounds; lose all HP. On failed DC 20 STR save, choose two."
+  },
+  "lastStand": null,
+  "flavor": "A king in life, now cursed in death. Still wears a symbol of its status from its former life.",
+  "tactics": {
+   "easier": "Your Scarab Swarms act next round, and attack heroes you aren't attacking.",
+   "harder": "Your Scarab Swarms act immediately upon being summoned, focus Slam on Grappled heroes."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 240 (was 280)",
+   "Cursed Gaze reworded (the attacker must make the save)",
+   "Infest no longer says 'with 2 HP'",
+   "Slam (2×) 1d4+20, Dazed on crit (was 1d8+20, Dazed on damage)",
+   "Bloodied: Cursed Contagion added"
+  ],
+  "notes": "Flavour continues at the top of the next column."
+ },
+ {
+  "name": "Sphinx",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 114,
+  "pdfPage": 58,
+  "group": "Iconic Desert Dwellers",
+  "habitat": "Desert Sands",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "legendary",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 70,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+ INT++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Riddling Words",
+    "text": "Initiative is an INT save instead. ALL Ranged Attacks are Empowered 10 and Reach attacks are Weakened 10 (reverse this every round)."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. cycle):",
+  "actions": [
+   {
+    "name": "Psychic Inversion",
+    "text": "Fly 6. (Range 12) 2d12+12."
+   },
+   {
+    "name": "Maul (2×)",
+    "text": "Move 4. (Reach 2) 1d12."
+   },
+   {
+    "name": "Terrifying Roar",
+    "text": "(AoE, Reach 4) 2d12 Psychic Damage (ignoring Defense). WIL save (DC, the damage rolled) or affected targets must spend an action an make a full move away."
+   }
+  ],
+  "bloodied": {
+   "name": "Befuddling Gaze",
+   "text": "Force an enemy to make an Opportunity Attack against their ally or to Interpose for you this round."
+  },
+  "lastStand": {
+   "name": "Eminent Confoundance",
+   "text": "Gain 25 HP per hero. Choose a new target within Reach 12 for the first attack against you each turn."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'lvl 8 legendary, large, cunning'."
+ },
+ {
+  "name": "Audun, Desert's Maw",
+  "v01Name": "Audun, Desert's Maw",
+  "book": "M&M",
+  "page": 115,
+  "pdfPage": 58,
+  "group": null,
+  "habitat": "Desert Sands",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Sudden Pit of Teeth",
+  "role": "legendary",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 56,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Climb, Everyone! CLIMB!!",
+    "text": "Moving away from Audun is Difficult Terrain. Combat begins as it appears suddenly under the Heroes’ feet. On an Initiative roll of 20+ begin combat 10 spaces away from Audun’s mouth; 10+, 8 spaces; otherwise, 6 spaces."
+   },
+   {
+    "name": "How to Harm?",
+    "text": "Its mouth or tentacles can be damaged as normal."
+   },
+   {
+    "name": "Eaten",
+    "text": "Restrained (escape DC 13). 2d20 damage. Suffer 1 Wound at the end of each of your turns. Attacks are advantaged VS Audun."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. alternate):",
+  "actions": [
+   {
+    "name": "Tentacle",
+    "text": "(Rec. target the furthest non-Grappled enemy) 2d6+10. On hit, Grappled (escape DC 13 or any slashing or cold damage)."
+   },
+   {
+    "name": "Reel In & Devour",
+    "text": "(If half or more heroes are Grappled) Pull all Grappled creatures 2 spaces closer to its mouth. Any hero there is Eaten!"
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "At 90 HP, Sandquake. All heroes are pulled 4 spaces on a failed DC 13 STR save (with disadvantage if Grappled) or be. On save, 2 spaces."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "at 0 HP Audun is Dying! 60 more damage and it dies (spitting out any eaten heroes). Choose TWICE on each of its turns."
+  },
+  "flavor": null,
+  "tactics": {
+   "easier": "Grab nearby debris or pack animals with its tentacles rather than heroes on the early turns—Reel In & Devour these first to warn the heroes of their fate if Grappled.",
+   "harder": "Use Tentacle on the most mobile hero first to prevent them from moving to a safe range. Focus on grappling heroes with the lowest STR so they will struggle to escape the Grapple. Use Sandquake once as a reaction the first time a hero escapes a Grapple to force them back into the danger zone. Reel heroes in as soon as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "legendary (was solo); header now says legendary",
+   "HP 56 per hero (was 180)",
+   "Climb, Everyone! CLIMB!! reworded",
+   "How to Harm? shortened (mouth or tentacles damaged as normal)",
+   "Eaten now 2d20 damage and a Wound at end of each turn; attacks advantaged vs Audun",
+   "intro now 'After each hero, choose 1 (rec. alternate):'",
+   "Tentacle 2d6+10 (was 1d4+10); 'Rec. target' (was 'Target')",
+   "Sandquake now a DC 13 STR save, pulled 4 spaces (was DEX save)",
+   "Last Stand: 'Choose TWICE on each of its turns' (was 'Until then, it can choose TWICE')",
+   "tips added"
+  ],
+  "notes": "Header 'lvl 6, legendary, large, sudden pit of teeth'. Eaten is a box below the block. Bloodied text 'or be.' is cut short in the book. Audun Quest and Audun Loot sidebars skipped."
+ },
+ {
+  "name": "Young Blue Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 117,
+  "pdfPage": 59,
+  "group": "Blue Dragons",
+  "habitat": "Desert Sands",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 60,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+ DEX++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Shocking Revival",
+    "text": "After damaging a Dying creature, give them 1 HP and 1 action."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Chain Lightning",
+    "text": "(Reach 8) 2d8+5, also damages the next closest enemy. On damage, target can move for free on their next turn."
+   },
+   {
+    "name": "Bite",
+    "text": "Move 4 (Reach 3) 2d8+10. On damage, target is Empowered 5 on their next turn."
+   },
+   {
+    "name": "Thunderous Tail",
+    "text": "Cone 3 1d8+5. Knockback 3."
+   },
+   {
+    "name": "Storm Surge",
+    "text": "Fly into the air 8 and charge up. On your next turn land then (Reach 2, AoE) 2d8+5 damage and knock Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "Lightning Nova",
+   "text": "(Reach 8, AoE) Immediately release a mighty wave of electrical energy for free dealing 5d8 damage. Creatures damaged this way gain their choice of Empowered 5 or 1 additional action."
+  },
+  "lastStand": {
+   "name": "X",
+   "text": "Regain 16 HP per hero. Chain lightning can target 1 other additional enemy, Bite deals +1d8 damage and Empowers 10, Thunderous Tail deals +5 damage, and Storm Surge deals 2d8+10 damage instead."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'Lvl 6 Legendary, Large, Bestial'. Last Stand name printed as the placeholder 'X'."
+ },
+ {
+  "name": "Adult Blue Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 117,
+  "pdfPage": 59,
+  "group": "Blue Dragons",
+  "habitat": "Desert Sands",
+  "levelText": "11",
+  "level": 11,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 110,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL++ DEX+++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stormbringer",
+    "text": "Ranged attacks are disadvantaged."
+   },
+   {
+    "name": "Shocking Revival",
+    "text": "After damaging a Dying creature, give them 1 HP and 1 action."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Chain Lightning",
+    "text": "(Reach 8) 2d8+10, also damages the next closest enemy. On damage, target can move for free on their next turn."
+   },
+   {
+    "name": "Bite",
+    "text": "Move 4 (Reach 3) 2d8+30. On damage, target is Empowered 10 on their next turn."
+   },
+   {
+    "name": "Thunderous Tail",
+    "text": "Cone 4 1d8+10. Knockback 4."
+   },
+   {
+    "name": "Storm Surge",
+    "text": "Fly into the air 8 and charge up. On your next turn land then (Reach 3, AoE) 2d8+10 damage and knock Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "Lightning Nova",
+   "text": "(Reach 8, AoE) Immediately release a mighty wave of electrical energy for free dealing d88 damage. Creatures damaged this way gain their choice of Empowered 10 on their next turn or 1 additional action."
+  },
+  "lastStand": {
+   "name": "X",
+   "text": "Regain 40 HP per hero. Chain lightning can target 1 other additional enemy, Bite deals +10 damage and Empowers 20, Thunderous Tail deals +10 damage, and Storm Surge deals d88 damage instead."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'Lvl 11 Legendary, Huge, Bestial'. Last Stand name printed as the placeholder 'X'."
+ },
+ {
+  "name": "Blue Drake",
+  "v01Name": "Blue Drake",
+  "book": "M&M",
+  "page": 118,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 12,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death",
+    "text": "(AoE, Reach 1) Deal 2d8 damage (ignores metal armor)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shocking Bite",
+    "text": "2d8 (ignores metal armor)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Smaller draconids, considered a good omen by sailors. They usually hunt skyfish, stunning them with their electric bite, but also attack humanoids on occasion.",
+  "tactics": {
+   "easier": "Hitting in melee may knock them Prone.",
+   "harder": "Target Mail and Plate wearers, ignoring their hefty Defense."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 25 (was 34)",
+   "Shocking Bite 2d8 (was 1d12+5)",
+   "On Death 2d8 (was 1d12)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Flying Monkey",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 118,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Evasive Rascal",
+    "text": "Attacks miss you on 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Scratch & Screech",
+    "text": "2d4+2. Taunted 1 round. On Crit, Blinded 1 round as well. OR:"
+   },
+   {
+    "name": "Use Equipment",
+    "text": "This monkey has (choose 1):"
+   },
+   {
+    "name": "Drop Explosive",
+    "text": "(1 use, AoE, 2×2 area). 2d12, Daze."
+   },
+   {
+    "name": "Barbed Net",
+    "text": "(1 use, 2×2 area) Restrained (escape DC 12, or any slashing/fire damage)."
+   },
+   {
+    "name": "Clanging Cymbals",
+    "text": "Taunt enemies within Reach 6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Loyal servants of the Skypirates, expert at stealing equipment from their masters and creating havoc on the ship.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Drop Explosive, Barbed Net and Clanging Cymbals are sub-bullets of Use Equipment."
+ },
+ {
+  "name": "Harpy",
+  "v01Name": "Harpy",
+  "book": "M&M",
+  "page": 118,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Skittish",
+    "text": "Your attacks miss whenever one Interposes."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Luring Song",
+    "text": "(Reach 8) 1d4+6 (can’t be Interposed). On hit, move the target 2 spaces closer. OR:"
+   },
+   {
+    "name": "Vicious Claws",
+    "text": "1d4+6 with advantage, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Monstrous birds with remarkably human-like aspects. They mimic women in form and voice, which they use to entice and entrap their prey.",
+  "tactics": {
+   "easier": "Telegraph their Skittishness. Lure heroes together.",
+   "harder": "Lure to separate heroes and into hazards or off cliffs."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Skittish reworded (Your attacks miss whenever one Interposes)",
+   "flavour added",
+   "tips added"
+  ],
+  "notes": "No Harpies family heading in v0.2."
+ },
+ {
+  "name": "Harpy Matriarch",
+  "v01Name": "Harpy Matriarch",
+  "book": "M&M",
+  "page": 118,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Skittish",
+    "text": "When an ally Interposes, a harpie’s attack misses."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Luring Song",
+    "text": "(Reach 8) 1d4+6 (can’t be Interposed). On hit, move the target 3 spaces closer. OR:"
+   },
+   {
+    "name": "Vicious Claws",
+    "text": "1d4+6 with advantage, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Harpy flocks select the most beautiful of their ranks to lead as the most alluring and human-like Harpies attract the best prey.",
+  "tactics": {
+   "easier": "Lure twice, even if there is an isolated target.",
+   "harder": "Use Claws twice, always move out of melee range."
+  },
+  "groupTraits": [],
+  "changes": [
+   "'Choose Twice:' added; Vicious Claws no longer (2x)",
+   "flavour added",
+   "both tips replaced"
+  ],
+  "notes": "No Harpies family heading in v0.2."
+ },
+ {
+  "name": "Stormhawk",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 12,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lightning Blast",
+    "text": "(Line 10) 2d8+10. OR:"
+   },
+   {
+    "name": "Intimidating Screech",
+    "text": "Frightened 1 round, on failed DC 12 WIL save."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Swift birds of prey with lightning-charged feathers.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Winged Eel",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 56,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Camouflaged Predator",
+    "text": "Acts first in combat—1st attack is advantaged."
+   },
+   {
+    "name": "Swallowed",
+    "text": "1 Wound at the end of each turn. Attacks vs the Eel are advantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "2d12+10, Swallow any creature this drops to 0 HP."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Long serpentine creatures with feathered wings. Glid silently through the sky, camouflaged against the sky.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Swallowed is a boxed condition note under the actions."
+ },
+ {
+  "name": "Wyvern",
+  "v01Name": "Wyvern",
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "11",
+  "level": 11,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 10,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws",
+    "text": "2d10+10. THEN:"
+   },
+   {
+    "name": "Stinger",
+    "text": "(Reach 2) 1d10+5, On damage, Poisoned. If already Poisoned, Daze as well."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Known as the \"lords of the skies,\" these close relatives of true dragons lack typical draconic intelligence and forelimbs, but remain apex predators wherever they fly.",
+  "tactics": {
+   "easier": null,
+   "harder": "Spread the Poison out, use Claws to bait out Defend, then use stinger! Strike and then flying out of melee range."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Claws joined by THEN (was 'And:')",
+   "Stinger: Poisoned (no longer until healed); Daze if already Poisoned",
+   "flavour added",
+   "harder tip extended"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Cloudwhale",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": null,
+  "habitat": "Coast & Sky",
+  "levelText": "12",
+  "level": 12,
+  "size": "Gargantuan",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 280,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Baleful Song",
+    "text": "(Reach 100) Daze all hostile creatures on a failed DC 12 INT save."
+   },
+   {
+    "name": "Thrash",
+    "text": "(When Bloodied or angered, Reach 8) 1d100+20 to a 4x4 area. Advantage if a Cloudwhale Calf is nearby."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Gentle giants of the sky, hunted to near extinction by skypirates for their valuable oil that grants gravity-defying powers.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Thrash is printed in italics below a rule, where Bloodied usually goes; kept as an action because it also triggers when angered."
+ },
+ {
+  "name": "Sahuagin",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": "Sahuagin",
+  "habitat": "Coast & Sky",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 3,
+  "fly": null,
+  "swim": 6,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Harpoon",
+    "text": "(Reach 4) 2d6 (advantage vs Hampered.)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Cruel undersea raiders who abduct sailors and any who stray to close to the water's edge.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is the family description under the Sahuagin heading."
+ },
+ {
+  "name": "Sahuagin Raider",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": "Sahuagin",
+  "habitat": "Coast & Sky",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 3,
+  "fly": null,
+  "swim": 6,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sea Terror",
+    "text": "(Reach 4) Allies deal +1d20 on crits."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Icy Grasp (2×)",
+    "text": "(Range 8) 2d6 Advantage vs Hampered. On crit, Restrain (escape DC 12)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Sahuagin Ruler",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 119,
+  "pdfPage": 60,
+  "group": "Sahuagin",
+  "habitat": "Coast & Sky",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 0,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 3,
+  "fly": null,
+  "swim": 6,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Call Shark",
+    "text": "Summon a Reef Shark. THEN:"
+   },
+   {
+    "name": "Harpoon",
+    "text": "(Reach 4) 2d6+6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ }
+]

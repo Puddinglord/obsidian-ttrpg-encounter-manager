@@ -25,25 +25,25 @@ test('phone: touch HP pad, bottom sheets, narrow bestiary, pinch-zoom map', asyn
 	try {
 		assert.ok(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), 'coarse pointer under touch emulation');
 
-		// HP pad: tap the HP, key in 15, Damage. Medium armor takes 10 off.
+		// HP pad: tap the HP, key in 15, Damage. Defense 10 takes 10 off.
 		await o.eval(async (app, plugin) => {
 			await plugin.runtime('nimble').activateEncounterView(true);
-			await plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Goblin Taskmaster').monster, undefined, 1);
+			await plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Basilisk').monster, undefined, 1);
 		});
 		await p.waitForTimeout(400);
-		const before = (await creatures(o)).find(c => c.label.startsWith('Goblin Taskmaster'));
-		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.hp-display'));
+		const before = (await creatures(o)).find(c => c.label.startsWith('Basilisk'));
+		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Basilisk' }).locator('.hp-display'));
 		assert.equal(await p.locator('.ev-hp-pad').count(), 1, 'HP calculator opens on tap');
 		for (const k of ['1', '5']) await tap(p.locator('.hp-pad-keys button', { hasText: exact(k) }));
-		assert.match(await p.locator('.hp-pad-preview').innerText(), /15 − 10 \(Medium armor\) = 5/);
+		assert.match(await p.locator('.hp-pad-preview').innerText(), /15 − 10 \(Defense 10\) = 5/);
 		assert.equal(await p.locator('.ev-hp-pad.is-sheet').count(), 1, 'a bottom sheet on phones');
 		await tap(p.locator('.hp-pad-apply'));
-		const after = (await creatures(o)).find(c => c.label.startsWith('Goblin Taskmaster'));
+		const after = (await creatures(o)).find(c => c.label.startsWith('Basilisk'));
 		assert.equal(after.hp, before.hp - 5);
 
 		// The condition picker is a bottom sheet: tap the row to put it on the card, then its condition button.
-		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.creature-label'));
-		await tap(p.locator(`${T} .ev-card.creature-item`).filter({ hasText: 'Goblin Taskmaster' }).locator('.add-condition-btn'));
+		await tap(p.locator(`${T} .creature-item`).filter({ hasText: 'Basilisk' }).locator('.creature-label'));
+		await tap(p.locator(`${T} .ev-card.creature-item`).filter({ hasText: 'Basilisk' }).locator('.add-condition-btn'));
 		assert.equal(await p.locator('.ev-popover.is-sheet').count(), 1, 'popover is a sheet on phones');
 		await p.evaluate(() => document.querySelectorAll('.ev-popover').forEach(n => n.remove()));
 

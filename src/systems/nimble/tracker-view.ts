@@ -75,8 +75,16 @@ function shortName(label: string): string {
 	return label.split(',')[0].replace(/-\d+$/, '').trim() || label;
 }
 
-/** The armor as the books draw it: a filled shield with the letter (M, H), an outline with a dash for none. */
-function armorShield(parent: HTMLElement, armor: string): HTMLElement {
+/** The armor as the books draw it: a filled shield with the letter (M, H) or the Defense number, an outline with a dash for none. */
+function armorShield(parent: HTMLElement, armor: string, defense?: number): HTMLElement {
+	if (typeof defense === 'number' && defense > 0) {
+		const look = defense >= 20 ? 'heavy' : 'medium';
+		const el = parent.createSpan({ cls: `nimble-armor is-${look} is-defense`, attr: { 'aria-label': `Defense ${defense}: −${defense} damage per hit. Crits ignore it.` } });
+		const svg = el.createSvg('svg', { attr: { viewBox: '0 0 22 24', 'aria-hidden': 'true' } });
+		svg.createSvg('path', { attr: { d: 'M11 1.6c3.2 1.5 6.1 2.1 9.4 2.1v7.6c0 5.6-3.9 9.4-9.4 11.3-5.5-1.9-9.4-5.7-9.4-11.3V3.7c3.3 0 6.2-.6 9.4-2.1Z' } });
+		el.createEl('b', { text: String(defense) });
+		return el;
+	}
 	const el = parent.createSpan({ cls: `nimble-armor is-${armor}`, attr: { 'aria-label': armor === 'none' ? 'No armor' : armor === 'medium' ? 'Medium armor: −10 damage per hit. Crits ignore it.' : 'Heavy armor: −20 damage per hit. Crits ignore it.' } });
 	const svg = el.createSvg('svg', { attr: { viewBox: '0 0 22 24', 'aria-hidden': 'true' } });
 	svg.createSvg('path', { attr: { d: 'M11 1.6c3.2 1.5 6.1 2.1 9.4 2.1v7.6c0 5.6-3.9 9.4-9.4 11.3-5.5-1.9-9.4-5.7-9.4-11.3V3.7c3.3 0 6.2-.6 9.4-2.1Z' } });
@@ -477,7 +485,7 @@ export class EncounterTrackerView extends TrackerView {
 			if (role === 'legendary') part(`${c.monster.roleLabel || 'Legendary'}${lvl ? ` · Level ${lvl}` : ''}`);
 			else if (role === 'minion') part(`Minions${lvl ? ` · Level ${lvl}` : ''}`);
 			else if (lvl) part(`Level ${lvl}`);
-			if (role !== 'minion') armorShield(meta, c.monster.armor).addClass('armor-chip', `armor-${c.monster.armor}`);
+			if (role !== 'minion') armorShield(meta, c.monster.armor, c.monster.defense).addClass('armor-chip', `armor-${c.monster.armor}`);
 		}
 		const right = top.createDiv({ cls: 'nimble-card-side' });
 		if (hero) {
@@ -725,7 +733,7 @@ export class EncounterTrackerView extends TrackerView {
 		else {
 			const lvl = formatLevel(c.monster.level);
 			if (lvl) mid.createSpan({ cls: 'nimble-lvl', text: `L${lvl}` });
-			armorShield(mid, c.monster.armor);
+			armorShield(mid, c.monster.armor, c.monster.defense);
 		}
 
 		// HP: the number (tap for the keypad) over a thin bar; minions as squares.

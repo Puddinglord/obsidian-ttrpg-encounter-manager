@@ -35,6 +35,10 @@ export interface NimbleMonster {
 	/** Header word for legendary monsters: "Legendary" (GM Guide) or "Solo" (Monsters & More). */
 	roleLabel?: string;
 	armor: ArmorType;
+	/** Monsters & More v0.2 prints Defense as a number (non-crit damage a hit loses) in place of armor's letter. When set it wins over `armor`. */
+	defense?: number;
+	/** How it fights, from the Monsters & More header ("Skirmisher", "Fixation: Ranged"). */
+	tactic?: string;
 	/** Flat HP. For legendary monsters with per-hero HP this is the value for the default party size. */
 	hp: number;
 	/** Levels this copy was shifted from its stat block (tougher +, weaker −). */
@@ -149,6 +153,8 @@ export interface MonsterIndexEntry {
 	bundled?: boolean;
 	/** From a content pack (its name): not in a note, not in the books. */
 	pack?: string;
+	/** Bundled monsters: names it shipped under before a newer printing renamed it. */
+	aliases?: string[];
 }
 
 /** The plugin's settings, with Nimble's fields (core/settings.ts and ./settings.ts). */

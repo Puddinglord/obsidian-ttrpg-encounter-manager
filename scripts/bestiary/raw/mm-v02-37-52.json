@@ -1,0 +1,4258 @@
+[
+ {
+  "name": "Wolf",
+  "v01Name": "Wolf",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": "Forest Wolves",
+  "habitat": "Forest",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Pack Hunters",
+    "text": "Flee combat when outnumbered."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "1d8+2"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Pack hunters that surround and overwhelm prey much larger than themselves.",
+  "tactics": {
+   "easier": "Allow one wolf to take most of the damage at the beginning, so that Fearsome Howl goes away quickly. Have the Wolves flee early.",
+   "harder": "Move in and out of melee range, so that it takes longer for any single wolf to die. Have the Pack Leader Interpose for wolves, to keep them from dying and fleeing."
+  },
+  "groupTraits": [
+   {
+    "name": "Fearsome Howl",
+    "text": "Initiative is a WIL save. Creatures who start with 1 action are Frightened until a wolf dies."
+   }
+  ],
+  "changes": [
+   "Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)"
+  ],
+  "notes": "Group tips printed once under Forest Wolves."
+ },
+ {
+  "name": "Dire Wolf",
+  "v01Name": "Dire Wolf",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": "Forest Wolves",
+  "habitat": "Forest",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Vicious Bite",
+    "text": "2d8+2, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A monstrous family of wolves with longer claws, sharper teeth, and piercing red eyes. Twice the size of a regular wolf.",
+  "tactics": {
+   "easier": "Allow one wolf to take most of the damage at the beginning, so that Fearsome Howl goes away quickly. Have the Wolves flee early.",
+   "harder": "Move in and out of melee range, so that it takes longer for any single wolf to die. Have the Pack Leader Interpose for wolves, to keep them from dying and fleeing."
+  },
+  "groupTraits": [
+   {
+    "name": "Fearsome Howl",
+    "text": "Initiative is a WIL save. Creatures who start with 1 action are Frightened until a wolf dies."
+   }
+  ],
+  "changes": [
+   "Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)"
+  ],
+  "notes": "Group tips printed once under Forest Wolves."
+ },
+ {
+  "name": "Dire Wolf Alpha",
+  "v01Name": "Dire Wolf Pack Leader",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": "Forest Wolves",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Protector of the Pack",
+    "text": "(Reach 6) Can Interpose."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Vicious Bite",
+    "text": "(2×) 2d8+2, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Allow one wolf to take most of the damage at the beginning, so that Fearsome Howl goes away quickly. Have the Wolves flee early.",
+   "harder": "Move in and out of melee range, so that it takes longer for any single wolf to die. Have the Pack Leader Interpose for wolves, to keep them from dying and fleeing."
+  },
+  "groupTraits": [
+   {
+    "name": "Fearsome Howl",
+    "text": "Initiative is a WIL save. Creatures who start with 1 action are Frightened until a wolf dies."
+   }
+  ],
+  "changes": [
+   "renamed from Dire Wolf Pack Leader",
+   "Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)"
+  ],
+  "notes": "Group tips printed once under Forest Wolves. No flavour line printed."
+ },
+ {
+  "name": "Spring Golem",
+  "v01Name": "Spring Golem",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": "Forest Protectors",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 54,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swiftspear",
+    "text": "(1/Round, Reach 2) Reaction: When an enemy escapes Entangle, strike them for 2d8."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Verdant Growth (2×)",
+    "text": "(Reach 8) 2d8, Entangle: half speed (escape DC 12, or any slashing/fire damage). OR:"
+   },
+   {
+    "name": "Crushing Vines",
+    "text": "2d8+10 to all Entangled enemies."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Embodiments of growth and rebirth, these are walking saplings into humanoid form, draped in flowers and vines.",
+  "tactics": {
+   "easier": "Stay away from Entangled foes, preventing you from using Swiftspear on them if they escape.",
+   "harder": "Always move toward Entangled foes, to use Swiftspear. If you have at least 2 foes Entangled, use Crushing Vines."
+  },
+  "groupTraits": [],
+  "changes": [
+   "harder tip reworded (\"to use Swiftspear\" was \"so you can use Swiftspear\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Duskprowler",
+  "v01Name": "Duskprowler",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": null,
+  "habitat": "Forest",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Illusory Aura",
+    "text": "Attacks against the Duskprowler have Disadvantage 2. Damage suppresses this effect until the end of the next hero’s turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ravage (2×)",
+    "text": "2d8+3."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Predatory cats capable of distorting perception, they blend into their environments to stalk their prey.",
+  "tactics": {
+   "easier": "Stay near heroes that use large damage dice to attack.",
+   "harder": "Focus on attacking heroes with small damage dice (daggers, unarmed strikes, wind spells)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 70)",
+   "Ravage 2d8+3 (was 2d8+2)"
+  ],
+  "notes": "No family heading in v0.2 (v0.1 group Beasts)."
+ },
+ {
+  "name": "Owlbear",
+  "v01Name": "Owlbear",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": null,
+  "habitat": "Forest",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Choose 1:",
+  "actions": [
+   {
+    "name": "Fearsome Hoot (1 use, Reach 12)",
+    "text": "Lower level enemies take 20 psychic damage – their WIL save. If they take 8 or more damage, they are Frightened as well (until the Owlbear is bloodied)."
+   },
+   {
+    "name": "Savage Claws & Beak",
+    "text": "3d12, advantage if crit this round."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Aggressive and territorial, they are apex predators—stronger than bears and keener hunters than owls.",
+  "tactics": {
+   "easier": "Use Fearsome Hoot after you are bloodied.",
+   "harder": "Use Fearsome Hoot early, so that Frightened lasts longer."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "No family heading in v0.2 (v0.1 group Beasts)."
+ },
+ {
+  "name": "Druid",
+  "v01Name": "Druid",
+  "book": "M&M",
+  "page": 72,
+  "pdfPage": 37,
+  "group": "Forest Protectors",
+  "habitat": "Forest",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Beastshift",
+    "text": "+4 speed, gain Defense 10 armor this round. 2d4+10 (2×). OR:"
+   },
+   {
+    "name": "Hurricane",
+    "text": "(Reach 3, AoE ) 4d4+10 to enemies. On damage: move targets anywhere within Reach."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Guardians of the wilds, they command the elements to strike back against the enemies of nature.",
+  "tactics": {
+   "easier": "Use Beastshift to charge into combat aggressively. Keep melee heroes nearby with Hurricane.",
+   "harder": "Push heroes into obstacles or hazards with Hurricane. Use Beastshift to strike then escape melee."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 80 (was 90)",
+   "Beastshift 2d4+10 (2×) (was 4d4+10)"
+  ],
+  "notes": "Flavour and tips continue at the top of p. 73."
+ },
+ {
+  "name": "Shambling Mound",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 73,
+  "pdfPage": 37,
+  "group": "Forest Protectors",
+  "habitat": "Forest",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Decomposing Mass",
+    "text": "Initiative is a STR save. Poison or Daze all adjacent creatures (their choice, creatures who start combat with 2 or more actions ignore this effect)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slashing Vines (3x)",
+    "text": "2d8, on crit Prone. Then:"
+   },
+   {
+    "name": "Engulf",
+    "text": "(vs adjacent Prone creature) 1d20 damage and 1 Wound at the end of their turns (escape DC 14)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Follows Druid in the Forest Protectors column; group assumed. No flavour or tips printed."
+ },
+ {
+  "name": "Briarbane Seedling",
+  "v01Name": "Briarbane Seedling",
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 12,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Thorn Seed",
+    "text": "(Range 6) 1d6+2. Can’t crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A juvenile sprout, Seedlings throw rock-hard seeds from hiding spots to assist their fellow warriors.",
+  "tactics": {
+   "easier": "Attack Acidpods when they'll damage other Briarbanes.",
+   "harder": "Target Grappled heroes, or Acidpods that are in a good position to explode and hit multiple enemies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense unlisted (was Heavy armor)",
+   "HP 12 (was 8)",
+   "Thorn Seed 1d6+2, can't crit (was 2d6+2)",
+   "Peeling Bark group trait removed (now only on Rootbreaker and Treant)",
+   "easier tip drops \"Attack while heroes are adjacent.\""
+  ],
+  "notes": null
+ },
+ {
+  "name": "Briarbane Acidpod",
+  "v01Name": "Briarbane Acidpod",
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Caustic Eruption",
+    "text": "On death (Reach 2, AoE) 4d6."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Grab",
+    "text": "Grapple (escape DC 12)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Acid-bloated viney tangles, Acidpods have no sense of individuality and will gladly sacrifice themselves for the safety of the forest. Their remains have proven to be effective fertilizer for other horrifying plant creatures.",
+  "tactics": {
+   "easier": "Grab isolated, well-armored, or high DEX heroes.",
+   "harder": "Grab heroes near their allies then shoot it with Seedlings, Thorncasters, or Slam with Treants for a big explosion!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense unlisted (was Heavy armor)",
+   "HP 18 (was 8)",
+   "Grab: Grapple (escape DC 12) (was DC 12 DEX save or Grappled)",
+   "Caustic Eruption: (Reach 2, AoE) 4d6 on death (was 4d6 to ALL in Reach 1)",
+   "Peeling Bark group trait removed (now only on Rootbreaker and Treant)",
+   "easier tip reworded",
+   "harder tip reworded (adds Thorncasters and Treants, drops Tangler combo)"
+  ],
+  "notes": "Caustic Eruption is printed in italics at the bottom of the block."
+ },
+ {
+  "name": "Briarbane Tangler",
+  "v01Name": "Briarbane Tangler",
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 32,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Tangle",
+    "text": "(Reach 6) 1d6, Grappled (escape DC 12, or any fire or slashing damage)."
+   },
+   {
+    "name": "Pull",
+    "text": "(vs Grappled) Move them 4 spaces."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A coiled mass of bark-armored roots capable of taking any shape, Tanglers are able to restrain many foes at once.",
+  "tactics": {
+   "easier": "Separate them from their allies. They're far less deadly without other creatures taking advantage of their Grapple.",
+   "harder": "Act first amongst monsters to set up advantage on their attacks. Avoid heroes who deal fire or slashing damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense unlisted (was Heavy armor)",
+   "HP 32 (was 20)",
+   "actions now \"Choose twice:\" Tangle or Pull (was Tangle (2×) OR Pull)",
+   "Tangle 1d6 (was 1d6+2)",
+   "Pull reworded: (vs Grappled) Move them 4 spaces",
+   "Remember! reminder removed",
+   "Peeling Bark group trait removed (now only on Rootbreaker and Treant)",
+   "harder tip typo fixed (amongst)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Briarbane Thorncaster",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 32,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Thorn Blast",
+    "text": "(Range 10) 2d6+10. On crit, Slow."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A fully mature seedling that can launch wickedly sharp seeds with deadly accuracy.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No tips printed."
+ },
+ {
+  "name": "Briarbane Rootbreaker",
+  "v01Name": "Briarbane Rootbreaker",
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": "Peeling Bark: being hit degrades Defense by 10.",
+  "hp": 58,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Peeling Bark",
+    "text": "Being hit degrades Defense by 10."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam (2×)",
+    "text": "1d6+5. On damage, Knockback 2 or Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The frontline troops of the forest, these walking stumps strike with arms stronger than sledgehammers.",
+  "tactics": {
+   "easier": "Target Grappled heroes, likely breaking them free.",
+   "harder": "Angle their attacks to push heroes into each other or toward Acidpods."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 58 (was 50)",
+   "Slam (2×) 1d6+5, on damage Knockback 2 or Prone (was 3d6+6, on crit knockback 2)",
+   "Peeling Bark now its own trait: being hit degrades Defense by 10 (was group trait H » M » None)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Briarbane Treant",
+  "v01Name": "Briarbane Treant",
+  "book": "M&M",
+  "page": 74,
+  "pdfPage": 38,
+  "group": "Briarbanes",
+  "habitat": "Forest",
+  "levelText": "14",
+  "level": 14,
+  "size": "Huge",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": "Peeling Bark: being hit degrades Defense by 10.",
+  "hp": 150,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Peeling Bark",
+    "text": "Being hit degrades Defense by 10."
+   },
+   {
+    "name": "Enrage",
+    "text": "Attack with advantage while at Defense 0."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "(Reach 3) 2d6+10. On damage, Prone."
+   },
+   {
+    "name": "Stomp",
+    "text": "(Hampered target) 2d6+20."
+   }
+  ],
+  "bloodied": {
+   "name": "Fungus Array",
+   "text": "(Reach 4) Enemies are weakened 10, allied plants are Empowered 10 this round."
+  },
+  "lastStand": null,
+  "flavor": "An ancient tree brought to life, a single Treant stands guard at the center of each of the worlds greatest forests.",
+  "tactics": {
+   "easier": "Mostly use Slam, targeting well-armored heroes.",
+   "harder": "Use Stomp as often as possible, including against heroes Grappled by allies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 150 (was 170)",
+   "Enrage: while at Defense 0 (was when unarmored)",
+   "Peeling Bark now its own trait: being hit degrades Defense by 10 (was group trait H » M » None)",
+   "BLOODIED: Fungus Array added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Dryad",
+  "v01Name": "Dryad",
+  "book": "M&M",
+  "page": 77,
+  "pdfPage": 39,
+  "group": "Dryads",
+  "habitat": "Forest",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Protector: Forest",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dryad Magic",
+    "text": "(Reach 6) 1d6+6. Gain an additional Dryad Magic effect based on the roll."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Beautiful, lithe beings who…",
+  "tactics": {
+   "easier": "Stay within your home tree, even after it is attacked.",
+   "harder": "Immediately teleport to another tree within sight after your bonded tree is attacked. Distract them by attacking from a non-bonded tree."
+  },
+  "groupTraits": [
+   {
+    "name": "Treebonded",
+    "text": "Each Dryad is bonded to 1 specific tree, they only take damage when it does."
+   },
+   {
+    "name": "Treestep",
+    "text": "Dryads inhabit trees and can teleport between any trees they can see."
+   },
+   {
+    "name": "Dryad Magic",
+    "text": "Sum the attack dice, it gains the following effect: 2–3. Branch Sweep. Prone. 4–6. Rootlash. Restrained (Escape DC 10+dryad lvl, or any slashing/fire damage). 7–8. Befuddled. Your next attack MUST be against an ally. 9-10. Thornburst. Teleport up to 6 away, then (Reach 2) 3d6 damage to allies. 11+. Glamorized. The next 2 actions you spend are controlled by the GM (you regain the spent actions afterward)."
+   }
+  ],
+  "changes": [
+   "Defense unlisted (was Heavy armor)",
+   "HP 30 (was 20)",
+   "Dryad Magic 1d6+6 (was 1d6+10)",
+   "Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)"
+  ],
+  "notes": "Flavour line is unfinished in the draft. Dryad Magic is a shared results table, stored in groupTraits. Dryad Tactics intro: “Assessing or RP comments from the Dryad should honestly reveal which tree is theirs! Perhaps they giggle when the wrong tree is attacked, or wince in pain when theirs is attacked. Let it be a puzzle to figure out which tree they are bonded to (but don’t make it too hard or you risk it turning into a frustrating slog!).” Tips printed once for the group."
+ },
+ {
+  "name": "Greater Dryad",
+  "v01Name": "Greater Dryad",
+  "book": "M&M",
+  "page": 77,
+  "pdfPage": 39,
+  "group": "Dryads",
+  "habitat": "Forest",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Protector: Forest",
+  "kind": "Inhabiting a large tree",
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 36,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dryad Magic",
+    "text": "(Reach 8) 2d6+10. Gain an additional Dryad Magic effect based on the roll."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Captivating and charming…",
+  "tactics": {
+   "easier": "Stay within your home tree, even after it is attacked.",
+   "harder": "Immediately teleport to another tree within sight after your bonded tree is attacked. Distract them by attacking from a non-bonded tree."
+  },
+  "groupTraits": [
+   {
+    "name": "Treebonded",
+    "text": "Each Dryad is bonded to 1 specific tree, they only take damage when it does."
+   },
+   {
+    "name": "Treestep",
+    "text": "Dryads inhabit trees and can teleport between any trees they can see."
+   },
+   {
+    "name": "Dryad Magic",
+    "text": "Sum the attack dice, it gains the following effect: 2–3. Branch Sweep. Prone. 4–6. Rootlash. Restrained (Escape DC 10+dryad lvl, or any slashing/fire damage). 7–8. Befuddled. Your next attack MUST be against an ally. 9-10. Thornburst. Teleport up to 6 away, then (Reach 2) 3d6 damage to allies. 11+. Glamorized. The next 2 actions you spend are controlled by the GM (you regain the spent actions afterward)."
+   }
+  ],
+  "changes": [
+   "Defense 10 (was Heavy armor)",
+   "HP 36 (was 30)",
+   "Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)"
+  ],
+  "notes": "Header reads “lvl 4, inhabiting a large tree, protector:forest”. Flavour line is unfinished in the draft. Dryad Magic is a shared results table, stored in groupTraits. Dryad Tactics intro: “Assessing or RP comments from the Dryad should honestly reveal which tree is theirs! Perhaps they giggle when the wrong tree is attacked, or wince in pain when theirs is attacked. Let it be a puzzle to figure out which tree they are bonded to (but don’t make it too hard or you risk it turning into a frustrating slog!).” Tips printed once for the group."
+ },
+ {
+  "name": "Wondrous Dryad",
+  "v01Name": "Wondrous Dryad",
+  "book": "M&M",
+  "page": 77,
+  "pdfPage": 39,
+  "group": "Dryads",
+  "habitat": "Forest",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Protector: Forest",
+  "kind": "Inhabiting a huge tree",
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dryad Magic",
+    "text": "(Reach 10) 3d6+20. Gain an additional Dryad Magic effect based on the roll."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Their skin glows like the petals of a flower in the sun, stare too long and you may lose yourself in their beauty.",
+  "tactics": {
+   "easier": "Stay within your home tree, even after it is attacked.",
+   "harder": "Immediately teleport to another tree within sight after your bonded tree is attacked. Distract them by attacking from a non-bonded tree."
+  },
+  "groupTraits": [
+   {
+    "name": "Treebonded",
+    "text": "Each Dryad is bonded to 1 specific tree, they only take damage when it does."
+   },
+   {
+    "name": "Treestep",
+    "text": "Dryads inhabit trees and can teleport between any trees they can see."
+   },
+   {
+    "name": "Dryad Magic",
+    "text": "Sum the attack dice, it gains the following effect: 2–3. Branch Sweep. Prone. 4–6. Rootlash. Restrained (Escape DC 10+dryad lvl, or any slashing/fire damage). 7–8. Befuddled. Your next attack MUST be against an ally. 9-10. Thornburst. Teleport up to 6 away, then (Reach 2) 3d6 damage to allies. 11+. Glamorized. The next 2 actions you spend are controlled by the GM (you regain the spent actions afterward)."
+   }
+  ],
+  "changes": [
+   "HP 60 (was 40)",
+   "Dryad Magic 3d6+20 (was 3d6+10)",
+   "Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)"
+  ],
+  "notes": "Header reads “lvl 8, inhabiting a huge tree, protector:forest”. Dryad Magic is a shared results table, stored in groupTraits. Dryad Tactics intro: “Assessing or RP comments from the Dryad should honestly reveal which tree is theirs! Perhaps they giggle when the wrong tree is attacked, or wince in pain when theirs is attacked. Let it be a puzzle to figure out which tree they are bonded to (but don’t make it too hard or you risk it turning into a frustrating slog!).” Tips printed once for the group."
+ },
+ {
+  "name": "Bug Minion",
+  "v01Name": "Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "1d4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Wherever there is A bug—there are MORE BUGS nearby.",
+  "tactics": {
+   "easier": null,
+   "harder": "Multiple small creatures can fit in a single space. Surrounding a hero with tons of minions can get deadly FAST!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "renamed from Bug",
+   "Bite drops \"On hit: deal 2 damage instead\" (now follows minion rules)",
+   "easier tip removed",
+   "harder tip shortened (\"tons of minions\", drops the low-armor aside)"
+  ],
+  "notes": "Header: *follows minion rules. Only the harder tip is printed."
+ },
+ {
+  "name": "Giant Bug",
+  "v01Name": "Giant Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "1/3",
+  "level": 0.3333,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "1d4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Many giant bug species are able to eat anything and live anywhere—infesting caves, wildernesses, and even urban environs.",
+  "tactics": {
+   "easier": "Stay in melee reach or clump together with other bugs.",
+   "harder": "Move out of melee reach after attacking; summon minions in places that block movement and obstruct heroes' plans."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 10 (was 12)",
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Toughrider Bug",
+  "v01Name": "Toughrider Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "TOUGH",
+    "text": "Reduce the first attack each turn to 0."
+   },
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Strong Jaws",
+    "text": "1d4+4, Riding."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They possess a tough chitin coat and powerful jaws able to grip anything to the death, can fell entire forests if left unchecked.",
+  "tactics": {
+   "easier": "Focus fire on heroes with high Defense or near heroes with strong AoE abilities.",
+   "harder": "When Riding, attacks that miss you damage the Ridden target! TOUGH means these combo well with the Bonfire Bug's Eruption damage, taking no damage from it."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense unlisted (was Medium armor)",
+   "HP 10 (was 20)",
+   "TOUGH added: reduce the first attack each turn to 0",
+   "Strong Jaws: \"1d4+4, Riding.\" (was \"On hit: Riding\")",
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)",
+   "tips say Defense/TOUGH instead of armor/Medium armor"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Jacker Bug",
+  "v01Name": "Jacker Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   },
+   {
+    "name": "Hijacked",
+    "text": "(1/round) when able, you must Interpose for your Hijacker for free (healing ends)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Jacker Toxin",
+    "text": "1d4+4. On damage: Hijacked."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "When stung, every drop of blood in your body bends towards protecting your toxic captor until you die.",
+  "tactics": {
+   "easier": "Attack first, allowing heroes to easily Defend. Foreshadow the effects of the Toxin (via an NPC or Naturecraft checks).",
+   "harder": "Attack with them last, after a hero has already Defended or attack in pairs to get damage through."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)"
+  ],
+  "notes": "Hijacked is a boxed condition definition (applies to the hero) printed under the attack, stored as a trait."
+ },
+ {
+  "name": "Acidshot Bug",
+  "v01Name": "Acidshot Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Acid Splash",
+    "text": "Melee attackers take 2 damage."
+   },
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acid Shot",
+    "text": "(Range 6) 1d4+4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They possess caustic sacs of acid and the deft skill to fire them at long range. They also ooze it at anyone who ventures too close.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 34)",
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)",
+   "tips removed"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bonfire Bug",
+  "v01Name": "Bonfire Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "3",
+  "level": 3,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   },
+   {
+    "name": "On Death: Skittering Eruption",
+    "text": "Move 3 then (AoE, Reach 1) 10 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sizzle",
+    "text": "1d4+4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "DO NOT APPROACH. Many have been injured or killed by these infernal insects. Molting season makes them AGGRESSIVE.",
+  "tactics": {
+   "easier": "Allow a hero who kills one to knock it in a direction where it will explode and take out other bugs.",
+   "harder": "Skitter toward heroes who are clumped closely together, or start a chain reaction with other Bonfire Bugs!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 34)",
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)",
+   "Skittering Eruption: (AoE, Reach 1) 10 damage (was 10 damage to all adjacent creatures)"
+  ],
+  "notes": "On Death: Skittering Eruption is printed in italics below the attack."
+ },
+ {
+  "name": "Hivedriver Bug",
+  "v01Name": "Hivedriver Bug",
+  "book": "M&M",
+  "page": 79,
+  "pdfPage": 40,
+  "group": "Swarming Bugs",
+  "habitat": "Forest",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarming Pheromones",
+    "text": "At the end of each round summon a Bug Minion."
+   },
+   {
+    "name": "Distress Call",
+    "text": "When attacked, summon a Bug Minion."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Swarm",
+    "text": "Summon a Bug Minion. THEN:"
+   },
+   {
+    "name": "Bite",
+    "text": "2d4+8. On crit: Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "These bugs live long enough to grow to the size of a wagon and become a living hive. KILL ON SIGHT.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (was no armor)",
+   "size unlisted, so Medium (was Large)",
+   "HP 30 (was 34)",
+   "Bite on crit: Prone (was move a Bug Minion)",
+   "Swarming Pheromones printed in the block (was a group trait for non-minion bugs)"
+  ],
+  "notes": "Header prints only “lvl 4,” (no size or tactic)."
+ },
+ {
+  "name": "Vicejaw Bug",
+  "v01Name": "Vicejaw Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Fixation: Smells",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 36,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Vicejaw",
+    "text": "(Reach 2) 3d10, Grappled (escape DC 13). Attacks that miss you damage Grappled target."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Dedicated soldiers used to protect a colony. Has long, vice-like mandibles with a powerful grip!",
+  "tactics": {
+   "easier": "Let go of heroes after 1 round in order to attack another.",
+   "harder": "Aim for weak backline heroes. Isolate them from allies (remember: Grappled targets are attacked w/advantage)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "HP 36 (was 25)",
+   "Vicejaw 3d10, Grappled (escape DC 13) (was 2d10+8, on hit Grappled escape DC 12)",
+   "harder tip: \"from allies\" (was \"from their allies\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Thrum Bug",
+  "v01Name": "Thrum Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ominous Vibrations",
+    "text": "(Reach 4, AoE) 12 psychic damage to enemies minus an INT save (disadvantage if adjacent). On damage, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Herbivorous bugs with hollow resonance chambers and legs that can mimic sounds from other terrifying creatures.",
+  "tactics": {
+   "easier": "Aim for only 1 or 2 heroes, prioritizing heroes with high WIL saves (Shepherd, Stormshifter, Songweaver, Psion)",
+   "harder": "Hit as many heroes as possible, prioritizing heroes with poor WIL saves (The Cheat, Shadowmancer, Artificer)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "HP 60 (was 25)",
+   "Ominous Vibrations: AoE, 12 psychic minus an INT save (disadvantage if adjacent), on damage Prone (was WIL save, on damage Frightened for 1 round)"
+  ],
+  "notes": "Tips still talk about WIL saves though the attack now uses an INT save."
+ },
+ {
+  "name": "Spit Bug",
+  "v01Name": "Spit Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gooey Spit",
+    "text": "(Range 8) 1d10+5, Restrained (escape DC 12). OR:"
+   },
+   {
+    "name": "Acid Spit",
+    "text": "(Range 8) 2d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Not technically \"spit\" as the projectiles originate from its other end—scholars agreed naming it that would have been too crude.",
+  "tactics": {
+   "easier": "Use Acid Spit when in melee (rolling with disadvantage).",
+   "harder": "Climb to a high spot (ceiling of a cave or tree branch), Restrain as many heroes as possible to use up their actions and grant your allies advantage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "HP 50 (was 30)",
+   "Gooey Spit: \"1d10+5, Restrained\" (was \"On hit: Restrained\")",
+   "Acid Spit 2d10+10 (was 2d10+5)",
+   "flavour drops \"but\""
+  ],
+  "notes": null
+ },
+ {
+  "name": "Maneater Bug",
+  "v01Name": "Maneater Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stalker",
+    "text": "Starts first, anywhere on the battlefield."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Quick Strike (2×)",
+    "text": "2d10, Grappled and –5 to Initiative. OR:"
+   },
+   {
+    "name": "Devour",
+    "text": "(vs Grappled) 4d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A misnomer—will gladly devour ANY person it can ambush.",
+  "tactics": {
+   "easier": "Quick Strike a hero who already got a low Initiative roll.",
+   "harder": "Quick Strike 2 different heroes with a higher Initiative to really tilt the odds in your favor."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "HP 40 (was 30)",
+   "Quick Strike 2d10, Grappled and –5 to Initiative (was 1d10+10, on damage Grappled and –5 to their Initiative roll)",
+   "Devour (vs Grappled) 4d10+10 (was 2d20+10)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Rhino Bug",
+  "v01Name": "Rhino Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Charge",
+    "text": "Move 6 in a line, 2d10+10 damage to all creatures moved through. On damage: Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Among the strongest bugs in the world, many attempts have been made to tame them, but to no avail. They flip each other over with their horns in contests of dominance.",
+  "tactics": {
+   "easier": "Target a single hero (and some other bugs) with Charge.",
+   "harder": "Combo with Vicejaws, Maneaters, and Spitbugs to line up many heroes for a powerful Charge."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "HP 60 (was 40)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Ballistic Bug",
+  "v01Name": "Ballistic Bug",
+  "book": "M&M",
+  "page": 80,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 84,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Noxious Blast",
+    "text": "(Cone 4) 3d10+10. Poisoned for 1 round. Can’t use this attack next round."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "When disturbed it displays a spectacular defense mechanism: a noxious eruption of boiling oil.",
+  "tactics": {
+   "easier": "Waste the attack on few heroes or include some allied bugs.",
+   "harder": "Combo with Grappling bugs to move heroes into the blast zone, making it harder for them to escape while Poisoned!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10)",
+   "level 8 (was 6)",
+   "HP 84 (was 40)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Broodfly Drake",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 81,
+  "pdfPage": 41,
+  "group": "Mighty Bugs",
+  "habitat": "Forest",
+  "levelText": "9",
+  "level": 9,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Beetledragon",
+  "role": "legendary",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 70,
+  "hpText": "70/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Broodcall",
+    "text": "At the end of your turn, summon 1 Bug Minion/hero."
+   }
+  ],
+  "actionsIntro": "After each hero, choose one (rec. alternate):",
+  "actions": [
+   {
+    "name": "Pheromone Spit",
+    "text": "(Reach 6) 1d4+10. Bug Minions move and attack the same target if possible."
+   },
+   {
+    "name": "Crush",
+    "text": "Fly 8 then deal creatures in a 2×2 area 2d20+10 damage. You take this damage as well."
+   }
+  ],
+  "bloodied": {
+   "name": "Brittle Plating",
+   "text": "Your Defense drops to 0!"
+  },
+  "lastStand": {
+   "name": "Frenzied Brood",
+   "text": "Regain 30 HP per hero. Bug Minions act immediately when summoned."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header: “lvl 9 Legendary large beetledragon”. Its intro paragraph is placeholder text (“x sdfa sdfasdf…”), so no flavour. No tips. Group assumed from the Mighty Bugs spread."
+ },
+ {
+  "name": "Young Green Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 83,
+  "pdfPage": 42,
+  "group": "Green Dragons",
+  "habitat": "Forest",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 50,
+  "hpText": "50/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+, INT/WIL++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Addling Presence",
+    "text": "Whenever an enemy misses an attack, force them to reroll the attack (ignoring any disadvantage) and you choose a new target."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. cycle):",
+  "actions": [
+   {
+    "name": "Impaling Claws",
+    "text": "Move 6. (Reach 2) 2d4+5. On crit, Grappled (escape DC 12)."
+   },
+   {
+    "name": "Bite",
+    "text": "(vs Grappled) Reach 2. 2d4+10, Poisoned."
+   },
+   {
+    "name": "Honeyed Words",
+    "text": "Disappear amongst trees, reappear anywhere within Reach 6. Then choose 1: • Run along now and... Make the nearest hero spend an action moving to a spot you choose. • Won’t somebody rid me of... Make a hero spend an action attacking a target you choose."
+   }
+  ],
+  "bloodied": {
+   "name": "Creeping Poison",
+   "text": "(1 use, AoE 6) 3d4 damage (ignoring Defense), Poisoned until the end of their next turn. While Poisoned this way you gain advantage against them."
+  },
+  "lastStand": {
+   "name": "Would you mind terribly…",
+   "text": "Regain 18 HP per hero. (Reaction) When you would be attacked or miss an attack: Make a hero spend an action to Help you or Interpose for you."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Honeyed Words' two sub-options are a nested bulleted list, kept inline. No flavour or tips."
+ },
+ {
+  "name": "Adult Green Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 83,
+  "pdfPage": 42,
+  "group": "Green Dragons",
+  "habitat": "Forest",
+  "levelText": "10",
+  "level": 10,
+  "size": "Huge",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 80,
+  "hpText": "80/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+, INT/WIL+++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Addling Presence",
+    "text": "Whenever an enemy misses an attack, force them to reroll the attack (ignoring any disadvantage) and you choose a new target."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. cycle):",
+  "actions": [
+   {
+    "name": "Impaling Claws",
+    "text": "Move 6. (Reach 2) 2d4+15. On crit, Grappled (escape DC 15)."
+   },
+   {
+    "name": "Bite",
+    "text": "(vs Grappled) Reach 2. 2d4+25, Poisoned."
+   },
+   {
+    "name": "Honeyed Words",
+    "text": "Disappear amongst the trees, reappear anywhere within Reach 8. Then choose 1: • Run Along Now… Make the nearest hero spend an action moving to a spot you choose. • Won’t Somebody Rid Me of… Make a hero spend an action attacking a target you choose."
+   }
+  ],
+  "bloodied": {
+   "name": "Creeping Poison",
+   "text": "(1 use, AoE 8) 6d4 damage (ignoring Defense), Poisoned until the end of their next turn. While Poisoned this way you gain advantage against them."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 25 HP per hero. Gain: • Would You Mind Terribly… (Reaction) When you would be attacked or miss an attack: Make a hero spend an action to Help or Interpose for you. • Off With His Head! (Reaction) Make a hero crit when attacking one of their allies."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "LAST STAND has no name; its two granted reactions are bulleted, kept inline. Honeyed Words' sub-options likewise. No flavour or tips."
+ },
+ {
+  "name": "Pixie",
+  "v01Name": "Pixie",
+  "book": "M&M",
+  "page": 87,
+  "pdfPage": 44,
+  "group": "Tiny Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flutter & Feint",
+    "text": "Attackers are disadvantaged, 2s miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Fey Trick",
+    "text": "1d4+2. Can't crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Tricksters who flicker in and out of sight at will. Make sure to bring a gift if you ever venture into the borderland of the woods.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 10 (was 14)",
+   "Fey Trick 1d4+2, can't crit (was 1d4+4)",
+   "Flutter & Feint printed in the block: \"Attackers are disadvantaged, 2s miss.\" (was group trait \"disadvantage and miss on 2 or less\")",
+   "flavour reworded and shortened"
+  ],
+  "notes": "No tips in the block. Family-wide \"Tiny Fey Tactics\" apply: easier \"Stay in melee range of the Heroes, especially those rolling larger damage dice or those with AoE abilities.\" harder \"Move out of melee range after attacking. Go after heroes with smaller damage dice.\""
+ },
+ {
+  "name": "Faerie",
+  "v01Name": "Faerie",
+  "book": "M&M",
+  "page": 87,
+  "pdfPage": 44,
+  "group": "Tiny Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "2",
+  "level": 2,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flutter & Feint",
+    "text": "Attackers are disadvantaged, 2s miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tricksy Magic",
+    "text": "(Range 6) 1d4+6 psychic damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Tiny, mischievous winged humanoids that go about their jokes and schemes with boundless enthusiasm. Being the butt of their jokes is often exhausting, and sometimes dangerous.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 20 (was 26)",
+   "Tricksy Magic 1d4+6 (was 1d4+10)",
+   "Flutter & Feint printed in the block: \"Attackers are disadvantaged, 2s miss.\" (was group trait \"disadvantage and miss on 2 or less\")"
+  ],
+  "notes": "No tips in the block. Family-wide \"Tiny Fey Tactics\" apply: easier \"Stay in melee range of the Heroes, especially those rolling larger damage dice or those with AoE abilities.\" harder \"Move out of melee range after attacking. Go after heroes with smaller damage dice.\""
+ },
+ {
+  "name": "Faerie Troubadour",
+  "v01Name": "Faerie Troubadour",
+  "book": "M&M",
+  "page": 87,
+  "pdfPage": 44,
+  "group": "Tiny Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "3",
+  "level": 3,
+  "size": "Tiny",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flutter & Feint",
+    "text": "Attackers are disadvantaged, 2s miss."
+   },
+   {
+    "name": "Invigorating Presence",
+    "text": "(Reach 4) Fey gain Defense 10 and advantage on attacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Clamorous Chorus",
+    "text": "(Reach 4) Enemies take 15 psychic damage minus an INT save."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Faeries love music. The troubadour plays their discordant tunes whenever mischief is underway, escalating whatever chaos other Faeries are causing nearby.",
+  "tactics": {
+   "easier": "Isolate yourself from other Fey to limit your boons.",
+   "harder": "Stay near allies to grant them additional survivability."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 34)",
+   "Clamorous Chorus: minus an INT save (was a WIL save)",
+   "Flutter & Feint printed in the block: \"Attackers are disadvantaged, 2s miss.\" (was group trait \"disadvantage and miss on 2 or less\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Faerie Merrymaker",
+  "v01Name": "Faerie Merrymaker",
+  "book": "M&M",
+  "page": 87,
+  "pdfPage": 44,
+  "group": "Tiny Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "4",
+  "level": 4,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flutter & Feint",
+    "text": "Attackers are disadvantaged, 2s miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Prank Bomb",
+    "text": "(Range 4) 2d4+10, choose 1: • Sticky Gum: Slowed for 1 Round. • Smelly Gas: Poisoned for 1 Round."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The merrymaker specialize in practical jokes, and are never seen without their bag of tricks. Watch your step!",
+  "tactics": {
+   "easier": "Choose Sticky Gum vs Ranged heroes.",
+   "harder": "Combo Smelly Gas with Troubadour's Clamorous Chorus."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 40 (was 38)",
+   "Prank Bomb: \"choose 1\" (was \"On hit, choose 1\")",
+   "Flutter & Feint printed in the block: \"Attackers are disadvantaged, 2s miss.\" (was group trait \"disadvantage and miss on 2 or less\")",
+   "harder tip says Troubadour's (was Faerie Troubadour's)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Faerie Trickmage",
+  "v01Name": "Faerie Trickmage",
+  "book": "M&M",
+  "page": 87,
+  "pdfPage": 44,
+  "group": "Tiny Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "6",
+  "level": 6,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flutter & Feint",
+    "text": "Attackers are disadvantaged, 2s miss."
+   },
+   {
+    "name": "Stop Hitting Yourselves!",
+    "text": "(Reach 4, Reaction) Swap the position of two creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Illusory Assault",
+    "text": "(Reach 4) Create 3 illusory fey minions (d4) adjacent to a hero. They attack immediately (and dissipate when Trickmage is defeated)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Trickmages use illusion magic to drag passers-by into the convoluted plots, often hiding their true motives until the final act. \"The more elaborate the setup, the better the punchline.\"",
+  "tactics": {
+   "easier": "Swap positions with your minions.",
+   "harder": "Swap positions so the Heroes hit each other with attacks, and focus your minions one one Hero."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 50)",
+   "Stop Hitting Yourselves!: (Reach 4, Reaction), no longer 1/Round",
+   "Illusory Assault: minions appear adjacent to a hero (was in empty spaces adjacent) and dissipate when the Trickmage is defeated",
+   "Minions & Advantage note removed",
+   "Flutter & Feint printed in the block: \"Attackers are disadvantaged, 2s miss.\" (was group trait \"disadvantage and miss on 2 or less\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Sprite",
+  "v01Name": "Sprite",
+  "book": "M&M",
+  "page": 88,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Tiny",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Spritely Evasion",
+    "text": "Attackers have disadvantage and miss on 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Giggle",
+    "text": "(Reach 4) 1d4. Your next attack deals a max of 1 damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Minor fey that appear to mortals as a winged ball of light. Often seen at dusk fluttering by the streams, groves or meadows.",
+  "tactics": {
+   "easier": "Stay in melee with Heroes.",
+   "harder": "Attack at max Reach and move each turn."
+  },
+  "groupTraits": [],
+  "changes": [
+   "flavour drops \"to which they are bound\""
+  ],
+  "notes": null
+ },
+ {
+  "name": "Forest Gnome",
+  "v01Name": "Forest Gnome",
+  "book": "M&M",
+  "page": 88,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 15,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Weeee!",
+    "text": "When Riding, all attacks against you are disadvantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pinch, Pull, & Bite",
+    "text": "1d4+3, Riding."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Amongst the smallest of the forest residents, living peacefully in small communes alongside their critter friends. They do not tolerate rude guests, however.",
+  "tactics": {
+   "easier": "Leap off a target after 1 round.",
+   "harder": "Ride and attack the same target as long as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 15 (was 18)",
+   "Weeee! reworded: attacks against you are disadvantaged while Riding; misses no longer damage the ridden creature",
+   "attack renamed Pinch, Pull, & Bite (was Bite, Pinch, & Pull); \"1d4+3, Riding.\" (was \"On hit, gain Riding\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Satyr",
+  "v01Name": "Satyr",
+  "book": "M&M",
+  "page": 89,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Revel!",
+    "text": "When you crit, leap 3 and the next attack against you is disadvantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cloven Hooves",
+    "text": "3d6, choose which die is Primary."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Satyrs roam the woodland realm in small bands, always looking for a new place to revel. One should be wary of partaking in their merriment, lest they wake, unable to find the way home.",
+  "tactics": {
+   "easier": "Leap away from ranged heroes, do not leap away from melee-focused heroes.",
+   "harder": "Stay adjacent to ranged heroes making them move or attack with disadvantage; or leap away from melee-focused heroes to make them spend actions moving."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 34)",
+   "Revel! adds: the next attack against you is disadvantaged"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Faerie Dragon",
+  "v01Name": "Faerie Dragon",
+  "book": "M&M",
+  "page": 89,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "3",
+  "level": 3,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iridescent Glamor",
+    "text": "Attacks deal a max of 10 damage against you. The attacker takes any remaining damage."
+   },
+   {
+    "name": "Enchanted",
+    "text": "Follow your enchanter this turn, your next attack is Empowered 10."
+   }
+  ],
+  "actionsIntro": "Choose 1:",
+  "actions": [
+   {
+    "name": "Enchanting Touch",
+    "text": "2d6 (ignore Defense), Enchanted."
+   },
+   {
+    "name": "Liminal Breath",
+    "text": "(1 use, Cone 4) 3d6, Dazed."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "Iridescent Glamor triggers at 5 damage."
+  },
+  "lastStand": null,
+  "flavor": "Mages seek out Faerie Dragons as the most powerful familiar one can court. Highly intelligent, they are silent and communicate through telepathy. They are pure magic, born from the ley-currents of the forest and only found if they wish it so.",
+  "tactics": {
+   "easier": "Focus on unarmored Heroes, and use Liminal Breath on one or two targets.",
+   "harder": "Use Enchanting Touch to separate a heavily armored heroes from the party, setup a long Centaur charge, or to group heroes together for Liminal Breath"
+  },
+  "groupTraits": [],
+  "changes": [
+   "actions now \"Choose 1:\" (was Enchanting Touch OR Liminal Breath)",
+   "Enchanting Touch: Enchanted (target follows you this turn and its next attack is Empowered 10) (was on hit: target follows you this turn)",
+   "Liminal Breath: Dazed (was Daze)",
+   "BLOODIED: Iridescent Glamor triggers at 5 damage (was (20hp): improves to 5 damage)",
+   "flavour: \"Faerie Dragons\" (was \"the Faeries Dragons\")"
+  ],
+  "notes": "Enchanted is a boxed condition definition (applies to the target), stored as a trait."
+ },
+ {
+  "name": "Centaur",
+  "v01Name": "Centaur",
+  "book": "M&M",
+  "page": 89,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Fixation: Furthest Away",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Charge",
+    "text": "Deal +1 damage for each space you moved toward your target this turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hooves",
+    "text": "1d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Proud hunters of the forest, reclusive and nomadic. While herds of centaurs can be found all over the world, those dwelling amongst the fey insist on their role as protectors of the forest and its inhabitants. Distrustful of strangers, one would be wise to bring proof of great deeds to earn their esteem.",
+  "tactics": {
+   "easier": "Stay in melee combat after charging in.",
+   "harder": "Maximize the distance you Charge each turn."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": null
+ },
+ {
+  "name": "Unicorn",
+  "v01Name": "Unicorn",
+  "book": "M&M",
+  "page": 89,
+  "pdfPage": 45,
+  "group": "Seelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Fixation: Evil",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iridescent Glamor",
+    "text": "Attacks deal a max of 10 damage against you. The attacker takes any remaining damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hooves (2×)",
+    "text": "1d4+10. On crit, Prone. OR:"
+   },
+   {
+    "name": "Luminous Horn",
+    "text": "(If crit this round) d44 damage. Target gains advantage on their next roll."
+   }
+  ],
+  "bloodied": {
+   "name": "Radiant Beauty",
+   "text": "Can use Luminous Horn freely. (1/round) The nearest other creature Interposes for you on a failed DC 15 WIL save."
+  },
+  "lastStand": null,
+  "flavor": "Unicorns are beings of light made manifest, believed to have been sent by the moon itself as guardians of the deep forest. Once abundant when the world was young, they now only reveal themselves to those of pure intent.",
+  "tactics": {
+   "easier": "Stay near other monsters and have them Interpose for you instead of a Hero.",
+   "harder": "Use Luminous Horn at every opportunity. Stay near a Hero, to use Radiant Beauty on them."
+  },
+  "groupTraits": [],
+  "changes": [
+   "BLOODIED now named Radiant Beauty, drops the (50hp) threshold; creature Interposes \"for you\" (was \"for them\")"
+  ],
+  "notes": "\"d44 damage\" is printed as-is (possibly a typo)."
+ },
+ {
+  "name": "Will-o-Wisp",
+  "v01Name": "Will-o-Wisp",
+  "book": "M&M",
+  "page": 90,
+  "pdfPage": 46,
+  "group": "Unseelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "4",
+  "level": 4,
+  "size": "Tiny",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Vanish",
+    "text": "(1/round, Reach 12) when damaged, Teleport."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lure",
+    "text": "(Reach 12) DC 13 INT save or move a target 4 spaces and deal them 10 psychic damage, 2 spaces and 5 damage on save."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The Unseelie counterpart to the Sprite, appearing as ghastly orbs of light floating above swamps and bogs. Their ethereal allure has brought many a wanderer to a watery grave.",
+  "tactics": {
+   "easier": "When hit, teleport near another Hero. Use Lure to move Heroes without purpose.",
+   "harder": "When hit, teleport out of melee/movement range. Use Lure to separate the party, with hazards, or set up stronger monster attacks, like a Nixie in water."
+  },
+  "groupTraits": [],
+  "changes": [
+   "size Tiny (was Medium)",
+   "Lure: DC 13 INT save (was WIL save)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Brollachan",
+  "v01Name": "Brollachan",
+  "book": "M&M",
+  "page": 90,
+  "pdfPage": 46,
+  "group": "Unseelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 44,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Look-not-at-me",
+    "text": "Heroes can choose to close their eyes (and be Blinded), otherwise you spend one of their actions each round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dark Tendril",
+    "text": "2d8+6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A formless creature of shadow that covets the shape worn by others. It enters the eyes of fools who stare at it too long, taking possession of their form until their bodies succumb or their will is spent.",
+  "tactics": {
+   "easier": "Use the target’s action to attack higher armor Heroes.",
+   "harder": "Use the target’s action to move them next to a stronger monster, like a Bogey, a Nixie in water, or to deal damage to a weaker Hero."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": "Flavour and tips continue at the top of the next column."
+ },
+ {
+  "name": "Nixie",
+  "v01Name": "Nixie",
+  "book": "M&M",
+  "page": 90,
+  "pdfPage": 46,
+  "group": "Unseelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Waterbound",
+    "text": "Land is Difficult Terrain."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Abduct",
+    "text": "2d8, Grappled (escape DC 13 or lightning damage ends). OR:"
+   },
+   {
+    "name": "Drown",
+    "text": "(vs Grappled in water) 2d8+10, Grappled, Silenced, and suffer 1 Wound each round (escape DC 13 or lightning damage ends)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Solitary watchers found in still bodies of water. They play dreadfully enchanting music on unseen instruments to draw the weak-hearted to their demise, calling out for companionship they can never grasp.",
+  "tactics": {
+   "easier": "Leave the water to chase down heroes.",
+   "harder": "Stay in the water and have other monsters (Brollican, Will-o-Wisp, or Bogey) bring targets to you,"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 58)",
+   "Waterbound reworded: Land is Difficult Terrain",
+   "Abduct 2d8 (was 1d8)",
+   "Drown targets (vs Grappled in water) (was target in water)",
+   "harder tip drops \"If possible,\""
+  ],
+  "notes": "Harder tip ends with a comma in the source."
+ },
+ {
+  "name": "Redcap",
+  "v01Name": "Redcap",
+  "book": "M&M",
+  "page": 91,
+  "pdfPage": 46,
+  "group": "Unseelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "7",
+  "level": 7,
+  "size": "Small",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Murderous Mayhem",
+    "text": "The Redcap suffers 10 damage each round it fails to deal damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Iron Boots",
+    "text": "1d10+10. On damage, Prone. OR:"
+   },
+   {
+    "name": "Cursed Iron Sickle",
+    "text": "(vs Prone) 2d10+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Often mistaken for a forest gnomes, these vile and murderous fey delight in violence, and get their names from their habit of soaking their caps in the blood of their victims.",
+  "tactics": {
+   "easier": "Use Iron Boots, even against Prone creatures.",
+   "harder": "Many Redcaps can gang up on a single target."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 90 (was 60)",
+   "actions now Iron Boots OR Cursed Iron Sickle (was Choose Twice)",
+   "Iron Boots 1d10+10 (was 1d10)",
+   "Cursed Iron Sickle (vs Prone) 2d10+20 (was 1d10, on damage +20)",
+   "easier tip drops \"Target high defense heroes\""
+  ],
+  "notes": null
+ },
+ {
+  "name": "Jabberwocky",
+  "v01Name": "Jabberwocky",
+  "book": "M&M",
+  "page": 91,
+  "pdfPage": 46,
+  "group": "Unseelie Fey",
+  "habitat": "The Wildscapes",
+  "levelText": "9",
+  "level": 9,
+  "size": "Huge",
+  "tactic": "Cruel",
+  "kind": "Babbler",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 80,
+  "hpText": "80/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mad Babbling",
+    "text": "Initiative is an INT save. Unless an enemy is Befuddled or wielding a Vorpal Sword, rolls that would succeed fail instead, and vice versa."
+   },
+   {
+    "name": "Clarity",
+    "text": "Your next attack is Empowered 10, you may choose the Primary Die result."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1:",
+  "actions": [
+   {
+    "name": "Gyre and Gimble",
+    "text": "(Reach 10) 3d10, Befuddled."
+   },
+   {
+    "name": "Claws That Catch",
+    "text": "Move 8 (Reach 2, up to 2 targets) 3d10, Grappled (escape DC 10)."
+   },
+   {
+    "name": "Jaws That Bite",
+    "text": "(vs Grappled) 5d10, Befuddled."
+   },
+   {
+    "name": "Eyes of Flame",
+    "text": "Spend an action for each Befuddled enemy, then they gain Clarity instead."
+   }
+  ],
+  "bloodied": {
+   "name": "Confusing Verse",
+   "text": "Swap the positions of any number of creatures. Befuddle them."
+  },
+  "lastStand": null,
+  "flavor": "Jabberwockies are false dragons that babble incessantly, drawing in their prey with a maddening allure. Gazing too long into its eyes is said to reveal both the true shape of the world, and the incomprehensible horror in the space behind it.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "now a legendary block: level 9 (was 19), 80 HP per hero (was 240 HP), saves ALL+",
+   "no fly speed printed (was fly 8)",
+   "Mad Babbling rewritten: Initiative is an INT save; rolls succeed/fail inverted unless Befuddled or wielding a Vorpal Sword",
+   "actions rewritten as LEGENDARY options: Gyre and Gimble (new), Claws That Catch, Jaws That Bite, Eyes of Flame (all new numbers and effects)",
+   "BLOODIED rewritten: Confusing Verse (was Mad Babbling again at 120 hp)",
+   "Clarity condition added",
+   "tips removed"
+  ],
+  "notes": "Header: “lvl 9, huge, legendary cruel babbler”. Clarity is a boxed condition definition, stored as a trait. No tips printed."
+ },
+ {
+  "name": "Gremlin",
+  "v01Name": "Gremlin",
+  "book": "M&M",
+  "page": 92,
+  "pdfPage": 47,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "3",
+  "level": 3,
+  "size": "Small",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 38,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Come Get Some!",
+    "text": "If no heroes are Taunted, you may Taunt ALL heroes for 1 Round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Weeee!",
+    "text": "1d6+10, Riding (escape DC 10)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Diminutive troublemakers with a craving for chaos and disorder. No two gremlins are alike, their patterns of fur and horns as varied as the targets of their vexation.",
+  "tactics": {
+   "easier": "Taunt melee heroes that are near you.",
+   "harder": "Taunt with a Gremlin that is further away or behind cover and not riding a hero; this makes all attacks against riding Gremlins made with disadvantage and more likely to hit the hero they're riding!"
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": null
+ },
+ {
+  "name": "Gremlin Wrestler",
+  "v01Name": "Gremlin Wrestler",
+  "book": "M&M",
+  "page": 92,
+  "pdfPage": 47,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "4",
+  "level": 4,
+  "size": "Small",
+  "tactic": "Fixation: Strongest",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 46,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Come Get Some!",
+    "text": "If no heroes are Taunted, you may Taunt all heroes for 1 Round."
+   },
+   {
+    "name": "Punching Up",
+    "text": "Can Grapple Med/Large creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "I’mma Mess You Up!",
+    "text": "2d6+10, Grappled (escape DC 12). If Grappled, knock Prone as well."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Nasty bullies who immobilize much larger opponents with a mix of innate physical strength and fey magic.",
+  "tactics": {
+   "easier": "Switch from hero to hero, abstain from knocking Prone.",
+   "harder": "Focus on one hero, knock Prone as much as possible. Always Taunt with the highest HP gremlin to protect those who are lower on HP."
+  },
+  "groupTraits": [],
+  "changes": [
+   "I’mma Mess You Up!: \"2d6+10, Grappled\" (was \"On hit: Grappled\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Gremlin Roastmaster",
+  "v01Name": "Gremlin Roastmaster",
+  "book": "M&M",
+  "page": 93,
+  "pdfPage": 47,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "6",
+  "level": 6,
+  "size": "Small",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Take a look at this tough guy!",
+    "text": "(Reach 6) Heroes that miss attacks suffer 5 psychic damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cheap Shot",
+    "text": "1d6+10, (+10 VS Hampered creatures)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Gremlins notorious enough to lead their own gang of bullies through insults and intimidation. Always on the lookout for new victims to strengthen their vile reputation.",
+  "tactics": {
+   "easier": "Limit \"Take a look at this tough guy!\" to 1/round.",
+   "harder": "Stay near the heroes that are attacking taunting Gremlins to activate “Take a look at this tough guy!” as often as possible. Focus your Cheap Shots on heroes that are being hampered by Wrestlers."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": null
+ },
+ {
+  "name": "Bogey",
+  "v01Name": "Bogey",
+  "book": "M&M",
+  "page": 93,
+  "pdfPage": 47,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Taste for Violence",
+    "text": "If a Bogey has 2 or more adjacent heroes, it uses a d20 for its attacks."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Smash and Grab",
+    "text": "1d6+10. Grappled (escape DC 14)."
+   },
+   {
+    "name": "Headbutt",
+    "text": "(vs Grappled) 1d6+10, Dazed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Distant cousins of Gremlins. Their lanky, hulking forms bely their cunning nature. Unlike most Fey, Bogeys are overtly malicious, taking cruel satisfaction in the pain and sadness of those they lure into the dark.",
+  "tactics": {
+   "easier": "Focus on isolated heroes.",
+   "harder": "Stay near groups of heroes to maximize damage"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Smash and Grab 1d6+10 (was 1d10+5)",
+   "Headbutt (vs Grappled) 1d6+10, Dazed (was (If Grappling) 1d10+10 damage and Dazed)"
+  ],
+  "notes": "Printed in the Gremlins section; described as distant cousins of Gremlins. Harder tip has no final period in the source."
+ },
+ {
+  "name": "Gremlin Minion",
+  "v01Name": "Gremlin Minion",
+  "book": "M&M",
+  "page": 95,
+  "pdfPage": 48,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bully",
+    "text": "1d6 (1d8 instead vs Blinded or Ridden)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Bully: \"vs Blinded or Ridden\" (was \"vs a Blinded or Ridden target\")"
+  ],
+  "notes": "Header: *follows minion rules. Printed alongside Razzle, Gremlin Iconoclast; no flavour or tips."
+ },
+ {
+  "name": "Razzle, Gremlin Iconoclast",
+  "v01Name": "Razzle, Gremlin Iconoclast",
+  "book": "M&M",
+  "page": 95,
+  "pdfPage": 48,
+  "group": "Gremlins",
+  "habitat": "The Wildscapes",
+  "levelText": "7",
+  "level": 7,
+  "size": "Small",
+  "tactic": null,
+  "kind": "Insufferable Rascal",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 60,
+  "hpText": "60/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR/WIL++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "The Boys",
+    "text": "Initiative: summon 2 Gremlin Minions/hero."
+   },
+   {
+    "name": "Endless Stream of Vile Insults",
+    "text": "All heroes are permanently Taunted by Razzle."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. alternate):",
+  "actions": [
+   {
+    "name": "Get ‘em Boys!",
+    "text": "All minions move then attack."
+   },
+   {
+    "name": "Poke Eyes, Pull Hair",
+    "text": "Teleport to an enemy, gain Riding (escape DC 13) and attack for 1d6+6, Blind (1 round). Then summon 1 minion/hero."
+   }
+  ],
+  "bloodied": {
+   "name": "“Razzle Dazzle!”",
+   "text": "A flash of glitter Blinds all heroes for 1 round. Razzle may Teleport 8 and summon 1 minion/hero."
+  },
+  "lastStand": {
+   "name": "Let's Have Some Fun!",
+   "text": "Regain 20 HP per hero. Summon 3 Gremlin Minions/hero. Razzle turns Invisible until the end of the next Hero's turn."
+  },
+  "flavor": null,
+  "tactics": {
+   "easier": "Have your minions spread out and attack many different heroes. Summon fewer minions when Bloodied and at his Last Stand.",
+   "harder": "Have minions prioritize Blinded and Ridden heroes for more damage. Increment the damage die on all his minions from d6 to d10."
+  },
+  "groupTraits": [],
+  "changes": [
+   "now a LEGENDARY block (was read as solo)",
+   "Defense unlisted (was Medium armor)",
+   "60 HP per hero (was 180 HP)",
+   "saves STR/WIL++ (new)",
+   "The Boys: Initiative: summon 2 Gremlin Minions/hero (was 2 minions/hero arrive when combat begins)",
+   "Get ‘em Boys! no longer needs \"no minions died last turn\"",
+   "Poke Eyes, Pull Hair: no trigger condition; Riding (escape DC 13), Blind (1 round), always summons 1 minion/hero",
+   "BLOODIED: drops \"At 90 HP\"",
+   "LAST STAND renamed Let's Have Some Fun!: regain 20 HP per hero, summon 3 Gremlin Minions/hero, turns Invisible (was 70 more damage then banished)",
+   "action intro: \"After each hero, choose 1 (rec. alternate):\""
+  ],
+  "notes": "Header: “Level 7 Small, Insufferable Rascal”. No flavour paragraph in the block; lore, quest hook and quips are on the surrounding page."
+ },
+ {
+  "name": "Mav, The Winter Queen",
+  "v01Name": "Mav, The Winter Queen",
+  "book": "M&M",
+  "page": 97,
+  "pdfPage": 49,
+  "group": null,
+  "habitat": "The Wildscapes",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Avatar of Seasons",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 80,
+  "hpText": "80/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+",
+  "resist": [
+   "Ice"
+  ],
+  "vuln": [
+   "Fire"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Avatar of Ice",
+    "text": "Resistant to Ice, vulnerable to Fire: when dealt Fire damage, her next attack is advantaged."
+   },
+   {
+    "name": "Wind Ward",
+    "text": "Attacks from Range 6 or beyond have disadvantage against Mav."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Winter’s Wrath",
+    "text": "(1 use, continues until Last Stand) Create a 6x6 area of wintry storm within Reach 8. Enemies in the area take 10 damage. They take 10 more whenever they enter the area and if they end their turn there."
+   },
+   {
+    "name": "Wolf-Spirit’s Bite",
+    "text": "Move 10, 1d10+8. Drag target along with you any amount."
+   },
+   {
+    "name": "Stormlord’s Gust",
+    "text": "(Reach 8) Move all heroes 4 in the same direction; half as far on save: DC 15 STR."
+   }
+  ],
+  "bloodied": {
+   "name": "Increasing Storm",
+   "text": "Mav’s Winter's Wrath increases to 8x8. Mav is no longer vulnerable to Fire. Her forced movement moves twice as far."
+  },
+  "lastStand": {
+   "name": "Rimebound",
+   "text": "Regain 30 HP per hero. Her Winter's Wrath is ended, Mav summons icy shards everywhere within Reach 12. Enemies suffer 2 damage for each space they move in the area."
+  },
+  "flavor": null,
+  "tactics": {
+   "easier": "Stray outside of your Winter’s Wrath, preventing heroes from taking damage in it. Her Wind Ward could falter after taking a crit, or Fire damage. Icy shards can deal less damage or be destroyed once used.",
+   "harder": "Stay within Winter’s Wrath and make the heroes come to you. Drag and push heroes into the storm. Keep ranged attackers outside of your Wind Ward. At Last Stand, use Stormlord’s Gust to more heroes across as many shards as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "now a Legendary block (was Solo)",
+   "Defense unlisted (was Medium armor)",
+   "80 HP per hero (was 280 HP)",
+   "Ice Avatar renamed Avatar of Ice; \"her next attack is advantaged\"",
+   "Winter’s Wrath: \"continues until Last Stand\" (was \"remains\")",
+   "Wolf-Spirit’s Bite: drag target along with you any amount (was 2 spaces in any direction)",
+   "Stormlord’s Gust reworded: move all heroes 4, half on DC 15 STR save",
+   "BLOODIED named Increasing Storm, drops \"At 140 HP\", \"Her forced movement\" (was \"Your\")",
+   "LAST STAND renamed Rimebound: regain 30 HP per hero, shards everywhere within Reach 12 deal 2 per space (was 100 more damage then banished, 3 per space)",
+   "action intro: \"After each hero, choose 1 (rec. in order):\""
+  ],
+  "notes": "Header: “Level 10 Legendary Avatar of Seasons”. No family heading (v0.1 group Fey). No flavour paragraph in the block; lore, quest hook and quotes are on the page."
+ },
+ {
+  "name": "Sea Hag",
+  "v01Name": "Sea Hag",
+  "book": "M&M",
+  "page": 99,
+  "pdfPage": 50,
+  "group": "Hags",
+  "habitat": "Swamp & Bog",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blackwater Eye",
+    "text": "(1/round) when damaged, deal 10 psychic damage and Frighten, half on save: DC 12 WIL."
+   },
+   {
+    "name": "Drowning",
+    "text": "Silenced, suffer 1 Wound at the end of your turn (spend 2 actions retching to end)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cursed Claws (2×)",
+    "text": "1d6+4. On crit: Drowning."
+   }
+  ],
+  "bloodied": {
+   "name": "Drown Ye!",
+   "text": "Heroes begin Drowning on a failed DC 12 STR save."
+  },
+  "lastStand": null,
+  "flavor": "Hideous polluters of coves and bays, these hags ensnare passers-by with glints of treasure. They love to curse a sailor, then send them away to sink their ship.",
+  "tactics": {
+   "easier": "Blackwater Eye becomes 1/Encounter.",
+   "harder": "Focus on Silencing heroes like spellcasters and Commanders that rely on their voice."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Blackwater Eye now also deals 10 psychic damage, half on save (was Frighten only)",
+   "attack renamed Cursed Claws (was Sick Claws); 1d6+4 (was 1d8+4)",
+   "BLOODIED drops (25hp); heroes \"begin\" Drowning (was \"gain\")",
+   "Drowning drops \"while drowning\"",
+   "tips added (were placeholders)"
+  ],
+  "notes": "Header printed “lvl, 4”. Drowning is a boxed condition definition, stored as a trait."
+ },
+ {
+  "name": "Green Hag",
+  "v01Name": "Green Hag",
+  "book": "M&M",
+  "page": 99,
+  "pdfPage": 50,
+  "group": "Hags",
+  "habitat": "Swamp & Bog",
+  "levelText": "7",
+  "level": 7,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Naughty Child!",
+    "text": "When crit, ignore damage from exploding dice, deal double that much damage back."
+   },
+   {
+    "name": "Hobbled",
+    "text": "Half speed, ALL Reactions cost +1 action."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sweets for My Dearie!",
+    "text": "Move an enemy 6. Then:"
+   },
+   {
+    "name": "Sick Claw (2×)",
+    "text": "1d12+5, Dazed."
+   }
+  ],
+  "bloodied": {
+   "name": "Bitter Curse",
+   "text": "Heroes are Hobbled on a failed DC 13 DEX save."
+  },
+  "lastStand": null,
+  "flavor": "In swamps they wallow in secrets and schemes, practicing obscure and unknown magics. They are proud of their cunning and trick mortals into dooming themselves willingly.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Naughty Child! deals double that much damage back (was that much)",
+   "Sweets for My Dearie!: \"Move an enemy 6.\" (drops \"spaces\")",
+   "Sick Claw: Dazed (was on damage, Poisoned (healing ends))",
+   "BLOODIED drops (40 hp); DC 13 DEX save (was WIL)"
+  ],
+  "notes": "Header printed “lvl, 7”. Hobbled is a boxed condition definition, stored as a trait. Tips are placeholders (“xx”); omitted."
+ },
+ {
+  "name": "Night Hag",
+  "v01Name": "Night Hag",
+  "book": "M&M",
+  "page": 99,
+  "pdfPage": 50,
+  "group": "Hags",
+  "habitat": "Swamp & Bog",
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Gloam Step",
+    "text": "(1/round) When damaged, teleport next to an enemy, Frighten them."
+   },
+   {
+    "name": "Terror",
+    "text": "Attack with disadvantage. On miss, damage self."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Umbral Curse (2×)",
+    "text": "(Reach 6) 1d8+10. On crit, Terror."
+   }
+  ],
+  "bloodied": {
+   "name": "Waking Nightmare",
+   "text": "Heroes gain Terror on a failed DC 15 INT save."
+  },
+  "lastStand": null,
+  "flavor": "The cruelest of their kin. Their thirst for misery is so strong that they have toppled entire cities by turning every inhabitant against their neighbor.",
+  "tactics": {
+   "easier": "Use Frighten instead of Terror.",
+   "harder": "Gloam Step teleports BEFORE damage is dealt."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Gloam Step: teleport \"next to\" an enemy (was \"adjacent to\")",
+   "BLOODIED drops (60 hp); DC 15 INT save (was WIL)",
+   "tips added (were placeholders)"
+  ],
+  "notes": "Header printed “lvl, 10”. Terror is a boxed condition definition, stored as a trait."
+ },
+ {
+  "name": "Vesha, the Beauty",
+  "v01Name": "Vesha, the Beauty",
+  "book": "M&M",
+  "page": 100,
+  "pdfPage": 51,
+  "group": "Hags",
+  "habitat": "Swamp & Bog",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Odious Center of Attention",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 70,
+  "hpText": "70/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "INT/WIL++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Enchanting Beauty",
+    "text": "Vesha starts combat Beautiful: (1/round) may have an enemy Help or Interpose for her. She also benefits from any beneficial spell or ability used."
+   },
+   {
+    "name": "Don’t Look At Me, I’m Hideous!",
+    "text": "When Vesha is crit, end Hagified and Made Beautiful (until she Steals Beauty again). Attacker makes a DC 14 WIL save or loses 1 action gaping in horror."
+   },
+   {
+    "name": "Hagified",
+    "text": "(max 1 creature) Allies are frightened of you and require an INT save to Help, Interpose, or Target. Any negative condition Vesha gains, is also applied to you."
+   }
+  ],
+  "actionsIntro": "After each hero, move 3 then choose 1 (rec. alternate):",
+  "actions": [
+   {
+    "name": "Steal Beauty",
+    "text": "(Reach 6) 1d8+10, on damage, Hagified."
+   },
+   {
+    "name": "Resentful Outburst",
+    "text": "(Reach 6) 2d8+20 (vs Hagified)."
+   }
+  ],
+  "bloodied": {
+   "name": "Rotcurse",
+   "text": "Choose 1 hero, whenever they take damage, deal 10 more."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 25 HP per hero. ALL heroes are Rotcursed."
+  },
+  "flavor": "Depending on when and how you meet her, Vesha may appear a shriveled and hideous crone, or the fairest maiden in the land. This primordial hag drains the beauty from those whose appearances she covets, softening and de-aging her own features. But her efforts are ultimately futile. Her cruel and covetous nature corrupts any fair looks she attains, and within mere days she becomes uglier than before.",
+  "tactics": {
+   "easier": "After Stealing Beauty, take a turn admiring yourself in the mirror and cackling.",
+   "harder": "Vesha attacks with advantage those who crit her this round."
+  },
+  "groupTraits": [],
+  "changes": [
+   "now a Legendary block (was Solo)",
+   "70 HP per hero (was 220 HP)",
+   "saves INT/WIL++ (new)",
+   "Enchanting Beauty added (starts Beautiful: 1/round enemy Helps or Interposes for her), replacing Made Beautiful",
+   "Don’t Look At Me, I’m Hideous! reworded (until she Steals Beauty again; drops \"retching or\")",
+   "Hagified: INT save (was WIL save)",
+   "Hag’s Curse renamed Steal Beauty: on damage, Hagified (Vesha no longer Made Beautiful by it)",
+   "Jealous Outburst renamed Resentful Outburst",
+   "BLOODIED named Rotcurse, drops \"At 110hp\"",
+   "LAST STAND: regain 25 HP per hero, ALL heroes Rotcursed (was 80 more damage and she dies)",
+   "action intro adds (rec. alternate)",
+   "tips added (were placeholders)"
+  ],
+  "notes": "Header: “lvl 8, odious center of attention”. Hagified is a boxed condition definition under the block, stored as a trait. Flavour is the page intro above the block."
+ },
+ {
+  "name": "Lizardfolk Reedstalker",
+  "v01Name": "Lizardfolk Reedstalker",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sneak",
+    "text": "You are Invisible until you attack."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Blowpipe",
+    "text": "(Range 8) 1d8, On damage: Poisoned for 1 round (healing ends)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Slight and agile, they move unseen through trees and muck watchful for intruders into tribal borders.",
+  "tactics": {
+   "easier": null,
+   "harder": "Attacks from Invisible can't be Defended or Interposed!"
+  },
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "HP 20 (was 26)",
+   "flavour rewritten and shortened",
+   "easier tip removed"
+  ],
+  "notes": "Only the harder tip is printed."
+ },
+ {
+  "name": "Lizardfolk Scalebreaker",
+  "v01Name": "Lizardfolk Scalebreaker",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 42,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bash",
+    "text": "1d8+6 (2d8+10 vs Hampered instead)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The muscle of the tribe. They charge forward without hesitation, driven by dedicated fervor for their Greatscale or Shaman.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "Bash 1d8+6, 2d8+10 vs Hampered instead (was 2d8+2, +10 vs Hampered)",
+   "flavour: \"of the tribe\" (was \"of a Lizardfolk tribe\")",
+   "tips removed"
+  ],
+  "notes": "No tips printed."
+ },
+ {
+  "name": "Lizardfolk Hunter",
+  "v01Name": "Lizardfolk Hunter",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 42,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Gotcha!",
+    "text": "(1 use) When an enemy moves adjacent, Restrain them with a net (escape DC 12, or any fire/slashing damage)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Javelin",
+    "text": "(Range 8) 2d8+10 OR:"
+   },
+   {
+    "name": "Club",
+    "text": "2d8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Powerful ranged attackers who carry nets for capturing prey who get too close (and to set up their Scalebreakers underlings).",
+  "tactics": {
+   "easier": null,
+   "harder": "Net is wet/reinforced (unaffected by fire/slashing damage). Use Muck to get at max Range before attacking."
+  },
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "HP 42 (was 34)",
+   "easier tip removed",
+   "harder tip: \"max Range\" (was \"maximum Range\")"
+  ],
+  "notes": "Only the harder tip is printed."
+ },
+ {
+  "name": "Lizardfolk Broodguard",
+  "v01Name": "Lizardfolk Broodguard",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Protector: Ranged Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swift Defense",
+    "text": "(1/round) Can Interpose within Reach 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shell Bash",
+    "text": "2d8+10. On damage, Dazed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Broodguards are massive warriors chosen to protect the brood. They carry heavy snapping-turtle shells to defend their allies.",
+  "tactics": {
+   "easier": "Interpose against crits or other attacks good VS heavy armor.",
+   "harder": "Protect high-damage allies like Hunters. Interpose against attacks that are less effective against Heavy armor."
+  },
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "Defense 10 (was Heavy armor)",
+   "HP 60 (was 54)",
+   "Shell Bash: Dazed on damage (was on crit)",
+   "easier tip drops \"Hold position near other lizardfolk and forego attacking.\""
+  ],
+  "notes": "Tips continue at the top of the next column."
+ },
+ {
+  "name": "Lizardfolk Shaman",
+  "v01Name": "Lizardfolk Shaman",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Fanatic Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Broodward",
+    "text": "When damaged, choose 1 other Lizardfolk to immediately get a turn for free."
+   },
+   {
+    "name": "Mother to us all",
+    "text": "Upon Death, Lizardfolk roll d20s for the rest of the encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Swampsong",
+    "text": "Lizardfolk attack with d12s this round."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Female Lazir who hold deep spiritual authority as shamans—maternal figures and ancestral conduits. Will sacrifice themselves to goad their allies to fight more fervently.",
+  "tactics": {
+   "easier": "Warn that the shaman isn’t being protected. \"It’s almost as if she wants to sacrifice herself.\"",
+   "harder": "Charge forward, egg the heroes into attacking the shaman."
+  },
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "Broodward: the other Lizardfolk immediately gets a turn for free (was immediately move and attack)",
+   "Swampsong: d12s (was d10s)"
+  ],
+  "notes": "Header: “lvl 8, fanatic support” (two tactics). Mother to us all is printed below a divider; it is an on-death effect, stored as a trait."
+ },
+ {
+  "name": "Lizardfolk Greatscale",
+  "v01Name": "Lizardfolk Greatscale",
+  "book": "M&M",
+  "page": 102,
+  "pdfPage": 52,
+  "group": "Lizardfolk",
+  "habitat": "Swamp & Bog",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mighty Scales",
+    "text": "Attacks miss you on 1 and 2."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tail Swipe",
+    "text": "(AoE, Reach 2) 1d8, Prone. Then:"
+   },
+   {
+    "name": "Crush",
+    "text": "2d8+10 (2× damage vs Prone)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A tribe’s chieftain—a scarred, veteran Broodguard. Leadership is earned through strength; challengers test him in brutal combat.",
+  "tactics": {
+   "easier": "Tailswipe a small number of heroes. Crush a non-Prone target.",
+   "harder": "Act last, combo with Scalebreaker and Raptor for big damage."
+  },
+  "groupTraits": [
+   {
+    "name": "Muck Walkers",
+    "text": "Double movement while in Muck instead of treating it as Difficult Terrain."
+   },
+   {
+    "name": "Cold-Blooded",
+    "text": "Lizardfolk despise the cold, and if hit by any Ice-based attack, are Poisoned for 1 round. Saves against Ice spells are made with Disadvantage."
+   }
+  ],
+  "changes": [
+   "size Large (was Medium)",
+   "Tail Swipe (AoE, Reach 2) 1d8, Prone (was 2d8 to all enemies within Reach 2, on damage Prone)",
+   "Crush: 2× damage vs Prone (was on crit: Dazed)",
+   "flavour drops \"to prove the tribe’s might\""
+  ],
+  "notes": "Header: “lvl 10, large cunning”."
+ },
+ {
+  "name": "Swamp Raptor",
+  "v01Name": "Swamp Raptor",
+  "book": "M&M",
+  "page": 103,
+  "pdfPage": 52,
+  "group": "Lizardfolk Companions",
+  "habitat": "Swamp & Bog",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 24,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Pack Tactics",
+    "text": "Advantage when an ally is adjacent to target."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pounce",
+    "text": "1d8+10. On crit: Prone & Restrained (Escape DC 10, or any damage to the Raptor)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Domesticated by the Lizardfolk, Swamp Raptors hunt, guard, and carry messages through the bogs. The fiercest defend hatcheries, attacking any without the tribe’s scent. When they die, their hides and bones are repurposed for tools and armor.",
+  "tactics": {
+   "easier": "Spread Raptors and allies out, attacking different targets.",
+   "harder": "Use their speed to attack isolated heroes in packs. They'll gain advantage from Pack Tactics, Prone, AND Restrained!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 24 (was 28)",
+   "easier tip drops \"the\""
+  ],
+  "notes": "Lizardfolk Special Abilities not applied to companions."
+ },
+ {
+  "name": "Hydra",
+  "v01Name": "Hydra",
+  "book": "M&M",
+  "page": 103,
+  "pdfPage": 52,
+  "group": "Lizardfolk Companions",
+  "habitat": "Swamp & Bog",
+  "levelText": "13",
+  "level": 13,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 170,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Uh, Guys…",
+    "text": "Starts with 2 heads. Gain 1 additional head at 120hp, 90hp, 60hp, and 30hp."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "(Reach 3) 1d20 per head, you may split the damage dice among any creatures in Reach. On damage, Poisoned (healing ends)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Young hydras are captured and tamed through ritual using mist, drums, and pheromones. In peace, they are fed offerings—often trespassers. When one grows too large, the Lizardfolk deem it sacred, abandoning their village so the beast may rule the swamp.",
+  "tactics": {
+   "easier": "Spread the attacks out, or attack a Dying hero with all heads, it only counts as a single attack and is not likely to crit!",
+   "harder": "Attack a single hero for devastating damage!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 170 (was 160)"
+  ],
+  "notes": "No size printed. Lizardfolk Special Abilities not applied to companions."
+ }
+]

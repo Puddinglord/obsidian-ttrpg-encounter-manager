@@ -1,0 +1,4098 @@
+[
+ {
+  "name": "Berserker",
+  "v01Name": "Berserker",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Bestial Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "That all you got?!",
+    "text": "Reduce all incoming damage by 5."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Whirlwind",
+    "text": "(AoE, Reach 1) 2d12+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "That all you got?! reduces damage by 5 (was 4)",
+   "Whirlwind now (AoE, Reach 1) 2d12+20 (was (AoE) 2d12+10)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Berserkers\" heading of the Rival Heroes section. The lvl 2/4/6 Berserkers are on PDF page 17."
+ },
+ {
+  "name": "The Cheat",
+  "v01Name": "The Cheat",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Pack Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slippery",
+    "text": "Move 2 after attacking or being attacked."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Daggers",
+    "text": "1d4+10. On Crit, +10 damage (instead of rolling additional dice)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Slippery reworded (\"Move 2 after attacking or being attacked\")",
+   "Daggers 1d4+10 (was 2d4+10, either die can be Primary)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"The Cheats\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "The Cheat",
+  "v01Name": "The Cheat",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Pack Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 42,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slippery",
+    "text": "Move 3 after attacking or being attacked. (1 use) move before you are attacked, causing it to miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Daggers",
+    "text": "2d4+10 (treat the highest as Primary). On Crit, +15 damage (instead of rolling additional dice)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Slippery reworded: (1 use) move before you are attacked, causing it to miss (was make an attack miss you)",
+   "Daggers: treat the highest as Primary (was either die can be Primary)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"The Cheats\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "The Cheat",
+  "v01Name": "The Cheat",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Pack Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 64,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slippery",
+    "text": "Move 4 after attacking or being attacked. (1 use) move before you are attacked, causing it to miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Daggers",
+    "text": "3d4+10 (treat the highest as Primary). On Crit, +20 damage (instead of rolling additional dice)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 64 (was 58)",
+   "Slippery reworded: (1 use) move before you are attacked, causing it to miss (was make an attack miss you)",
+   "Daggers 3d4+10, treat the highest as Primary (was 2d4+10, either die)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"The Cheats\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "The Cheat",
+  "v01Name": "The Cheat",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Pack Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slippery",
+    "text": "Move 4 after attacking or being attacked."
+   },
+   {
+    "name": "Fight Dirty",
+    "text": "(1 use) move before you are attacked in melee, causing it to miss, Blind the attacker for 1 round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Daggers",
+    "text": "4d4+10 (treat the highest as Primary). On Crit, +30 damage (instead of rolling additional dice)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 100 (was 90)",
+   "Slippery moves 4 (was 6)",
+   "new Fight Dirty trait replaces Slippery's (1 use) miss-and-Blind",
+   "Daggers 4d4+10, treat the highest as Primary (was 2d4+10, either die)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"The Cheats\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Commander",
+  "v01Name": "Commander",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 31,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Command",
+    "text": "(1 use) give an ally an extra turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm",
+    "text": "(Reach 2) 1d10+6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 31 (was 27)",
+   "Defense not listed (was Medium armor)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Commanders\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Commander",
+  "v01Name": "Commander",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 37,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Command",
+    "text": "(1 use) give an ally an extra turn."
+   },
+   {
+    "name": "Veteran",
+    "text": "The first time you would drop to 0hp, reset to 12hp and use Command immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm",
+    "text": "(Reach 2) 1d10+6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 37 (was 34)",
+   "Veteran uses Command \"for free\"",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Commanders\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Commander",
+  "v01Name": "Commander",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Command",
+    "text": "(1 use) give an ally an extra turn."
+   },
+   {
+    "name": "Veteran",
+    "text": "The first time you would drop to 0hp, reset to 16hp and use Command immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm (2×)",
+    "text": "(Reach 2) 1d10+6"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 50 (was 42)",
+   "Veteran uses Command \"for free\"",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Commanders\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Commander",
+  "v01Name": "Commander",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 88,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Command",
+    "text": "(1 use) give an ally an extra turn."
+   },
+   {
+    "name": "Veteran",
+    "text": "The first time you would drop to 0hp, reset to 20hp and use Command immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm (2×)",
+    "text": "(Reach 2) 1d10+10"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 88 (was 80)",
+   "Defense 20 (was Medium armor)",
+   "Veteran uses Command \"for free\"",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Commanders\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Hunter",
+  "v01Name": "Hunter",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cruel Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Trap",
+    "text": "(1 use) When an enemy moves adjacent to you, Restrain them (escape DC 11)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Longbow",
+    "text": "(Range 12) 1d8+8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Hidden Trap escape DC 11 (was 10)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Hunters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Hunter",
+  "v01Name": "Hunter",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cruel Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Trap",
+    "text": "(1 use) When an enemy would move adjacent to you, move them back 1 space, Restrain them (escape DC 12) and deal 5 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Longbow",
+    "text": "(Range 12) 2d8+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 50 (was 40)",
+   "Hidden Trap escape DC 12 and 5 damage (was DC 10 and 1d8)",
+   "Longbow 2d8+10 (was 1d8+8)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Hunters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Hunter",
+  "v01Name": "Hunter",
+  "book": "M&M",
+  "page": 34,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cruel Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Trap",
+    "text": "(1 use) When an enemy would move adjacent to you, move them back 1 space, Restrain them (escape DC 13) and deal 10 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Longbow (2×)",
+    "text": "(Range 12) 1d8+8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 70 (was 60)",
+   "Hidden Trap escape DC 13 and 10 damage (was DC 12 and 1d8+8)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Hunters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Hunter",
+  "v01Name": "Hunter",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cruel Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Trap",
+    "text": "(2 uses) When an enemy would move adjacent to you, move them back 1 space, Restrain them (escape DC 14) and deal 15 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Longbow (2×)",
+    "text": "(Range 12) 2d8+8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 100)",
+   "Hidden Trap deals 15 damage (was 2d8+8)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Hunters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Mage",
+  "v01Name": "Mage",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flame Blast",
+    "text": "(Range 10) 1d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Mages\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Mage",
+  "v01Name": "Mage",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 36,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Fiery Reprisal",
+    "text": "Whenever you are attacked, deal 4 damage back. Increase this damage by 4 each time it triggers (resets each turn)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flame Blast",
+    "text": "(Range 10) 2d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Echo Casting replaced by Fiery Reprisal",
+   "Flame Blast 2d10+10 (was 1d10+15)",
+   "Flamethrower removed",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Mages\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Mage",
+  "v01Name": "Mage",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 52,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Fiery Reprisal",
+    "text": "Whenever you are attacked, deal 6 damage back. Increase this damage by 6 each time it triggers (resets each turn)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flame Blast",
+    "text": "(Range 10) 2d10+20. OR:"
+   },
+   {
+    "name": "Flamethrower",
+    "text": "(Cone 3) 2d10+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 52 (was 50)",
+   "Echo Casting replaced by Fiery Reprisal",
+   "Flame Blast 2d10+20 (was 1d10+20)",
+   "Flamethrower 2d10+10 (was 1d10+10)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Mages\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Mage",
+  "v01Name": "Mage",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cunning Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Fiery Reprisal",
+    "text": "Whenever you are attacked, deal 10 damage back. Increase this damage by 10 each time it triggers (resets each turn)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flame Blast",
+    "text": "(Range 10) 2d10+30. OR:"
+   },
+   {
+    "name": "Flamethrower",
+    "text": "(Cone 4) 2d10+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Echo Casting replaced by Fiery Reprisal",
+   "Flame Blast 2d10+30 (was 1d10+30)",
+   "Flamethrower 2d10+20 (was 1d10+20)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Mages\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Oathsworn",
+  "v01Name": "Oathsworn",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Fanatic Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 5,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Zealous Defender",
+    "text": "(Reach 2, 1/round) Can Interpose."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Revenge",
+    "text": "1d8+2 (+8 damage if attacked this round)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 20)",
+   "Defense 5 (was Heavy armor)",
+   "Revenge reads \"+8 damage\" (was \"+8 more\")",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Oathsworn\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Oathsworn",
+  "v01Name": "Oathsworn",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Fanatic Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Zealous Defender",
+    "text": "(Reach 3, 1/round) Can Interpose."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Revenge",
+    "text": "1d8+10 (+10 damage if attacked this round)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 40 (was 30)",
+   "Defense 10 (was Heavy armor)",
+   "Revenge 1d8+10 (was 1d8+2)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Oathsworn\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Oathsworn",
+  "v01Name": "Oathsworn",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Fanatic Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Zealous Defender",
+    "text": "(Reach 4, 1/round) Can Interpose."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Revenge",
+    "text": "2d8+10 (+10 damage if attacked this round)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 42)",
+   "Defense 10 (was Heavy armor)",
+   "Revenge 2d8+10 (was 1d8+10)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Oathsworn\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Oathsworn",
+  "v01Name": "Oathsworn",
+  "book": "M&M",
+  "page": 35,
+  "pdfPage": 18,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Fanatic Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Zealous Defender",
+    "text": "(Reach 4, 1/round) Can Interpose."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Revenge",
+    "text": "2d8+20 (+20 damage if attacked this round)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 90 (was 72)",
+   "Revenge 2d8+20 (was 2d8+10)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Oathsworn\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shadowmancer",
+  "v01Name": "Shadowmancer",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Bestial Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Summon Shadows",
+    "text": "(Reach 1) Summon 1 shadow minion (size: d12). Then all your minions can move 6 and attack."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 26 (was 30)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Shadowmancers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shadowmancer",
+  "v01Name": "Shadowmancer",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 46,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Conduit of Swarms",
+    "text": "When crit, use Summon Shadows immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Summon Shadows",
+    "text": "(Reach 1) Summon 2 shadow minions (size:d12). Then all your minions can move 6 and attack."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 46 (was 40)",
+   "Conduit of Swarms added",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Shadowmancers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shadowmancer",
+  "v01Name": "Shadowmancer",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Bestial Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Conduit of Swarms",
+    "text": "When crit, use Summon Shadows immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shadowblast",
+    "text": "(Range 8) 1d12."
+   },
+   {
+    "name": "Summon Shadows",
+    "text": "(Reach 2) Summon 2 shadow minions (size:d12). Then all your minions can move 6 and attack."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 70 (was 60)",
+   "Conduit of Swarms added",
+   "Shadowblast added",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Shadowmancers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shadowmancer",
+  "v01Name": "Shadowmancer",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Bestial Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Conduit of Swarms",
+    "text": "When crit, use Summon Shadows immediately for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shadowblast",
+    "text": "(Range 8) 2d12."
+   },
+   {
+    "name": "Summon Shadows",
+    "text": "(Reach 3) Summon 3 shadow minions (size: d12). Then all your minions can move 6 and attack."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 100)",
+   "Conduit of Swarms added",
+   "Shadowblast added",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Shadowmancers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shepherd",
+  "v01Name": "Shepherd",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Fixation: High Defense Enemies",
+  "kind": null,
+  "role": "regular",
+  "defense": 5,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Radiant Strike",
+    "text": "(Reach 4) 2d8 (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 26 (was 27)",
+   "Defense 5 (was Medium armor)",
+   "Radiate Strike renamed Radiant Strike: (Reach 4) 2d8 ignoring Defense (was 1d8+2, ignores Cover, cannot be Defended or Interposed)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Shepherds\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shepherd",
+  "v01Name": "Shepherd",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 36,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Final Judgment",
+    "text": "Deal 2× damage to creatures who crit or killed an ally this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Radiant Strike",
+    "text": "(Reach 4) 2d8+5 (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 36 (was 34)",
+   "Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+10 attack",
+   "Radiate Strike renamed Radiant Strike: (Reach 4) 2d8+5 ignoring Defense (was 1d8+6, ignores Cover, cannot be Defended or Interposed)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Shepherds\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shepherd",
+  "v01Name": "Shepherd",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Final Judgment",
+    "text": "Deal 2× damage to creatures who crit or killed an ally this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Radiant Strike",
+    "text": "(Reach 4) 2d8+10 (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 60 (was 42)",
+   "Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+20 attack",
+   "Radiate Strike renamed Radiant Strike: (Reach 4) 2d8+10 ignoring Defense (was 1d8+10, ignores Cover, cannot be Defended or Interposed)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Shepherds\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Shepherd",
+  "v01Name": "Shepherd",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Final Judgment",
+    "text": "Deal 2× damage to creatures who crit or killed an ally this round."
+   },
+   {
+    "name": "Revive",
+    "text": "(1 use) Heal 40 damage from a 0 HP ally."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Radiant Strike",
+    "text": "(Reach 4) 2d8+20 (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 80)",
+   "Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+30 attack",
+   "Revive added",
+   "Radiate Strike (2×) renamed Radiant Strike, single attack: (Reach 4) 2d8+20 ignoring Defense (was 1d8+10, ignores Cover, cannot be Defended or Interposed)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Shepherds\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Songweaver",
+  "v01Name": "Songweaver",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Battle Hymn",
+    "text": "(1 use) Give an ally +1 to any roll."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sharp Mocker",
+    "text": "(Range 12) 1d4+5, Rattled (disadvantage on your next attack)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 25 (was 30)",
+   "Battle Hymn added",
+   "Vicious Mockery replaced by Sharp Mocker: Rattled instead of Taunted",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Songweavers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Songweaver",
+  "v01Name": "Songweaver",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 46,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Battle Hymn",
+    "text": "(1 use) Give an ally +2 to any roll."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sharp Mocker",
+    "text": "(Range 12) 1d4+8, Rattled (disadvantage on your next attack)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 46 (was 40)",
+   "Battle Hymn added",
+   "I'm too pretty to die! removed",
+   "Vicious Mockery (1x) 1d4+5 Taunted replaced by Sharp Mocker 1d4+8 Rattled",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Songweavers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Songweaver",
+  "v01Name": "Songweaver",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Battle Hymn",
+    "text": "(1/round) Give an ally +2 to any roll."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sharp Mocker (2×)",
+    "text": "(Range 12) 1d4+8, Rattled (disadvantage on your next attack)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Battle Hymn added",
+   "I'm too pretty to die! removed",
+   "Vicious Mockery (2x) 1d4+5 Taunted replaced by Sharp Mocker (2×) 1d4+8 Rattled",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Songweavers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Songweaver",
+  "v01Name": "Songweaver",
+  "book": "M&M",
+  "page": 36,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Cunning Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Battle Hymn",
+    "text": "(1/round) Give an ally +2 to any roll."
+   },
+   {
+    "name": "I’m Too Pretty To Die!",
+    "text": "(1 use) When attacked, choose a different target."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Sharp Mocker (2×)",
+    "text": "(Range 12) 1d4+12, Rattled (disadvantage on your next attack)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 90)",
+   "Battle Hymn added",
+   "I'm Too Pretty To Die! is 1 use (was 2 uses)",
+   "Vicious Mockery (2x) 1d4+10 Taunted replaced by Sharp Mocker (2×) 1d4+12 Rattled",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Songweavers\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Stormshifter",
+  "v01Name": "Stormshifter",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Alternate each round:",
+  "actions": [
+   {
+    "name": "Call Storm",
+    "text": "(Range 8) 2d8, also damages the next closest creature."
+   },
+   {
+    "name": "Beastshift",
+    "text": "Gain Med armor, +4 speed, and melee attackers take 2 damage this round. 2d8, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Stormshifters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Stormshifter",
+  "v01Name": "Stormshifter",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Alternate each round:",
+  "actions": [
+   {
+    "name": "Call Storm",
+    "text": "(Range 8) 2d8, also damages the next closest creature."
+   },
+   {
+    "name": "Beastshift",
+    "text": "Gain Med armor, +4 speed, and melee attackers take 4 damage this round. 3d8, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 50 (was 45)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Stormshifters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Stormshifter",
+  "v01Name": "Stormshifter",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 75,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Alternate each round:",
+  "actions": [
+   {
+    "name": "Call Storm",
+    "text": "(Range 8) 3d8, also damages the next closest creature."
+   },
+   {
+    "name": "Beastshift",
+    "text": "Gain Med armor, +4 speed, and melee attackers take 6 damage this round. 3d8, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 75 (was 60)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Stormshifters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Stormshifter",
+  "v01Name": "Stormshifter",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 125,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Alternate each round:",
+  "actions": [
+   {
+    "name": "Call Storm",
+    "text": "(Range 8) 4d8, also damages the next closest creature."
+   },
+   {
+    "name": "Beastshift",
+    "text": "Gain Med armor, +4 speed, and melee attackers take 10 damage this round. 4d8, Vicious."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 125 (was 90)",
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Stormshifters\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Zephyr",
+  "v01Name": "Zephyr",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blur",
+    "text": "(1/round) When attacked, first move 4 spaces, taking no damage if you are now out of range or have Full Cover."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Double-Strike (2×)",
+    "text": "1d6+2"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 2 version; printed under the \"Zephyrs\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Zephyr",
+  "v01Name": "Zephyr",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blur",
+    "text": "(1/round) When attacked, first move 4 spaces, taking no damage if you are now out of range or have Full Cover."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Double-Strike (2×)",
+    "text": "2d6+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 4 version; printed under the \"Zephyrs\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Zephyr",
+  "v01Name": "Zephyr",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blur",
+    "text": "(1/round) When attacked, first move 4 spaces, taking no damage if you are now out of range or have Full Cover."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Double-Strike (2×)",
+    "text": "2d6+4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 6 version; printed under the \"Zephyrs\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Zephyr",
+  "v01Name": "Zephyr",
+  "book": "M&M",
+  "page": 37,
+  "pdfPage": 19,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 12,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blur",
+    "text": "(1/round) When attacked, first move 4 spaces, taking no damage if you are now out of range or have Full Cover."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Triple-Strike (3x)",
+    "text": "3d6+4"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "difficulty tips removed"
+  ],
+  "notes": "Level 10 version; printed under the \"Zephyrs\" heading of the Rival Heroes section."
+ },
+ {
+  "name": "Wax Golem",
+  "v01Name": "Wax Golem",
+  "book": "M&M",
+  "page": 39,
+  "pdfPage": 20,
+  "group": "Dungeon Golems",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sticky",
+    "text": "Can Grapple any number of creatures. When crit: release 1 creature (attacker’s choice)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Wax Grip",
+    "text": "1d10. Grappled (escape DC 10). OR:"
+   },
+   {
+    "name": "Crush",
+    "text": "(a Grappled creature) 2d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Due to its malleability, wax is traditionally used by novice mages to practice their golemcraft. Magic schools and apprentice’s workshops are cluttered with Wax Golems of questionable obedience and craftsmanship.",
+  "tactics": {
+   "easier": "Use Wax Grip to grapple as many heroes as you can.",
+   "harder": "Once you have a hero grappled, use Crush to deal extra damage (remember to roll with advantage!)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 25 (was 28)",
+   "Sticky no longer says it grapples on hit",
+   "Wax Grip 1d10, Grappled (escape DC 10) (was 1d4)",
+   "Crush 2d10 (was 1d12)",
+   "difficulty tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Clay Golem",
+  "v01Name": "Clay Golem",
+  "book": "M&M",
+  "page": 39,
+  "pdfPage": 20,
+  "group": "Dungeon Golems",
+  "habitat": "Dungeon Denizens",
+  "levelText": "14",
+  "level": 14,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 180,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Subsuming Grasp",
+    "text": "When attacked in melee, req. 1 action to retrieve weapon. When you deal damage, knock Prone or Restrain (target's choice; escape DC 15)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claggy Heave (2×)",
+    "text": "(Reach 6) 2d10 +10. OR:"
+   },
+   {
+    "name": "Earthen Slam",
+    "text": "4d10+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The most common material for Golems, Clay is a powerful and durable final product, despite its relative ease to work with.",
+  "tactics": {
+   "easier": "Attack from range, and spread out your attacks.",
+   "harder": "Focus attacks to double up on the restrained or prone conditions. Stay in melee range for Subsuming Grasp."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 180 (was 160)",
+   "Subsuming Grasp reworded: knock Prone or Restrain when you deal damage, escape DC 15 (was DC 16)",
+   "flavour reworded",
+   "difficulty tips added"
+  ],
+  "notes": "\"2d10 +10\" printed with a space."
+ },
+ {
+  "name": "Stone Golem",
+  "v01Name": "Stone Golem",
+  "book": "M&M",
+  "page": 39,
+  "pdfPage": 20,
+  "group": "Dungeon Golems",
+  "habitat": "Dungeon Denizens",
+  "levelText": "16",
+  "level": 16,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 140,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stone Shards",
+    "text": "Vulnerable to bludgeoning. (AoE, Reach 2) 5 damage for every 10 bludgeoning damage taken."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam (2×)",
+    "text": "(Reach 2) 2d8+10, on damage, Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "(70hp). Gain Access to Sundering Beam. (Line 12) d88 damage, ignores Cover."
+  },
+  "lastStand": null,
+  "flavor": "Stone Golems are a status symbol, even amongst archmages. Stone represents permanence, and is the most unforgiving material to work with while crafting a Golem’s shell.",
+  "tactics": {
+   "easier": "Haywire: Indiscriminately Sundering Beam allies too.",
+   "harder": "Use Sundering Beam whenever possible instead of Slam."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Stone Shards now deals (AoE, Reach 2) 5 damage for every 10 bludgeoning damage taken (was 2d12 to others in Reach 2)",
+   "Slam 2d8+10 (was 4d8+5)",
+   "difficulty tips added"
+  ],
+  "notes": "\"d88\" printed as-is (likely a typo). HP 140 is still lower than the lvl 14 Clay Golem's 180."
+ },
+ {
+  "name": "Cockatrice",
+  "v01Name": "Cockatrice",
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 6,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lithify",
+    "text": "Max actions reduced by 1 (lasts for 10 min, can stack). Lithified 3 times: Petrified."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stony Peck",
+    "text": "3d4. On damage, Lithify."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A bloodline of irritable fowl carrying a terrible curse. Half snake, half chicken, a Cockatrice’s peck turns its prey to stone.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Stony Peck 3d4 (was 3d4+3)",
+   "flavour reworded",
+   "difficulty tips removed"
+  ],
+  "notes": "Lithify is a boxed condition definition, stored as a trait."
+ },
+ {
+  "name": "Lithogallus the Impeccable",
+  "v01Name": "Lithogallus the Impeccable",
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": "Cockatrice",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 22,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lithify",
+    "text": "Max actions reduced by 1 (lasts for 10 min, can stack). Lithified 3 times: Petrified!"
+   }
+  ],
+  "actionsIntro": "After each hero's turn, choose 1:",
+  "actions": [
+   {
+    "name": "Razor Spur",
+    "text": "Fly 4, then 2d4."
+   },
+   {
+    "name": "Stony Peck",
+    "text": "3d4. On damage, Lithify."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "Creatures lose 1 stack of Lithify."
+  },
+  "lastStand": null,
+  "flavor": "The cockatrice matriarch, has a reputation: Aggressive and loud—her disagreeable temperament is notable even among Cockatrices. She spreads fear wherever she roams, leaving a trail of petrified bodies in her wake and squawking loudly at everyone and no one in particular.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "legendary (was solo)",
+   "size Small (was unlisted)",
+   "kind Cockatrice (was Ornery Cockatrice)",
+   "HP 22 per hero (was 50)",
+   "Heelspur renamed Razor Spur",
+   "Stony Peck 3d4 (was 3d4+2)",
+   "Bloodied no longer gives an HP threshold (was 25)",
+   "flavour adds \"everyone and\"",
+   "difficulty tips removed"
+  ],
+  "notes": "Header \"lvl 1, Small Legendary, bestial cockatrice\"; intro printed \"LEGENDARY. After each hero's turn, choose 1:\". No speed printed (Razor Spur flies 4)."
+ },
+ {
+  "name": "Rat Swarm",
+  "v01Name": "Rat Swarm",
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 3,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   },
+   {
+    "name": "Persistent",
+    "text": "When damaged, summon 1 rat minion (d4)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gnaw",
+    "text": "(Reach 0) HPd4"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Swarm reworded: reduce all damage taken to 1, AoEs deal 2",
+   "Persistent reworded: summon 1 rat minion (d4)"
+  ],
+  "notes": "\"(d4)\" is the summoned rat minion's die."
+ },
+ {
+  "name": "Rat Swarm Horde",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 5,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Swarm",
+    "text": "Can enter the space of other creatures. Reduce all damage taken to 1 (AoEs deal 2 instead)."
+   },
+   {
+    "name": "Persistent",
+    "text": "When damaged, summon 2 rat minions (d4)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gnaw",
+    "text": "(AoE, Reach 0) HPd4"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Rust Monster",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Rust 1",
+    "text": "Worn metal armor imposes -1 Speed, metal weapons suffer -1 to their Primary Die rolls."
+   },
+   {
+    "name": "It’ll Buff Out",
+    "text": "Polishing your equipment during a Field Rest can usually restore it back to its normal state."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws",
+    "text": "2d6. Apply Rust 1 to metal equipment."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Rust 1 and It'll Buff Out are boxed definitions under Claws, stored as traits."
+ },
+ {
+  "name": "Greater Rust Monster",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 40,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Rust 2",
+    "text": "Worn metal armor imposes -2 Speed, metal weapons suffer -2 to their Primary Die rolls."
+   },
+   {
+    "name": "It’ll Buff Out",
+    "text": "Polishing your equipment during a field rest can usually restore it back to its normal state."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws (2×)",
+    "text": "2d6+3. Apply Rust 2 to metal equipment."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Rust 2 and It'll Buff Out are boxed definitions under Claws, stored as traits."
+ },
+ {
+  "name": "Stirge",
+  "v01Name": "Stirge",
+  "book": "M&M",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Stirges",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Tiny",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Evasive Flier",
+    "text": "Attacks against you are disadvantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Latch On",
+    "text": "1d4+2. Can’t crit. On hit, Riding and your attacks can’t miss or be Defended/Interposed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Abyssal mosquitos that appear in places where the dead have been left unburied. If unchecked, a Stirge will drain a body—living or dead—of every drop of blood before laying eggs in it. Stirges love to hang from high ceilings or hide in vents where torches can not reach.",
+  "tactics": {
+   "easier": "Delatch after a round or two, or when damaged.",
+   "harder": "Attack heroes with high Defense, combos well with creatures who Poison, Blind, or otherwise give additional Disadvantage (or when attacking in the dark)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Fly 8 (was unlisted)",
+   "Latched On condition removed; Latch On now: can't crit, on hit Riding and attacks can't miss or be Defended/Interposed",
+   "flavour extended (hangs from high ceilings)",
+   "difficulty tips reworded"
+  ],
+  "notes": "Flavour and tips are printed once under the Stirges heading, above this block; the tips cover both stirges."
+ },
+ {
+  "name": "Greater Stirge",
+  "v01Name": "Greater Stirge",
+  "book": "M&M",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Stirges",
+  "habitat": "Dungeon Denizens",
+  "levelText": "6",
+  "level": 6,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Evasive Flier",
+    "text": "Attacks against you are disadvantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Latch On",
+    "text": "1d12+10. On hit, Riding and your attacks can’t miss or be Defended/Interposed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The queens of a Stirge swarm are larger, more intelligent, and more aggressive than their peers. They will lead a swarm for hours, waiting for a moment when their prey is weakened or distracted to strike.",
+  "tactics": {
+   "easier": "Delatch after a round or two, or when damaged.",
+   "harder": "Attack heroes with high Defense, combos well with creatures who Poison, Blind, or otherwise give additional Disadvantage (or when attacking in the dark)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Fly 8 (was unlisted)",
+   "Latched On condition removed; Latch On now: on hit Riding and attacks can't miss or be Defended/Interposed",
+   "difficulty tips reworded"
+  ],
+  "notes": "Tips are the shared ones under the Stirges heading."
+ },
+ {
+  "name": "Carrion Worm",
+  "v01Name": "Carrion Worm",
+  "book": "M&M",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Foul Aura",
+    "text": "All spaces within Reach 2 are Befouled."
+   },
+   {
+    "name": "Befouled",
+    "text": "Heroes in the area at the end of your turn are Dazed and take 2d10 psychic damage. They take this damage again if they end their turn here."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Foul Excretion",
+    "text": "(Reach 8) shoot a “projectile,” Befouling the space where it lands."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "\"If what goes IN it is smelly, just imagine the smells that come OUT—on second thought… don’t.\"",
+  "tactics": {
+   "easier": "Stay at range to minimize your Aura's impact.",
+   "harder": "Stay at Reach 2 of as many heroes as possible, forcing them to move and suffer from your stinky aura."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Foul Aura split into Foul Aura and a Befouled definition; Befouled now hits heroes at the end of your turn",
+   "Foul Excretion reworded",
+   "flavour reworded",
+   "difficulty tips reworded"
+  ],
+  "notes": "Befouled is a boxed definition, stored as a trait."
+ },
+ {
+  "name": "Gelatinous Cube",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Ambushers & Scavengers",
+  "habitat": "Dungeon Denizens",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Fixation: Movement",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 85,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 4,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Engulfing Ooze",
+    "text": "Can move into the space of smaller creatures. Any creatures (or objects/weapons) it touches are Restrained inside it (escape DC 13 or 10 spaces of movement)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dissolving Acid",
+    "text": "Engulfed creatures take 2d6+15 damage when they enter and at the end of each of their turns."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips; the \"Using Gelatinous Cubes\" sidebar beside it is GM advice, not part of the block."
+ },
+ {
+  "name": "Ooze Minion",
+  "v01Name": "Ooze Minion",
+  "book": "M&M",
+  "page": 42,
+  "pdfPage": 22,
+  "group": "Oozes",
+  "habitat": "Dungeon Denizens",
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acidic Touch",
+    "text": "1d6, Digested 0."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Oozes often move very slowly or can easily become distracted by detritus in the dungeon.",
+   "harder": "Oozes can be particularly nasty when falling from above, against heroes with slashing attacks, pit traps, or slashing traps."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Acidic Touch adds Digested 0"
+  ],
+  "notes": "Tips are printed once for the whole Oozes family."
+ },
+ {
+  "name": "Gray Ooze",
+  "v01Name": "Gray Ooze",
+  "book": "M&M",
+  "page": 42,
+  "pdfPage": 22,
+  "group": "Oozes",
+  "habitat": "Dungeon Denizens",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Goopy 2",
+    "text": "(1/round) When crit or dealt slashing damage: summon 2 ooze minions."
+   },
+   {
+    "name": "Digested 2",
+    "text": "Deal an additional 2 damage for each time the target has been Digested already this encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acidic Touch",
+    "text": "1d6, Digested 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Gray oozes are mindless puddles of corrosive goop, attracted by noise and light. Darkened by accumulated soot. Suspiciously clean hallways are left in their wake.",
+  "tactics": {
+   "easier": "Oozes often move very slowly or can easily become distracted by detritus in the dungeon.",
+   "harder": "Oozes can be particularly nasty when falling from above, against heroes with slashing attacks, pit traps, or slashing traps."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 18 (was 28)",
+   "Goopy 2 is now 1/round",
+   "Acidic Touch 1d6, Digested 2, once (was (2×) 1d6+2)",
+   "Digested renamed Digested 2, counts times \"already\" Digested"
+  ],
+  "notes": "Tips are printed once for the whole Oozes family. Digested is a boxed definition under Acidic Touch, stored as a trait."
+ },
+ {
+  "name": "Ochre Jelly",
+  "v01Name": "Ochre Jelly",
+  "book": "M&M",
+  "page": 42,
+  "pdfPage": 22,
+  "group": "Oozes",
+  "habitat": "Dungeon Denizens",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 46,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Goopy 3",
+    "text": "(1/round) When crit or dealt slashing damage: summon 3 ooze minions."
+   },
+   {
+    "name": "Digested 3",
+    "text": "Deal an additional 3 damage for each time the target has been Digested already this encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acidic Touch",
+    "text": "1d6+6, Digested 3."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Digested iron has dyed them an earthen hue. Especially attracted to the scent of metal.",
+  "tactics": {
+   "easier": "Oozes often move very slowly or can easily become distracted by detritus in the dungeon.",
+   "harder": "Oozes can be particularly nasty when falling from above, against heroes with slashing attacks, pit traps, or slashing traps."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 46 (was 52)",
+   "Goopy 3 is now 1/round",
+   "Acidic Touch 1d6+6, Digested 3, once (was (2×) 1d6+3)",
+   "Digested renamed Digested 3, counts times \"already\" Digested"
+  ],
+  "notes": "Tips are printed once for the whole Oozes family. Digested is a boxed definition under Acidic Touch, stored as a trait."
+ },
+ {
+  "name": "Black Pudding",
+  "v01Name": "Black Pudding",
+  "book": "M&M",
+  "page": 42,
+  "pdfPage": 22,
+  "group": "Oozes",
+  "habitat": "Dungeon Denizens",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 94,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Goopy 5",
+    "text": "(1/round) When crit or dealt slashing damage: summon 5 ooze minions."
+   },
+   {
+    "name": "Digested 5",
+    "text": "Deal an additional 5 damage for each time the target has been Digested already this encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acidic Touch (2×)",
+    "text": "(Reach 2) 1d6+6, Digested 5."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "An ash-colored mass, too dense to see through. Named by starving, delirious adventurers. They camouflage themselves in dirt and stone to ensnare and devour prey.",
+  "tactics": {
+   "easier": "Oozes often move very slowly or can easily become distracted by detritus in the dungeon.",
+   "harder": "Oozes can be particularly nasty when falling from above, against heroes with slashing attacks, pit traps, or slashing traps."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 94 (was 90)",
+   "Goopy 5 is now 1/round",
+   "Acidic Touch 1d6+6 (was 1d6+5)",
+   "Digested renamed Digested 5, counts times \"already\" Digested"
+  ],
+  "notes": "Tips are printed once for the whole Oozes family. Digested is a boxed definition under Acidic Touch, stored as a trait."
+ },
+ {
+  "name": "Elder Ooze",
+  "v01Name": "Elder Ooze",
+  "book": "M&M",
+  "page": 42,
+  "pdfPage": 22,
+  "group": "Oozes",
+  "habitat": "Dungeon Denizens",
+  "levelText": "12",
+  "level": 12,
+  "size": "Huge",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 148,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Goopy 6",
+    "text": "(1/round) When crit or dealt slashing damage: summon 6 ooze minions."
+   },
+   {
+    "name": "Digested 6",
+    "text": "Deal an additional 6 damage for each time the target has been Digested already this encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Acidic Touch (3×)",
+    "text": "(Reach 3) 1d6+6, Digested 6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "When an ooze reaches a certain size, it begins to exhibit signs of rational intelligence: tool use, problem solving, even trap setting. It remains a mystery to sages how the intelligence of an Elder Ooze is evenly dispersed through its constituent cells.",
+  "tactics": {
+   "easier": "Oozes often move very slowly or can easily become distracted by detritus in the dungeon.",
+   "harder": "Oozes can be particularly nasty when falling from above, against heroes with slashing attacks, pit traps, or slashing traps."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 148 (was 150)",
+   "Goopy 6 is now 1/round",
+   "Digested renamed Digested 6, counts times \"already\" Digested"
+  ],
+  "notes": "Tips are printed once for the whole Oozes family. Digested is a boxed definition under Acidic Touch, stored as a trait."
+ },
+ {
+  "name": "Basilisk",
+  "v01Name": "Basilisk",
+  "book": "M&M",
+  "page": 44,
+  "pdfPage": 23,
+  "group": "Big Dungeon Baddies",
+  "habitat": "Dungeon Denizens",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lithify",
+    "text": "Max actions reduced by 1 (lasts for 10 min, can stack). Lithified 3 times: Petrified!"
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stone Gaze",
+    "text": "(Reach 16) Lithify 1 creature in sight. AND:"
+   },
+   {
+    "name": "Envenom",
+    "text": "d44, advantage vs creatures with fewer than 3 actions."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use Envenom first, then Stone Gaze.",
+   "harder": "Envenom targets who have been Lithified, have already Defended or used other reactions. Focus fire Stone Gaze."
+  },
+  "groupTraits": [],
+  "changes": [
+   "level 6 (was 7)",
+   "Defense 10 (was Heavy armor)",
+   "HP 50 (was 48)",
+   "Ossify replaced by Lithify",
+   "Stone Gaze now (Reach 16) Lithify 1 creature in sight, AND (was Ossify 1 creature, then)",
+   "Envenom d44, advantage vs creatures with fewer than 3 actions (was 1d8+10, advantage vs Dazed)",
+   "difficulty tips added"
+  ],
+  "notes": "Flavour is a placeholder (\"XX\"); left null. \"d44\" printed as-is (likely a typo). Lithify is a boxed definition, stored as a trait."
+ },
+ {
+  "name": "Minotaur",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 44,
+  "pdfPage": 23,
+  "group": "Big Dungeon Baddies",
+  "habitat": "Dungeon Denizens",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Reckless Charge",
+    "text": "If you move at least 4 spaces in a straight line, you can move through enemy spaces and Opportunity Attacks against you are made with advantage instead of disadvantage,"
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bull Over",
+    "text": "1d12+10 to any creatures you move through. On damage, Prone. OR:"
+   },
+   {
+    "name": "Execute",
+    "text": "(vs Prone) 2d20+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header printed \"Lvl 7, Large: Bestial\". Reckless Charge ends with a comma in the book. Flavour is a placeholder (\"xx\"); left null."
+ },
+ {
+  "name": "Cyclops",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 44,
+  "pdfPage": 23,
+  "group": "Big Dungeon Baddies",
+  "habitat": "Dungeon Denizens",
+  "levelText": "11",
+  "level": 11,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 150,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Monocular Vision",
+    "text": "Disadvantage vs creatures who have moved this round, advantage vs creatures who haven’t. Piercing crits permanently Blind you, your attacks deal 2× damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Heave",
+    "text": "(Reach 8) 2d4+10. Then:"
+   },
+   {
+    "name": "Swat",
+    "text": "(Reach 2) 2d4+15."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Flavour is a placeholder (\"xx\"); left null."
+ },
+ {
+  "name": "Medusa",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 44,
+  "pdfPage": 23,
+  "group": "Big Dungeon Baddies",
+  "habitat": "Dungeon Denizens",
+  "levelText": "11",
+  "level": 11,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 130,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Petrifying Snakes",
+    "text": "(1/round) When damaged, permanently Daze the attacker (ends when Medusa dies)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Recurve Bow (2×)",
+    "text": "(Range 12) 1d8+15 OR:"
+   },
+   {
+    "name": "Shattering Claws",
+    "text": "(vs Dazed, ending it) d66."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "Petrifying Snakes can now be used 1/turn."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "\"d66\" printed as-is. Flavour is a placeholder (\"xx\"); left null."
+ },
+ {
+  "name": "Behir",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 44,
+  "pdfPage": 23,
+  "group": "Big Dungeon Baddies",
+  "habitat": "Dungeon Denizens",
+  "levelText": "17",
+  "level": 17,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 240,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": 10,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lightning Speed",
+    "text": "Use the highest die as Primary. Opportunity attacks are made against you with disadvantage 2."
+   },
+   {
+    "name": "Consumed",
+    "text": "30 damage at the start of your turn. +2 to Primary Dice vs Behir."
+   }
+  ],
+  "actionsIntro": "Choose 1 each round (rec. alternate):",
+  "actions": [
+   {
+    "name": "Claws (2×)",
+    "text": "2d8+15. On crit, Prone."
+   },
+   {
+    "name": "Bite",
+    "text": "2d8+50. On crit, Consumed (escape DC 16, or if crit from inside)."
+   }
+  ],
+  "bloodied": {
+   "name": "Lightning Breath",
+   "text": "(1 use, AoE, 3×12 Line) 8d8+20, Dazed. Half on save: DC 16 DEX."
+  },
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Only a climb speed (10) is printed. Consumed is a boxed definition, stored as a trait. Flavour is a placeholder (\"xx\"); left null."
+ },
+ {
+  "name": "Book Mimic",
+  "v01Name": "Book Mimic",
+  "book": "M&M",
+  "page": 46,
+  "pdfPage": 24,
+  "group": "Mimics",
+  "habitat": "Dungeon Denizens",
+  "levelText": "3",
+  "level": 3,
+  "size": "Tiny",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Too Close!",
+    "text": "Gain Riding, your target is Blinded until they escape (DC 11). Your attacks can't miss or be Interposed. You take half damage from attacks (they take the other half)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Read THIS!",
+    "text": "(Reach 2) 1d4+4, on hit: Too Close!"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Stories of possessed books are well known among scholars, these are usually Book Mimics, looking to feast on a sleep-deprived mage.",
+  "tactics": {
+   "easier": "Slashing or fire damage may let your target escape. You may be peeled off with a Might check.",
+   "harder": null
+  },
+  "groupTraits": [
+   {
+    "name": "Ambusher",
+    "text": "Mimics always start combat first and enemies roll Initiative with disadvantage."
+   }
+  ],
+  "changes": [
+   "Read THIS! Reach 2 (was 3)",
+   "Too Close! reworded: gain Riding, your attacks can't miss",
+   "easier tip added"
+  ],
+  "notes": "Only one (easier) tip printed. Too Close! is a boxed definition, stored as a trait."
+ },
+ {
+  "name": "Clothing Mimic",
+  "v01Name": "Clothing Mimic",
+  "book": "M&M",
+  "page": 46,
+  "pdfPage": 24,
+  "group": "Mimics",
+  "habitat": "Dungeon Denizens",
+  "levelText": "4",
+  "level": 4,
+  "size": "Small",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Worn",
+    "text": "Gain Riding, your target is Restrained (escape DC 12). Move with them, your attacks can't miss or be Interposed. You take half damage from attacks (they take the other half)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Enwrap",
+    "text": "(Reach 4) Pull yourself toward a target, inflict Worn. 1d6+6 damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Clothing Mimics often feature in bedtime stories meant to discipline messy kids. They are quite real, however. These mimics have been reported to imitate everything from warm clothing in cold regions, to fashionable garb in big cities.",
+  "tactics": {
+   "easier": "Slashing or fire damage may let your target escape. You may be peeled off with a Might check.",
+   "harder": null
+  },
+  "groupTraits": [
+   {
+    "name": "Ambusher",
+    "text": "Mimics always start combat first and enemies roll Initiative with disadvantage."
+   }
+  ],
+  "changes": [
+   "Worn reworded: gain Riding, your attacks can't miss",
+   "Enwrap reworded",
+   "flavour: \"garb\" (was \"garbs\")",
+   "easier tip added"
+  ],
+  "notes": "Only one (easier) tip printed. Worn is a boxed definition, stored as a trait."
+ },
+ {
+  "name": "Treasure Chest Mimic",
+  "v01Name": "Treasure Chest Mimic",
+  "book": "M&M",
+  "page": 46,
+  "pdfPage": 24,
+  "group": "Mimics",
+  "habitat": "Dungeon Denizens",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 64,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Wow, A Treasure Chest!",
+    "text": "(Optional) Heroes make an INT save, the lowest is tempted to open it!"
+   },
+   {
+    "name": "Ambusher",
+    "text": "Advantage 3 and +10 damage on your first attack in an encounter."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pseudopod (2×)",
+    "text": "(Reach 6) 1d6+5. On hit Grappled (escape DC 13, can Grapple multiple creatures). OR:"
+   },
+   {
+    "name": "Bite",
+    "text": "(a Grappled or adjacent creature) Pull them toward you then deal 1d6+15 damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The common Chest Mimic was historically very effective against adventurers, making it infamous. In time however, its main prey learned to avoid it, and it has since become endangered.",
+  "tactics": {
+   "easier": "Spend more turns Grappling heroes.",
+   "harder": "If you have even one hero grappled, Bite it."
+  },
+  "groupTraits": [
+   {
+    "name": "Ambusher",
+    "text": "Mimics always start combat first and enemies roll Initiative with disadvantage."
+   }
+  ],
+  "changes": [
+   "HP 64 (was 50)",
+   "Wow, A Treasure Chest! uses an INT save (was WIL)",
+   "Ambusher adds Advantage 3",
+   "Pseudopod 1d6+5 (was 1d6)",
+   "Bite 1d6+15 (was 2d12+10)",
+   "difficulty tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Door Mimic",
+  "v01Name": "Door Mimic",
+  "book": "M&M",
+  "page": 46,
+  "pdfPage": 24,
+  "group": "Mimics",
+  "habitat": "Dungeon Denizens",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 0,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Totally a Real Door!",
+    "text": "Opens as a door normally, after some in the party pass through, slam shut! One side has Defense 20 (and can't attack), the other side attacks the heroes."
+   },
+   {
+    "name": "Ambusher",
+    "text": "Advantage 3 and +20 damage on your first attack in an encounter."
+   },
+   {
+    "name": "Unlock",
+    "text": "DC 15 Finesse check (rolling with disadvantage if in combat). Audibly unlocks when Bloodied."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pseudopod (2×)",
+    "text": "(Reach 8) 1d6+5. OR:"
+   },
+   {
+    "name": "Bite",
+    "text": "(a Grappled or adjacent creature) Pull them toward you then deal 1d6+20 damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Open up temporarily to let (or throw) another hero through to your unarmored side.",
+   "harder": "Only let 1 hero through to the unarmored side before closing—focus all your attention on that hero!"
+  },
+  "groupTraits": [
+   {
+    "name": "Ambusher",
+    "text": "Mimics always start combat first and enemies roll Initiative with disadvantage."
+   }
+  ],
+  "changes": [
+   "Totally a Real Door! reworded: Defense 20 on one side (was heavy armor)",
+   "Ambusher adds Advantage 3",
+   "Pseudopod 1d6+5 (was 1d12)",
+   "Bite 1d6+20 (was 2d12+20)",
+   "Unlock reworded: disadvantage only if in combat",
+   "difficulty tips added"
+  ],
+  "notes": "No Defense in the header; Defense 20 applies to one side only (per trait). Unlock is printed under the actions, stored as a trait. Flavour is a placeholder (\"XX\"); left null."
+ },
+ {
+  "name": "Hallway Pit Mimic",
+  "v01Name": "Hallway Mimic",
+  "book": "M&M",
+  "page": 46,
+  "pdfPage": 24,
+  "group": "Mimics",
+  "habitat": "Dungeon Denizens",
+  "levelText": "X",
+  "level": null,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": "Trap",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": "9/hero × lvl",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Perfectly Normal Hallway…",
+    "text": "Appears as a trivial-to-jump pit, as heroes attempt to cross, roll Initiative! Pull the hero who rolled the lowest into the Pit and Bite!"
+   },
+   {
+    "name": "Ambusher",
+    "text": "Deal +2× LVL damage on your first attack."
+   },
+   {
+    "name": "Escape!",
+    "text": "Heroes can try to escape the Pit any sensible way. Spending an action to pull others out (must go Prone to reach them without rope), teleporting, flying, jumping, or any appropriate skill check rolled with disadvantage since the mimic is STICKY!"
+   }
+  ],
+  "actionsIntro": "After each hero's turn, pull a Grappled hero 4 spaces then choose one:",
+  "actions": [
+   {
+    "name": "Pseudopod",
+    "text": "(Reach 12) 1d6+LVL damage. On hit: Grappled (escape DC 10+1/2 LVL)."
+   },
+   {
+    "name": "Bite",
+    "text": "(Reach 0, AoE:all in the pit) 1d6+LVL."
+   }
+  ],
+  "bloodied": {
+   "name": "Swinging Blades",
+   "text": "Trigger swinging blades on each side above the Pit. Any creature adjacent to the Pit (being pulled in or climbing out) suffers LVL damage on a failed DEX save."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 3 HP per hero × LVL. Until then the floor on both sides of the Pit slopes downward, before each hero's turn, move them 3 spaces nearer the Pit!"
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Ambusher",
+    "text": "Mimics always start combat first and enemies roll Initiative with disadvantage."
+   }
+  ],
+  "changes": [
+   "renamed Hallway Pit Mimic (was Hallway Mimic)",
+   "legendary (was solo)",
+   "header adds \"trap\"",
+   "HP 9 per hero × level (was 20 × level)",
+   "Perfectly Normal Hallway… reworded",
+   "Escape! reworded: no DC",
+   "Bloodied reworded (no \"at half HP\")",
+   "Last Stand now regains 3 HP per hero × level (was dying, 10 × level more damage)"
+  ],
+  "notes": "Header \"lvl x, huge legendary bestial trap\": scaling level, kind set to the printed \"trap\". No speed printed (default 6, though it is a stationary pit). Last Stand's \"Until then\" printed as-is. Escape! is a box below the block, stored as a trait."
+ }
+]

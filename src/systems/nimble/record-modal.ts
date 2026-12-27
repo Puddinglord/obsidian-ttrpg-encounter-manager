@@ -153,7 +153,7 @@ class RecordModal extends Modal {
 		if (!c && src.entry && this.plugin.hideStats(src.entry.filePath, src.sourcePath || undefined)) return [m.group, m.type].filter(Boolean).join(' · ');
 		const role = monsterRole(m);
 		const lvl = formatLevel(m.level);
-		const armor = m.armor === 'medium' ? 'Medium armor' : m.armor === 'heavy' ? 'Heavy armor' : 'No armor';
+		const armor = m.defense ? `Defense ${m.defense}` : m.armor === 'medium' ? 'Medium armor' : m.armor === 'heavy' ? 'Heavy armor' : 'No armor';
 		return [lvl ? `Level ${lvl}` : '', role === 'legendary' ? (m.roleLabel || 'Legendary') : role === 'minion' ? 'Minion' : '', role === 'minion' ? '' : armor].filter(Boolean).join(' · ');
 	}
 

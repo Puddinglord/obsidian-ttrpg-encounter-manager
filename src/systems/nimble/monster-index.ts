@@ -29,6 +29,8 @@ export class MonsterIndex extends Events {
 	/** Bundled monsters, by lowercase name. */
 	private bundled = new Map<string, MonsterIndexEntry>();
 	private bundledById = new Map<string, MonsterIndexEntry>();
+	/** Old names of renamed bundled monsters, looked up after every real name. */
+	private bundledAliases = new Map<string, MonsterIndexEntry>();
 	/** The content packs' monsters a lookup from `from` sees (its campaign's packs), by lowercase name. */
 	private packs: (from?: string) => ReadonlyMap<string, MonsterIndexEntry> = () => NONE;
 	/** Set while one change to all three indexes is under way, so listeners hear about it once. */
@@ -58,10 +60,15 @@ export class MonsterIndex extends Events {
 	setBundled(entries: MonsterIndexEntry[]): void {
 		this.bundled.clear();
 		this.bundledById.clear();
+		this.bundledAliases.clear();
 		for (const e of entries) {
 			const key = e.name.toLowerCase();
 			if (!this.bundled.has(key)) this.bundled.set(key, e);
 			if (e.monster.bundledId) this.bundledById.set(e.monster.bundledId, e);
+		}
+		// A renamed monster still answers to its old name (`nimble:Hallway Mimic`), unless that name is taken.
+		for (const e of entries) {
+			for (const a of e.aliases ?? []) if (!this.bundled.has(a.toLowerCase())) this.bundledAliases.set(a.toLowerCase(), e);
 		}
 		this.trigger('changed');
 	}
@@ -96,6 +103,7 @@ export class MonsterIndex extends Events {
 			key => { const v = this.vault.get(key, from); return v && this.entry(v); },
 			key => this.packs(from).get(key),
 			key => this.bundled.get(key),
+			key => this.bundledAliases.get(key),
 		]);
 	}
 

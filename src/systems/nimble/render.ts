@@ -8,7 +8,7 @@ import { parseMovement } from './parser';
 import { appendRichText, DICE_RE, execWithLead, RichTextOptions } from '../../core/markdown';
 import { wireWikiLinks } from '../../core/wiki-links';
 import { armorGlyph, heartGlyph, parseSaves, saveTriangle } from './book-glyphs';
-import { formatLevel, monsterRole, monsterSaves, scaledHp } from './rules';
+import { armorReduction, formatLevel, monsterRole, monsterSaves, scaledHp } from './rules';
 import { applyLook } from '../../core/look';
 import { damageIcon, evIcon } from '../../core/icons';
 import { NIMBLE_STORE_URL } from './bestiary';
@@ -171,13 +171,13 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 	if (role === 'legendary') {
 		// The GM's Guide: a kicker over the big name ("Level 7 Solo · Large · Dragon").
 		const lead = [lvl ? `Level ${lvl}` : '', m.roleLabel || 'Legendary'].filter(Boolean).join(' ');
-		title.createDiv({ cls: 'monster-kicker', text: [lead, size, m.type ?? '', cr].filter(Boolean).join(' · ') });
+		title.createDiv({ cls: 'monster-kicker', text: [lead, size, m.type ?? '', m.tactic ?? '', cr].filter(Boolean).join(' · ') });
 		title.createEl('h2', { cls: 'monster-name', text: m.name });
 	} else {
 		// Name and level inline, the level in small caps beside it ("Lvl 3, beast").
 		title.createSpan({ cls: 'monster-name', text: m.name });
 		const lead = [lvl ? `Lvl ${lvl}` : '', role === 'minion' ? 'Minion' : ''].filter(Boolean).join(' ');
-		const kick = [lead, [size, m.type ?? ''].filter(Boolean).join(' '), cr].filter(Boolean).join(', ');
+		const kick = [lead, [size, m.type ?? ''].filter(Boolean).join(' '), m.tactic ?? '', cr].filter(Boolean).join(', ');
 		if (kick) title.createSpan({ cls: 'monster-kicker', text: kick });
 	}
 
@@ -197,7 +197,7 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 			hp.createSpan({ cls: 'badge-value', text: String(m.hp) });
 		}
 	}
-	if (m.armor !== 'none' || !opts.hideDefaults) armorGlyph(badges, m.armor, 'armor-badge');
+	if (armorReduction(m.armor, m.defense) > 0 || !opts.hideDefaults) armorGlyph(badges, m.armor, 'armor-badge', m.defense);
 	const speed = parseMovement(m.movement).display;
 	if (speed || !opts.hideDefaults) {
 		const sp = badges.createSpan({ cls: 'stat-badge move-badge', attr: { 'aria-label': `Speed ${m.movement?.trim() || '6'}` } });

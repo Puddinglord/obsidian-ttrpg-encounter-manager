@@ -12,7 +12,7 @@ export function nimbleSettingsSections(plugin: EmberVaultPlugin): SettingsSectio
 		{ heading: 'Nimble bestiary', rows: [
 			{
 				name: 'Include the Nimble bestiary',
-				desc: 'Over 500 monsters from the GM Guide and Monsters & More, searchable in the bestiary and usable anywhere with nimble: references. A note in your vault with the same name replaces the bundled version.',
+				desc: 'Over 600 monsters from the GM Guide, Monsters & More and Nimble\'s adventures, searchable in the bestiary and usable anywhere with nimble: references. A note in your vault with the same name replaces the bundled version.',
 				render: toggle(() => s.bundledBestiary, v => { s.bundledBestiary = v; }, () => nimble().loadBundledBestiary()),
 			},
 			{
