@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.5.3] - 2026-12-27
+
 The Nimble bestiary follows Monsters & More v0.2: 666 monsters
 
 ### Added
