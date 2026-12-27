@@ -115,15 +115,18 @@ export interface BuildInput {
 
 /** "Bandit (GM Guide)" and "Ogre (lvl 5)" are the same creature as "Bandit" and "Ogre" to a player. */
 export function baseCreatureName(name: string): string {
-	return name.replace(/\s+\((?:GM Guide|lvl [^)]*)\)$/i, '').trim();
+	return name.replace(/\s+\((?:GM Guide|v0\.1|lvl [^)]*)\)$/i, '').trim();
 }
 
 /** Which book a monster is from (a content pack's name, or "Your note"), short and long. */
 export function bookOf(e: MonsterIndexEntry): { short: string; long: string } {
 	if (e.pack) return { short: e.pack, long: e.pack };
 	if (!e.bundled) return { short: 'Note', long: 'Your note' };
-	const gmg = e.monster.source?.startsWith('GM');
-	return gmg ? { short: 'GMG', long: e.monster.source ?? 'GM Guide' } : { short: 'M&M', long: e.monster.source ?? 'Monsters & More' };
+	const src = e.monster.source ?? '';
+	if (src.startsWith('GM')) return { short: 'GMG', long: src };
+	if (src.startsWith('Monsters & More v0.1')) return { short: 'M&M 0.1', long: src };
+	if (!src || src.startsWith('Monsters & More')) return { short: 'M&M', long: src || 'Monsters & More' };
+	return { short: 'Supplement', long: src };
 }
 
 /** A creature's identity: `nimble: companion` stat blocks, or a type or group that says companion, are companions. */
@@ -367,16 +370,16 @@ function hitEntry(h: CompendiumHit, seen: Map<string, number>): Entry {
 /** Monsters & More (draft) prints how Adventuring Companions work; the companions themselves aren't printed yet. */
 const COMPANION_RULES: RuleEntry[] = [
 	{
-		name: 'Adventuring Companions', topic: 'Companions', source: 'Monsters & More', page: 196, draft: true,
-		text: 'Adventuring Companions are NPCs that join the party, temporarily or permanently as it suits the story. They play simply like a monster\'s stat block, but with added survivability and utility of a hero.\n\n**When to use a Companion.**\n• **Solo or small groups.** If you are playing with a solo hero (or duo) and a GM, a Companion can maintain the teamwork and tactical feel of a larger group, and helps keep the expected balance of Solo/Legendary encounters.\n• **Adoption.** If your party adopts a pet or makes a good friend, consider adding it as a companion. Use no more than ONE Adventuring Companion at a time in a party (possibly two, if the party is very small).\n• **Quest reward.** An Adventuring Companion (permanent or temporary) can make a fantastic quest reward.',
+		name: 'Adventuring Companions', topic: 'Companions', source: 'Monsters & More', page: 208, draft: true,
+		text: 'Adventuring Companions are NPCs that join the party, temporarily or permanently as it suits the story. They play simply like a monster\'s stat block, but with added survivability and utility of a hero.\n\n**When to use a Companion.**\n• **Solo or small groups.** If you are playing with a solo hero (or duo) and a GM, a Companion can maintain the teamwork and tactical feel of a larger group, and helps keep the expected balance of Legendary monster encounters.\n• **Adoption.** If your party adopts a pet or makes a good friend, consider adding it as a companion. Use no more than ONE Adventuring Companion at a time in a party (possibly two, if the party is very small).\n• **Quest reward.** An Adventuring Companion (permanent or temporary) can make a fantastic quest reward.',
 	},
 	{
-		name: 'How Companions Work', topic: 'Companions', source: 'Monsters & More', page: 196, draft: true,
+		name: 'How Companions Work', topic: 'Companions', source: 'Monsters & More', page: 208, draft: true,
 		text: 'Companions are controlled by the GM outside of combat, and by the heroes while in combat.\n• **Combat.** Companions act similar to monsters. Instead of 3 actions like heroes, they simply do whatever their stat block says. Any hero can decide when a companion takes their turn in a round (the party should generally agree).\n• **Initiative.** Companions don\'t roll initiative; they act as normal on their first turn.\n• **Saves & Skills.** Companions roll their saves with a flat d20. Some may have advantaged and disadvantaged saves/skills.\n• **Death & Dying.** While Dying, their actions are not limited nor do they need to make STR saves to perform actions; however, taking too many Wounds may cause them to permanently die.\n• **Resting.** Companions regain LVL HP at the end of each encounter, or all their HP when Making Camp.\n• **Leveling up.** Temporary companions don\'t level up; permanent Companions level up whenever the heroes do.',
 	},
 	{
-		name: 'Companions and Encounter Balance', topic: 'Companions', source: 'Monsters & More', page: 197, draft: true,
-		text: 'For solo or legendary encounters, there is no need to make any changes. Companions are not heroes, so solo monsters do not act after a companion\'s turn. Regular combat encounters will be slightly easier with an Adventuring Companion (but not as easy as with an additional hero): consider increasing the difficulty one step (easy » medium » hard » deadly) or add 1/2 an additional hero to the encounter guidelines.\n\n**GM Note.** Adventuring Companions are there to help the heroes shine; they are NOT heroes themselves. They should look up to and follow the heroes, add richness to the story, and may come with their own price, foibles, quests and goals.',
+		name: 'Companions and Encounter Balance', topic: 'Companions', source: 'Monsters & More', page: 209, draft: true,
+		text: 'For legendary encounters, there is no need to make any changes. Companions are not heroes, so Legendary monsters do not act after a companion\'s turn. Regular combat encounters will be slightly easier with an Adventuring Companion (but not as easy as with an additional hero): consider increasing the difficulty one step (easy » medium » hard » deadly) or add 1/2 an additional hero to the encounter guidelines.\n\n**GM Note.** Adventuring Companions are there to help the heroes shine; they are NOT heroes themselves. They should look up to and follow the heroes, add richness to the story, and may come with their own price, foibles, quests and goals.',
 	},
 ];
 
@@ -509,7 +512,8 @@ export function entryPills(e: Entry, lore = false): Pill[] {
 			if (role === 'legendary') add(m.roleLabel || 'Legendary', 'legendary');
 			if (role === 'minion') add('Minion', 'minion');
 			if (role !== 'minion') add(m.hpPerHero ? `${m.hpPerHero} HP/hero` : m.hp ? `${m.hp} HP` : '');
-			if (m.armor !== 'none') add(m.armor === 'medium' ? 'Medium armor' : 'Heavy armor');
+			if (m.defense) add(`Defense ${m.defense}`);
+			else if (m.armor !== 'none') add(m.armor === 'medium' ? 'Medium armor' : 'Heavy armor');
 			if (m.type && m.type !== m.group) add(m.type);
 			if (m.size && m.size !== 'Medium') add(m.size);
 		}

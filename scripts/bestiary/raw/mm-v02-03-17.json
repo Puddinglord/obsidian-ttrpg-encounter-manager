@@ -1,0 +1,4613 @@
+[
+ {
+  "name": "Bugbear Chieftain",
+  "v01Name": "Bugbear Chieftain",
+  "book": "M&M",
+  "page": 5,
+  "pdfPage": 3,
+  "group": null,
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "I Want Results!",
+    "text": "Goblins gain +2 speed and advantage on attacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cleave",
+    "text": "(Reach 2) 3d6+2, can also damage a 2nd target within Reach. On damage, target's next attack is disadvantaged."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Chieftains rule with fear, iron clubs, and a zero-tolerance policy for goblin antics (except the useful kind). Under their leadership, goblins become surprisingly efficient raiders—at least for a few weeks.",
+  "tactics": {
+   "easier": "Use Cleave to also strike a goblin that is in your way.",
+   "harder": "Target only heroes. Force a goblin to Interpose for you."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 40)",
+   "Cleave 3d6+2 (was 2d6+10) and adds: On damage, target's next attack is disadvantaged"
+  ],
+  "notes": "The \"Reading a Stat Block\" guide's example (p. 5), not in the Goblins section."
+ },
+ {
+  "name": "Kobold Minion",
+  "v01Name": "Kobold Minion",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "1d4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "No Nooooo! (v0.1 had it as a family trait)"
+  ],
+  "notes": "Header: \"*follows minion rules\". No flavour or tips printed."
+ },
+ {
+  "name": "Kobold",
+  "v01Name": "Kobold",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "1/3",
+  "level": 0.3333,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Nooooo!",
+    "text": "When an ally within Reach 2 dies, attack for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "1d4 (or Sling, Range 8). Can’t crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A loyal friend and a tenacious enemy. Unthreatening… until they're surrounded by friends!",
+  "tactics": {
+   "easier": "Attack from Range, and stay spread out.",
+   "harder": "Keep them close together to maximize Nooooo!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 10 (was 12)",
+   "Stab 1d4, can't crit (was 1d4+2)",
+   "Nooooo! printed in the block, \"attack for free\" (was family trait \"attack once for free\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Kobold Sneak",
+  "v01Name": "Kobold Sneak",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sneaky!",
+    "text": "You may move before using your Nooooo! ability."
+   },
+   {
+    "name": "Nooooo!",
+    "text": "When an ally within Reach 2 dies, attack for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "2d4 (or Sling, Range 8)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A hyperactive blur of speed, dashing around the battlefield.",
+  "tactics": {
+   "easier": "Stay on the frontlines, making them likely to die before making use of their ability.",
+   "harder": "Keep them away from danger, but always close enough to dash in when an ally dies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 1 (was 1/2)",
+   "HP 20 (was 15)",
+   "Revenge! renamed Sneaky! and reworded: may move before Nooooo! (was move 6 when an ally dies)",
+   "Stab 2d4 (was 1d4+2)",
+   "Nooooo! printed in the block, \"attack for free\" (was family trait \"attack once for free\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Kobold Trapper",
+  "v01Name": "Kobold Trapper",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Nooooo!",
+    "text": "When an ally within Reach 2 dies, attack for free."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Throw Scorpion",
+    "text": "(Range 8) 2d4+2."
+   },
+   {
+    "name": "Trap!",
+    "text": "When an enemy moves adjacent to you or an ally, they trigger one of your traps! (1/encounter each).\n• Trap: BEEES! Deal 4d4 damage (doesn’t miss). Half as much to ALL adjacent creatures.\n• Trap: HIDDEN NET! Restrained (escape DC 10)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They capture dangerous insects for food, fun, and as weapons.",
+  "tactics": {
+   "easier": "Damage (but don't kill) other kobolds with BEES!",
+   "harder": "Position yourself to use BEES! to strike multiple heroes, and kill 1 weakened kobold to trigger lots of Nooooo! attacks."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 2 (was 1)",
+   "HP 30 (was 26)",
+   "Throw Scorpion 2d4+2 once (was 2× 1d4+2)",
+   "BEEES! 4d4 (was 5d4)",
+   "Trap! printed in the attacks box (was a trait)",
+   "Flavour added (was placeholder)",
+   "Nooooo! printed in the block, \"attack for free\" (was family trait \"attack once for free\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Kobold Clanger",
+  "v01Name": "Kobold Clanger",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 16,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "CLANG!",
+    "text": "Allies who hear your clanging roll 1 additional die whenever they attack."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Preoccupied Noisemaker",
+    "text": "Doesn’t attack (Clang, clang!)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The height of kobold fashion: butket on head, frying pan armor and ladle drumsticks. The louder the noise, the better the party.",
+  "tactics": {
+   "easier": "Wander close into battle. Being Grappled or knocked Prone could temporarily silence them.",
+   "harder": "Keep them in the back lines and running away from heroes. Never end your turn within reach of a melee hero, or without cover from ranged attacks!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 2 (was 1)",
+   "Defense 10 (was Heavy armor)",
+   "Preoccupied Noisemaker adds \"(Clang, clang!)\"",
+   "No Nooooo! (v0.1 had it as a family trait)"
+  ],
+  "notes": "Flavour and tips sit at the top of the next column."
+ },
+ {
+  "name": "Kobold Denwarden",
+  "v01Name": "Kobold Denwarden",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Small",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Nooooo!",
+    "text": "When an ally within Reach 2 dies, attack for free."
+   },
+   {
+    "name": "Hooold!",
+    "text": "Adjacent allies have Defense 10."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab (2×)",
+    "text": "2d4+2 (or Sling, Range 8)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Equal parts big brother and parental figure, Denwardens would do anything to protect their kin.",
+  "tactics": {
+   "easier": "Keep them separated from allies, and spread their attacks between heroes.",
+   "harder": "Place them in the center of Kobold lines, increasing the power of both \"Hold!\" and \"Nooooo!\""
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 3 (was 2)",
+   "Small (was Medium)",
+   "HP 30 (was 26)",
+   "Hold! renamed Hooold!: adjacent allies have Defense 10 (was gain Medium Armor)",
+   "Stab (2×) 2d4+2 (was 1d4+4)",
+   "Nooooo! printed in the block, \"attack for free\" (was family trait \"attack once for free\")"
+  ],
+  "notes": "Tip still says \"Hold!\" though the trait is now \"Hooold!\" (book)."
+ },
+ {
+  "name": "Kobold Dragon Relic",
+  "v01Name": "Kobold Dragon Relic",
+  "book": "M&M",
+  "page": 10,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "3x",
+  "level": null,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Time-Worn Stone",
+    "text": "Take a max of 1 damage at a time (crits deal 2)."
+   },
+   {
+    "name": "Frenzied Devotion",
+    "text": "Kobolds roll d8s instead of d4s and take a max of 10 damage from attacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "When a kobold clan finds a suitable effigy for their devotion, a fanatical fervor overtakes them. This is often bad news for their neighbors.",
+  "tactics": {
+   "easier": "Spread Kobolds out, making the Relic easy to attack and reducing the times each Kobold can attack.",
+   "harder": "A very special relic could also double the Reach of Nooooo! Or it could also trigger whenever the relic is attacked."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Time-Worn Stone: max 1 damage at a time, crits deal 2 (was ignores non-critical damage, max 1 per turn)",
+   "Easier tip drops \"Ignore the 1 damage/turn limit.\"",
+   "No Nooooo! (v0.1 had it as a family trait)"
+  ],
+  "notes": "Header: \"lvl 3x (triple the lvl of all nearby Kobolds), Large\". No attacks printed."
+ },
+ {
+  "name": "Narbles & His Friendstack",
+  "v01Name": "Narbles & His Stack of Friends",
+  "book": "M&M",
+  "page": 11,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Kobold Friendstack",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 24,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Noooo!",
+    "text": "When Bloodied and at Last Stand, immediately move and attack for free."
+   }
+  ],
+  "actionsIntro": "LEGENDARY: After each hero:",
+  "actions": [
+   {
+    "name": "Bonk",
+    "text": "Move 4, then 2d4+4. On crit, Dazed."
+   }
+  ],
+  "bloodied": {
+   "name": "Toads, Noooooo!",
+   "text": "Toads is defeated and falls off the Stack. Narbles grabs his frying pan and uses it as a shield (reduce the first attack each turn by 5). Each turn Move 6, then Stab. 3d4+4. On hit: Poisoned (healing ends)."
+  },
+  "lastStand": {
+   "name": "Pasketti Noooooo!",
+   "text": "Pasketti is defeated and falls off the Stack. Regain 7 HP per hero. Each turn, move 8, then: Bonk. 2d4+4. On crit, Dazed. Then: Stab: 3d4+4. On hit: Poisoned (healing ends)."
+  },
+  "flavor": "One day, Narbles had a stroke of genius. What if he had six arms and three heads? So he got his pals together and devised a way to make it happen: The Mighty Friendstack - as tall as a dwarf, with only a fraction of his stability.",
+  "tactics": {
+   "easier": "Stab targets that area alreadyPoisoned. Skip the immediate turn at Bloodied and Last Stand, if needed.",
+   "harder": "When using Stab, always attack targets that are not Poisoned. When you reach Last Stand, Narbles also uses the pan as a shield—reducing damage of 1 attack/turn by 10."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Renamed from Narbles & His Stack of Friends",
+   "Legendary (was Solo)",
+   "24 HP per hero (was 68 HP)",
+   "Noooo! reworded: immediately move and attack for free (the falling-off moved to Bloodied/Last Stand)",
+   "Bloodied named \"Toads, Noooooo!\"; shield reduces the first attack each turn by 5 (was Medium Armor)",
+   "Last Stand named \"Pasketti Noooooo!\": regain 7 HP per hero (was 20 more damage)",
+   "Flavour drops \"a small\"",
+   "Harder tip: pan reduces damage of 1 attack/turn by 10 (was H armor)",
+   "No Nooooo! family trait"
+  ],
+  "notes": "Subtitle under the name: \"(Pasketti and Toads)\". Flavour is the intro paragraph beside the block (none inside it). Easier tip typo \"area alreadyPoisoned\" is the book's."
+ },
+ {
+  "name": "Cricket & Hamshake",
+  "v01Name": "Cricket & Hamshake",
+  "book": "M&M",
+  "page": 11,
+  "pdfPage": 6,
+  "group": "Kobolds",
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Kobold & his large hill giant pal",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": "Cricket 8 HP per hero; Hamshake 40 HP per hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "LEGENDARY DUO: After each player’s turn choose Cricket or Hamshake to act (rec. alternate).",
+  "actions": [
+   {
+    "name": "Cricket (8 HP per hero)",
+    "text": "Pan! Move 6, 1d4."
+   },
+   {
+    "name": "Hamshake (40 HP per hero)",
+    "text": "Clobber! Move 8, 1d4+30, Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "If either are reduced below half HP, the other will Interpose for them 1/round."
+  },
+  "lastStand": {
+   "name": "NOOOOO!",
+   "text": "If either is killed, the other attacks each turn instead and always attacks with advantage."
+  },
+  "flavor": "Cricket (the Kobold) is the brains of the operation, and Hamshake (the miniature Hill Giant) is the muscle. Cricket's unshakable confidence has lead the two on a path of destruction neither could have come close to achieving on their own.",
+  "tactics": {
+   "easier": "Have Cricket attack more often than Hamshake. Allow the duo to separate a good distance from each other, making Interposing harder.",
+   "harder": "Use positioning and Interpose to let Cricket be defeated as quickly as possible—Hamshake becomes much more dangerous on his own."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Legendary (was Solo)",
+   "Cricket 8 HP per hero (was 30 HP); Hamshake 40 HP per hero (was 120 HP)",
+   "Cricket's Kick! renamed Pan!; Hamshake's BIG KICK! renamed Clobber!",
+   "Header: large hill giant pal (was huge)",
+   "Flavour added (was placeholder)",
+   "Harder tip rewritten: let Cricket be defeated quickly",
+   "No Nooooo! family trait"
+  ],
+  "notes": "Two creatures in one block with separate HP; size left Medium (header names no size for the pair). Intro paragraph beside the block not used as flavour."
+ },
+ {
+  "name": "Goblin Minion",
+  "v01Name": "Goblin Minion",
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haha, Missed Me!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage back (ignoring Defense)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "1d6."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The cannon fodder of goblin society: lazy, sneaky, and only slightly more threatening than a thrown boot. Their job? Get in the way, hurl insults, and die hilariously.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Haha, Missed Me! triggers whenever it survives an attack, damage \"back\", ignoring Defense (was when an attack misses, ignoring armor)"
+  ],
+  "notes": "Header: \"*follows minion rules\". No tips printed."
+ },
+ {
+  "name": "Goblin",
+  "v01Name": "Goblin",
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 15,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haha, Didn’t Hurt!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage back (ignoring Defense)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "1d6 (or Shoot, Range 8). Can’t crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The backbone of any raiding party, especially when it comes to setting up makeshift traps, stealing food, and heckling anything with a pulse.",
+  "tactics": {
+   "easier": null,
+   "harder": "If a hero is within Reach 6, run up to them, stab, then run away in hopes of triggering an Opportunity Attack. Goad heroes into multiple attacks with verbal taunts: \"You can't catch me!\" feigning fear (especially if you miss, or seeing them survive your best stab) \"Ahh! Run awaayy!\""
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 1/2 (was 1/3)",
+   "Haha, Missed Me! renamed Haha, Didn’t Hurt!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses)",
+   "Stab can't crit (added)",
+   "Easier tip removed",
+   "Harder tip: \"Goad heroes into multiple attacks\" (was \"into it\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Goblin Runner",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 17,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haha, Too Slow!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage (ignoring Defense)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Quickshiv",
+    "text": "Deal 2 damage to any enemy you move past this turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Goblin \"Flier\"",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 17,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Death From Above!",
+    "text": "Only attacks when jumping from a great height, when thrown by a larger creature, or seige weapon."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "AAAAAHHHHHHH!",
+    "text": "5d6 (you also take this damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Printed with curly quotes: Goblin “Flier”. Only a fly icon (8) printed; walking speed left at the default 6. No flavour or tips printed. \"seige\" is the book's spelling."
+ },
+ {
+  "name": "Goblin Ratrider",
+  "v01Name": "Goblin Ratrider",
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haha, Nice Try!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage back (ignoring Defense)."
+   },
+   {
+    "name": "CHAAARGE!",
+    "text": "If you move at least 4 spaces in a straight line, your next attack is advantaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite & Stab (2×)",
+    "text": "1d6. On crit, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "These thrill-seekers ride into battle atop mangy giant rats, . Their mounts are as diseased and unpredictable as their riders.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Haha, Missed Me! renamed Haha, Nice Try!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses)",
+   "CHAAARGE!: next attack is advantaged (was attack with advantage once)",
+   "Flavour reworded",
+   "Tips removed"
+  ],
+  "notes": "Flavour has a stray \", .\" in the book. No size in the header (Medium)."
+ },
+ {
+  "name": "Goblin Taskmaster",
+  "v01Name": "Goblin Taskmaster",
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Gotta Do Better Than That!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage back (ignoring Defense)."
+   },
+   {
+    "name": "Meat Shield",
+    "text": "Can force other Goblins to Interpose for you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Stab",
+    "text": "1d6 (or Shoot, Range 8). Then:"
+   },
+   {
+    "name": "Get In Here!",
+    "text": "Call a Goblin Minion to the fight."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Mean enough to boss other goblins around and survive the attempt. They often work under the heel of Bugbears, screaming secondhand orders and threats they usually can't deliver on.",
+  "tactics": {
+   "easier": "May \"run out\" of minions to call to the battlefield or their minions may be out of position to Interpose for them.",
+   "harder": "Keep a minion within Interpose range at all times!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense none (was Medium armor)",
+   "Haha, Missed Me! renamed Gotta Do Better Than That!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses)",
+   "Meat Shield: \"Interpose for you\" (was \"for him\")"
+  ],
+  "notes": "Stab and Get In Here! are bullets joined by a red THEN:."
+ },
+ {
+  "name": "Goblin Yuckchucker",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Haha, Smell Ya Later!",
+    "text": "Whenever you survive an attack, deal 2 psychic damage (ignoring Defense)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chuck Yuck",
+    "text": "(Reach 6) 2d6. On hit, Poisoned for 1 round. On crit, Blinded too."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Nilbog",
+  "v01Name": "Nilbog",
+  "book": "M&M",
+  "page": 14,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Small",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Backwards Chaos",
+    "text": "Turn attacks that would hit or crit a Nilbog into misses; attacks that would miss, hit. Takes half damage from AoEs."
+   },
+   {
+    "name": "Neener Neener!",
+    "text": "When a hero's attack misses a Goblin or when a hero could opportunity attack a Goblin, but doesn't: Deal 4 psychic damage (ignoring Defense)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The chosen fools—when one arises, logic dies. Entire warrens descend into laughter, worship, and property damage. Minions throw themselves off ledges in delight and Taskmasters weep in frustration.",
+  "tactics": {
+   "easier": "Stay near heroes with smaller weapons (d4, d6) or Cheats. Keep Goblins at a distance.",
+   "harder": "Stay near heroes with larger weapons (d10, d12) who will have a harder time hitting. Constantly move Goblins in and out of melee range."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Small (was Medium)",
+   "HP 30 (was 40)",
+   "Backwards Chaos: crits also turn into misses, and takes half damage from AoEs (added)",
+   "Neener Neener! adds \"(ignoring Defense)\"",
+   "Flavour: \"in delight\" (was \"in reverence\")"
+  ],
+  "notes": "Header printed \"Lvl 3\" with capital L. No attacks printed."
+ },
+ {
+  "name": "Bugbear",
+  "v01Name": "Bugbear",
+  "book": "M&M",
+  "page": 15,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bash",
+    "text": "(Reach 2) 3d6. On damage, target’s next attack is disadvantaged. Or:"
+   },
+   {
+    "name": "Javelin",
+    "text": "2d6 (Range 8)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Big, brutish, and permanently grumpy. The muscle of Goblin society. They despise noise and disorder, tolerating Goblins in exchange for servitude and a steady supply of things to clobber.",
+  "tactics": {
+   "easier": "Attack from Range or spread damage out. Attack first in a round while heroes can still Interpose & Defend.",
+   "harder": "Bugbears are patient ambushers,they can start combat hidden, attacking any hero who has strayed too far from his party, or their back lines."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense none (was Medium armor)",
+   "Cleave 2d6+2 replaced by Bash: (Reach 2) 3d6, on damage target's next attack is disadvantaged",
+   "Javelin 2d6 (was 1d6)",
+   "Flavour reworded"
+  ],
+  "notes": "Bash and Javelin are bullets joined by a red OR:."
+ },
+ {
+  "name": "Bugbear Warrior",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 15,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Grouch",
+    "text": "When damaged, Empowered 5 next attack."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cleave",
+    "text": "(Reach 2) 3d6, can also damage a 2nd target within Reach. On damage, target's next attack is disadvantaged."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Bugbear Chieftain",
+  "v01Name": "Bugbear Chieftain",
+  "book": "M&M",
+  "page": 15,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "I Want Results!",
+    "text": "Goblins gain +2 speed and advantage on attacks."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cleave",
+    "text": "(Reach 2) 3d6+2, can also damage a 2nd target within Reach. On damage, target's next attack is disadvantaged."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Chieftains rule with fear, iron clubs, and a zero-tolerance policy for goblin antics (except the useful kind). Under their leadership, goblins become surprisingly efficient raiders—at least for a few weeks.",
+  "tactics": {
+   "easier": "Use Cleave to also strike a goblin that is in your way.",
+   "harder": "Target only heroes. Force a goblin to Interpose for you."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 40)",
+   "Cleave 3d6+2 (was 2d6+10) and adds: On damage, target's next attack is disadvantaged"
+  ],
+  "notes": "Identical to the \"Reading a Stat Block\" example on p. 5 (PDF page 3)."
+ },
+ {
+  "name": "Gob-lion",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 15,
+  "pdfPage": 8,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blinded by Rage",
+    "text": "Always attacks with disadvantage, targeting the closest random creature (or ANY who laughs)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Brutalize",
+    "text": "1d6+30."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Large, corpulent, bestial creatures that are captured and kept by larger Goblin warrens. Useful as objects of the Goblins’ derision and the butt of their cruel jokes, Goblins let them lose to vent their frustrations on particularly nasty intruders.",
+  "tactics": {
+   "easier": "Goblins can release one behind their own ranks only to have it decimate them!",
+   "harder": "Release one from behind the Heroes' lines and keep any Goblins far away."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Tripping Hazards",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 16,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Obvious Hazard!",
+    "text": "Creatures who would move 6 or more spaces in 1 turn are knocked Prone on a failed DC 12 DEX save—Goblins within Reach 6 laugh at them (2 psychic damage each)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The Goblin language does not have a word for \"litter\". There is only \"tactical garbage placement.\"",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"lvl 1/2, trap\". Trap block with a level but no HP. v0.1 printed it too but the baseline skipped it; drop it if traps without HP stay out."
+ },
+ {
+  "name": "Goblin Spikefield",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 16,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1 (per hero)",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Obvious Hazard!",
+    "text": "When a non-Goblin moves, they suffer 1 damage per space unless they treat the area as difficult terrain."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Goblin engineers quickly realized that the garbage is more funny when placed pointy-side-up.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"lvl 1 (per hero), trap\". Trap block with a level but no HP. v0.1 printed it too but the baseline skipped it; drop it if traps without HP stay out."
+ },
+ {
+  "name": "Goblin Pit Trap",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 16,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Trap!",
+    "text": "When a Medium or bigger creature steps into the area they must make a DEX save:"
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "1–9",
+    "text": "8 damage, fall 10 ft. land Prone."
+   },
+   {
+    "name": "10–14",
+    "text": "4 damage, fall 10 ft."
+   },
+   {
+    "name": "15+",
+    "text": "Leap harmlessly across."
+   },
+   {
+    "name": "Escape",
+    "text": "Standing costs 3 spaces of movement, climbing out costs 4 more (2 with a climbing or flying speed)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "While pit traps aren't unique to Goblins, they sure do seem to enjoy them the most. Remember, anyone can be pushed in!",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"lvl 1, trap\". The save results are bullets; Escape sits in its own italic box. Trap block with a level but no HP. v0.1 printed it too but the baseline skipped it; drop it if traps without HP stay out."
+ },
+ {
+  "name": "Ratapult",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 16,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Static Weapon",
+    "text": "Instead of an attack, a creature can trigger this. Single use; a strong creature (e.g. a Bugbear or a hero with positive STR) can reload."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Smell Ya Later!",
+    "text": "(Range 8) Launch a dead Giant Rat (AoE, 2×2 area) 8 damage, Prone, and Poisoned. Roll 1d6:\n• 1–2. Misfire. Enemy chooses where rat lands.\n• 3–4. DC 12 DEX save for half damage only.\n• 5–6. DC 16 DEX save for half damage only."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Woe betide any that encounter the Ratapult, the mightiest of Goblin war machines—plugging your nose is futile!",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"lvl 2, large, trap\". Trap block with a level but no HP. v0.1 printed it too but the baseline skipped it; drop it if traps without HP stay out."
+ },
+ {
+  "name": "Mogg, Bugbear Assassin",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 17,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": "Bugbear",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 40,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "DEX++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "LEGENDARY: After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Marked for Death",
+    "text": "Move 4. Select a target, your next attack against them crits."
+   },
+   {
+    "name": "Ambush",
+    "text": "\"Teleport\" behind a creature, 4d6."
+   },
+   {
+    "name": "Bandolier of Blades",
+    "text": "(Reach 8) 2d6, on crit Slowed."
+   }
+  ],
+  "bloodied": {
+   "name": "Poisoned Blades",
+   "text": "Your attacks now also Poison (healing ends)."
+  },
+  "lastStand": {
+   "name": "Executioner",
+   "text": "Regain 8 HP per hero. Mark ALL enemies for Death."
+  },
+  "flavor": "Younger brother and shadowy enforcer of Krogg, the Goblin King.",
+  "tactics": {
+   "easier": "Skip Ambush for a round, or mark already weakened heroes (dealing a lot of damage to a low HP hero only knocks them to 0 and deals a single Wound).",
+   "harder": "Cycle between Marked for Death and Ambush more aggressively."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"lvl 3 Legendary Bugbear, Cruel\". Not a rename of Krogg, Goblin King (Krogg is named in its flavour; Krogg has no block in this range)."
+ },
+ {
+  "name": "Vermis & Skittersnack",
+  "v01Name": "Vermis & Skittersnack",
+  "book": "M&M",
+  "page": 17,
+  "pdfPage": 9,
+  "group": "Goblins",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Goblin & Large Rat Cavalry",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 40,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR+, DEX+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mangy Rat",
+    "text": "When Skittersnack is struck, summon 1 Giant Flea (a minion that deals 1 damage)."
+   }
+  ],
+  "actionsIntro": "ACTIONS: After each hero, choose 1 (rec. alternate):",
+  "actions": [
+   {
+    "name": "Chaaarrge!",
+    "text": "Move 10 in a straight line, deal 2d6 damage to all in your path (2 spaces wide)."
+   },
+   {
+    "name": "Itchy Fleas",
+    "text": "Move 4. Skittersnack summons 1 Giant Flea/hero (they act at the end of each round)."
+   }
+  ],
+  "bloodied": {
+   "name": "Flea Bitten Varmint!",
+   "text": "Skittersnack summons 3 Giant Fleas/hero."
+  },
+  "lastStand": {
+   "name": "Fleas, Please!",
+   "text": "Veris & Skittersnack are dying! 30 more damage and they die. Until then, they perform both actions each turn."
+  },
+  "flavor": "Vermis is more than a nuisance, he's a menace! And that rat Skittersnack is a bad influence at best. Vermis rides through town at all hours, yelling obscenities and stealing anything he can't eat. Even worse, Skittersnack has started developing a following... of fleas! It's high time someone stopped the duo's reign of terror.",
+  "tactics": {
+   "easier": "When using Chaaarrge!, ensure you hit minions, and fewer heroes. Keep giant fleas clumped up or near heroes that can easily use an AoE, so they are easier to eliminate.",
+   "harder": "Line up multiple heroes with Chaaarrge! Kill as few of your own minions as possible. Spread out giant fleas so they are harder to kill in large numbers."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Legendary (was Solo)",
+   "40 HP per hero (was 120 HP)",
+   "Mangy Rat: Giant Flea is \"a minion that deals 1 damage\" (was a d4 minion, on hit 1 damage)",
+   "Actions: choose 1 after each hero, rec. alternate (was alternate your 2 abilities)",
+   "Bloodied no longer says \"At 60 HP\""
+  ],
+  "notes": "Header \"lvl 3 Legendary Goblin & Large Rat Cavalry\"; size Large kept from the rat mount (no size token). Last Stand's \"Veris\" is the book's typo."
+ },
+ {
+  "name": "Bandit Minion",
+  "v01Name": "Bandit Minion",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Inept",
+    "text": "Your attacks miss on 8."
+   },
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "I’ll Cut Ya!",
+    "text": "1d8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "New criminal recruits, still in training.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Medium (was Small)",
+   "Inept added: your attacks miss on 8",
+   "Stab renamed I’ll Cut Ya!",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": "Header \"minion, pack\", \"*follows minion rules\". No tips printed."
+ },
+ {
+  "name": "Bandit",
+  "v01Name": "Bandit",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "1/3",
+  "level": 0.3333,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 10,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Inept",
+    "text": "Your attacks miss on 8."
+   },
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hand It Over!",
+    "text": "1d8 (or Shoot, Range 8)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Criminals with an affinity for gold and witty remarks. Most prefer the term \"Outlaw,\" it sounds more threatening.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 10 (was 12)",
+   "Inept added: your attacks miss on 8",
+   "Stab 1d8+1 renamed Hand It Over! 1d8",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Hunter",
+  "v01Name": "Bandit Hunter",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 17,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Battlebow",
+    "text": "2d8 (Range 12)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Half a dozen bows pointed at you from the shadows is a great way to apply leverage in any negotiation.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 17 (was 22)",
+   "Battlebow 2d8 (was 2d8+2)",
+   "Flavour drops \"Having\"",
+   "Tips removed",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Bruiser",
+  "v01Name": "Bandit Bruiser",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 27,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "And STAY Down!",
+    "text": "2d8. On damage, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Black Market contracts are built on trust (never in writing). When trust is broken, Bruisers come in to \"talk things out.\"",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Defense none (was Medium armor)",
+   "HP 27 (was 24)",
+   "Bash 2d8+4 replaced by And STAY Down! 2d8, on damage Prone",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Assassin",
+  "v01Name": "Bandit Assassin",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Sneak",
+    "text": "You are Invisible until you attack."
+   },
+   {
+    "name": "Tenacity",
+    "text": "Treat attacks against you that roll 2 as a miss."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Poison Blade (2×)",
+    "text": "1d8. On damage: Dazed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Lethal strikers with a mind for tactical precision. Most live in the realm of myth and legend.",
+  "tactics": {
+   "easier": "Hint at their presence, allow heroes a chance to spot them before they attack. Target already Dazed heroes.",
+   "harder": "Spread Dazed out as much as possible. Have extra Assassins join combat midway through once melee heroes who could Interpose are already occupied."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 22 (was 24)",
+   "Poison Blade 1d8 (was 1d8+2)",
+   "Parry family trait now Tenacity in the block (same wording: attacks that roll 2 miss)"
+  ],
+  "notes": "Its Tenacity keeps the old Parry wording, unlike the other bandits' \"miss you on a 2 or less\"."
+ },
+ {
+  "name": "Bandit Captain",
+  "v01Name": "Bandit Captain",
+  "book": "M&M",
+  "page": 18,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 35,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Blur of Blades (3×)",
+    "text": "1d8 (or Shoot, Range 8)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Wrangling a bunch of professional law-breakers isn't the most glamorous job, but those who succeed wear the title with pride.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 35 (was 36)",
+   "Slice (3×) 1d8+1 renamed Blur of Blades (3×) 1d8",
+   "Tips removed",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Spark Mage",
+  "v01Name": "Bandit Mage",
+  "book": "M&M",
+  "page": 19,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   },
+   {
+    "name": "Spark Step",
+    "text": "When damaged, teleport 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Arc Lightning",
+    "text": "(Range 12) 3d8. Also strikes the next closest creature. On miss: damage self instead."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A little self-training and some stolen spellbooks can make anyone a half-decent spellcaster.",
+  "tactics": {
+   "easier": "Strike heroes who are near bandits to include them in the damage. Teleport to poor locations.",
+   "harder": "Teleport up high (e.g., into trees, cliffsides), or into cover."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Renamed from Bandit Mage",
+   "Flavour: \"some stolen spellbooks\" (was \"a lot of stolen spellbooks.\")",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Ice Mage",
+  "v01Name": "Bandit Ice Mage",
+  "book": "M&M",
+  "page": 19,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   },
+   {
+    "name": "Ice Shield",
+    "text": "Reduce all non-critical damage by 10."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Arctic Chill",
+    "text": "(AoE, Cone 4) 4d8, Slowed. OR:"
+   },
+   {
+    "name": "Ice Shard (2×)",
+    "text": "(Range 12) 1d8+10, Slowed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Academy dropouts have to earn a living somehow!",
+  "tactics": {
+   "easier": "AoE single heroes or include your own allies.",
+   "harder": "Target melee heroes to slow them down then run away!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Arctic Chill (AoE, Cone 4) (was Cone 3)",
+   "Ice Shard (2×) 1d8+10 (was once, 3d8)",
+   "Flavour and easier tip added (were placeholders)",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Bandit Fire Mage",
+  "v01Name": "Bandit Fire Mage",
+  "book": "M&M",
+  "page": 19,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 75,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   },
+   {
+    "name": "Fiery Shield",
+    "text": "Melee attackers suffer 5 fire damage and gain Smoldering."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pyromancy",
+    "text": "(Range 8) 1d8+10 (double damage vs Smoldering targets, ending the condition). Then:"
+   },
+   {
+    "name": "Heart's Fire",
+    "text": "(Reach 8) Allow an ally to move or attack."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Move allies with Heart's Fire instead of attacking.",
+   "harder": "Select powerful allies like bruisers, hunters, or mages."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 75 (was 40)",
+   "Fiery Shield 5 fire damage (was 2)",
+   "Pyromancy 1d8+10, double damage vs Smoldering (was 3d8, +10 vs Smoldering); now first, then Heart's Fire (order swapped)",
+   "Heart's Fire: \"Allow an ally to move or attack\" (was \"An ally can move or attack\")",
+   "Flavour removed (was the Bandit Mage's)",
+   "Tips reworded",
+   "Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less"
+  ],
+  "notes": "No flavour printed."
+ },
+ {
+  "name": "Bandit Mastermind",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 19,
+  "pdfPage": 10,
+  "group": "Bandits",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tenacity",
+    "text": "Attacks miss you on a 2 or less."
+   },
+   {
+    "name": "No One's Coming to Save You!",
+    "text": "(Reach 8) Enemies can't Interpose or Help."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Dirty Trick",
+    "text": "1d8+10, Slowed. Primary Die 5+, Dazed. Primary Die, 8+ Dazed and Blinded (1 round). Then:"
+   },
+   {
+    "name": "Heavy Crossbow",
+    "text": "(Range 8) 2d8+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Gnoll Minion",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 20,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage VS damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ravage",
+    "text": "1d8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header \"minion, pack\", \"*follows minion rules\". No flavour or tips printed."
+ },
+ {
+  "name": "Gnoll",
+  "v01Name": "Gnoll",
+  "book": "M&M",
+  "page": 20,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage VS damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ravage",
+    "text": "1d8+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 20 (was 28)",
+   "Ravage once, 1d8+2 (was 2× 1d10)",
+   "Shoot removed"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Gnoll Hunter",
+  "v01Name": "Gnoll Hunter",
+  "book": "M&M",
+  "page": 21,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage VS damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shoot (2×)",
+    "text": "(Range 10) 1d8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 32)",
+   "Shoot (2×) 1d8 (was 1d10)",
+   "Ravage removed",
+   "Flavour and tips removed"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Gnoll Packleader",
+  "v01Name": "Gnoll Packleader",
+  "book": "M&M",
+  "page": 21,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage VS damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bark Orders",
+    "text": "2 allies can move. Then:"
+   },
+   {
+    "name": "Ravage (2×)",
+    "text": "1d8+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The first to taste blood in battle, drives his allies to victory.",
+  "tactics": {
+   "easier": "Bark Orders to move Gnolls away from heroes who want to Opportunity Attack.",
+   "harder": "Bark Orders to move Gnolls to safety after they’ve acted, or to give them extra movement needed to chase down heroes hiding behind the frontliners."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Ravage (2×) 1d8+2 (was 3× 1d10)",
+   "Flavour reworded",
+   "Easier tip rewritten: move Gnolls away from heroes who want to Opportunity Attack"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Gnoll Frenzied One",
+  "v01Name": "Gnoll Frenzied One",
+  "book": "M&M",
+  "page": 21,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage VS damaged creatures."
+   },
+   {
+    "name": "Frenzy",
+    "text": "(1/turn) Move or Ravage for free when damaged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ravage (2×)",
+    "text": "2d8+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A flurry of hunger and destruction, harbors no thought of self-preservation.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 100 (was 80)",
+   "Frenzy: (1/turn) move or Ravage for free when damaged (was advantage when damaged)",
+   "Ravage (2×) 2d8+2 (was 2d10)",
+   "Flavour reworded",
+   "Tips removed"
+  ],
+  "notes": "No tips printed."
+ },
+ {
+  "name": "Gnoll Fang of Possession",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 21,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "9",
+  "level": 9,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lingering Effects",
+    "text": "Creatures you Possess gain Bloodthirsty for the rest of the encounter if they do not already have it."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Fell Possession",
+    "text": "Give the nearest creature an extra turn and Bloodthirsty if they do not have it already (you control them during that turn)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A ghastly gnoll inhabited by a fiendish ancestal spirit.",
+  "tactics": {
+   "easier": "Stay near lower level allies and possess only them.",
+   "harder": "Possess higher level allies or heroes with strong abilities you can take advantage of."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header printed \"Lvl 9, Support\". \"ancestal\" is the book's spelling."
+ },
+ {
+  "name": "Gnoll Battle Shaman",
+  "v01Name": "Gnoll Battle Shaman",
+  "book": "M&M",
+  "page": 21,
+  "pdfPage": 11,
+  "group": "Gnolls",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Battle Rattle",
+    "text": "Allies gain +2 speed and advantage while damaged (stacks with other abilities)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Baleful Howl",
+    "text": "(Reach 12, AoE) DC 14 WIL save or Frightened (until a Gnoll dies)."
+   },
+   {
+    "name": "Withering Dread",
+    "text": "(Reach 12, up to 2 targets) 2d8+4 necrotic damage (ignores Defense vs Frightened)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A beacon of fear with an aptitude for unstable magic.",
+  "tactics": {
+   "easier": "Choose only 1 target for Withering Dread",
+   "harder": "Target Frightened creatures or ones that have already Defended this round."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 100 (was 90)",
+   "Battle Rattle: \"Allies\", adds \"(stacks with other abilities)\" (was All gnolls)",
+   "Baleful Howl (Reach 12, AoE), Frightened until a Gnoll dies (was Frightened 1 round)",
+   "Withering Dread (Reach 12, up to 2 targets) 2d8+4, ignores Defense vs Frightened (was Reach 10, 6d6 divided among targets)",
+   "Actions are two bullets, no THEN:",
+   "Tips rewritten"
+  ],
+  "notes": "Both attack bullets print entirely in bold, with a colon after the name. Header \"lvl 10, Skirmisher\"."
+ },
+ {
+  "name": "Warpig",
+  "v01Name": "Warpig",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "1/2",
+  "level": 0.5,
+  "size": "Small",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Gore",
+    "text": "1d10. On crit, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Armored warthogs, trained to gore the furthest creature away.",
+  "tactics": {
+   "easier": "Go after melee heroes and stay within reach after attacking, making yourself vulnerable to follow up attacks.",
+   "harder": "Go after ranged heroes, force them to move or have disadvantage on attacks."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "Small (was Medium)",
+   "Gore adds: On crit, Prone",
+   "Harder tip drops \"Continually move out of melee reach.\"",
+   "Tough as Nails family trait gone (only Battlelust remains)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Orc",
+  "v01Name": "Orc",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tough as Nails",
+    "text": "Increased HP, Vulnerable to magic."
+   },
+   {
+    "name": "Strikeback 5",
+    "text": "When crit: deal 5 to an adjacent enemy."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Battleaxe",
+    "text": "1d10+2. OR:"
+   },
+   {
+    "name": "Javelin",
+    "text": "(Range 8) 1d6+2"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Attack from Range for less damage and waste Strikeback.",
+   "harder": "Use melee attacks as much as possible, Always stay adjacent to enemies Strikeback has a target."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 40 (was 22)",
+   "Enrage renamed Strikeback 5",
+   "Battleaxe 1d10+2 (was 1d10+4); Javelin 1d6+2 (was 1d6+4)",
+   "Tips say Strikeback (was Enrage); easier tip reworded",
+   "Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)"
+  ],
+  "notes": "No flavour printed."
+ },
+ {
+  "name": "Orc Raider",
+  "v01Name": "Orc Raider",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tough as Nails",
+    "text": "Increased HP, Vulnerable to magic."
+   },
+   {
+    "name": "Strikeback 5",
+    "text": "When crit: deal 5 to an adjacent enemy."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Twin Strike (2×)",
+    "text": "1d10+2. OR:"
+   },
+   {
+    "name": "Javelin",
+    "text": "(Range 8) 1d6+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 60 (was 34)",
+   "Enrage renamed Strikeback 5",
+   "Twin Strike 1d10+2 (was 1d10+4); Javelin 1d6+2 (was 1d6+4)",
+   "Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Orc Battlebard",
+  "v01Name": "Orc Battlebard",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 75,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tough as Nails",
+    "text": "Increased HP, Vulnerable to magic."
+   },
+   {
+    "name": "Stand Your Ground!",
+    "text": "Allied Orcs attacks with advantage so long as you have not moved (or been moved) since your last turn."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Battle Horn (1/encounter)",
+    "text": "Trigger every allied Orc's Strikeback ability. OR:"
+   },
+   {
+    "name": "Battleaxe",
+    "text": "1d10+2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A key figure in every Orc Horde, Battlebards can often turn the tide in favour of their warband.",
+  "tactics": {
+   "easier": "The Battlebard’s own bloodlust is too much; have him move into battle, to attack. Hint at how his ability works to encourage heroes to Assess.",
+   "harder": "Start in a safe or elevated position. Go last in a round, to save Battle Horn for when allies are all in position."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 75 (was 50)",
+   "Battle Horn triggers Strikeback (was Enrage)",
+   "Battleaxe 1d10+2 (was 1d10+4)",
+   "Harder tip: \"a safe or elevated position\" (was \"an elevated position on the battlefield\")",
+   "Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Orc Elite",
+  "v01Name": "Orc Elite",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tough as Nails",
+    "text": "Increased HP, Vulnerable to magic."
+   },
+   {
+    "name": "Strikeback 10",
+    "text": "When crit: deal 10 to an adjacent enemy."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cleave",
+    "text": "2d10+4, to up to 2 enemies in Reach. OR:"
+   },
+   {
+    "name": "Heavy Javelin",
+    "text": "(Range 8) 2d6+4."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 100 (was 60)",
+   "Enrage (5) renamed Strikeback 10: deals 10",
+   "Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Orc Warchief",
+  "v01Name": "Orc Warchief",
+  "book": "M&M",
+  "page": 24,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 130,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Tough as Nails",
+    "text": "Increased HP, Vulnerable to magic."
+   },
+   {
+    "name": "Strikeback 10",
+    "text": "When crit: deal 10 to an adjacent enemy."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Warchief's Axe",
+    "text": "2d10+4. Then:"
+   },
+   {
+    "name": "Call the Horde",
+    "text": "Summon 1 Orc to the battlefield."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Summon Orcs in a bad positions, they act next round",
+   "harder": "Move away after attacking, then summon an Orc between you and the hero, it can attack immediately."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 130 (was 80)",
+   "Enrage (5) renamed Strikeback 10: deals 10",
+   "Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)"
+  ],
+  "notes": "No flavour printed."
+ },
+ {
+  "name": "High Orc Flamecaller",
+  "v01Name": "High Orc Flamecaller",
+  "book": "M&M",
+  "page": 25,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Touch Not the Flamecaller!",
+    "text": "When damaged, choose 1 Orc to move and trigger their Strikeback ability."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Pillar of Flame",
+    "text": "(AoE, Reach 8) 1d10+10 to ALL in a 2×2 area. Orcs there trigger their Strikeback ability."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Spiritual leaders of Orcish Clans. Trained in ancestral fire magic.",
+  "tactics": {
+   "easier": "Catch other orcs in Pillar of Flame.",
+   "harder": "Stay near heroes that deal small amounts of damage frequently to get more out of your special ability."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "HP 100 (was 70)",
+   "Abilities trigger Strikeback (was Enrage)",
+   "Pillar of Flame: \"to ALL in a 2×2 area\" (was \"ALL creatures\")",
+   "Flavour added (was placeholder)",
+   "Tough as Nails family trait gone, not printed in the block"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Orc Earthshaker",
+  "v01Name": "Orc Giant",
+  "book": "M&M",
+  "page": 25,
+  "pdfPage": 13,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "14",
+  "level": 14,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 160,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Strikeback 20",
+    "text": "When crit, deal 20 (Reach 2)."
+   },
+   {
+    "name": "Furious Charge",
+    "text": "10 damage to smaller creatures when you move through their space. On damage, Prone."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Smash",
+    "text": "(2×2 area) 2d10+20, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Protectors of the High Flamecaller.",
+  "tactics": {
+   "easier": "Move through allies to get to a desired target.",
+   "harder": "Combos well with a Flamecaller—his Defense means he takes less damage from Pillar of Flame and deals tremendous damage when the Flamecaller is damaged."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "Renamed from Orc Giant",
+   "Defense 10 (was Heavy armor)",
+   "HP 160 (was 100)",
+   "Big Mad renamed Strikeback 20: deals 20 (was 10)",
+   "Furious Charge deals 10 (was 2d10)",
+   "Smash (2×2 area) 2d10+20, Prone (was vs Prone, Reach 2, 2d10+10)",
+   "Harder tip reworded for Defense",
+   "Tough as Nails family trait gone"
+  ],
+  "notes": "Flavour printed as \"XX. Protectors of the High Flamecaller.\" (placeholder dropped)."
+ },
+ {
+  "name": "Hordecaller Kerem",
+  "v01Name": "Hordecaller Kerem",
+  "book": "M&M",
+  "page": 27,
+  "pdfPage": 14,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Orc Lord",
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 75,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR+, WIL+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Call Flames",
+    "text": "When crit use Hordecaller."
+   },
+   {
+    "name": "Hordecaller",
+    "text": "Summon 1 Flamebound Ancestor/hero (place them within Reach 6)."
+   }
+  ],
+  "actionsIntro": "LEGENDARY: After each hero, Move 4 then choose one (rec. in order):",
+  "actions": [
+   {
+    "name": "Ancestors of Flame",
+    "text": "(If there are more heroes than Orcs) Use Hordecaller."
+   },
+   {
+    "name": "Command the Horde",
+    "text": "(1/round) Command your horde to move then attack."
+   },
+   {
+    "name": "Flameslash",
+    "text": "(Reach 6) 2d10+4."
+   }
+  ],
+  "bloodied": {
+   "name": "Ancestors, I call upon you!",
+   "text": "Use Hordecaller immediately for free."
+  },
+  "lastStand": {
+   "name": "Endless Hordes!",
+   "text": "Regain 24 HP per hero. Use Hordecaller at the end of each hero's turn."
+  },
+  "flavor": null,
+  "tactics": {
+   "easier": "Command the Horde when there are fewer Ancestors of Flame, and spread them out.",
+   "harder": "Save Command the Horde until right after you summon more minions for max damage."
+  },
+  "groupTraits": [
+   {
+    "name": "Battlelust",
+    "text": "Heroes have disadvantage on Initiative against an Orcish band."
+   }
+  ],
+  "changes": [
+   "Legendary (was Solo)",
+   "75 HP per hero (was 250 HP)",
+   "Hordecaller split: Call Flames (when crit use Hordecaller) + Hordecaller (summon 1 Flamebound Ancestor/hero)",
+   "Bloodied named \"Ancestors, I call upon you!\": use Hordecaller immediately for free",
+   "Last Stand named Endless Hordes!: regain 24 HP per hero (was 100 more damage); Hordecaller at the end of each hero's turn",
+   "Tough as Nails family trait gone"
+  ],
+  "notes": "Header \"lvl 10 Legendary Orc Lord\". Has its own section after Orcs; Battlelust kept as the family trait. No flavour paragraph in the block; lore, Running Kerem, quest hook and lines are on the page."
+ },
+ {
+  "name": "Flamebound Ancestor",
+  "v01Name": "Flamebound Ancestor",
+  "book": "M&M",
+  "page": 27,
+  "pdfPage": 14,
+  "group": "Orcs",
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Fiery End",
+    "text": "On death. 5 damage to an adjacent enemy."
+   },
+   {
+    "name": "Flamebound",
+    "text": "Harmlessly dissapates when Kerem dies."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Strike",
+    "text": "1d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Fiery End added: on death, 5 damage to an adjacent enemy",
+   "Flamebound: dissapates when Kerem dies (was unsummoned when the Flamecaller dies)"
+  ],
+  "notes": "Header \"minion, bestial\", \"*follows minion rules\". Flamebound sits in an italic note box under the attack. \"dissapates\" is the book's spelling. Summoned by Hordecaller Kerem."
+ },
+ {
+  "name": "Legion Soldier",
+  "v01Name": "Legion Soldier",
+  "book": "M&M",
+  "page": 28,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Fixation: Stick Together!",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 22,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iron Legion",
+    "text": "Gain Defense 10 and advantage on attacks for each ally within Reach 1 (max 2)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Disciplined Strike",
+    "text": "2d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The backbone of the Legion. Trained to move as one and retain formation as a unified fighting force.",
+  "tactics": {
+   "easier": "Split apart to minimize effects of Iron Legion.",
+   "harder": "Move in groups of 3 Legionnaires to maximize your offense and Defense. Longer Lines can better protect backline allies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 2 (was 1)",
+   "HP 22 (was 20)",
+   "Strike 2d8 renamed Disciplined Strike 2d10",
+   "Flavour and tips added",
+   "Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Legion Veteran",
+  "v01Name": "Legion Veteran",
+  "book": "M&M",
+  "page": 28,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Fixation: Stick Together!",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 28,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iron Legion",
+    "text": "Gain Defense 10 and advantage on attacks for each ally within Reach 1 (max 2)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm",
+    "text": "(Reach 2) 2d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Tough, battle-tested soldiers. Equipped to attack from backlines and form an impenetrable pikewall.",
+  "tactics": {
+   "easier": "Split apart to minimize the effects of Iron Legion.",
+   "harder": "Move in groups of 3 Legionnaires to maximize your offense and Defense. Longer Lines can better protect backline allies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Level 3 (was 2)",
+   "Polearm 2d10 (was 2d8)",
+   "Flavour and tips added",
+   "Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Legion Cavalry",
+  "v01Name": "Legion Cavalry",
+  "book": "M&M",
+  "page": 29,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Fixation: Back Line",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 35,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Charge!",
+    "text": "2d10. Advantage for every 2 spaces moved toward target this turn. On crit, Knockback 2 and Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Lancers of the Legion. Fearless riders that relish trampling enemy infantry.",
+  "tactics": {
+   "easier": "Stay in melee rather than charging away.",
+   "harder": "Chase and harry backline heroes. Use knockback to prevent Interposing, and Prone VS tough targets before engaging with Soldiers."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (was none)",
+   "HP 35 (was unprinted)",
+   "Charge! 2d10, advantage per 2 spaces moved, on crit Knockback 2 and Prone (was 2d8, +1 damage per space moved)",
+   "Flavour and tips added",
+   "Iron Legion family trait gone, not printed in the block"
+  ],
+  "notes": "Header printed \"lvl 4, , Fixation: Back Line\" (empty slot, probably a missing size)."
+ },
+ {
+  "name": "Legion Captain",
+  "v01Name": "Legion Captain",
+  "book": "M&M",
+  "page": 29,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iron Legion",
+    "text": "Gain Defense 10 and advantage on attacks for each ally within Reach 1 (max 2)."
+   },
+   {
+    "name": "Back In Line, Soldier!",
+    "text": "(1 use) When a Legionnaire would die, give it 1 hp instead."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Polearm (2×)",
+    "text": "(Reach 2) 2d10. OR:"
+   },
+   {
+    "name": "Shoot",
+    "text": "(Range 8) 2d10. OR:"
+   },
+   {
+    "name": "Command",
+    "text": "Move 1 Legionnaire 6, or 2 of them 3 each."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Commanders of Legion battalions. Lead by example, jumping into the fray with their subordinates.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 50 (was unprinted)",
+   "Experienced Leader removed",
+   "Polearm (2×) and Shoot 2d10 (was 2d8)",
+   "Command added: move 1 Legionnaire 6, or 2 of them 3 each",
+   "Flavour added",
+   "Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)"
+  ],
+  "notes": "Tips are placeholder \"xx\" in the book; left null."
+ },
+ {
+  "name": "Legion Heavy Artillerist",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 29,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Load!",
+    "text": "Next turn, you can Fire! Or:"
+   },
+   {
+    "name": "Fire!",
+    "text": "(Range 4-16) 2d10+30. Knockback 2 and Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Wielders of Heavy Ballistae, these soldiers strike fear into the ranks of any army.",
+  "tactics": {
+   "easier": "Nigh useless when in the fray.",
+   "harder": "Combos extremely well with Generals and Captains. Keep them well behind the front lines."
+  },
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No Iron Legion trait printed."
+ },
+ {
+  "name": "Legion General",
+  "v01Name": "Legion General",
+  "book": "M&M",
+  "page": 29,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "11",
+  "level": 11,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 64,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iron Legion",
+    "text": "Gain Defense 10 and advantage on attacks for each ally within Reach 1 (max 2)."
+   },
+   {
+    "name": "Mighty Leader",
+    "text": "Counts as 2 Legionnaires."
+   },
+   {
+    "name": "You’ll Die When I Say So!",
+    "text": "(1/round) When a Legionnaire would die, give it 1 hp instead."
+   }
+  ],
+  "actionsIntro": "Efficient Killing Machines. Give 1 ally an additional turn. Then choose one:",
+  "actions": [
+   {
+    "name": "Polearm (2×)",
+    "text": "(Reach 2) 2d10. OR:"
+   },
+   {
+    "name": "Shoot",
+    "text": "(Range 12) 2d10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Commanders of Legion ARMIES. Their presence inspires great resilience and zeal.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 64 (was unprinted)",
+   "Mighty Leader counts as 2 Legionnaires (was 3, with Heavy armor and advantage 2)",
+   "Polearm (2×) and Shoot 2d10 (was 2d8)",
+   "Efficient Killing Machines: \"Then choose one:\" (was THEN:)",
+   "Flavour added",
+   "Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)"
+  ],
+  "notes": "Efficient Killing Machines is a bold-named line in the attacks box, kept as actionsIntro. Tips are placeholder \"xx\" in the book; left null. (They sit at the top of the next column.)"
+ },
+ {
+  "name": "Legion Siegeworks",
+  "v01Name": "Legion Siegeworks",
+  "book": "M&M",
+  "page": 29,
+  "pdfPage": 15,
+  "group": "Iron Legion",
+  "habitat": null,
+  "levelText": "12",
+  "level": 12,
+  "size": "Large",
+  "tactic": "Fixation: Largest groups",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 150,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 1,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Inanimate War Engine",
+    "text": "Ignore all damage below 10. Requires 2 adjacent creatures to move or fire."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Load!",
+    "text": "Next turn, you can use Fire! Or:"
+   },
+   {
+    "name": "Fire!",
+    "text": "(Range 8–24, 3x3 area) 4d10+20, Knockback 2, Prone. Next turn you must Load!"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "War machines that herald doom of any fortification in their path.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Defense none (was Heavy armor)",
+   "Inanimate War Engine: 2 adjacent creatures to move or fire (was 2 adjacent Legionnaires to fire)",
+   "Catapult (Range 8–20) 8d8, Prone, must reload replaced by Load! / Fire! (Range 8–24, 3x3 area) 4d10+20, Knockback 2, Prone",
+   "Flavour added",
+   "Iron Legion family trait gone, not printed in the block"
+  ],
+  "notes": "Tips are placeholder \"xx\" in the book; left null."
+ },
+ {
+  "name": "Commoner/Noble",
+  "v01Name": "Commoner",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mortal Panic",
+    "text": "Attacks miss you on 2 or less."
+   },
+   {
+    "name": "Come to My Aid!",
+    "text": "Allies can Interpose for you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Strike",
+    "text": "1d4"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Commoner and Noble merged into one minion block (were lvl 1/8, 8 HP and lvl 1/4, 10 HP)",
+   "Minion (was regular)",
+   "Mortal Panic added: attacks miss you on 2 or less",
+   "Come to My Aid! (from the Noble) added",
+   "Noble's Unarmed Strike 1d4+1 and flavour dropped"
+  ],
+  "notes": "Printed \"Commoner / Noble\", header \"minion, pack\", \"*follows minion rules\". Also replaces the v0.1 Noble. No flavour or tips. Civilization & Ruins chapter, no family heading."
+ },
+ {
+  "name": "Guard",
+  "v01Name": "Guard",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "1/3",
+  "level": 0.3333,
+  "size": "Medium",
+  "tactic": "Protector",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 8,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Keepers of Peace",
+    "text": "Will arrest foes rather than killing."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bludgeon",
+    "text": "1d4+1 (can't crit)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The lowest-skilled watchmen. Their primary job is to alert other (more capable) people to come when needed.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Level 1/3 (was 1/4)",
+   "HP 8 (was 12)",
+   "Bludgeon can't crit (added)",
+   "Flavour: \"The lowest-skilled\" (was \"Low-skilled\")",
+   "Keepers of Peace: \"arrest foes rather than killing\" (word order)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "City Watch",
+  "v01Name": "City Watch",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Protector",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Keepers of Peace",
+    "text": "Will arrest foes rather than killing."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bludgeon",
+    "text": "1d6. Prone. OR:"
+   },
+   {
+    "name": "Stop Resisting!",
+    "text": "(vs Prone) Restrain (escape DC 10+1 for each adjacent ally)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Professionally trained, they will pounce on any civic missteps.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Flavour replaced (now a shortened version of the old City Guard flavour)",
+   "Keepers of Peace: \"arrest foes rather than killing\" (word order)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "City Guard",
+  "v01Name": "City Guard",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Protector",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 32,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Keepers of Peace",
+    "text": "Will arrest foes rather than killing."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bludgeon",
+    "text": "1d8. Prone. OR:"
+   },
+   {
+    "name": "Stop Resisting!",
+    "text": "(vs Prone) Restrain (escape DC 12+1 for each adjacent ally)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Blunt instruments to keep the populace safe… or compliant.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Flavour replaced (now a shortened version of the old City Watch flavour)",
+   "Keepers of Peace: \"arrest foes rather than killing\" (word order)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Sage (Priest)",
+  "v01Name": "Sage (Priest)",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Blessings Upon You!",
+    "text": "Empower 10 an ally, grant them +10 Defense on the next attack against them. THEN:"
+   },
+   {
+    "name": "Smite",
+    "text": "(Reach 8) 2d8 damage (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Pious & devout, can call upon higher beings for assistance.",
+  "tactics": {
+   "easier": "Go last in a round, so heroes can take out the blessed ally before they can attack.",
+   "harder": "Go first in a round, bless lower HP allies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Blessings Upon You!: Empower 10 an ally and +10 Defense on the next attack against them (was 1/round, +10 damage next attack and –10 damage next time attacked)",
+   "Smite ignores Defense (was armor)",
+   "Flavour drops \"to the point of fanaticism\""
+  ],
+  "notes": null
+ },
+ {
+  "name": "Knight",
+  "v01Name": "Knight",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning Protector",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Defender of the Realm",
+    "text": "(1/round, Reach 4) Can Interpose for allies. Gain Empowered 10 on your next attack when you do."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Greatsword",
+    "text": "1d8+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Highly skilled and fiercely loyal, they protect the monarch and nobility at all costs.",
+  "tactics": {
+   "easier": "Interpose for lower damage allies, especially vs crits that ignore your heavy armor.",
+   "harder": "Interpose for stronger allies, especially vs attacks with modifiers that your Heavy armor can easily mitigate."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defender of the Realm adds: gain Empowered 10 on your next attack when you do",
+   "Flavour replaced with the v0.1 Royal Guard's flavour"
+  ],
+  "notes": "Header \"lvl 6, cunning protector\". Tips still say heavy armor. The v0.1 Royal Guard has no block in v0.2; its flavour now sits here."
+ },
+ {
+  "name": "Knight Dragoon",
+  "v01Name": "Knight Dragoon",
+  "book": "M&M",
+  "page": 31,
+  "pdfPage": 16,
+  "group": null,
+  "habitat": null,
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": "Fixation: Strongest",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 25,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Dismounted",
+    "text": "At 0 HP summon a Knight, Prone."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lance",
+    "text": "(Reach 2) 1d8+20. +1 damage for each space moved toward target."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Act as one with their steeds to cover lots of ground swiftly.",
+  "tactics": {
+   "easier": "Stay close to heroes so that Lance has a lesser effect.",
+   "harder": "Hit and run. Charge in to attack then move away to build up another big Lance attack."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Flavour drops \"Fearsome warriors who\""
+  ],
+  "notes": "Dismounted sits in an italic note box under Lance."
+ },
+ {
+  "name": "Doppelganger",
+  "v01Name": "Doppelganger",
+  "book": "M&M",
+  "page": 32,
+  "pdfPage": 17,
+  "group": "Infiltrators",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Shapeshifter",
+    "text": "(1/round Reach 6) When attacked, exchange places with an enemy, they are damaged instead."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Deceptive Strike",
+    "text": "3d4. On crit, swap places with an enemy."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Clever changelings and kidnappers that can replace their targets. Greedy, untrustworthy, and cruel.",
+  "tactics": {
+   "easier": "Use Shapeshifter only on weak attacks, or not at all.",
+   "harder": "Hold Shapeshifter and make heroes wary to attack—save it for a big hit and swap with a flimsy hero."
+  },
+  "groupTraits": [],
+  "changes": [],
+  "notes": null
+ },
+ {
+  "name": "Spy",
+  "v01Name": "Spy",
+  "book": "M&M",
+  "page": 32,
+  "pdfPage": 17,
+  "group": "Infiltrators",
+  "habitat": null,
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Unfair Edge",
+    "text": "Always attacks with advantage."
+   },
+   {
+    "name": "I’m Outta Here!",
+    "text": "(1 use) When you would be hit in melee, Blind the attacker and move 4 instead."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Poisoned Daggers",
+    "text": "1d4+4, Poisoned (healing ends). +20 damage on crit (instead of rolling additional dice)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Experts at getting in places they don't belong, spies will fight themselves out of a bad spot when necessary.",
+  "tactics": {
+   "easier": "Fight only long enough to flee! Spies don't want to kill, they want to escape notice.",
+   "harder": "Poison as many targets as you can, keep out of melee."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Unfair Edge added: always attacks with advantage (was \"with advantage\" on the attack)",
+   "I’m Outta Here! triggers when hit in melee (was crit)",
+   "Poisoned Daggers 1d4+4, Poisoned on hit (was 1d4+2, Poisoned on crit); +20 on crit is \"instead of rolling additional dice\"",
+   "Harder tip: \"keep out of melee\" (was \"out of the melee\")"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Assassin",
+  "v01Name": "Assassin",
+  "book": "M&M",
+  "page": 32,
+  "pdfPage": 17,
+  "group": "Infiltrators",
+  "habitat": null,
+  "levelText": "14",
+  "level": 14,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Unfair Edge",
+    "text": "Always attacks with advantage."
+   },
+   {
+    "name": "Killer",
+    "text": "You are Invisible until you attack . You automatically crit Distracted targets: if it is adjacent to (or Taunted by) an ally, or if it cannot see you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Cruel Blades",
+    "text": "1d4+5. On crit, +100 damage. OR:"
+   },
+   {
+    "name": "Cruel Dart",
+    "text": "(Range 10) 1d4. On crit, +100 damage."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "Turn Invisible (until you attack) and move 8."
+  },
+  "lastStand": null,
+  "flavor": "Professional killers. By the time they show themselves, they've likely already won.",
+  "tactics": {
+   "easier": "Spread around your initial attack, and withdraw if ambushing doesn't kill your targets.",
+   "harder": "Take out a healer or other weak target down in your first strike. Bunch up to auto-crit on Distracted targets."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Unfair Edge added: always attacks with advantage (Cruel Blades no longer says \"with advantage\")",
+   "Killer: \"Distracted targets\" (was \"creatures\")",
+   "Bloodied no longer says (60hp)"
+  ],
+  "notes": "\"attack .\" spacing is the book's. Bloodied is an italic line under the attacks."
+ },
+ {
+  "name": "Berserker",
+  "v01Name": "Berserker",
+  "book": "M&M",
+  "page": 33,
+  "pdfPage": 17,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Bestial Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 34,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "That all you got?!",
+    "text": "Reduce all incoming damage by 2."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Battleaxe",
+    "text": "1d12+5"
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Battleaxe 1d12+5 (was 1d12+8)",
+   "Tips removed"
+  ],
+  "notes": "Level 2 variant. Berserkers sub-heading of the Rival Heroes chapter (v0.1 group: Enemy Heroes). The lvl 10 Berserker is on PDF page 18. No flavour or tips printed for any Berserker."
+ },
+ {
+  "name": "Berserker",
+  "v01Name": "Berserker",
+  "book": "M&M",
+  "page": 33,
+  "pdfPage": 17,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Bestial Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 52,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "That all you got?!",
+    "text": "Reduce all incoming damage by 3."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Whirlwind",
+    "text": "(AoE, Reach 1) 1d12+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "That all you got?! reduces by 3 (was 2)",
+   "Whirlwind 1d12+10 (was 1d12+8)",
+   "Tips removed"
+  ],
+  "notes": "Level 4 variant; header printed \"lvl 4 , bestial fanatic\". Berserkers sub-heading of the Rival Heroes chapter (v0.1 group: Enemy Heroes). The lvl 10 Berserker is on PDF page 18. No flavour or tips printed for any Berserker."
+ },
+ {
+  "name": "Berserker",
+  "v01Name": "Berserker",
+  "book": "M&M",
+  "page": 33,
+  "pdfPage": 17,
+  "group": "Rival Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Bestial Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "That all you got?!",
+    "text": "Reduce all incoming damage by 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Whirlwind",
+    "text": "(AoE, Reach 1) 2d12+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "That all you got?! reduces by 4 (was 3)",
+   "Whirlwind 2d12+10 (was 1d12+10)",
+   "Tips removed"
+  ],
+  "notes": "Level 6 variant. Berserkers sub-heading of the Rival Heroes chapter (v0.1 group: Enemy Heroes). The lvl 10 Berserker is on PDF page 18. No flavour or tips printed for any Berserker."
+ }
+]

@@ -1,0 +1,4168 @@
+[
+ {
+  "name": "Reef Shark",
+  "v01Name": "Reef Shark",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Sharks",
+  "habitat": "Coast & Sky",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage vs Damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "1d4+4. Grappled (escape DC 11). OR:"
+   },
+   {
+    "name": "Tear",
+    "text": "(vs Grappled) 1d4+8, end Grapple."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Vicious ambush predators, using coral armor to blend into their surroundings.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Bite 1d4+4 (was 2d4)",
+   "Shake renamed Tear: (vs Grappled) 1d4+8 (was 2d4+10)",
+   "flavour added"
+  ],
+  "notes": "Sharks heading has an Optional Variants box: \"Sharks can be native the seas, skies, or coasts. Give them a flying, walking, or swimming speed as you like!\""
+ },
+ {
+  "name": "Hunter Shark",
+  "v01Name": "Hunter Shark",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Sharks",
+  "habitat": "Coast & Sky",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage vs Damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "2d4+10, Grappled (escape DC 12). OR:"
+   },
+   {
+    "name": "Tear",
+    "text": "(vs Grappled) 2d4+20, end Grapple."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Precision strikers with an iron grip. Often serves as the brains of an ambush, positioning other sharks to surround their prey.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 50 (was 40)",
+   "Bite 2d4+10 (was 4d4)",
+   "Shake renamed Tear: (vs Grappled) 2d4+20 (was 4d4+20)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Giant Shark",
+  "v01Name": "Giant Shark",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Sharks",
+  "habitat": "Coast & Sky",
+  "levelText": "10",
+  "level": 10,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bloodthirsty",
+    "text": "Advantage vs Damaged creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Bite",
+    "text": "2d4+20, Grappled (escape DC 16). OR:"
+   },
+   {
+    "name": "Tear",
+    "text": "(vs Grappled) 2d4+40, end Grapple."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Some sharks grow to enormous sizes, trading stealth for raw power. Their grip strength is known to split boulders.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 120 (was 110)",
+   "Bite 2d4+20 (was 4d4)",
+   "Shake renamed Tear: (vs Grappled) 2d4+40 (was 4d4+40)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Water Weird",
+  "v01Name": "Water Weird",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Water Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Living Water",
+    "text": "Can enter others' space to Submerge them."
+   },
+   {
+    "name": "Vulnerable to Lightning",
+    "text": "Submerged creatures also take the same amount."
+   },
+   {
+    "name": "Submerge",
+    "text": "Silenced & Grappled (escape DC 13). At the end of your turn suffer 1d20 damage (ignoring Defense) for each consecutive turn you’ve been Submerged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Water Blast",
+    "text": "(Reach 8) 2d8+10. On damage, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Living waves, given freedom to roam the seas or even land for a short while. Like to launch sharks towards beachgoers.",
+  "tactics": {
+   "easier": "Submerge a different hero each turn, or spend some rounds not submerging a hero.",
+   "harder": "Keep one hero Submerged for as many turns as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits)",
+   "Living Water reworded",
+   "Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn",
+   "Water Blast 2d8+10 (was 2d8)",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Water Elementals heading. Submerge is printed in a box below the attack; listed last in traits."
+ },
+ {
+  "name": "Water Elemental",
+  "v01Name": "Water Elemental",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Water Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Living Water",
+    "text": "Can enter others' space to Submerge them."
+   },
+   {
+    "name": "Vulnerable to Lightning",
+    "text": "Submerged creatures also take the same amount."
+   },
+   {
+    "name": "Submerge",
+    "text": "Silenced & Grappled (escape DC 14). At the end of your turn suffer 1d20 damage (ignoring Defense) for each consecutive turn you’ve been Submerged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tidal Pull",
+    "text": "(Reach 8) 2d8+20. On damage, pull a smaller target into your space."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Living waves, given freedom to roam the seas or even land for a short while. The impish among them like to launch sharks towards beachgoers.",
+  "tactics": {
+   "easier": "Submerge a different hero each turn, or spend some rounds not submerging a hero.",
+   "harder": "Keep one hero Submerged for as many turns as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 120)",
+   "Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits)",
+   "Living Water reworded",
+   "Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn",
+   "Pull renamed Tidal Pull, 2d8+20 (was 3d8)",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Water Elementals heading. Submerge is printed in a box below the attack; listed last in traits."
+ },
+ {
+  "name": "Surging Tide",
+  "v01Name": "Surging Tide",
+  "book": "M&M",
+  "page": 120,
+  "pdfPage": 61,
+  "group": "Water Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "16",
+  "level": 16,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Living Water",
+    "text": "Can enter others' space to Submerge them."
+   },
+   {
+    "name": "Vulnerable to Lightning",
+    "text": "Submerged creatures also take the same amount."
+   },
+   {
+    "name": "Submerge",
+    "text": "Silenced & Grappled (escape DC 15). At the end of your turn suffer 1d20 damage (ignoring Defense) for each consecutive turn you’ve been Submerged."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ripcurrent (2×)",
+    "text": "(Reach 12) 1d8+20. On damage, pull a smaller target into your space."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Deadly tsunamis, often carrying smaller elementals in their wake. Most coastal cities have personnel dedicated to fighting them off.",
+  "tactics": {
+   "easier": "Submerge a different hero each turn, or spend some rounds not submerging a hero.",
+   "harder": "Keep one hero Submerged for as many turns as possible."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 200 (was 230)",
+   "Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits)",
+   "Living Water reworded",
+   "Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn",
+   "Pull (2x) renamed Ripcurrent (2×): Reach 12, 1d8+20 (was Reach 8, 3d8)",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Water Elementals heading. Submerge is printed in a box below the attack; listed last in traits."
+ },
+ {
+  "name": "Breeze Mote",
+  "v01Name": "Breeze Mote",
+  "book": "M&M",
+  "page": 121,
+  "pdfPage": 61,
+  "group": "Air Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 16,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Turbulent Aura",
+    "text": "Half damage from Ranged attacks."
+   },
+   {
+    "name": "Razor Winds",
+    "text": "On crit, +10 (instead of rolling more dice)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slicing Gale",
+    "text": "1d4. OR:"
+   },
+   {
+    "name": "Dizzying Vortex",
+    "text": "Daze & Restrain a small/tiny creature in the air (damaging the elemental ends), move them 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A living wind, swirling neatly in the palm of one's hand. Controlled enough that inventors use them to power small gadgets.",
+  "tactics": {
+   "easier": "Spread attacks out, most damage comes from crits!",
+   "harder": "Use smaller elementals to setup powerful AoE attacks from the larger ones. Remember to roll with advantage against Restrained creatures! Combos well with fire elementals!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "level 1 (was 1/2)",
+   "HP 16 (was 15)",
+   "Razor Winds reworded",
+   "Dizzying Vortex now also moves them 2",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Air Elementals heading. A GM Advice box on Dizzying Vortex is printed with the heading (not transcribed)."
+ },
+ {
+  "name": "Whirling Gust",
+  "v01Name": "Whirling Gust",
+  "book": "M&M",
+  "page": 121,
+  "pdfPage": 61,
+  "group": "Air Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 32,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Turbulent Aura",
+    "text": "Half damage from Ranged attacks."
+   },
+   {
+    "name": "Razor Winds",
+    "text": "On crit, +10 (instead of rolling more dice)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slicing Gale (2×)",
+    "text": "1d4. OR:"
+   },
+   {
+    "name": "Dizzying Vortex",
+    "text": "Daze & Restrain a creature in the air (damaging the elemental ends) move them 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Motes exposed to extreme weather begin to rapidly expand, turning into a cyclone with enough strength to lift a human.",
+  "tactics": {
+   "easier": "Spread attacks out, most damage comes from crits!",
+   "harder": "Use smaller elementals to setup powerful AoE attacks from the larger ones. Remember to roll with advantage against Restrained creatures! Combos well with fire elementals!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "level 3 (was 2)",
+   "HP 32 (was 25)",
+   "Razor Winds reworded",
+   "Dizzying Vortex now 'a creature' and moves them 2",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Air Elementals heading. A GM Advice box on Dizzying Vortex is printed with the heading (not transcribed)."
+ },
+ {
+  "name": "Howling Gale",
+  "v01Name": "Howling Gale",
+  "book": "M&M",
+  "page": 121,
+  "pdfPage": 61,
+  "group": "Air Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 64,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Turbulent Aura",
+    "text": "Half damage from Ranged attacks."
+   },
+   {
+    "name": "Razor Winds",
+    "text": "On crit, +20 (instead of rolling more dice)."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Slicing Gale",
+    "text": "(Reach 2) 2d4, treat the highest die as Primary. Also effects 1 space adjacent to your target."
+   },
+   {
+    "name": "Dizzying Vortex",
+    "text": "(Reach 2) Daze and Restrain in the air (damaging the elemental ends), move them 2."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Active hunters, desperately want to consume as much air as possible. Anything hindering this goal is violently thrown aside.",
+  "tactics": {
+   "easier": "Spread attacks out, most damage comes from crits!",
+   "harder": "Use smaller elementals to setup powerful AoE attacks from the larger ones. Remember to roll with advantage against Restrained creatures! Combos well with fire elementals!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "level 6 (was 4)",
+   "HP 64 (was 40)",
+   "Razor Winds +20 (was +10)",
+   "Slicing Gale also effects 1 space adjacent to the target",
+   "Dizzying Vortex now moves them 2",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Air Elementals heading. A GM Advice box on Dizzying Vortex is printed with the heading (not transcribed)."
+ },
+ {
+  "name": "Living Tornado",
+  "v01Name": "Living Tornado",
+  "book": "M&M",
+  "page": 121,
+  "pdfPage": 61,
+  "group": "Air Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Turbulent Aura",
+    "text": "Half damage from Ranged attacks."
+   },
+   {
+    "name": "Razor Winds",
+    "text": "On crit, +20 (instead of rolling more dice)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Maelstrom",
+    "text": "(AoE, Reach 3), move enemies anywhere else within Reach, they are Dazed and Restrained (damaging the elemental ends). Then:"
+   },
+   {
+    "name": "Slicing Gale",
+    "text": "(AoE, Cone 4) 2d4+10, each of this attack's dice can crit."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Howling Gales, left unchecked, can become violent storms capable of cleaving through fortresses.",
+  "tactics": {
+   "easier": "Spread attacks out, most damage comes from crits!",
+   "harder": "Use smaller elementals to setup powerful AoE attacks from the larger ones. Remember to roll with advantage against Restrained creatures! Combos well with fire elementals!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Razor Winds +20 (was +10)",
+   "Maelstrom and Slicing Gale now marked AoE",
+   "Slicing Gale: each of this attack's dice can crit (was treat the highest die as primary, this attack can crit)",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Air Elementals heading. A GM Advice box on Dizzying Vortex is printed with the heading (not transcribed)."
+ },
+ {
+  "name": "Elemental Spark",
+  "v01Name": "Elemental Spark",
+  "book": "M&M",
+  "page": 122,
+  "pdfPage": 62,
+  "group": "Lightning Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "1",
+  "level": 1,
+  "size": "Medium",
+  "tactic": "Fixation: Metal",
+  "kind": "Tall",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 16,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 12,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lightning Strike",
+    "text": "(Reach 8). 2d8 (can also damage another creature within Reach 2). OR:"
+   },
+   {
+    "name": "Electroswap",
+    "text": "(Reach 8) Swap places with a creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Small, deadly, and faster than the human eye. Most travelers only see a flash of light before ending up unconscious.",
+  "tactics": {
+   "easier": "Attack isolated heroes without an ally within Reach 2.",
+   "harder": "Use Electroswap with smaller elmentals to corral heroes into groups for powerful AoE attacks, off cliffs, or into other hazards. Combo these with Air or Water elementals or during a storm for an extremely challenging encounter!"
+  },
+  "groupTraits": [
+   {
+    "name": "Lightning Speed",
+    "text": "Always acts first before heroes. Can teleport instead of moving."
+   },
+   {
+    "name": "Elemental Lightning",
+    "text": "+10 damage vs wet or flying targets. Whenever a hero is damaged by this creature they gain 1 action, Dying creatures also regain 1 HP."
+   }
+  ],
+  "changes": [
+   "level 1 (was 1/2)",
+   "Elemental Lightning reworded: +10 damage vs wet or flying (was 2x damage), Dying creatures also regain 1 HP",
+   "no longer immune to lightning",
+   "Lightning Strike 2d8 (was 1d8)",
+   "Electroswap now Reach 8",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Lightning Elementals heading. 'tall' in the header kept as kind."
+ },
+ {
+  "name": "Surging Bolt",
+  "v01Name": "Surging Bolt",
+  "book": "M&M",
+  "page": 122,
+  "pdfPage": 62,
+  "group": "Lightning Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Fixation: Metal",
+  "kind": "Tall",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 42,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 12,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lightning Strike",
+    "text": "(Reach 8). 2d8+10 (can also damage another creature within Reach 2). OR:"
+   },
+   {
+    "name": "Electroswap",
+    "text": "(Reach 8) Swap places with a creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Elemental Sparks left in conductive environments slowly become more tangible, appearing as a web of shining bolts.",
+  "tactics": {
+   "easier": "Attack isolated heroes without an ally within Reach 2.",
+   "harder": "Use Electroswap with smaller elmentals to corral heroes into groups for powerful AoE attacks, off cliffs, or into other hazards. Combo these with Air or Water elementals or during a storm for an extremely challenging encounter!"
+  },
+  "groupTraits": [
+   {
+    "name": "Lightning Speed",
+    "text": "Always acts first before heroes. Can teleport instead of moving."
+   },
+   {
+    "name": "Elemental Lightning",
+    "text": "+10 damage vs wet or flying targets. Whenever a hero is damaged by this creature they gain 1 action, Dying creatures also regain 1 HP."
+   }
+  ],
+  "changes": [
+   "HP 42 (was 34)",
+   "Elemental Lightning reworded: +10 damage vs wet or flying (was 2x damage), Dying creatures also regain 1 HP",
+   "no longer immune to lightning",
+   "Lightning Strike 2d8+10 (was 2d8)",
+   "Electroswap now Reach 8",
+   "flavour and tips added"
+  ],
+  "notes": "Family difficulty tips printed once under the Lightning Elementals heading. 'tall' in the header kept as kind."
+ },
+ {
+  "name": "Living Lightning",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 122,
+  "pdfPage": 62,
+  "group": "Lightning Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "7",
+  "level": 7,
+  "size": "Large",
+  "tactic": "Fixation: Metal",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 82,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 12,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Spark Step",
+    "text": "When damaged, teleport 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Lightning Strike",
+    "text": "(Reach 8). 2d8+20 (can also damage another creature within Reach 3). OR:"
+   },
+   {
+    "name": "Electroswap",
+    "text": "(Reach 8) Swap places with a creature."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Attack isolated heroes without an ally within Reach 2.",
+   "harder": "Use Electroswap with smaller elmentals to corral heroes into groups for powerful AoE attacks, off cliffs, or into other hazards. Combo these with Air or Water elementals or during a storm for an extremely challenging encounter!"
+  },
+  "groupTraits": [
+   {
+    "name": "Lightning Speed",
+    "text": "Always acts first before heroes. Can teleport instead of moving."
+   },
+   {
+    "name": "Elemental Lightning",
+    "text": "+10 damage vs wet or flying targets. Whenever a hero is damaged by this creature they gain 1 action, Dying creatures also regain 1 HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Family difficulty tips printed once under the heading. No flavour text. GM Note box beside the family: \"Their attacks are especially deadly since Interposing doesn’t help reduce damage (both heroes still take damage).\""
+ },
+ {
+  "name": "Stormrider",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 122,
+  "pdfPage": 62,
+  "group": "Lightning Elementals",
+  "habitat": "Coast & Sky",
+  "levelText": "14",
+  "level": 14,
+  "size": "Large",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 140,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 12,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Spark Step",
+    "text": "When damaged, teleport 4."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Electroswap",
+    "text": "(Reach 8) Swap places with any creatures in a 2×2 area. THEN:"
+   },
+   {
+    "name": "Lightning Strike",
+    "text": "(Reach 8). d88 (can also damage another creature within Reach 4)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Attack isolated heroes without an ally within Reach 2.",
+   "harder": "Use Electroswap with smaller elmentals to corral heroes into groups for powerful AoE attacks, off cliffs, or into other hazards. Combo these with Air or Water elementals or during a storm for an extremely challenging encounter!"
+  },
+  "groupTraits": [
+   {
+    "name": "Lightning Speed",
+    "text": "Always acts first before heroes. Can teleport instead of moving."
+   },
+   {
+    "name": "Elemental Lightning",
+    "text": "+10 damage vs wet or flying targets. Whenever a hero is damaged by this creature they gain 1 action, Dying creatures also regain 1 HP."
+   }
+  ],
+  "changes": [
+   "new"
+  ],
+  "notes": "Lightning Strike damage printed as 'd88' (book typo). Family difficulty tips printed once under the heading. No flavour text."
+ },
+ {
+  "name": "Storm Giant",
+  "v01Name": "Storm Giant",
+  "book": "M&M",
+  "page": 123,
+  "pdfPage": 62,
+  "group": "Storm Giants",
+  "habitat": "Coast & Sky",
+  "levelText": "19",
+  "level": 19,
+  "size": "Huge",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 290,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mighty Strikes",
+    "text": "Treat dice you roll less than 10, as 10."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Thunderstride",
+    "text": "2d20 damage to any enemies within Reach 2 of your movement this round. OR:"
+   },
+   {
+    "name": "Lightning Spear",
+    "text": "(Reach 8) 2d20+30. Deal Primary Die damage to the next nearest enemy."
+   }
+  ],
+  "bloodied": {
+   "name": "Forked Lightning",
+   "text": "(Reaction, Reach 8) 4d20 divided as you wish among up to 4 different creatures, on damage Dazed."
+  },
+  "lastStand": null,
+  "flavor": "The mightiest of all giantkin, they are physically and magically formidable and are driven by an inexplicable wanderlust. Their thirst for adventure often leads them to compete with heroes for treasure and glory. Legendary are the great ships of the Storm Giant—impossible in scale, and always commanding a tailwind. Known to tame Stormdrakes, sea creatures, as well as elementals of all types. Less honorable Stormgiants often ally with Pirates and mercenaries and command entire fleets.",
+  "tactics": {
+   "easier": "Storm Giants may not deal lethal Wounds to an honorable heroes who yield to them as supreme.",
+   "harder": "Thunder Stride if you can damage 3 or more heroes with it to make them split up. Use Lightning Spear on low HP heroes since it still deals some damage even if Interposed."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Forked Lightning: (Reaction, Reach 8) (was Reaction: at 145 HP)",
+   "flavour lightly reworded",
+   "harder tip reworded",
+   "group Storm Giants (was none)"
+  ],
+  "notes": "Flavour is the Storm Giants heading paragraph. Sidebar 'Alternate Bloodied Abilities' (swap the Bloodied ability): Storm Fury: Treat dice you roll less than 10, as 20. / Shocktroopers: (Reaction) Summon 6 Living Lightning minions (size: d20. Ignore any damage less than 10. Can Interpose within Reach 8). / Magnetic Field. (Aura, Reach 3) Attacking and Defending with metal equipment costs 1 additional action. / Overcharged: Act after every 2 or 3 heroes."
+ },
+ {
+  "name": "Iron Goat",
+  "v01Name": "Iron Goat",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stubborn",
+    "text": "Cannot be moved against its will except by Large+ creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ram",
+    "text": "2d8. Knockback a number of spaces equal to the distance moved toward the target."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Their primary mode of dealing with predators (or heroes) is to knock them off a steep cliff.",
+  "tactics": {
+   "easier": "Knock heroes straight back and chase them down.",
+   "harder": "Knock heroes off cliffs or into rocks for extra forced movement damage. Make them climb back up to reach you, then do it again!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 20)",
+   "Defense 10 (was Heavy armor)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Polar Bear",
+  "v01Name": "Polar Bear",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mighty Swipes (2×)",
+    "text": "1d10+3. On damage, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The largest of the (non-owl) bears, the polar bear is a master of hunting and surviving in the glacial cold.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "size Large (was Medium)",
+   "Mighty Swipes 1d10+3 (was 1d10+2)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Yeti",
+  "v01Name": "Yeti",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws (2×)",
+    "text": "1d10+5. OR:"
+   },
+   {
+    "name": "Icicle Skewer",
+    "text": "(Range 8) 2d10+10, Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "Frost Breath",
+   "text": "(1 use, AoE Cone 4) 5d10."
+  },
+  "lastStand": null,
+  "flavor": "Not just accustomed to the cold, Yetis live and breathe ice. Great bear-like brutes, they are found inhabiting caves on remote and forbidding mountain peaks, and do not welcome visitors.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 80 (was 140)",
+   "Frost Breath moved to Bloodied: (1 use, AoE Cone 4) 5d10 (was a choose-1 option, Cone 4, 3d10, Slowed)",
+   "'Choose 1' intro removed; Claws OR Icicle Skewer",
+   "Icicle Skewer 2d10+10 (was 2d10)"
+  ],
+  "notes": "Bloodied label printed 'BLOOIDED' in the text layer (book typo)."
+ },
+ {
+  "name": "Young Remorhaz",
+  "v01Name": "Young Remorhaz",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Ambush Predator",
+    "text": "Acts before vs lower level heroes."
+   },
+   {
+    "name": "Living Blast Furnace",
+    "text": "Creatures within Reach 1 suffer 1d10 fire damage (1/round)."
+   },
+   {
+    "name": "Swallowed",
+    "text": "Take d44 damage at the beginning of your turn (ignoring Defense). Your attacks ignore Defense."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Enwrap",
+    "text": "1d10+10, Grapple (escape DC 14) OR:"
+   },
+   {
+    "name": "Swallow",
+    "text": "(vs Grappled) Swallowed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Remorhaz develop their hunting skills early, and leave the nest at a very young age. Although smaller, and with softer carapaces, a Young Remorhaz is a still a formidable threat.",
+  "tactics": {
+   "easier": "Focus on grappling, only Swallow when nearing death.",
+   "harder": "Move often to apply Living Blast Furnace to all heroes each round. Swallow creatures who can easily ignore your armor anyway."
+  },
+  "groupTraits": [],
+  "changes": [
+   "size Large (was Medium)",
+   "Living Blast Furnace reworded: creatures within Reach 1 (was who come within)",
+   "'Choose Twice' replaces Enwrap (2x)",
+   "Enwrap 1d10+10 (was 1d10)",
+   "Swallowed now its own definition, ignoring Defense"
+  ],
+  "notes": "Swallowed is printed in a box below the attacks; listed last in traits."
+ },
+ {
+  "name": "Mammoth",
+  "v01Name": "Mammoth",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "11",
+  "level": 11,
+  "size": "Huge",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 160,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Tusks",
+    "text": "2d10+20. On damage, Prone. OR:"
+   },
+   {
+    "name": "Stomp",
+    "text": "(vs Prone) 2d10+40. On crit, 1 Wound."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Once thought extinct, the thawing cold released mammoths back onto the snowy plains. They travel in family groups, and their ivory is prized for it's rarity—taking it is no easy task.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 160 (was 150)",
+   "Tusks 2d10+20 (was 3d10+10)",
+   "Stomp 2d10+40 (was 5d10+10)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Winter Golem",
+  "v01Name": "Winter Golem",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "12",
+  "level": 12,
+  "size": "Large",
+  "tactic": null,
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Doom",
+    "text": "When crit, your next attack crits."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mangle (2×)",
+    "text": "1d20+5"
+   }
+  ],
+  "bloodied": {
+   "name": "Doom",
+   "text": "Icy Doom whenever you're damaged."
+  },
+  "lastStand": null,
+  "flavor": "The frozen, living vengeance of creatures who met their cruel end in the icy peaks.",
+  "tactics": {
+   "easier": "Attack targets not effected by Icy Doom.",
+   "harder": "Pressure Cheats and other small-die/crit-based heroes. Always attack available targets with Icy Doom."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Icy Doom reworded: when crit, your next attack crits (was the next attack against the attacker deals max damage)",
+   "Bloodied renamed Doom: Icy Doom whenever you're damaged",
+   "flavour and tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Ice Troll",
+  "v01Name": "Ice Troll",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "13",
+  "level": 13,
+  "size": "Large",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 150,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Blood",
+    "text": "When damaged, creatures within Reach 1 are Slowed."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Icy Claws",
+    "text": "(Reach 2) 1d12+10. On damage, Slowed."
+   },
+   {
+    "name": "Feast",
+    "text": "(vs Hampered) 1d12+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Long ago, a particularly intelligent Troll reasoned that fire couldn't hurt them if they went somewhere cold. Over generations, the harsh weather has developed a tougher breed.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 150 (was 166)",
+   "Regenerate removed; Icy Blood added",
+   "Claws renamed Icy Claws: on damage, Slowed (was Prone)",
+   "Bite replaced by Feast: (vs Hampered) 1d12+20",
+   "flavour rewritten"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Remorhaz",
+  "v01Name": "Remorhaz",
+  "book": "M&M",
+  "page": 125,
+  "pdfPage": 63,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "17",
+  "level": 17,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 120,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 10,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Ambush Predator",
+    "text": "Acts first."
+   },
+   {
+    "name": "Living Blast Furnace",
+    "text": "Creatures within Reach 1 suffer 1d20 fire damage (1/round)."
+   },
+   {
+    "name": "Swallowed",
+    "text": "Take d88 damage at the beginning of your turn (ignoring Defense). Your attacks ignore Defense."
+   }
+  ],
+  "actionsIntro": "Choose Twice:",
+  "actions": [
+   {
+    "name": "Enwrap",
+    "text": "1d10+10, Grapple (escape DC 16) OR:"
+   },
+   {
+    "name": "Swallow",
+    "text": "(vs Grappled) Swallowed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A crested, centipede-like terror of the wastes. Remorhaz can spit blue flame, melting tunnels in the otherwise permanent ice at the edges of the world.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Living Blast Furnace 1d20 to creatures within Reach 1 (was 2d10 to creatures who come within)",
+   "'Choose Twice' replaces Enwrap (2x)",
+   "Enwrap 1d10+10 (was 2d10)",
+   "Swallowed now its own definition, ignoring Defense"
+  ],
+  "notes": "Swallowed is printed in a box below the attacks; listed last in traits."
+ },
+ {
+  "name": "Abominable Yeti",
+  "v01Name": "Abominable Yeti",
+  "book": "M&M",
+  "page": 126,
+  "pdfPage": 64,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "14",
+  "level": 14,
+  "size": "Huge",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 180,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Lost Limb",
+    "text": "(Arm) Disadvantage on attacks or (Leg) half speed until mended. Can be mended by spending 10HP worth of magical healing)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Claws (2×)",
+    "text": "2d10+10. OR:"
+   },
+   {
+    "name": "Dreadful Eye",
+    "text": "(Reach 12) 30 damage – WIL save; 10 or less, cannot move next turn. OR:"
+   },
+   {
+    "name": "Limb from Limb",
+    "text": "(vs a creature that crit you this round). 2d20+20, Grapple. If this drops them to 0hp, target loses a limb."
+   }
+  ],
+  "bloodied": {
+   "name": "Frost Breath",
+   "text": "(1 use, AoE Cone 5) 2d20+20, Slowed."
+  },
+  "lastStand": null,
+  "flavor": "Yetis can live for well over 100 years, and are not fully mature until near the end of that lifespan. Few have encountered a fully grown Yeti, and fewer yet returned to tell the tale.",
+  "tactics": {
+   "easier": "Use Dreadful Eye against close-range targets.",
+   "harder": "Lock back heroes with big melee dice using Dreadful Eye. Punish Cheats and other crit-fishing heroes with Limb from Limb."
+  },
+  "groupTraits": [],
+  "changes": [
+   "'Choose 1' intro removed; options joined with OR",
+   "Limb from Limb's lost-limb effect moved to a separate Lost Limb definition, reworded",
+   "Bloodied now Frost Breath: (1 use, AoE Cone 5) 2d20+20, Slowed (was gained at 90hp, Cone 5)",
+   "flavour: '100 years' (was '100 hundred years')"
+  ],
+  "notes": "Lost Limb is printed in a box below the attacks (keeps the book's stray ')'); listed in traits."
+ },
+ {
+  "name": "Boulder Run",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 126,
+  "pdfPage": 64,
+  "group": "Mountain Traps & Hazards",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hidden Ambush!",
+    "text": "Creatures in a 6x6 area must make a DEX save:\n• 1–9. 20 damage, Prone and Dazed.\n• 10–16. 10 damage, Prone.\n• 17+. Adeptly dodge out of the way of danger."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Why spend a bunch of energy fighting when gravity, a steep slope, and a very large rock can do most of the work for you?",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No HP printed; framed hazard block with a level, included as kind Hazard."
+ },
+ {
+  "name": "Avalanche!",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 126,
+  "pdfPage": 64,
+  "group": "Mountain Traps & Hazards",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slow-Moving Hazard",
+    "text": "An avalanche takes a full round to arrive after triggering. The heroes see it coming."
+   },
+   {
+    "name": "Take cover!",
+    "text": "Any creature that isn't in Cover (or flying, climbing a tree, or otherwise protected) is knocked back 20 spaces minus a STR Save, and takes ten damage per space moved."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Loud noises can cause an avalanche of snow, sweeping away everyone left in the open.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No HP printed; framed hazard block with a level, included as kind Hazard."
+ },
+ {
+  "name": "Rimewisp",
+  "v01Name": "Rimewisp",
+  "book": "M&M",
+  "page": 127,
+  "pdfPage": 64,
+  "group": "Ice Elementals",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Chill",
+    "text": "2d6, Slowed. OR:"
+   },
+   {
+    "name": "Icewall",
+    "text": "Fill 3 empty contiguous spaces with ice (each space has Defense 10, 1 HP)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The tiniest breath of winter.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "size Small (was Tiny)",
+   "Icy Armor and its fire/bludgeoning vulnerability removed",
+   "Icewall: 3 empty contiguous spaces, each Defense 10, 1 HP (was a wall, Heavy armor, 20hp)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Elemental Frost",
+  "v01Name": "Elemental Frost",
+  "book": "M&M",
+  "page": 127,
+  "pdfPage": 64,
+  "group": "Ice Elementals",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire",
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Armor",
+    "text": "Vulnerable to fire/bludgeoning; recharge Slam or attack next turn with advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "2d20, Slowed. Can’t use this attack next turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A skeletal frame of frozen fractals.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "size Medium (was Small)",
+   "HP 26 (was 25)",
+   "Defense 10 (was Heavy armor)",
+   "Icy Armor now printed in the block (was a family trait)",
+   "Slam reworded: 'Can't use this attack next turn'",
+   "flavour added"
+  ],
+  "notes": "Baseline is the v0.1 lvl 3 Small 'Elemental Frost' (v0.1 printed two blocks with this name)."
+ },
+ {
+  "name": "Ice Elemental",
+  "v01Name": "Elemental Frost",
+  "book": "M&M",
+  "page": 127,
+  "pdfPage": 64,
+  "group": "Ice Elementals",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 35,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire",
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Armor",
+    "text": "Vulnerable to fire/bludgeoning; recharge Slam or attack next turn with advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "d44+4, Slowed. Can’t use this attack next turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Air crackles around its body, frost crystallizing into a solid form.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "renamed Ice Elemental (was the lvl 5 Elemental Frost)",
+   "size Large (was Medium)",
+   "Icy Armor now printed in the block (was a family trait)",
+   "Slam d44+4 (was d44)",
+   "flavour added"
+  ],
+  "notes": "Baseline is the v0.1 lvl 5 'Elemental Frost' (v0.1 printed two blocks with that name)."
+ },
+ {
+  "name": "Walking Iceberg",
+  "v01Name": "Walking Iceberg",
+  "book": "M&M",
+  "page": 127,
+  "pdfPage": 64,
+  "group": "Ice Elementals",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "8",
+  "level": 8,
+  "size": "Huge",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire",
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Armor",
+    "text": "Vulnerable to fire/bludgeoning; recharge Slam or attack next turn with advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "d66+6, Prone & Slowed. Can’t use this attack next turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Dense impassable mass with columns of ice for limbs.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "size Huge (was Large)",
+   "HP 60 (was 55)",
+   "Icy Armor now printed in the block (was a family trait)",
+   "Slam d66+6 (was d66)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Living Glacier",
+  "v01Name": "Living Glacier",
+  "book": "M&M",
+  "page": 127,
+  "pdfPage": 64,
+  "group": "Ice Elementals",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "11",
+  "level": 11,
+  "size": "Gargantuan",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire",
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icy Armor",
+    "text": "Vulnerable to fire/bludgeoning; recharge Slam or attack next turn with advantage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Slam",
+    "text": "(Reach 2, 3x3 area) d88+8, Prone & Restrained (escape DC 14). Can’t use this attack next turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A lumbering mountain of ice that smashes through anything foolish enough to stand in its way.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "size Gargantuan (was Huge)",
+   "HP 100 (was 80)",
+   "Icy Armor now printed in the block (was a family trait)",
+   "Slam now (Reach 2, 3x3 area) d88+8, Restrained escape DC 14 (was d88)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Frost Giant",
+  "v01Name": "Frost Giant",
+  "book": "M&M",
+  "page": 128,
+  "pdfPage": 65,
+  "group": "Frost Giants",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "13",
+  "level": 13,
+  "size": "Huge",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "Fire"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Icelord",
+    "text": "Vulnerable to Fire. (1/round) Use Ice Tomb as a reaction when crit or dealt fire damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Ice Tomb",
+    "text": "(Reach 8) Restrain a creature in Ice (it has Defense 20, 1 HP, and vulnerable to bludgeoning/fire). Then:"
+   },
+   {
+    "name": "Frostaxe (2×)",
+    "text": "(Reach 2) 1d12+10. On damage: Knockback 1. +10 damage to Restrained creatures, ending the Restraint."
+   }
+  ],
+  "bloodied": {
+   "name": "Flash Freeze",
+   "text": "(Reaction) Restrain all heroes on a failed DC 16 STR save, each suffers 20 damage minus their save result."
+  },
+  "lastStand": null,
+  "flavor": "The oldest giant lineage, the civilization of the Frost Giants, rose and fell before the other Giants stacked their first stone. Great warriors, they are proud and cunning, but the flame of ambition has long since extinguished in their hearts. Their melancholy ranks can now be found commanding the snowy corners of the world, presiding over the toppled fortresses of their heyday, themselves a relic of their once-great empire.",
+  "tactics": {
+   "easier": "Instead of Restraining in ice, Ice Tomb Slows.",
+   "harder": "Ice Tomb, then immediately shatter a target with your Frostaxe for burst damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 110 (was 130)",
+   "Ice Tomb: Restrain in Ice with Defense 20, 1 HP (was encase, 10 hp)",
+   "Twin Greataxes (2x) renamed Frostaxe (2×); bonus now vs Restrained creatures, ending the Restraint",
+   "Bloodied Avalanche (DEX save, at 65 HP) replaced by Flash Freeze (Reaction, DC 16 STR save)",
+   "tips added (were placeholders)",
+   "flavour added (family paragraph)"
+  ],
+  "notes": "Flavour is the Frost Giants heading paragraph. Sidebar 'Bloodied Abilities' (swap the Bloodied ability): Cleaving Axe: Frostaxe can strike a 2nd target within Reach. / Crushing Tomb. Ice Tomb also deals 10 damage. Quest, allies and loot sidebars skipped."
+ },
+ {
+  "name": "Stone Giant",
+  "v01Name": "Stone Giant",
+  "book": "M&M",
+  "page": 129,
+  "pdfPage": 65,
+  "group": "Stone Giants",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "12",
+  "level": 12,
+  "size": "Huge",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 105,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 4,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Stone's Endurance",
+    "text": "(1/round) force an enemy to reroll a melee attack against you."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Shattering Throw",
+    "text": "(Range 12) 2d12+30. On hit: Prone. Adjacent creatures take Primary Die Damage. OR:"
+   },
+   {
+    "name": "Quake Stomp",
+    "text": "(AoE, Reach 2) 1d12+15. Daze."
+   }
+  ],
+  "bloodied": {
+   "name": "Aftershock",
+   "text": "Leap 8 and Quake Stomp where you land. Then, leap 4 and Quake Stomp with disadvantage."
+  },
+  "lastStand": null,
+  "flavor": "Solitary and introspective, the Stone Giants value nature above all. They may repose for decades (or centuries) to observe a river forking, a forest regrowing after fire, or a boulder eroding in the rain. At such times, their bodies become overgrown with vegetation, easily mistaken for a pile of boulders themselves. Although smaller species may find them comically slow-paced, a Stone Giant’s rage is unmatched when disturbed or nature’s majesty is threatened.",
+  "tactics": {
+   "easier": "Show the heroes how slow you are. Let them spread out and engage as they please.",
+   "harder": "Fight in an enclosed space or dead end for big Quake Stomps. Combo with movement-altering hazards or allies."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 105 (was 90)",
+   "Defense 20 (was no armor)",
+   "Shattering Throw 2d12+30 (was 1d12+30)",
+   "Quake Stomp 1d12+15 (was 1d12+10)",
+   "Bloodied Aftershock added",
+   "flavour and tips now the Stone Giant's own (v0.1 had the Fire Giant's copied in)"
+  ],
+  "notes": "Flavour is the Stone Giants heading paragraph. Quest, loot and allies sidebars skipped."
+ },
+ {
+  "name": "Young White Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 131,
+  "pdfPage": 66,
+  "group": "White Dragons",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 35,
+  "hpText": "35/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR++ DEX+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Primal Hunter",
+    "text": "Your first roll each turn is advantaged."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Claws",
+    "text": "Move 4. Reach 2, 1d6+3 damage."
+   },
+   {
+    "name": "Bite",
+    "text": "Reach 3 1d6+10. on damage: Slowed."
+   },
+   {
+    "name": "Icy Breath",
+    "text": "Fly 8. Create an Ice Wall that fills any 5 contiguous spaces (push any creatures there to a side you choose; creating a new wall destroys the previous one)."
+   }
+  ],
+  "bloodied": {
+   "name": "Summon Blizzard",
+   "text": "Summon a wintry storm for free: Ranged attacks have -3 Range. At the beginning of each of your turns ALL enemies take 3 damage."
+  },
+  "lastStand": {
+   "name": "Icy Rage",
+   "text": "Regain 10 HP per hero. When crit, trigger the Sudden Blizzard damage twice immediately."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Last Stand refers to 'Sudden Blizzard' though the Bloodied ability is named Summon Blizzard (as printed). No flavour or tips printed."
+ },
+ {
+  "name": "Adult White Dragon",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 131,
+  "pdfPage": 66,
+  "group": "White Dragons",
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "9",
+  "level": 9,
+  "size": "Huge",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 77,
+  "hpText": "77/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "STR+++ DEX++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Primal Hunter",
+    "text": "Your first roll each turn is advantaged."
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Claws",
+    "text": "Move 4. Reach 2, 1d6+12 damage."
+   },
+   {
+    "name": "Bite",
+    "text": "Reach 3 2d6+20. On damage: Slowed."
+   },
+   {
+    "name": "Icy Breath",
+    "text": "Fly 8. Create an Ice Wall that fills any 7 contiguous spaces (push any creatures there to a side you choose; creating a new wall destroys the previous one)."
+   },
+   {
+    "name": "Frost Spear",
+    "text": "(Reach 12) 1d6+12."
+   }
+  ],
+  "bloodied": {
+   "name": "Summon Blizzard",
+   "text": "Summon a wintry storm for free: Ranged attacks have -4 Range. At the beginning of each of your turns ALL enemies take 6 damage."
+  },
+  "lastStand": {
+   "name": "Winter’s Wrath",
+   "text": "Regain 20 HP per hero and you have Defense 20 instead. Whenever your Ice Wall is destroyed it shatters: (Reach 2, AoE) d66 damage. When crit, you are Empowered 20 for your next attack."
+  },
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "No flavour or tips printed."
+ },
+ {
+  "name": "Mote of Fire",
+  "v01Name": "Mote of Fire",
+  "book": "M&M",
+  "page": 135,
+  "pdfPage": 68,
+  "group": "Fire Elementals",
+  "habitat": "Fiery Domain",
+  "levelText": "1",
+  "level": 1,
+  "size": "Tiny",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 18,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Searing Strikes",
+    "text": "2× damage to creatures already dealt fire damage this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Singe",
+    "text": "1d10 fire damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Smaller Motes of Fire can be domesticated into reliable cooking, camp, or lamp fires. They can be good pets, as long as you keep them fed and don’t try to give them scritches without gloves.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Steam Cloud",
+    "text": "Vul to Ice/Water damage: (Reach 2, AoE) LVL fire damage, Blind 1 round."
+   },
+   {
+    "name": "Stoke the Flames",
+    "text": "Ignore Wind or Fire damage (deal +2×LVL damage for 1 round)."
+   }
+  ],
+  "changes": [
+   "HP 18 (was 26)",
+   "Searing Strikes now printed in the block, reworded",
+   "Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured)",
+   "Stoke the Flames +2×LVL (was +LVL)",
+   "Singe now fire damage",
+   "flavour adds 'without gloves'"
+  ],
+  "notes": "v0.1 printed this block twice (PDF 53 and 57); baseline is the PDF 53 copy."
+ },
+ {
+  "name": "Living Flame",
+  "v01Name": "Living Flame",
+  "book": "M&M",
+  "page": 135,
+  "pdfPage": 68,
+  "group": "Fire Elementals",
+  "habitat": "Fiery Domain",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 26,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Searing Strikes",
+    "text": "2× damage to creatures already dealt fire damage this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Burn",
+    "text": "(Reach 2) 1d10+5 fire damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A Mote of Fire that is overfed can grow into a Living Flame. These creatures possess an endless appetite for all things burnable. Their hunger only grows with each new act of destruction.",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Steam Cloud",
+    "text": "Vul to Ice/Water damage: (Reach 2, AoE) LVL fire damage, Blind 1 round."
+   },
+   {
+    "name": "Stoke the Flames",
+    "text": "Ignore Wind or Fire damage (deal +2×LVL damage for 1 round)."
+   }
+  ],
+  "changes": [
+   "HP 26 (was 34)",
+   "Searing Strikes now printed in the block, reworded",
+   "Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured)",
+   "Stoke the Flames +2×LVL (was +LVL)",
+   "Burn (2x) 1d10 is now Burn 1d10+5 fire damage",
+   "flavour lightly reworded"
+  ],
+  "notes": "v0.1 printed this block twice (PDF 53 and 57); baseline is the PDF 53 copy."
+ },
+ {
+  "name": "Roaring Blaze",
+  "v01Name": "Roaring Blaze",
+  "book": "M&M",
+  "page": 135,
+  "pdfPage": 68,
+  "group": "Fire Elementals",
+  "habitat": "Fiery Domain",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 56,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Searing Strikes",
+    "text": "2× damage to creatures already dealt fire damage this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Scorch (2×)",
+    "text": "(Reach 3) 1d10+5 fire damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "They hunt in packs, circling their prey to cut off any chance of escape. The term for a group of Blazes is, aptly, a “devastation.”",
+  "tactics": null,
+  "groupTraits": [
+   {
+    "name": "Steam Cloud",
+    "text": "Vul to Ice/Water damage: (Reach 2, AoE) LVL fire damage, Blind 1 round."
+   },
+   {
+    "name": "Stoke the Flames",
+    "text": "Ignore Wind or Fire damage (deal +2×LVL damage for 1 round)."
+   }
+  ],
+  "changes": [
+   "HP 56 (was 58)",
+   "Searing Strikes now printed in the block, reworded",
+   "Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured)",
+   "Stoke the Flames +2×LVL (was +LVL)",
+   "Scorch now fire damage",
+   "flavour lightly reworded"
+  ],
+  "notes": "Two blocks named Roaring Blaze in v0.2: this is the lvl 5 one; the lvl 10 Large one is the old Raging Inferno. v0.1 printed this block twice (PDF 53 and 57); baseline is the PDF 53 copy."
+ },
+ {
+  "name": "Roaring Blaze",
+  "v01Name": "Raging Inferno",
+  "book": "M&M",
+  "page": 135,
+  "pdfPage": 68,
+  "group": "Fire Elementals",
+  "habitat": "Fiery Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 126,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Searing Strikes",
+    "text": "2× damage to creatures already dealt fire damage this round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Incinerate (2×)",
+    "text": "(Reach 4) 1d10+10 fire damage."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "After a fire elemental gorges itself long enough, it erupts into an inferno, so hot and so immense that no amount of fuel can quell its ravenous hunger.",
+  "tactics": {
+   "easier": "Stronger elementals attack first, wasting powerful Searing Strikes.",
+   "harder": "Weaker elementals attack first to set up Searing Strikes for stronger elementals. Weaker ones can attack allied elementals to boost their power for a turn."
+  },
+  "groupTraits": [
+   {
+    "name": "Steam Cloud",
+    "text": "Vul to Ice/Water damage: (Reach 2, AoE) LVL fire damage, Blind 1 round."
+   },
+   {
+    "name": "Stoke the Flames",
+    "text": "Ignore Wind or Fire damage (deal +2×LVL damage for 1 round)."
+   }
+  ],
+  "changes": [
+   "renamed Roaring Blaze (was Raging Inferno)",
+   "size Large (was Medium)",
+   "HP 126 (was 104)",
+   "Searing Strikes now printed in the block, reworded",
+   "Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured)",
+   "Stoke the Flames +2×LVL (was +LVL)",
+   "Incinerate now fire damage",
+   "flavour added"
+  ],
+  "notes": "Two blocks named Roaring Blaze in v0.2: this is the lvl 10 Large one (probably meant to stay Raging Inferno). v0.1 printed Raging Inferno twice; baseline is the PDF 53 copy. Tips read as advice for the whole family."
+ },
+ {
+  "name": "Firelord Blackflame",
+  "v01Name": "Firelord Blackflame",
+  "book": "M&M",
+  "page": 135,
+  "pdfPage": 68,
+  "group": "Fire Elementals",
+  "habitat": "Fiery Domain",
+  "levelText": "9",
+  "level": 9,
+  "size": "Large",
+  "tactic": "Cruel",
+  "kind": "Elemental",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 70,
+  "hpText": "70/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "After each hero, choose 1 (rec. in order):",
+  "actions": [
+   {
+    "name": "Stoke",
+    "text": "(1 use) Summon 2 Motes of Fire/hero."
+   },
+   {
+    "name": "Incinerate",
+    "text": "(AoE, Cone 4) 1d10."
+   },
+   {
+    "name": "Heart of the Firelord",
+    "text": "Deal 1 fire damage to an ally, they act twice on their next turn."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "Summon 1 Living Flame/hero."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Regain 25 HP per hero. Summon 1 Roaring Blaze/hero."
+  },
+  "flavor": "Blackflame fed on strange magic, and became something new. The hunger that drove him was satisfied. Unlike every fire elemental to come before, he gained a newfound clarity, and with it became rational and calculating. The Firelord's goals remain the same—to spread the flame until everything is reduced to ash. But he finds himself able to play the long game, and uses strategy, tactics, and trickery to meet his ends.",
+  "tactics": {
+   "easier": "Minimize the heroes in your Incinerate cone. Have his summoned creatures attacks creatures not yet damaged by fire. Keep him safely away from heroes, use his summons to protect him.",
+   "harder": "Incinerate all heroes once each round, and rely on the summons to deal most of the damage. Let him soak up damage so he can summon more enemies too soon. Include allies in the Incinerate to boost their damage."
+  },
+  "groupTraits": [
+   {
+    "name": "Steam Cloud",
+    "text": "Vul to Ice/Water damage: (Reach 2, AoE) LVL fire damage, Blind 1 round."
+   },
+   {
+    "name": "Stoke the Flames",
+    "text": "Ignore Wind or Fire damage (deal +2×LVL damage for 1 round)."
+   }
+  ],
+  "changes": [
+   "legendary (was solo)",
+   "HP 70 per hero (was 200)",
+   "Searing Strikes no longer listed",
+   "Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured)",
+   "Stoke the Flames +2×LVL (was +LVL)",
+   "Opening Move renamed Stoke: (1 use)",
+   "Incinerate now AoE",
+   "Bloodied no longer at 100hp",
+   "Last Stand: Regain 25 HP per hero, then summon (was at 100hp)",
+   "flavour added",
+   "harder tip: include allies (was fire elementals)"
+  ],
+  "notes": "Header 'lvl 9 legendary, large, cruel elemental'. Note box: \"If the heroes focus-fire him too quickly, they’ll find themselves quickly overwhelmed with a rather Deadly encounter!\" v0.1 printed this block twice (PDF 53 and 57); baseline is the PDF 53 copy."
+ },
+ {
+  "name": "Steam Mephit",
+  "v01Name": "Steam Mephit",
+  "book": "M&M",
+  "page": 136,
+  "pdfPage": 69,
+  "group": null,
+  "habitat": "Fiery Domain",
+  "levelText": "1",
+  "level": 1,
+  "size": "Small",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 16,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": 8,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Death: Caustic Eruption",
+    "text": "(Reach 2, AoE) 2d8."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Scald",
+    "text": "2d8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "These creatures are a great reminder as to why fire and water don’t mix. Their scalding heat deals “steam burns” as nasty as any flame.",
+  "tactics": {
+   "easier": "Dissipate harmlessly when killed.",
+   "harder": "Attack creatures close enough with one another to Interpose to maximize Caustic Eruption damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 16 (was 20)",
+   "fly 8 added",
+   "On Death trait now a DEATH: Caustic Eruption line",
+   "tips added"
+  ],
+  "notes": "Printed as 'DEATH: Caustic Eruption.' below the attack; kept as a trait. v0.1 printed this block twice (PDF 54 and 57); baseline is the PDF 54 copy."
+ },
+ {
+  "name": "Fire Snake",
+  "v01Name": "Fire Snake",
+  "book": "M&M",
+  "page": 136,
+  "pdfPage": 69,
+  "group": null,
+  "habitat": "Fiery Domain",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Slither",
+    "text": "Can move through enemy spaces freely."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Scorch",
+    "text": "1d8 to all enemies you move through this turn."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Their fallen scales appear like small burnt coals. A distant relative of the phoenix, they set themselves ablaze instead of shedding their skins.",
+  "tactics": {
+   "easier": "Move through fewer heroes each turn (or just one!), and use extra movement to retreat out of range instead.",
+   "harder": "Use them to separate heroes from staying too closely together."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 40 (was 30)",
+   "Scorch drops the word 'damage'",
+   "tips added"
+  ],
+  "notes": "v0.1 printed this block twice (PDF 54 and 57); baseline is the PDF 54 copy."
+ },
+ {
+  "name": "Salamander",
+  "v01Name": "Salamander",
+  "book": "M&M",
+  "page": 136,
+  "pdfPage": 69,
+  "group": null,
+  "habitat": "Fiery Domain",
+  "levelText": "7",
+  "level": 7,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 68,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cruel",
+    "text": "2× damage VS Interposing creatures."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flaming Glaive",
+    "text": "1d8+20."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "This amphibious creature burns constantly when exposed to oxygen. Anytime it emerges from the water, the combustible secretions of its skin catches alight.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "Cruel reworded (2× damage)",
+   "Flaming Trident (2x) replaced by Flaming Glaive, once"
+  ],
+  "notes": "A 'Special Fiery Encounters' sidebar follows (skipped). v0.1 printed this block twice (PDF 54 and 57); baseline is the PDF 54 copy."
+ },
+ {
+  "name": "Fire Giant",
+  "v01Name": "Fire Giant",
+  "book": "M&M",
+  "page": 137,
+  "pdfPage": 69,
+  "group": "Fire Giants",
+  "habitat": "Fiery Domain",
+  "levelText": "15",
+  "level": 15,
+  "size": "Huge",
+  "tactic": "Cunning",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 130,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "ice"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Deep Burn",
+    "text": "Advantage vs targets damaged by fire this round."
+   },
+   {
+    "name": "Cinder Armor",
+    "text": "Vulnerable to Ice. When crit or dealt Ice damage: (AoE, Reach 2) 1d20 fire damage, Blind 1 round."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flamestrike",
+    "text": "(Reach 16) 1d20+10 (2d20+10 if beyond Reach 8). Then:"
+   },
+   {
+    "name": "Molten Hammer",
+    "text": "(AoE, Cone 3) 1d20+10."
+   }
+  ],
+  "bloodied": {
+   "name": "Meltdown",
+   "text": "(Reaction, AoE, Reach 8) 1d20 fire damage. On damage, Dazed."
+  },
+  "lastStand": null,
+  "flavor": "Under the greatest mountains reside the strongholds and workshops of the Fire Giants. Proud and eager for glorious battle, the frequent campaigns the Fire Giants wage keep the titanic monsters beneath the earth at bay. When their colossal machines of war turn towards the surface, however, the results are inevitably catastrophic. They subjugate Bullettes and Umber Hulks to mine their ore, as well as Fire Elementals and Salamanders to power their subterranean factories to build massive weapons of war.",
+  "tactics": {
+   "easier": "Spread damage out to use Deep Burn as little as possible. Flamestrike nearby heroes.",
+   "harder": "Focus fire heroes to increase damage, use Molten Hammer on groups of heroes hoping to Interpose for one another. Remember, advantage from Blind & Deep Burn stack!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 130 (was 120)",
+   "group Fire Giants (was none)",
+   "Deep Burn reworded",
+   "'Choose twice' replaced by Flamestrike then Molten Hammer",
+   "Flamestrike: 2d20+10 beyond Reach 8 (was +1d20)",
+   "Molten Hammer now AoE",
+   "Meltdown: (Reaction, AoE, Reach 8), on damage Dazed (was at 60hp, all enemies)",
+   "flavour added (family paragraph)"
+  ],
+  "notes": "Flavour is the Fire Giants heading paragraph (same text opens the Fiery Domain section). Sidebar 'Alternate Bloodied Abilities': Elemental Army: Summon 6 Fire Elemental Minions (size 1d10. On death: explode for 1d10 Reach 1). / Eruption: Moltenhamer becomes Cone 5 / Blazing Fury. You next attack crits. Quest hooks and loot skipped. v0.1 printed this block twice (PDF 54 and 57); baseline is the PDF 54 copy."
+ },
+ {
+  "name": "Brimstone Blasthand",
+  "v01Name": "Brimstone Blasthand",
+  "book": "M&M",
+  "page": 138,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 35,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 5,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Fire!",
+    "text": "(AoE, Cone 4) 4d8. Must spend a turn reloading."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Rank and file of the Brimstone brigades armed with specially engineered firearms. Duck and cover!",
+  "tactics": {
+   "easier": "Start combat unloaded.",
+   "harder": "Start combat loaded and ready to Fire!"
+  },
+  "groupTraits": [],
+  "changes": [
+   "Fire! now AoE; must spend a turn reloading (was an attack to reload)",
+   "flavour added",
+   "tips reworded"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Brimstone Blackguard",
+  "v01Name": "Brimstone Blackguard",
+  "book": "M&M",
+  "page": 138,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Protector: Allies",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 40,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 5,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Blackguard",
+    "text": "Adjacent allies can use your Defense."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Smash",
+    "text": "(Reach 2) 2d8+8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Defenders of the underkingdom, with broad, reinforced shields.",
+  "tactics": {
+   "easier": "Have the Blackguard (or allies) charge recklessly and separate, removing ally damage reduction.",
+   "harder": "Stack with other Blackguards to reduce incoming damage by large amounts unless forcibly moved."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Defense 10 (was no armor)",
+   "Blackguard: adjacent allies can use your Defense (was you and adjacent allies reduce damage by 5)",
+   "Hack renamed Smash, 2d8+8 (was 2d8+9)",
+   "flavour and tips added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Brimstone Whipmaster",
+  "v01Name": "Brimstone Whipmaster",
+  "book": "M&M",
+  "page": 138,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 64,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 5,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Obey!",
+    "text": "(Reach 6) Strike an ally for 2d8, give them 1 action to use immediately."
+   },
+   {
+    "name": "Get Over Here!",
+    "text": "(Reach 6) 2d8, pull anywhere closer."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Brimstone armies are maintained through a very literal discipline. Whipmasters lead brigades to keep and keep them at their most effective with their “motivational methods”.",
+  "tactics": {
+   "easier": "Use Obey! on allies that have 0 Defense.",
+   "harder": "Move heroes into clumps to set up big AoE attacks from Blasthands, whip Blasthands to make them reload faster, especially when they are near Blackguards."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 64 (was 58)",
+   "Obey! 2d8 (was 1d8)",
+   "Get Over Here! 2d8 (was 1d8)",
+   "flavour added",
+   "tips reworded"
+  ],
+  "notes": "Flavour repeats 'to keep and keep them' as printed."
+ },
+ {
+  "name": "Brimstone Scorchsmith",
+  "v01Name": "Brimstone Scorchsmith",
+  "book": "M&M",
+  "page": 138,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 75,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 5,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Flame Forged",
+    "text": "When damaged, adjacent creatures take 5 fire damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hammer & Tongs! (2×)",
+    "text": "2d8. Grappled (escape DC 13)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Burly metallurgists that live for the work of the forge. Their hands rough as stone and strong as steel.",
+  "tactics": {
+   "easier": "Place allies adjacent to be damaged by Flame Forged.",
+   "harder": "Combine with a Blackguard to protect allies from their damage. Whip them for tremendous fire damage when surrounded by heroes."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 75 (was 68)",
+   "Forge Take You! renamed Hammer & Tongs! (2×)",
+   "flavour added"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Cinderbelcher",
+  "v01Name": "Cinderbelcher",
+  "book": "M&M",
+  "page": 138,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "8",
+  "level": 8,
+  "size": "Large",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 2,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death: Pyretic End",
+    "text": "(Reach 3 AoE) 2d20 fire damage. Summon a Roaring Blaze (Fire Elemental)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Flamegout",
+    "text": "(Cone 4) 1d20+20. OR:"
+   },
+   {
+    "name": "Explosive Shell",
+    "text": "(Reach 12, 2×2 area) 1d20+10."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A fearsome construct of fire and steel powered by a living fire elemental held within. Designed to cleanse subterranean tunnels of nasty critters.",
+  "tactics": {
+   "easier": "The fire elemental trapped within sees the heroes as its ally against the Dwarves.",
+   "harder": "The fire elemental attacks the heroes. Combo Flamegout with Fire Elementals or Powder Kegs."
+  },
+  "groupTraits": [],
+  "changes": [
+   "Pyretic End now an ON DEATH line, AoE, summons a Roaring Blaze (was a Fire Elemental)",
+   "flavour added",
+   "harder tip extended"
+  ],
+  "notes": "Printed as 'ON DEATH: Pyretic End.' below the attacks; kept as a trait."
+ },
+ {
+  "name": "Iron Golem",
+  "v01Name": "Iron Golem",
+  "book": "M&M",
+  "page": 139,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "20",
+  "level": 20,
+  "size": "Large",
+  "tactic": "Bestial Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 200,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Iron Will",
+    "text": "Immune to conditions."
+   }
+  ],
+  "actionsIntro": "Choose twice:",
+  "actions": [
+   {
+    "name": "Iron Grip",
+    "text": "(Reach 2) 1d20, Grapple (escape DC 20)."
+   },
+   {
+    "name": "Squeeze",
+    "text": "(vs Grappled) 1d20 for each round Grappled."
+   },
+   {
+    "name": "Dross Blast",
+    "text": "(Reach 8) 1d20+20."
+   }
+  ],
+  "bloodied": {
+   "name": "Mighty Leap",
+   "text": "Immediately leap 12, knock creatures adjacent to where you land Prone. (1/round) You can use Iron Grip as a reaction when a creature would enter or leave your Reach."
+  },
+  "lastStand": null,
+  "flavor": "The crowning achievement of Brimstone engineering. The undermountain’s iron and the flames of the forge combine to bring forth a monstrous, unyielding machine. Iron Golems protect and patrol the Forge Tyrants’ citadels and treasure vaults. Misconduct of any kind is met with a crushing end.",
+  "tactics": {
+   "easier": "Grapple strong heroes or ones that can teleport away, use Dross Blast, spreading out the damage.",
+   "harder": "Let the Golem move while grappling heroes. Use Iron Grip to lock down 2 heroes at once and Squeeze both."
+  },
+  "groupTraits": [],
+  "changes": [
+   "HP 200 (was 100)",
+   "Iron Will: immune to conditions (was immune to Hampered, damage floor/cap of 10)",
+   "now 'Choose twice' from Iron Grip, Squeeze, Dross Blast (was Iron Grip then Dross Fumes)",
+   "Iron Grip's per-round damage split out as Squeeze",
+   "Dross Fumes (Reach 2 AoE 1d20) replaced by Dross Blast (Reach 8) 1d20+20",
+   "Mighty Leap no longer at 50hp",
+   "flavour and tips added"
+  ],
+  "notes": "Header 'bestial fanatic' kept as one tactic string."
+ },
+ {
+  "name": "Forge Tyrant Drunzir",
+  "v01Name": "Forge Tyrant Drunzir",
+  "book": "M&M",
+  "page": 139,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "10",
+  "level": 10,
+  "size": "Large",
+  "tactic": "Cruel",
+  "kind": "Smith & Large Manticore",
+  "role": "legendary",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": 86,
+  "hpText": "86/hero",
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "After each hero, choose 1 (rec. alterante):",
+  "actions": [
+   {
+    "name": "Maul",
+    "text": "Fly 10 then 2d6+6."
+   },
+   {
+    "name": "Venomous Stinger",
+    "text": "(Reach 2). d66."
+   }
+  ],
+  "bloodied": {
+   "name": "Intimidating Roar",
+   "text": "Heroes cannot move this round on a failed DC 15 WIL save."
+  },
+  "lastStand": {
+   "name": "Manticore Slain",
+   "text": "Drunzir loses flying, regains 20 HP per hero, Defense 20, and cleaves off the manticore’s stinger to use as a weapon. After each hero, choose 1:\n• Cruel Whip. Move 5, then (Reach 6) 2d6+6. On hit: pull 6 and Restrain (escape DC 15). OR:\n• Venomous Stinger. (vs Restrained) D66 (attacks vs Restrained are made with advantage)."
+  },
+  "flavor": "As sturdy and hot-tempered as the caverns that forged him. Among the harsh clanging of hammers, screech of chains, and blasts of steam, Drunzir rules his domain from the great forge under the mountains. All who dwell in the burghs of brimstone fear his cruelty.",
+  "tactics": {
+   "easier": "Maul more often. Deal half damage and knock Prone.",
+   "harder": "Venemous Stinger can also Poison (healing ends)."
+  },
+  "groupTraits": [],
+  "changes": [
+   "legendary (was solo)",
+   "HP 86 per hero (was 200)",
+   "intro now LEGENDARY 'rec. alterante' (was Mounted Combatant)",
+   "Intimidating Roar no longer at 100 hp",
+   "Last Stand named Manticore Slain: regains 20 HP per hero and Defense 20 (was gains Heavy armor at 0hp)",
+   "Venomous Stinger in Last Stand: (vs Restrained), attacks vs Restrained have advantage",
+   "tips added"
+  ],
+  "notes": "Header 'lvl 10, legendary cruel smith & large manticore'. '(Reach 2)' is part of the bold Venomous Stinger name as printed. 'alterante' and 'Venemous' are book typos. Sidebar 'What Drunzir Says': Opening Attack. *Whip cracks!* “Feeding time!” / On Crit: Bleed, trespasser! Flee, or fall!” / Bloodied: “By brimstone, burn!” / Last Stand: Weak creature! You have failed me, for the last time …I will do what you failed to!"
+ },
+ {
+  "name": "Powder Keg",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 139,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "2",
+  "level": 2,
+  "size": "Small",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 1,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [
+   "fire"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Volitile Hazard",
+    "text": "Vulnerable to fire damage."
+   },
+   {
+    "name": "Boom!",
+    "text": "When destroyed, explodes in a burst of flame. (AoE, Reach 3) 3d12, Dazed, and Blinded (1 round)."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "A wooden barrel conspicuously marked with red paint, and full of black powder.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Under the 'Brimstone Dwarf Hazards' heading; header has no 'hazard' word. 'Volitile' as printed."
+ },
+ {
+  "name": "Giant Bellows",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 139,
+  "pdfPage": 70,
+  "group": "Brimstone Dwarves",
+  "habitat": "Fiery Domain",
+  "levelText": "4",
+  "level": 4,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Hazard",
+  "role": "regular",
+  "defense": 20,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": null,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Static Weapon",
+    "text": "Instead of attacking, a creature can trigger this. Unlimited uses, 1 action to rotate."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mighty Wind",
+    "text": "(AoE, Cone 8) 1d4+4 bludgeoning damage and knockback Primary Die many spaces."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "The Brimstone Dwarves use bellows the size of wagons to stoke forges the size of houses. In combat, they sometimes turn their bellows on Fire Elementals to bolster their flames.",
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Under the 'Brimstone Dwarf Hazards' heading; header has no 'hazard' word."
+ },
+ {
+  "name": "Young Red Dragon",
+  "v01Name": "Young Red Dragon",
+  "book": "M&M",
+  "page": 141,
+  "pdfPage": 71,
+  "group": "Red Dragons",
+  "habitat": "Fiery Domain",
+  "levelText": "6",
+  "level": 6,
+  "size": "Large",
+  "tactic": null,
+  "kind": "Wyrm, seeking her domain",
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 180,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL+",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": "After each hero, choose 1 (rec. in order)",
+  "actions": [
+   {
+    "name": "Immolating Breath",
+    "text": "Fly 8 into the air. Next turn deal 2d12+10 to a 4x4 area, then land knocking adjacent enemies Prone."
+   },
+   {
+    "name": "Crush",
+    "text": "(Prone creature, Reach 2) 2d12+10, 1 Wound."
+   },
+   {
+    "name": "Tooth & Claw",
+    "text": "(Reach 2) Move 6, 1d20+10 damage to 2 different targets."
+   },
+   {
+    "name": "Mighty Tail",
+    "text": "Knockback. (Cone 3) 1d12 damage (min 6), knockback 3, Prone."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "At 90 HP, Immolate! (Reach 12, AoE) 2d12 to all enemies."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "At 0 HP, the Young Red Dragon is dying! 60 more damage and it dies! Until then, it is Enraged. Lose Defense 10, roll d20s instead of d12s."
+  },
+  "flavor": "Vain, proud, and cruel, a red dragon views all that falls beneath its shadow as mere kindling. Despite their secretive natures, red dragons are infamously known for their pillaging tendencies, always seeking to improve their hoard of riches. These creatures, once the apex predators of the world, have become much more rare in recent generations.",
+  "tactics": {
+   "easier": "Dragons shouldn’t be easy (but you could take an additional turn in the air “breathing in” and you can telegraph the area you’ll be targeting).",
+   "harder": "Take out your own whelps to enable Burninate! Combo Tail or Landing with Crush for big damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "legendary (was solo)",
+   "kind 'Wyrm, seeking her domain' (was 'seeking to establish her domain')",
+   "flavour added (family paragraph)"
+  ],
+  "notes": "Flavour is the Red Dragons heading paragraph. Tips printed once after both Red Dragon blocks; copied to both."
+ },
+ {
+  "name": "Adult Red Dragon",
+  "v01Name": "Red Dragon",
+  "book": "M&M",
+  "page": 141,
+  "pdfPage": 71,
+  "group": "Red Dragons",
+  "habitat": "Fiery Domain",
+  "levelText": "12",
+  "level": 12,
+  "size": "Huge",
+  "tactic": null,
+  "kind": "Master of the Domain",
+  "role": "legendary",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 330,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": "ALL++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Hatch Brood",
+    "text": "When Initiative is rolled, summon 2 Dragon Whelps/hero (minion size:d6)"
+   }
+  ],
+  "actionsIntro": "After each hero, choose 1 (rec. in order)",
+  "actions": [
+   {
+    "name": "Immolating Breath",
+    "text": "Fly 10 into the air. Next turn choose a 6x6 area for 2d20+10 damage,then land knocking adjacent enemies Prone."
+   },
+   {
+    "name": "Crush",
+    "text": "(Prone creature, Reach 3) 2d20+20, 1 Wound."
+   },
+   {
+    "name": "Tooth & Claw",
+    "text": "(Reach 3) 1d20+10 damage to 2 different targets."
+   },
+   {
+    "name": "Massive Tail",
+    "text": "Knockback. (Cone 4) 1d20 damage (min 10), knockback 4, Prone."
+   },
+   {
+    "name": "BURNINATE!",
+    "text": "(If all Dragon Whelps are destroyed; 1 use) (Reach 30 AoE) 2d20+20."
+   }
+  ],
+  "bloodied": {
+   "name": "",
+   "text": "At 165 HP, Fiery Doom Awaits! Daze all enemies and end concentration. DC 17 WIL save or Frightened as well; fail by 10 or more, Dying."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "At 0 HP, the Red Dragon is dying! 120 more damage and it dies! Lose Defense 10. Recharge BURNINATE!"
+  },
+  "flavor": "Vain, proud, and cruel, a red dragon views all that falls beneath its shadow as mere kindling. Despite their secretive natures, red dragons are infamously known for their pillaging tendencies, always seeking to improve their hoard of riches. These creatures, once the apex predators of the world, have become much more rare in recent generations.",
+  "tactics": {
+   "easier": "Dragons shouldn’t be easy (but you could take an additional turn in the air “breathing in” and you can telegraph the area you’ll be targeting).",
+   "harder": "Take out your own whelps to enable Burninate! Combo Tail or Landing with Crush for big damage."
+  },
+  "groupTraits": [],
+  "changes": [
+   "renamed Adult Red Dragon (was Red Dragon)",
+   "legendary (was solo)",
+   "flavour added (family paragraph)"
+  ],
+  "notes": "Flavour is the Red Dragons heading paragraph. Tips printed once after both Red Dragon blocks; copied to both."
+ },
+ {
+  "name": "Drow Scout",
+  "v01Name": "Drow Scout",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "3",
+  "level": 3,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cruelty",
+    "text": "Roll d20s vs Poisoned or Restrained instead."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Poisoned Crossbow",
+    "text": "(Range 8) 1d8+8, Poisoned."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Low-ranking warriors, who rely on stealth and speed. Their role is to soften targets for others with poisoned bolts.",
+  "tactics": {
+   "easier": "Stay near melee heroes to be easily dispatched.",
+   "harder": "Shoot from max Range. Spread out Poison then focus fire."
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "HP 30 (was 26)",
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Cruelty added",
+   "Poisoned Crossbow 1d8+8, Poisoned (was 1d8+5)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Drow Warrior",
+  "v01Name": "Drow Warrior",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 60,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cruelty",
+    "text": "Roll d20s vs Poisoned or Restrained instead."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Wicked Blades",
+    "text": "2d8+8 OR:"
+   },
+   {
+    "name": "Poisoned Crossbow",
+    "text": "(Range 8) 1d8+8, Poisoned."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "These serve as artisans, spies, or soldiers, hoping to gain favor or simply survive another cycle in the merciless hierarchy of Drow society and in the shadow of the noble houses.",
+  "tactics": {
+   "easier": "Use the Poisoned Crossbow for less damage output",
+   "harder": "Use Wicked Blades vs Restrained for tremendous damage!"
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "HP 60 (was 34)",
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Cruelty added",
+   "Blade Flurry (2x) 1d8+5 replaced by Wicked Blades 2d8+8",
+   "Poisoned Crossbow 1d8+8, Poisoned (was 1d8+5)",
+   "harder tip reworded"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Drow Arachnomancer",
+  "v01Name": "Drow Arachnomancer",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "7",
+  "level": 7,
+  "size": "Medium",
+  "tactic": "Support",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cruelty",
+    "text": "Roll d20s vs Poisoned or Restrained instead."
+   },
+   {
+    "name": "Web Wall",
+    "text": "(1 use) Fill up to 8 spaces in a line with tangled webs. Objects or enemies or who touch it are Webbed."
+   },
+   {
+    "name": "Webbed",
+    "text": "Restrained (escape DC 13, or any fire damage destroys 1 space of webbing."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Venomweb",
+    "text": "(Range 8) 1d8+8, Poisoned & Webbed."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Trained in elite Drow academies, he controls battles with sticky webs and venomous spells. His magic spreads poison or ignites it into searing energy.",
+  "tactics": {
+   "easier": "Move out into the open and use Venomweb on already Poisoned or Restrained Heroes. Allow Web Wall to disappear when bloodied, crit, or at will.",
+   "harder": "Use Web Wall to split up the party of heroes, and target low HP heroes with Pyrotoxin at max Range."
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "HP 70 (was 50)",
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Cruelty added",
+   "Web Wall reworded: touching it makes you Webbed (was Restrained, lasts until you die)",
+   "Fanglash and Pyrotoxin replaced by Venomweb",
+   "Webbed definition added",
+   "easier tip reworded"
+  ],
+  "notes": "Webbed is printed in a box below the attack (missing closing parenthesis as printed); listed last in traits. Harder tip still mentions Pyrotoxin, which this block no longer has. GM Note box: \"If a creature is Restrained in place, an ally may not be able to Interpose for them since they can't be pushed out of the way! You could allow it though if you want an encounter to be easier.\""
+ },
+ {
+  "name": "Drow Elite Warrior",
+  "v01Name": "Drow Elite Warrior",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "9",
+  "level": 9,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Cruelty",
+    "text": "Roll d20s vs Poisoned or Restrained instead."
+   },
+   {
+    "name": "Deft Parry",
+    "text": "The first attack against you each round misses."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Blade Flurry (2×)",
+    "text": "1d8+8."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Bodyguard for Drow nobility, they act as enforcers and shock troopers. In combat, he fights with precision and cruelty.",
+  "tactics": {
+   "easier": "Act first and target non-poisoned heroes",
+   "harder": "Act last and prioritize Poisoned/Restrained heroes."
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "HP 90 (was 70)",
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Cruelty added",
+   "Blade Flurry 1d8+8 (was 1d8+10)",
+   "tips reworded (poisoned/restrained instead of Hampered)"
+  ],
+  "notes": null
+ },
+ {
+  "name": "Drider",
+  "v01Name": "Drider",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "11",
+  "level": 11,
+  "size": "Large",
+  "tactic": "Bestial",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 100,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": 8,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Horrible Sight",
+    "text": "Upon first sight of this, enemies become Frightened on a failed DC 15 WIL save."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Charge",
+    "text": "1d20+8, Prone. Then:"
+   },
+   {
+    "name": "Impale",
+    "text": "(vs Hampered) 1d20, always crits."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Terrifying abominations—half Drow, half monstrous spider. Only the most dedicated Drow are allowed the privilege of becoming like their queen.",
+  "tactics": {
+   "easier": "Knock creatures Prone before attacking with Ranged Drow.",
+   "harder": "Follow up Drider attacks with Warrior's Blade Flurry."
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "HP 100 (was 90)",
+   "climb 8 (was Speed 8)",
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Horrible Sight lightly reworded",
+   "Charge 1d20+8, Prone (was 3d20, on hit Prone)",
+   "Impale added"
+  ],
+  "notes": "Only a climb speed (8) is printed; walking speed left at the default 6."
+ },
+ {
+  "name": "Drow Priestess",
+  "v01Name": "Drow Priestess",
+  "book": "M&M",
+  "page": 144,
+  "pdfPage": 73,
+  "group": "Drow",
+  "habitat": "Underground",
+  "levelText": "16",
+  "level": 16,
+  "size": "Medium",
+  "tactic": "Cruel",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 90,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Dark Benediction",
+    "text": "Change Primary Dice rolled by allies 1 face higher."
+   },
+   {
+    "name": "Horrible Emergence",
+    "text": "On Death: Transform into a Drider."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Broodmother",
+    "text": "Summon 2 Spiderlings. Then:"
+   },
+   {
+    "name": "Pyrotoxin",
+    "text": "(vs Poisoned or Webbed, ending those conditions, Range 8) 2d20+8 (ignoring Defense)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Feared and fanatical servants of the Spider Queen, they wield cruel authority over the Drow. In any negotiation, she is the highest authority, and her word is absolute.",
+  "tactics": {
+   "easier": "Avoid movement, move minions in groups, toward heroes that have AoE abilities that can easily take them out. Minions act next round.",
+   "harder": "Minions act immediately, spread them out so that multiple are not easily taken out with single attacks."
+  },
+  "groupTraits": [
+   {
+    "name": "Lithe Ambushers",
+    "text": "Drow always go first in combat (unless surprised)."
+   }
+  ],
+  "changes": [
+   "family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed",
+   "Dark Benediction: allies' Primary Dice 1 face higher (was allies' attacks cannot miss)",
+   "Broodmother summons 2 Spiderlings (was 3 Spiderling minions within Reach 8, size d8)",
+   "Pyrotoxin added after Broodmother",
+   "Deathcry: Horrible Emergence now 'On Death: Transform into a Drider'"
+  ],
+  "notes": "Horrible Emergence is printed below the attacks; listed in traits."
+ },
+ {
+  "name": "Spiderling",
+  "v01Name": null,
+  "book": "M&M",
+  "page": 145,
+  "pdfPage": 73,
+  "group": "Drow Companions",
+  "habitat": "Underground",
+  "levelText": "",
+  "level": null,
+  "size": "Medium",
+  "tactic": "Pack",
+  "kind": null,
+  "role": "minion",
+  "defense": null,
+  "defenseNote": null,
+  "hp": null,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Web & Fang",
+    "text": "1d8. On damage, Poisoned."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "new"
+  ],
+  "notes": "Header 'minion, pack, *follows minion rules'. No flavour or tips."
+ },
+ {
+  "name": "Infested Husk",
+  "v01Name": "Infested Husk",
+  "book": "M&M",
+  "page": 145,
+  "pdfPage": 73,
+  "group": "Drow Companions",
+  "habitat": "Underground",
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "tactic": "Fanatic",
+  "kind": null,
+  "role": "regular",
+  "defense": null,
+  "defenseNote": null,
+  "hp": 20,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "On Death",
+    "text": "Summon 1d8 spiderling minions."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Mindless Charge",
+    "text": "2d8, Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 20 (was 18)",
+   "Mindless Charge 2d8, Prone (was 1d8, on damage knock Prone)"
+  ],
+  "notes": "'On Death.' is printed below the attack; listed in traits. Drow family traits not applied (companion)."
+ },
+ {
+  "name": "Blood Spider",
+  "v01Name": "Blood Spider",
+  "book": "M&M",
+  "page": 145,
+  "pdfPage": 73,
+  "group": "Drow Companions",
+  "habitat": "Underground",
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "tactic": "Skirmisher",
+  "kind": null,
+  "role": "regular",
+  "defense": 10,
+  "defenseNote": null,
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 8,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "leap": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Skitter",
+    "text": "When damaged, Move."
+   },
+   {
+    "name": "Webbed",
+    "text": "Restrained (escape DC 13, or any fire damage destroys 1 space of webbing."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Enweb",
+    "text": "(Reach 4) Webbed. OR:"
+   },
+   {
+    "name": "Bite",
+    "text": "(vs Hampered) 2d8+8, Poisoned."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": null,
+  "groupTraits": [],
+  "changes": [
+   "HP 30 (was 33)",
+   "Speed 8 (was 6)",
+   "Enweb: (Reach 4) Webbed (was Restrain, escape DC 10)",
+   "Bite (vs Hampered) 2d8+8, Poisoned (was 2d12+5, healing ends)",
+   "Webbed definition added"
+  ],
+  "notes": "Webbed is printed in a box below the attacks (missing closing parenthesis as printed); listed last in traits. Drow family traits not applied (companion)."
+ }
+]

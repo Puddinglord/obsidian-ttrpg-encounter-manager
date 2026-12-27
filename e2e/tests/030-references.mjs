@@ -45,10 +45,10 @@ test('bundled reference: Krogg resolves, previews with an action bar, and goes a
 	}, PREVIEW);
 	assert.deepEqual(p.block, ['ev-sys-nimble', 'is-compact']);
 	assert.equal(p.name, 'Krogg, Goblin King');
-	assert.match(p.kicker, /^Level 2 Solo/);
+	assert.match(p.kicker, /^Level 2 Legendary/);
 	assert.deepEqual(p.actions, ['Add', 'Compendium', 'Copy to vault']);
 	assert.equal(p.more, 1, 'Add has a menu (Add several…, tougher, weaker)');
-	assert.match(p.source, /Monsters & More p\.7/);
+	assert.match(p.source, /GM Guide p\.14/);
 	await o.page.screenshot({ path: join(ARTIFACTS, 'showcase-hover-bundled.png') });
 
 	// Add from the preview's action bar.
@@ -99,7 +99,7 @@ test('copy to vault: a Nimble book monster lands in the campaign\'s Monsters fol
 		await o.waitFor(() => o.eval((app, _p, path) => app.workspace.getActiveFile()?.path === path, inCampaign), { what: 'the copy opened' });
 		assert.equal(await exists(outside), false, 'nothing written to the vault-level Bestiary');
 		const text = await o.eval((app, _p, path) => app.vault.adapter.read(path), inCampaign);
-		assert.match(text, /^---\nnimble: monster\nlevel: "2"\nrole: legendary\ngroup: "Goblins"\nsource: "Monsters & More p\.7"\n---\n# Krogg, Goblin King\n\n```nimble\nname: Krogg, Goblin King\n[\s\S]*```\n$/);
+		assert.match(text, /^---\nnimble: monster\nlevel: "2"\nrole: legendary\nsource: "GM Guide p\.14"\n---\n# Krogg, Goblin King\n\n```nimble\nname: Krogg, Goblin King\n[\s\S]*```\n$/);
 
 		// From a note outside any campaign, with none active: Bestiary. (Called directly: with one campaign in the
 		// vault, the campaign store makes it active again on its next rebuild, and a click would race that.)
@@ -315,7 +315,7 @@ test('autocomplete inserts a monster reference', async (o) => {
 	await o.waitFor(() => o.page.evaluate(() => {
 		const first = document.querySelector('.suggestion-container .ev-suggestion');
 		return first?.querySelector('.ev-suggestion-name')?.textContent === 'Krogg, Goblin King'
-			&& /Monsters & More/.test(first.querySelector('.ev-suggestion-note')?.textContent || '');
+			&& /GM Guide/.test(first.querySelector('.ev-suggestion-note')?.textContent || '');
 	}), { timeout: 3000, what: 'Krogg to be suggested from the bundled bestiary' });
 	await o.page.keyboard.press('Enter');
 	await o.page.waitForTimeout(200);

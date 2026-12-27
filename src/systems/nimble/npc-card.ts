@@ -13,7 +13,7 @@ import { armorGlyph, heartGlyph } from './book-glyphs';
 import { createInlineRef } from './inline-ref';
 import { npcMonster, statblockName } from './npc';
 import { parseMovement } from './parser';
-import { formatLevel } from './rules';
+import { armorReduction, formatLevel } from './rules';
 import { nimble } from './runtime';
 
 export function drawNpcNimble(plugin: EmberVaultPlugin, el: HTMLElement, ctx: NoteCardContext): void {
@@ -33,10 +33,10 @@ export function drawNpcNimble(plugin: EmberVaultPlugin, el: HTMLElement, ctx: No
 		}
 		// No armor and speed 6 show unless the "Always show armor and speed" setting is off.
 		const all = plugin.settings.statblockDefaults;
-		if (monster.armor !== 'none' || all) {
+		if (armorReduction(monster.armor, monster.defense) > 0 || all) {
 			const armor = row.createSpan({ cls: 'nimble-npc-stat is-armor' });
-			armorGlyph(armor, monster.armor);
-			armor.createSpan({ cls: 'nimble-npc-stat-label', text: 'Armor' });
+			armorGlyph(armor, monster.armor, '', monster.defense);
+			armor.createSpan({ cls: 'nimble-npc-stat-label', text: typeof monster.defense === 'number' ? 'Defense' : 'Armor' });
 		}
 		const hp = row.createSpan({ cls: 'nimble-npc-stat is-hp', attr: { 'aria-label': `${monster.hp} HP` } });
 		heartGlyph(hp, 14);

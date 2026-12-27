@@ -1,0 +1,483 @@
+[
+ {
+  "name": "Hexbinder",
+  "book": "M&M v0.1",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Enemy Heroes",
+  "habitat": null,
+  "levelText": "2",
+  "level": 2,
+  "size": "Medium",
+  "kind": null,
+  "role": "regular",
+  "armor": "none",
+  "hp": 30,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bramble Marked",
+    "text": "Attackers take 2 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hedge Curse",
+    "text": "1d4 Cursed 10 (the next time you take damage this round, it deals +10 damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use Hedge Curse on a hero that is unlikely to get attacked again, or act last in the round.",
+   "harder": "Act first, so that an ally attacks your cursed target immediately."
+  },
+  "groupTraits": []
+ },
+ {
+  "name": "Hexbinder",
+  "book": "M&M v0.1",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Enemy Heroes",
+  "habitat": null,
+  "levelText": "4",
+  "level": 4,
+  "size": "Medium",
+  "kind": null,
+  "role": "regular",
+  "armor": "none",
+  "hp": 50,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bramble Marked",
+    "text": "Attackers take 3 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hedge Curse",
+    "text": "1d4, Cursed 20 (the next time you take damage this round, it deals +20 damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use Hedge Curse on a hero that is unlikely to get attacked again, or act last in the round.",
+   "harder": "Act first, so that an ally attacks your cursed target immediately."
+  },
+  "groupTraits": []
+ },
+ {
+  "name": "Hexbinder",
+  "book": "M&M v0.1",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Enemy Heroes",
+  "habitat": null,
+  "levelText": "6",
+  "level": 6,
+  "size": "Medium",
+  "kind": null,
+  "role": "regular",
+  "armor": "none",
+  "hp": 70,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bramble Marked",
+    "text": "Attackers take 3 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hedge Curse",
+    "text": "1d4, Cursed 20 (the next time you take damage this round, it deals +20 damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use Hedge Curse on a hero that is unlikely to get attacked again, or act last in the round.",
+   "harder": "Act first, so that an ally attacks your cursed target immediately."
+  },
+  "groupTraits": []
+ },
+ {
+  "name": "Hexbinder",
+  "book": "M&M v0.1",
+  "page": 41,
+  "pdfPage": 21,
+  "group": "Enemy Heroes",
+  "habitat": null,
+  "levelText": "10",
+  "level": 10,
+  "size": "Medium",
+  "kind": null,
+  "role": "regular",
+  "armor": "none",
+  "hp": 110,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Bramble Marked",
+    "text": "Attackers take 5 damage."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Hedge Curse",
+    "text": "1d4, Cursed 30 (the next time you take damage this round, it deals +30 damage)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": null,
+  "tactics": {
+   "easier": "Use Hedge Curse on a hero that is unlikely to get attacked again, or act last in the round.",
+   "harder": "Act first, so that an ally attacks your cursed target immediately."
+  },
+  "groupTraits": []
+ },
+ {
+  "name": "Mist Wyrm",
+  "book": "M&M v0.1",
+  "page": 84,
+  "pdfPage": 45,
+  "group": "Swamp Critters",
+  "habitat": null,
+  "levelText": "9",
+  "level": 9,
+  "size": "Huge",
+  "kind": null,
+  "role": "solo",
+  "armor": "none",
+  "hp": 250,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Mist Veiled",
+    "text": "When damaged, fade away into the mist, reappear elsewhere at the end of the turn."
+   }
+  ],
+  "actionsIntro": "At the end of your turn. INT save or suffer the effects of the mist. Each round:",
+  "actions": [
+   {
+    "name": "Choking Mist",
+    "text": "Silenced"
+   },
+   {
+    "name": "Grasping Mist",
+    "text": "Grappled"
+   },
+   {
+    "name": "Burning Mist",
+    "text": ""
+   },
+   {
+    "name": "Addling Mist",
+    "text": "1d4."
+   }
+  ],
+  "bloodied": {
+   "name": "Blinding Mist",
+   "text": "Enemy Range/Reach reduced to max of 4."
+  },
+  "lastStand": null,
+  "flavor": "Her scales shine oily black and opalescent, like obsidian crossed with tempered steel. The effect it casts on her wingless, serpentine form is more evocative of the water snakes that share her lake than of her draconic cousins. Shrewd and curious, the Mist Wyrm asks favors of travelers that seek safe passage through her domain. Her requests may seem perilous, or strange, but those that defy her become lost in her vapors, never to return.",
+  "tactics": null,
+  "groupTraits": []
+ },
+ {
+  "name": "Huskwalker",
+  "book": "M&M v0.1",
+  "page": 85,
+  "pdfPage": 45,
+  "group": "Crabmen",
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "kind": "Undead",
+  "role": "regular",
+  "armor": "none",
+  "hp": 80,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Greatclaw (2x)",
+    "text": "1d4+10. On crit: Prone."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Crabmen reanimated by necromantic meddling. Sometimes they wash up on shore, mindlessly terrorizing anyone nearby.",
+  "tactics": {
+   "easier": "Attack any target that is closest. Move on to other targets after knocking Prone, or wander aimlessly is a undead haze.",
+   "harder": "Crabmen can dog-pile a hero knocked prone by a Huskwalker, keeping them pinned with Grapple."
+  },
+  "groupTraits": []
+ },
+ {
+  "name": "The Bog Tyrant",
+  "book": "M&M v0.1",
+  "page": 85,
+  "pdfPage": 45,
+  "group": "Crabmen",
+  "habitat": null,
+  "levelText": "5",
+  "level": 5,
+  "size": "Large",
+  "kind": "Crab King",
+  "role": "solo",
+  "armor": "H",
+  "hp": 125,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": "STR++",
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Short Memory",
+    "text": "Always attacks the last creature to damage him."
+   }
+  ],
+  "actionsIntro": "After each hero's turn, choose one:",
+  "actions": [
+   {
+    "name": "King Claws",
+    "text": "Move 4, attack (2x) for 1d20."
+   },
+   {
+    "name": "Skitterthrow",
+    "text": "Move 8, throw rock (Range 6) 1d20."
+   }
+  ],
+  "bloodied": {
+   "name": "Cracked Shell",
+   "text": "At 75 HP, your armor degrades to Medium armor, gain +2 Speed."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "The Bog Tyrant is dying! 50 more damage and he dies. Until then, his attacks gain: On hit: Prone."
+  },
+  "flavor": "The Bog Tyrant has polluted his brackish bog with a necromantic curse. His subjects live stunted lives, then revive as Huskwalkers—mindless but powerful servants. The bog has not prospered under his rule, his Huskwalkers are rotting to pieces in time, so the Bog Tyrant has grown more desperate to maintain control.",
+  "tactics": null,
+  "groupTraits": []
+ },
+ {
+  "name": "Royal Guard",
+  "book": "M&M v0.1",
+  "page": 95,
+  "pdfPage": 50,
+  "group": null,
+  "habitat": "City & Village",
+  "levelText": "5",
+  "level": 5,
+  "size": "Medium",
+  "kind": null,
+  "role": "regular",
+  "armor": "H",
+  "hp": 35,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": null,
+  "resist": [],
+  "vuln": [],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Keepers of Peace",
+    "text": "Will arrest rather than killing foes."
+   }
+  ],
+  "actionsIntro": null,
+  "actions": [
+   {
+    "name": "Royal Spear",
+    "text": "(Reach 2) 2d10. Prone."
+   },
+   {
+    "name": "Stop Resisting!",
+    "text": "(VS Prone) Restrain (escape DC 14+1 for each adjacent ally)."
+   }
+  ],
+  "bloodied": null,
+  "lastStand": null,
+  "flavor": "Highly skilled and fiercely loyal, they protect the monarch and nobility at all costs.",
+  "tactics": null,
+  "groupTraits": []
+ },
+ {
+  "name": "Iskaryth the Frostborne",
+  "book": "M&M v0.1",
+  "page": 117,
+  "pdfPage": 61,
+  "group": null,
+  "habitat": "Icy & Mountain Peaks",
+  "levelText": "8",
+  "level": 8,
+  "size": "Medium",
+  "kind": "Ice Dragon",
+  "role": "solo",
+  "armor": "H",
+  "hp": 190,
+  "hpPerHero": null,
+  "hpText": null,
+  "speed": 6,
+  "fly": null,
+  "swim": null,
+  "climb": null,
+  "burrow": null,
+  "movementText": null,
+  "saves": "STR+ WIL+",
+  "resist": [],
+  "vuln": [
+   "Fire",
+   "Bludgeoning"
+  ],
+  "immune": [],
+  "minionDie": null,
+  "traits": [
+   {
+    "name": "Rimeblade Aura",
+    "text": "(Reach 2) Others suffer 2 damage for each space they move while in this area."
+   },
+   {
+    "name": "Shielded by Ice",
+    "text": "Vulnerable to Fire and Bludgeoning damage, she gains advantage on her next attack."
+   }
+  ],
+  "actionsIntro": "After each hero's turn, Fly 12 OR choose one:",
+  "actions": [
+   {
+    "name": "Icewall",
+    "text": "(1 use, Reach 10) Summon a wall of ice 5 spaces in a line."
+   },
+   {
+    "name": "Bite",
+    "text": "Move 3. (Reach 2) 2d6+10. On damage, Frostbite: Can't use Reactions (healing or fire damage ends)."
+   },
+   {
+    "name": "Shattering Claws",
+    "text": "Move 3. (Reach 2) 3d6. Any die can be chosen as the primary die against a Hampered target. On crit: deal +20 damage instead of rolling additional dice."
+   },
+   {
+    "name": "Blizzard",
+    "text": "(1 use, AoE, Reach 6) 3d6+20. DC 14 STR save or frozen in place (Restrained, save to escape, or any Fire/Bludgeoning damage)."
+   }
+  ],
+  "bloodied": {
+   "name": "Brutal Storm",
+   "text": "At 95hp summon a icy storm, others are Blind beyond Reach/Range 6 and take 1d6 damage at the end of each of their turns."
+  },
+  "lastStand": {
+   "name": "",
+   "text": "Iskaryth is dying! 80 more damage and she dies. Brutal Storm intensifies: 2d6 damage instead."
+  },
+  "flavor": "A name whispered in reverence and fear among the highland tribes and northern scholars alike. She slumbers beneath the ruins of Skeldrim Hollow, a shattered temple buried in ice, guarded by frost-wights who chant in dead tongues. But recent tremors in the permafrost and the unnatural stilling of the wind have led some to believe she stirs again—awakened not by hunger, but by prophecy. They say when Iskaryth flies once more, she will not return alone.",
+  "tactics": {
+   "easier": "Iskareth can say \"YOU ALL WILL BE BITTEN BY FROST!\" and spend a few turns flying with Biting each hero \"WHO'S NEXT?\", greatly reducing her damage output (and allowing the heroes to RP and try to deceive her or heal through the Frostbite and catch up). Return to the normal tactics when you feel the heroes have regained the upper hand.",
+   "harder": "Regain Blizzard once when Dying and increase the DC to 16 (or they must deal 16 Bludgeoning or Fire damage). Instead of a straight line, you can use Wall of Ice to completely encircle a hero!"
+  },
+  "groupTraits": []
+ }
+]

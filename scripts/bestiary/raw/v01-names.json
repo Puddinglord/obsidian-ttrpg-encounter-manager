@@ -1,0 +1,3677 @@
+[
+{
+"id": "abominable-yeti",
+"name": "Abominable Yeti",
+"book": "M&M",
+"rawName": "Abominable Yeti",
+"levelText": "14"
+},
+{
+"id": "acidshot-bug",
+"name": "Acidshot Bug",
+"book": "M&M",
+"rawName": "Acidshot Bug",
+"levelText": "2"
+},
+{
+"id": "adamantine-golem",
+"name": "Adamantine Golem",
+"book": "M&M",
+"rawName": "Adamantine Golem",
+"levelText": "22"
+},
+{
+"id": "alaric-draegoth-the-crimson-count",
+"name": "Alaric Draegoth, the Crimson Count",
+"book": "M&M",
+"rawName": "Alaric Draegoth, the Crimson Count",
+"levelText": "16"
+},
+{
+"id": "alaric-draegoth-the-crimson-count-gm-guide",
+"name": "Alaric Draegoth, the Crimson Count (GM Guide)",
+"book": "GMG",
+"rawName": "Alaric Draegoth, the Crimson Count",
+"levelText": "16"
+},
+{
+"id": "animated-armor",
+"name": "Animated Armor",
+"book": "M&M",
+"rawName": "Animated Armor",
+"levelText": "3"
+},
+{
+"id": "animated-mirror",
+"name": "Animated Mirror",
+"book": "M&M",
+"rawName": "Animated Mirror",
+"levelText": "6"
+},
+{
+"id": "animated-rug",
+"name": "Animated Rug",
+"book": "M&M",
+"rawName": "Animated Rug",
+"levelText": "5"
+},
+{
+"id": "animated-sword",
+"name": "Animated Sword",
+"book": "M&M",
+"rawName": "Animated Sword",
+"levelText": "1/2"
+},
+{
+"id": "arbalest-scion",
+"name": "Arbalest Scion",
+"book": "M&M",
+"rawName": "Arbalest Scion",
+"levelText": "3"
+},
+{
+"id": "assassin",
+"name": "Assassin",
+"book": "M&M",
+"rawName": "Assassin",
+"levelText": "14"
+},
+{
+"id": "audun-desert-s-maw",
+"name": "Audun, Desert's Maw",
+"book": "M&M",
+"rawName": "Audun, Desert's Maw",
+"levelText": "6"
+},
+{
+"id": "autumn-golem",
+"name": "Autumn Golem",
+"book": "M&M",
+"rawName": "Autumn Golem",
+"levelText": "10"
+},
+{
+"id": "azriel-lord-of-pain-flame",
+"name": "Azriel, Lord of Pain & Flame",
+"book": "GMG",
+"rawName": "Azriel, Lord of Pain & Flame",
+"levelText": "14"
+},
+{
+"id": "ballistic-bug",
+"name": "Ballistic Bug",
+"book": "M&M",
+"rawName": "Ballistic Bug",
+"levelText": "6"
+},
+{
+"id": "bandit",
+"name": "Bandit",
+"book": "M&M",
+"rawName": "Bandit",
+"levelText": "1/3"
+},
+{
+"id": "bandit-gm-guide",
+"name": "Bandit (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit",
+"levelText": "1/3"
+},
+{
+"id": "bandit-assassin",
+"name": "Bandit Assassin",
+"book": "M&M",
+"rawName": "Bandit Assassin",
+"levelText": "2"
+},
+{
+"id": "bandit-assassin-gm-guide",
+"name": "Bandit Assassin (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Assassin",
+"levelText": "2"
+},
+{
+"id": "bandit-bruiser",
+"name": "Bandit Bruiser",
+"book": "M&M",
+"rawName": "Bandit Bruiser",
+"levelText": "2"
+},
+{
+"id": "bandit-bruiser-gm-guide",
+"name": "Bandit Bruiser (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Bruiser",
+"levelText": "2"
+},
+{
+"id": "bandit-captain",
+"name": "Bandit Captain",
+"book": "M&M",
+"rawName": "Bandit Captain",
+"levelText": "4"
+},
+{
+"id": "bandit-captain-gm-guide",
+"name": "Bandit Captain (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Captain",
+"levelText": "4"
+},
+{
+"id": "bandit-fire-mage",
+"name": "Bandit Fire Mage",
+"book": "M&M",
+"rawName": "Bandit Fire Mage",
+"levelText": "8"
+},
+{
+"id": "bandit-hunter",
+"name": "Bandit Hunter",
+"book": "M&M",
+"rawName": "Bandit Hunter",
+"levelText": "1"
+},
+{
+"id": "bandit-hunter-gm-guide",
+"name": "Bandit Hunter (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Hunter",
+"levelText": "1"
+},
+{
+"id": "bandit-ice-mage",
+"name": "Bandit Ice Mage",
+"book": "M&M",
+"rawName": "Bandit Ice Mage",
+"levelText": "6"
+},
+{
+"id": "bandit-mage",
+"name": "Bandit Mage",
+"book": "M&M",
+"rawName": "Bandit Mage",
+"levelText": "4"
+},
+{
+"id": "bandit-mage-gm-guide",
+"name": "Bandit Mage (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Mage",
+"levelText": "4"
+},
+{
+"id": "bandit-minion",
+"name": "Bandit Minion",
+"book": "M&M",
+"rawName": "Bandit Minion",
+"levelText": ""
+},
+{
+"id": "bandit-minion-gm-guide",
+"name": "Bandit Minion (GM Guide)",
+"book": "GMG",
+"rawName": "Bandit Minion",
+"levelText": ""
+},
+{
+"id": "banshee",
+"name": "Banshee",
+"book": "M&M",
+"rawName": "Banshee",
+"levelText": "3"
+},
+{
+"id": "basilisk",
+"name": "Basilisk",
+"book": "M&M",
+"rawName": "Basilisk",
+"levelText": "7"
+},
+{
+"id": "basilisk-gm-guide",
+"name": "Basilisk (GM Guide)",
+"book": "GMG",
+"rawName": "Basilisk",
+"levelText": "7"
+},
+{
+"id": "berserker-lvl-10",
+"name": "Berserker (lvl 10)",
+"book": "M&M",
+"rawName": "Berserker",
+"levelText": "10"
+},
+{
+"id": "berserker-lvl-2",
+"name": "Berserker (lvl 2)",
+"book": "M&M",
+"rawName": "Berserker",
+"levelText": "2"
+},
+{
+"id": "berserker-lvl-4",
+"name": "Berserker (lvl 4)",
+"book": "M&M",
+"rawName": "Berserker",
+"levelText": "4"
+},
+{
+"id": "berserker-lvl-6",
+"name": "Berserker (lvl 6)",
+"book": "M&M",
+"rawName": "Berserker",
+"levelText": "6"
+},
+{
+"id": "black-pudding",
+"name": "Black Pudding",
+"book": "M&M",
+"rawName": "Black Pudding",
+"levelText": "8"
+},
+{
+"id": "black-pudding-gm-guide",
+"name": "Black Pudding (GM Guide)",
+"book": "GMG",
+"rawName": "Black Pudding",
+"levelText": "8"
+},
+{
+"id": "bladed-scion",
+"name": "Bladed Scion",
+"book": "M&M",
+"rawName": "Bladed Scion",
+"levelText": "5"
+},
+{
+"id": "blood-spider",
+"name": "Blood Spider",
+"book": "M&M",
+"rawName": "Blood Spider",
+"levelText": "4"
+},
+{
+"id": "blood-thrall",
+"name": "Blood Thrall",
+"book": "M&M",
+"rawName": "Blood Thrall",
+"levelText": "8"
+},
+{
+"id": "bloodstain",
+"name": "Bloodstain",
+"book": "M&M",
+"rawName": "Bloodstain",
+"levelText": "10"
+},
+{
+"id": "blue-drake",
+"name": "Blue Drake",
+"book": "M&M",
+"rawName": "Blue Drake",
+"levelText": "2"
+},
+{
+"id": "blue-drake-gm-guide",
+"name": "Blue Drake (GM Guide)",
+"book": "GMG",
+"rawName": "Blue Drake",
+"levelText": "2"
+},
+{
+"id": "bog-giant",
+"name": "Bog Giant",
+"book": "GMG",
+"rawName": "Bog Giant",
+"levelText": "4"
+},
+{
+"id": "bogey",
+"name": "Bogey",
+"book": "M&M",
+"rawName": "Bogey",
+"levelText": "10"
+},
+{
+"id": "bogleech",
+"name": "Bogleech",
+"book": "M&M",
+"rawName": "Bogleech",
+"levelText": "2"
+},
+{
+"id": "bonfire-bug",
+"name": "Bonfire Bug",
+"book": "M&M",
+"rawName": "Bonfire Bug",
+"levelText": "3"
+},
+{
+"id": "book-mimic",
+"name": "Book Mimic",
+"book": "M&M",
+"rawName": "Book Mimic",
+"levelText": "3"
+},
+{
+"id": "breaker-hulk",
+"name": "Breaker Hulk",
+"book": "M&M",
+"rawName": "Breaker Hulk",
+"levelText": "8"
+},
+{
+"id": "breaker-titan",
+"name": "Breaker Titan",
+"book": "M&M",
+"rawName": "Breaker Titan",
+"levelText": "14"
+},
+{
+"id": "breeze-mote",
+"name": "Breeze Mote",
+"book": "M&M",
+"rawName": "Breeze Mote",
+"levelText": "1/2"
+},
+{
+"id": "briarbane-acidpod",
+"name": "Briarbane Acidpod",
+"book": "M&M",
+"rawName": "Briarbane Acidpod",
+"levelText": "1"
+},
+{
+"id": "briarbane-acidpod-gm-guide",
+"name": "Briarbane Acidpod (GM Guide)",
+"book": "GMG",
+"rawName": "Briarbane Acidpod",
+"levelText": "1"
+},
+{
+"id": "briarbane-rootbreaker",
+"name": "Briarbane Rootbreaker",
+"book": "M&M",
+"rawName": "Briarbane Rootbreaker",
+"levelText": "5"
+},
+{
+"id": "briarbane-rootbreaker-gm-guide",
+"name": "Briarbane Rootbreaker (GM Guide)",
+"book": "GMG",
+"rawName": "Briarbane Rootbreaker",
+"levelText": "5"
+},
+{
+"id": "briarbane-seedling",
+"name": "Briarbane Seedling",
+"book": "M&M",
+"rawName": "Briarbane Seedling",
+"levelText": "1/2"
+},
+{
+"id": "briarbane-seedling-gm-guide",
+"name": "Briarbane Seedling (GM Guide)",
+"book": "GMG",
+"rawName": "Briarbane Seedling",
+"levelText": "1/2"
+},
+{
+"id": "briarbane-tangler",
+"name": "Briarbane Tangler",
+"book": "M&M",
+"rawName": "Briarbane Tangler",
+"levelText": "2"
+},
+{
+"id": "briarbane-tangler-gm-guide",
+"name": "Briarbane Tangler (GM Guide)",
+"book": "GMG",
+"rawName": "Briarbane Tangler",
+"levelText": "2"
+},
+{
+"id": "briarbane-treant",
+"name": "Briarbane Treant",
+"book": "M&M",
+"rawName": "Briarbane Treant",
+"levelText": "14"
+},
+{
+"id": "brimstone-blackguard",
+"name": "Brimstone Blackguard",
+"book": "M&M",
+"rawName": "Brimstone Blackguard",
+"levelText": "4"
+},
+{
+"id": "brimstone-blasthand",
+"name": "Brimstone Blasthand",
+"book": "M&M",
+"rawName": "Brimstone Blasthand",
+"levelText": "2"
+},
+{
+"id": "brimstone-scorchsmith",
+"name": "Brimstone Scorchsmith",
+"book": "M&M",
+"rawName": "Brimstone Scorchsmith",
+"levelText": "6"
+},
+{
+"id": "brimstone-whipmaster",
+"name": "Brimstone Whipmaster",
+"book": "M&M",
+"rawName": "Brimstone Whipmaster",
+"levelText": "5"
+},
+{
+"id": "brollachan",
+"name": "Brollachan",
+"book": "M&M",
+"rawName": "Brollachan",
+"levelText": "5"
+},
+{
+"id": "bug",
+"name": "Bug",
+"book": "M&M",
+"rawName": "Bug",
+"levelText": ""
+},
+{
+"id": "bugbear",
+"name": "Bugbear",
+"book": "M&M",
+"rawName": "Bugbear",
+"levelText": "2"
+},
+{
+"id": "bugbear-gm-guide",
+"name": "Bugbear (GM Guide)",
+"book": "GMG",
+"rawName": "Bugbear",
+"levelText": "2"
+},
+{
+"id": "bugbear-chieftain",
+"name": "Bugbear Chieftain",
+"book": "M&M",
+"rawName": "Bugbear Chieftain",
+"levelText": "4"
+},
+{
+"id": "bulette",
+"name": "Bulette",
+"book": "M&M",
+"rawName": "Bulette",
+"levelText": "10"
+},
+{
+"id": "bulette-gm-guide",
+"name": "Bulette (GM Guide)",
+"book": "GMG",
+"rawName": "Bulette",
+"levelText": "10"
+},
+{
+"id": "cactus-viper",
+"name": "Cactus Viper",
+"book": "M&M",
+"rawName": "Cactus Viper",
+"levelText": "2"
+},
+{
+"id": "caerys-the-hollow-star",
+"name": "Caerys, the Hollow Star",
+"book": "GMG",
+"rawName": "Caerys, the Hollow Star",
+"levelText": "20"
+},
+{
+"id": "carrion-worm",
+"name": "Carrion Worm",
+"book": "M&M",
+"rawName": "Carrion Worm",
+"levelText": "4"
+},
+{
+"id": "centaur",
+"name": "Centaur",
+"book": "M&M",
+"rawName": "Centaur",
+"levelText": "4"
+},
+{
+"id": "cerebral-hulks",
+"name": "Cerebral Hulks",
+"book": "M&M",
+"rawName": "Cerebral Hulks",
+"levelText": "16"
+},
+{
+"id": "chalice-beetle",
+"name": "Chalice Beetle",
+"book": "M&M",
+"rawName": "Chalice Beetle",
+"levelText": "4"
+},
+{
+"id": "chimera",
+"name": "Chimera",
+"book": "M&M",
+"rawName": "Chimera",
+"levelText": "11"
+},
+{
+"id": "cinderbelcher",
+"name": "Cinderbelcher",
+"book": "M&M",
+"rawName": "Cinderbelcher",
+"levelText": "8"
+},
+{
+"id": "city-guard",
+"name": "City Guard",
+"book": "M&M",
+"rawName": "City Guard",
+"levelText": "2"
+},
+{
+"id": "city-watch",
+"name": "City Watch",
+"book": "M&M",
+"rawName": "City Watch",
+"levelText": "1"
+},
+{
+"id": "claw-swarm",
+"name": "Claw Swarm",
+"book": "M&M",
+"rawName": "Claw Swarm",
+"levelText": "7"
+},
+{
+"id": "clay-golem",
+"name": "Clay Golem",
+"book": "M&M",
+"rawName": "Clay Golem",
+"levelText": "14"
+},
+{
+"id": "cloaker",
+"name": "Cloaker",
+"book": "M&M",
+"rawName": "Cloaker",
+"levelText": "13"
+},
+{
+"id": "cloaker-gm-guide",
+"name": "Cloaker (GM Guide)",
+"book": "GMG",
+"rawName": "Cloaker",
+"levelText": "13"
+},
+{
+"id": "clothing-mimic",
+"name": "Clothing Mimic",
+"book": "M&M",
+"rawName": "Clothing Mimic",
+"levelText": "4"
+},
+{
+"id": "cloud-giant",
+"name": "Cloud Giant",
+"book": "M&M",
+"rawName": "Cloud Giant",
+"levelText": "14"
+},
+{
+"id": "cobra-captain",
+"name": "Cobra Captain",
+"book": "M&M",
+"rawName": "Cobra Captain",
+"levelText": "4"
+},
+{
+"id": "cobra-captain-gm-guide",
+"name": "Cobra Captain (GM Guide)",
+"book": "GMG",
+"rawName": "Cobra Captain",
+"levelText": "4"
+},
+{
+"id": "cockatrice",
+"name": "Cockatrice",
+"book": "M&M",
+"rawName": "Cockatrice",
+"levelText": "1"
+},
+{
+"id": "commander-lvl-10",
+"name": "Commander (lvl 10)",
+"book": "M&M",
+"rawName": "Commander",
+"levelText": "10"
+},
+{
+"id": "commander-lvl-2",
+"name": "Commander (lvl 2)",
+"book": "M&M",
+"rawName": "Commander",
+"levelText": "2"
+},
+{
+"id": "commander-lvl-4",
+"name": "Commander (lvl 4)",
+"book": "M&M",
+"rawName": "Commander",
+"levelText": "4"
+},
+{
+"id": "commander-lvl-6",
+"name": "Commander (lvl 6)",
+"book": "M&M",
+"rawName": "Commander",
+"levelText": "6"
+},
+{
+"id": "commoner",
+"name": "Commoner",
+"book": "M&M",
+"rawName": "Commoner",
+"levelText": "1/8"
+},
+{
+"id": "couatl",
+"name": "Couatl",
+"book": "M&M",
+"rawName": "Couatl",
+"levelText": "9"
+},
+{
+"id": "crabman",
+"name": "Crabman",
+"book": "M&M",
+"rawName": "Crabman",
+"levelText": "1"
+},
+{
+"id": "crabman-brute",
+"name": "Crabman Brute",
+"book": "M&M",
+"rawName": "Crabman Brute",
+"levelText": "2"
+},
+{
+"id": "cranial-hound",
+"name": "Cranial Hound",
+"book": "M&M",
+"rawName": "Cranial Hound",
+"levelText": "4"
+},
+{
+"id": "cricket-hamshake",
+"name": "Cricket & Hamshake",
+"book": "M&M",
+"rawName": "Cricket & Hamshake",
+"levelText": "5"
+},
+{
+"id": "croakoa-brood-queen",
+"name": "Croakoa Brood Queen",
+"book": "M&M",
+"rawName": "Croakoa Brood Queen",
+"levelText": "7"
+},
+{
+"id": "croakoa-brute",
+"name": "Croakoa Brute",
+"book": "M&M",
+"rawName": "Croakoa Brute",
+"levelText": "5"
+},
+{
+"id": "croakoa-darter",
+"name": "Croakoa Darter",
+"book": "M&M",
+"rawName": "Croakoa Darter",
+"levelText": "1"
+},
+{
+"id": "croakoa-hunter",
+"name": "Croakoa Hunter",
+"book": "M&M",
+"rawName": "Croakoa Hunter",
+"levelText": "7"
+},
+{
+"id": "croakoa-royal-defender",
+"name": "Croakoa Royal Defender",
+"book": "M&M",
+"rawName": "Croakoa Royal Defender",
+"levelText": "7"
+},
+{
+"id": "croakoa-tadpole",
+"name": "Croakoa Tadpole",
+"book": "M&M",
+"rawName": "Croakoa Tadpole",
+"levelText": "1"
+},
+{
+"id": "croakoa-venomslicer",
+"name": "Croakoa Venomslicer",
+"book": "M&M",
+"rawName": "Croakoa Venomslicer",
+"levelText": "3"
+},
+{
+"id": "cultist",
+"name": "Cultist",
+"book": "GMG",
+"rawName": "Cultist",
+"levelText": "1"
+},
+{
+"id": "dampening-bell",
+"name": "Dampening Bell",
+"book": "M&M",
+"rawName": "Dampening Bell",
+"levelText": "3"
+},
+{
+"id": "death-knight",
+"name": "Death Knight",
+"book": "M&M",
+"rawName": "Death Knight",
+"levelText": "9"
+},
+{
+"id": "death-knight-baron",
+"name": "Death Knight Baron",
+"book": "M&M",
+"rawName": "Death Knight Baron",
+"levelText": "16"
+},
+{
+"id": "death-knight-marshal",
+"name": "Death Knight Marshal",
+"book": "M&M",
+"rawName": "Death Knight Marshal",
+"levelText": "12"
+},
+{
+"id": "death-knight-regent",
+"name": "Death Knight Regent",
+"book": "M&M",
+"rawName": "Death Knight Regent",
+"levelText": "20"
+},
+{
+"id": "deep-cnidar",
+"name": "Deep Cnidar",
+"book": "M&M",
+"rawName": "Deep Cnidar",
+"levelText": "6"
+},
+{
+"id": "deep-giants",
+"name": "Deep Giants",
+"book": "M&M",
+"rawName": "Deep Giants",
+"levelText": "13"
+},
+{
+"id": "deep-gnome",
+"name": "Deep Gnome",
+"book": "M&M",
+"rawName": "Deep Gnome",
+"levelText": "1"
+},
+{
+"id": "deep-gnome-tinkerer",
+"name": "Deep Gnome Tinkerer",
+"book": "M&M",
+"rawName": "Deep Gnome Tinkerer",
+"levelText": "2"
+},
+{
+"id": "dire-wolf",
+"name": "Dire Wolf",
+"book": "M&M",
+"rawName": "Dire Wolf",
+"levelText": "2"
+},
+{
+"id": "dire-wolf-pack-leader",
+"name": "Dire Wolf Pack Leader",
+"book": "M&M",
+"rawName": "Dire Wolf Pack Leader",
+"levelText": "5"
+},
+{
+"id": "diretoad",
+"name": "Diretoad",
+"book": "M&M",
+"rawName": "Diretoad",
+"levelText": "3"
+},
+{
+"id": "doomsayer",
+"name": "Doomsayer",
+"book": "GMG",
+"rawName": "Doomsayer",
+"levelText": "5"
+},
+{
+"id": "door-mimic",
+"name": "Door Mimic",
+"book": "M&M",
+"rawName": "Door Mimic",
+"levelText": "10"
+},
+{
+"id": "doppelganger",
+"name": "Doppelganger",
+"book": "M&M",
+"rawName": "Doppelganger",
+"levelText": "6"
+},
+{
+"id": "dravok-all-seeing-tyrant",
+"name": "Dravok, All-Seeing Tyrant",
+"book": "GMG",
+"rawName": "Dravok, All-Seeing Tyrant",
+"levelText": "12"
+},
+{
+"id": "dregatha-thrice-chinned",
+"name": "Dregatha, Thrice-Chinned",
+"book": "GMG",
+"rawName": "Dregatha, Thrice-Chinned",
+"levelText": "4"
+},
+{
+"id": "drider",
+"name": "Drider",
+"book": "M&M",
+"rawName": "Drider",
+"levelText": "11"
+},
+{
+"id": "drow-arachnomancer",
+"name": "Drow Arachnomancer",
+"book": "M&M",
+"rawName": "Drow Arachnomancer",
+"levelText": "7"
+},
+{
+"id": "drow-elite-warrior",
+"name": "Drow Elite Warrior",
+"book": "M&M",
+"rawName": "Drow Elite Warrior",
+"levelText": "9"
+},
+{
+"id": "drow-priestess",
+"name": "Drow Priestess",
+"book": "M&M",
+"rawName": "Drow Priestess",
+"levelText": "16"
+},
+{
+"id": "drow-scout",
+"name": "Drow Scout",
+"book": "M&M",
+"rawName": "Drow Scout",
+"levelText": "3"
+},
+{
+"id": "drow-warrior",
+"name": "Drow Warrior",
+"book": "M&M",
+"rawName": "Drow Warrior",
+"levelText": "6"
+},
+{
+"id": "druid",
+"name": "Druid",
+"book": "M&M",
+"rawName": "Druid",
+"levelText": "8"
+},
+{
+"id": "druid-gm-guide",
+"name": "Druid (GM Guide)",
+"book": "GMG",
+"rawName": "Druid",
+"levelText": "8"
+},
+{
+"id": "dryad",
+"name": "Dryad",
+"book": "M&M",
+"rawName": "Dryad",
+"levelText": "2"
+},
+{
+"id": "dune-stalker",
+"name": "Dune Stalker",
+"book": "M&M",
+"rawName": "Dune Stalker",
+"levelText": "2"
+},
+{
+"id": "duskprowler",
+"name": "Duskprowler",
+"book": "M&M",
+"rawName": "Duskprowler",
+"levelText": "6"
+},
+{
+"id": "duskprowler-gm-guide",
+"name": "Duskprowler (GM Guide)",
+"book": "GMG",
+"rawName": "Duskprowler",
+"levelText": "6"
+},
+{
+"id": "elder-ooze",
+"name": "Elder Ooze",
+"book": "M&M",
+"rawName": "Elder Ooze",
+"levelText": "12"
+},
+{
+"id": "elder-ooze-gm-guide",
+"name": "Elder Ooze (GM Guide)",
+"book": "GMG",
+"rawName": "Elder Ooze",
+"levelText": "12"
+},
+{
+"id": "elder-sand-shark",
+"name": "Elder Sand Shark",
+"book": "M&M",
+"rawName": "Elder Sand Shark",
+"levelText": "12"
+},
+{
+"id": "elemental-fireling",
+"name": "Elemental Fireling",
+"book": "GMG",
+"rawName": "Elemental Fireling",
+"levelText": ""
+},
+{
+"id": "elemental-frost-lvl-3",
+"name": "Elemental Frost (lvl 3)",
+"book": "M&M",
+"rawName": "Elemental Frost",
+"levelText": "3"
+},
+{
+"id": "elemental-frost-lvl-5",
+"name": "Elemental Frost (lvl 5)",
+"book": "M&M",
+"rawName": "Elemental Frost",
+"levelText": "5"
+},
+{
+"id": "elemental-spark",
+"name": "Elemental Spark",
+"book": "M&M",
+"rawName": "Elemental Spark",
+"levelText": "1/2"
+},
+{
+"id": "ettercap",
+"name": "Ettercap",
+"book": "M&M",
+"rawName": "Ettercap",
+"levelText": "4"
+},
+{
+"id": "ettercap-gm-guide",
+"name": "Ettercap (GM Guide)",
+"book": "GMG",
+"rawName": "Ettercap",
+"levelText": "4"
+},
+{
+"id": "ettin-lvl-3",
+"name": "Ettin (lvl 3)",
+"book": "M&M",
+"rawName": "Ettin",
+"levelText": "3"
+},
+{
+"id": "ettin-lvl-9",
+"name": "Ettin (lvl 9)",
+"book": "M&M",
+"rawName": "Ettin",
+"levelText": "9"
+},
+{
+"id": "executor",
+"name": "Executor",
+"book": "M&M",
+"rawName": "Executor",
+"levelText": "18"
+},
+{
+"id": "eye-sprout",
+"name": "Eye Sprout",
+"book": "M&M",
+"rawName": "Eye Sprout",
+"levelText": ""
+},
+{
+"id": "faerie",
+"name": "Faerie",
+"book": "M&M",
+"rawName": "Faerie",
+"levelText": "2"
+},
+{
+"id": "faerie-dragon",
+"name": "Faerie Dragon",
+"book": "M&M",
+"rawName": "Faerie Dragon",
+"levelText": "3"
+},
+{
+"id": "faerie-merrymaker",
+"name": "Faerie Merrymaker",
+"book": "M&M",
+"rawName": "Faerie Merrymaker",
+"levelText": "4"
+},
+{
+"id": "faerie-trickmage",
+"name": "Faerie Trickmage",
+"book": "M&M",
+"rawName": "Faerie Trickmage",
+"levelText": "6"
+},
+{
+"id": "faerie-troubadour",
+"name": "Faerie Troubadour",
+"book": "M&M",
+"rawName": "Faerie Troubadour",
+"levelText": "3"
+},
+{
+"id": "fanatic",
+"name": "Fanatic",
+"book": "GMG",
+"rawName": "Fanatic",
+"levelText": "3"
+},
+{
+"id": "farseer",
+"name": "Farseer",
+"book": "M&M",
+"rawName": "Farseer",
+"levelText": "7"
+},
+{
+"id": "fire-giant",
+"name": "Fire Giant",
+"book": "M&M",
+"rawName": "Fire Giant",
+"levelText": "15"
+},
+{
+"id": "fire-snake",
+"name": "Fire Snake",
+"book": "M&M",
+"rawName": "Fire Snake",
+"levelText": "3"
+},
+{
+"id": "firelord-blackflame",
+"name": "Firelord Blackflame",
+"book": "M&M",
+"rawName": "Firelord Blackflame",
+"levelText": "9"
+},
+{
+"id": "flamebound-ancestor",
+"name": "Flamebound Ancestor",
+"book": "M&M",
+"rawName": "Flamebound Ancestor",
+"levelText": ""
+},
+{
+"id": "flaming-skull",
+"name": "Flaming Skull",
+"book": "M&M",
+"rawName": "Flaming Skull",
+"levelText": "8"
+},
+{
+"id": "flesh-golem",
+"name": "Flesh Golem",
+"book": "M&M",
+"rawName": "Flesh Golem",
+"levelText": "10"
+},
+{
+"id": "florindris-bane-of-the-forest",
+"name": "Florindris, Bane of the Forest",
+"book": "GMG",
+"rawName": "Florindris, Bane of the Forest",
+"levelText": "7"
+},
+{
+"id": "flying-centipede",
+"name": "Flying Centipede",
+"book": "M&M",
+"rawName": "Flying Centipede",
+"levelText": "2"
+},
+{
+"id": "forest-gnome",
+"name": "Forest Gnome",
+"book": "M&M",
+"rawName": "Forest Gnome",
+"levelText": "1"
+},
+{
+"id": "forge-tyrant-drunzir",
+"name": "Forge Tyrant Drunzir",
+"book": "M&M",
+"rawName": "Forge Tyrant Drunzir",
+"levelText": "10"
+},
+{
+"id": "frost-giant",
+"name": "Frost Giant",
+"book": "M&M",
+"rawName": "Frost Giant",
+"levelText": "13"
+},
+{
+"id": "fungal-hulk",
+"name": "Fungal Hulk",
+"book": "M&M",
+"rawName": "Fungal Hulk",
+"levelText": "4"
+},
+{
+"id": "fungusfolk-psychotrope",
+"name": "Fungusfolk Psychotrope",
+"book": "M&M",
+"rawName": "Fungusfolk Psychotrope",
+"levelText": "3"
+},
+{
+"id": "fungusfolk-sentinel",
+"name": "Fungusfolk Sentinel",
+"book": "M&M",
+"rawName": "Fungusfolk Sentinel",
+"levelText": "1"
+},
+{
+"id": "fungusfolk-sovereign",
+"name": "Fungusfolk Sovereign",
+"book": "M&M",
+"rawName": "Fungusfolk Sovereign",
+"levelText": "5"
+},
+{
+"id": "gargoyle",
+"name": "Gargoyle",
+"book": "M&M",
+"rawName": "Gargoyle",
+"levelText": "6"
+},
+{
+"id": "general-flameheart",
+"name": "General Flameheart",
+"book": "GMG",
+"rawName": "General Flameheart",
+"levelText": "8"
+},
+{
+"id": "ghost",
+"name": "Ghost",
+"book": "M&M",
+"rawName": "Ghost",
+"levelText": "8"
+},
+{
+"id": "ghoul",
+"name": "Ghoul",
+"book": "M&M",
+"rawName": "Ghoul",
+"levelText": "1"
+},
+{
+"id": "ghoul-gm-guide",
+"name": "Ghoul (GM Guide)",
+"book": "GMG",
+"rawName": "Ghoul",
+"levelText": "1"
+},
+{
+"id": "giant-bug",
+"name": "Giant Bug",
+"book": "M&M",
+"rawName": "Giant Bug",
+"levelText": "1/3"
+},
+{
+"id": "giant-cobra",
+"name": "Giant Cobra",
+"book": "M&M",
+"rawName": "Giant Cobra",
+"levelText": "8"
+},
+{
+"id": "giant-cobra-gm-guide",
+"name": "Giant Cobra (GM Guide)",
+"book": "GMG",
+"rawName": "Giant Cobra",
+"levelText": "8"
+},
+{
+"id": "giant-scorpion",
+"name": "Giant Scorpion",
+"book": "M&M",
+"rawName": "Giant Scorpion",
+"levelText": "7"
+},
+{
+"id": "giant-shark",
+"name": "Giant Shark",
+"book": "M&M",
+"rawName": "Giant Shark",
+"levelText": "10"
+},
+{
+"id": "giant-slug",
+"name": "Giant Slug",
+"book": "GMG",
+"rawName": "Giant Slug",
+"levelText": ""
+},
+{
+"id": "giant-spider",
+"name": "Giant Spider",
+"book": "M&M",
+"rawName": "Giant Spider",
+"levelText": "2"
+},
+{
+"id": "giant-spider-gm-guide",
+"name": "Giant Spider (GM Guide)",
+"book": "GMG",
+"rawName": "Giant Spider",
+"levelText": "2"
+},
+{
+"id": "giant-venus-flytrap",
+"name": "Giant Venus Flytrap",
+"book": "GMG",
+"rawName": "Giant Venus Flytrap",
+"levelText": "3"
+},
+{
+"id": "giant-vulture",
+"name": "Giant Vulture",
+"book": "M&M",
+"rawName": "Giant Vulture",
+"levelText": "3"
+},
+{
+"id": "giant-zombie",
+"name": "Giant Zombie",
+"book": "M&M",
+"rawName": "Giant Zombie",
+"levelText": "8"
+},
+{
+"id": "giant-zombie-gm-guide",
+"name": "Giant Zombie (GM Guide)",
+"book": "GMG",
+"rawName": "Giant Zombie",
+"levelText": "8"
+},
+{
+"id": "gibbering-mouther",
+"name": "Gibbering Mouther",
+"book": "M&M",
+"rawName": "Gibbering Mouther",
+"levelText": "4"
+},
+{
+"id": "glabrezu",
+"name": "Glabrezu",
+"book": "M&M",
+"rawName": "Glabrezu",
+"levelText": "14"
+},
+{
+"id": "glabrezu-gm-guide",
+"name": "Glabrezu (GM Guide)",
+"book": "GMG",
+"rawName": "Glabrezu",
+"levelText": "14"
+},
+{
+"id": "gloom-moth",
+"name": "Gloom Moth",
+"book": "M&M",
+"rawName": "Gloom Moth",
+"levelText": "6"
+},
+{
+"id": "gloomwing-the-cruel",
+"name": "Gloomwing the Cruel",
+"book": "GMG",
+"rawName": "Gloomwing the Cruel",
+"levelText": "15"
+},
+{
+"id": "gnoll",
+"name": "Gnoll",
+"book": "M&M",
+"rawName": "Gnoll",
+"levelText": "1"
+},
+{
+"id": "gnoll-gm-guide",
+"name": "Gnoll (GM Guide)",
+"book": "GMG",
+"rawName": "Gnoll",
+"levelText": "1"
+},
+{
+"id": "gnoll-battle-shaman",
+"name": "Gnoll Battle Shaman",
+"book": "M&M",
+"rawName": "Gnoll Battle Shaman",
+"levelText": "10"
+},
+{
+"id": "gnoll-frenzied-one",
+"name": "Gnoll Frenzied One",
+"book": "M&M",
+"rawName": "Gnoll Frenzied One",
+"levelText": "8"
+},
+{
+"id": "gnoll-hunter",
+"name": "Gnoll Hunter",
+"book": "M&M",
+"rawName": "Gnoll Hunter",
+"levelText": "2"
+},
+{
+"id": "gnoll-packleader",
+"name": "Gnoll Packleader",
+"book": "M&M",
+"rawName": "Gnoll Packleader",
+"levelText": "4"
+},
+{
+"id": "gnoll-packleader-gm-guide",
+"name": "Gnoll Packleader (GM Guide)",
+"book": "GMG",
+"rawName": "Gnoll Packleader",
+"levelText": "4"
+},
+{
+"id": "gnosis-dark-oracle",
+"name": "Gnosis (Dark Oracle)",
+"book": "M&M",
+"rawName": "Gnosis (Dark Oracle)",
+"levelText": "5"
+},
+{
+"id": "goblin",
+"name": "Goblin",
+"book": "M&M",
+"rawName": "Goblin",
+"levelText": "1/3"
+},
+{
+"id": "goblin-gm-guide",
+"name": "Goblin (GM Guide)",
+"book": "GMG",
+"rawName": "Goblin",
+"levelText": "1/2"
+},
+{
+"id": "goblin-minion",
+"name": "Goblin Minion",
+"book": "M&M",
+"rawName": "Goblin Minion",
+"levelText": ""
+},
+{
+"id": "goblin-minion-gm-guide",
+"name": "Goblin Minion (GM Guide)",
+"book": "GMG",
+"rawName": "Goblin Minion",
+"levelText": ""
+},
+{
+"id": "goblin-ratrider",
+"name": "Goblin Ratrider",
+"book": "M&M",
+"rawName": "Goblin Ratrider",
+"levelText": "2"
+},
+{
+"id": "goblin-ratrider-gm-guide",
+"name": "Goblin Ratrider (GM Guide)",
+"book": "GMG",
+"rawName": "Goblin Ratrider",
+"levelText": "2"
+},
+{
+"id": "goblin-taskmaster",
+"name": "Goblin Taskmaster",
+"book": "M&M",
+"rawName": "Goblin Taskmaster",
+"levelText": "2"
+},
+{
+"id": "goblin-taskmaster-gm-guide",
+"name": "Goblin Taskmaster (GM Guide)",
+"book": "GMG",
+"rawName": "Goblin Taskmaster",
+"levelText": "2"
+},
+{
+"id": "grave-crow",
+"name": "Grave Crow",
+"book": "M&M",
+"rawName": "Grave Crow",
+"levelText": ""
+},
+{
+"id": "grave-squire",
+"name": "Grave Squire",
+"book": "M&M",
+"rawName": "Grave Squire",
+"levelText": ""
+},
+{
+"id": "gray-ooze",
+"name": "Gray Ooze",
+"book": "M&M",
+"rawName": "Gray Ooze",
+"levelText": "1"
+},
+{
+"id": "gray-ooze-gm-guide",
+"name": "Gray Ooze (GM Guide)",
+"book": "GMG",
+"rawName": "Gray Ooze",
+"levelText": "1"
+},
+{
+"id": "great-worm",
+"name": "Great Worm",
+"book": "M&M",
+"rawName": "Great Worm",
+"levelText": "16"
+},
+{
+"id": "great-worm-gm-guide",
+"name": "Great Worm (GM Guide)",
+"book": "GMG",
+"rawName": "Great Worm",
+"levelText": "16"
+},
+{
+"id": "greater-dryad",
+"name": "Greater Dryad",
+"book": "M&M",
+"rawName": "Greater Dryad",
+"levelText": "4"
+},
+{
+"id": "greater-stirge",
+"name": "Greater Stirge",
+"book": "M&M",
+"rawName": "Greater Stirge",
+"levelText": "6"
+},
+{
+"id": "greater-stirge-gm-guide",
+"name": "Greater Stirge (GM Guide)",
+"book": "GMG",
+"rawName": "Greater Stirge",
+"levelText": "6"
+},
+{
+"id": "green-hag",
+"name": "Green Hag",
+"book": "M&M",
+"rawName": "Green Hag",
+"levelText": "7"
+},
+{
+"id": "greenthumb-lichling",
+"name": "Greenthumb, Lichling",
+"book": "GMG",
+"rawName": "Greenthumb, Lichling",
+"levelText": "3"
+},
+{
+"id": "gremlin",
+"name": "Gremlin",
+"book": "M&M",
+"rawName": "Gremlin",
+"levelText": "3"
+},
+{
+"id": "gremlin-minion",
+"name": "Gremlin Minion",
+"book": "M&M",
+"rawName": "Gremlin Minion",
+"levelText": ""
+},
+{
+"id": "gremlin-roastmaster",
+"name": "Gremlin Roastmaster",
+"book": "M&M",
+"rawName": "Gremlin Roastmaster",
+"levelText": "6"
+},
+{
+"id": "gremlin-wrestler",
+"name": "Gremlin Wrestler",
+"book": "M&M",
+"rawName": "Gremlin Wrestler",
+"levelText": "4"
+},
+{
+"id": "grick",
+"name": "Grick",
+"book": "M&M",
+"rawName": "Grick",
+"levelText": "4"
+},
+{
+"id": "grick-alpha",
+"name": "Grick Alpha",
+"book": "M&M",
+"rawName": "Grick Alpha",
+"levelText": "12"
+},
+{
+"id": "grick-wormlet",
+"name": "Grick Wormlet",
+"book": "M&M",
+"rawName": "Grick Wormlet",
+"levelText": ""
+},
+{
+"id": "griffon",
+"name": "Griffon",
+"book": "M&M",
+"rawName": "Griffon",
+"levelText": "4"
+},
+{
+"id": "griffon-gm-guide",
+"name": "Griffon (GM Guide)",
+"book": "GMG",
+"rawName": "Griffon",
+"levelText": "4"
+},
+{
+"id": "grimbeak-the-unyielding",
+"name": "Grimbeak, the Unyielding",
+"book": "GMG",
+"rawName": "Grimbeak, the Unyielding",
+"levelText": "3"
+},
+{
+"id": "grumbulus",
+"name": "Grumbulus",
+"book": "M&M",
+"rawName": "Grumbulus",
+"levelText": "2"
+},
+{
+"id": "guard",
+"name": "Guard",
+"book": "M&M",
+"rawName": "Guard",
+"levelText": "1/4"
+},
+{
+"id": "halberdier-scion",
+"name": "Halberdier Scion",
+"book": "M&M",
+"rawName": "Halberdier Scion",
+"levelText": "3"
+},
+{
+"id": "hallway-mimic",
+"name": "Hallway Mimic",
+"book": "M&M",
+"rawName": "Hallway Mimic",
+"levelText": "x"
+},
+{
+"id": "harpy",
+"name": "Harpy",
+"book": "M&M",
+"rawName": "Harpy",
+"levelText": "2"
+},
+{
+"id": "harpy-matriarch",
+"name": "Harpy Matriarch",
+"book": "M&M",
+"rawName": "Harpy Matriarch",
+"levelText": "6"
+},
+{
+"id": "hexbinder-lvl-10",
+"name": "Hexbinder (lvl 10)",
+"book": "M&M",
+"rawName": "Hexbinder",
+"levelText": "10"
+},
+{
+"id": "hexbinder-lvl-2",
+"name": "Hexbinder (lvl 2)",
+"book": "M&M",
+"rawName": "Hexbinder",
+"levelText": "2"
+},
+{
+"id": "hexbinder-lvl-4",
+"name": "Hexbinder (lvl 4)",
+"book": "M&M",
+"rawName": "Hexbinder",
+"levelText": "4"
+},
+{
+"id": "hexbinder-lvl-6",
+"name": "Hexbinder (lvl 6)",
+"book": "M&M",
+"rawName": "Hexbinder",
+"levelText": "6"
+},
+{
+"id": "heytet-seqat-scorpion-queen",
+"name": "Heytet-Seqat, Scorpion Queen",
+"book": "GMG",
+"rawName": "Heytet-Seqat, Scorpion Queen",
+"levelText": "5"
+},
+{
+"id": "hezrou",
+"name": "Hezrou",
+"book": "M&M",
+"rawName": "Hezrou",
+"levelText": "13"
+},
+{
+"id": "hierarch",
+"name": "Hierarch",
+"book": "M&M",
+"rawName": "Hierarch",
+"levelText": "13"
+},
+{
+"id": "high-orc-flamecaller",
+"name": "High Orc Flamecaller",
+"book": "M&M",
+"rawName": "High Orc Flamecaller",
+"levelText": "10"
+},
+{
+"id": "hill-giant",
+"name": "Hill Giant",
+"book": "M&M",
+"rawName": "Hill Giant",
+"levelText": "10"
+},
+{
+"id": "hill-giant-gm-guide",
+"name": "Hill Giant (GM Guide)",
+"book": "GMG",
+"rawName": "Hill Giant",
+"levelText": "10"
+},
+{
+"id": "hivedriver-bug",
+"name": "Hivedriver Bug",
+"book": "M&M",
+"rawName": "Hivedriver Bug",
+"levelText": "4"
+},
+{
+"id": "hollow-knight",
+"name": "Hollow Knight",
+"book": "M&M",
+"rawName": "Hollow Knight",
+"levelText": "5"
+},
+{
+"id": "hollow-tyrant",
+"name": "Hollow Tyrant",
+"book": "M&M",
+"rawName": "Hollow Tyrant",
+"levelText": "20"
+},
+{
+"id": "hookspawn",
+"name": "Hookspawn",
+"book": "M&M",
+"rawName": "Hookspawn",
+"levelText": "6"
+},
+{
+"id": "hordecaller-kerem",
+"name": "Hordecaller Kerem",
+"book": "M&M",
+"rawName": "Hordecaller Kerem",
+"levelText": "10"
+},
+{
+"id": "howling-gale",
+"name": "Howling Gale",
+"book": "M&M",
+"rawName": "Howling Gale",
+"levelText": "4"
+},
+{
+"id": "hunter-lvl-10",
+"name": "Hunter (lvl 10)",
+"book": "M&M",
+"rawName": "Hunter",
+"levelText": "10"
+},
+{
+"id": "hunter-lvl-2",
+"name": "Hunter (lvl 2)",
+"book": "M&M",
+"rawName": "Hunter",
+"levelText": "2"
+},
+{
+"id": "hunter-lvl-4",
+"name": "Hunter (lvl 4)",
+"book": "M&M",
+"rawName": "Hunter",
+"levelText": "4"
+},
+{
+"id": "hunter-lvl-6",
+"name": "Hunter (lvl 6)",
+"book": "M&M",
+"rawName": "Hunter",
+"levelText": "6"
+},
+{
+"id": "hunter-shark",
+"name": "Hunter Shark",
+"book": "M&M",
+"rawName": "Hunter Shark",
+"levelText": "4"
+},
+{
+"id": "huskwalker",
+"name": "Huskwalker",
+"book": "M&M",
+"rawName": "Huskwalker",
+"levelText": "5"
+},
+{
+"id": "hydra",
+"name": "Hydra",
+"book": "M&M",
+"rawName": "Hydra",
+"levelText": "13"
+},
+{
+"id": "ice-troll",
+"name": "Ice Troll",
+"book": "M&M",
+"rawName": "Ice Troll",
+"levelText": "13"
+},
+{
+"id": "imp",
+"name": "Imp",
+"book": "M&M",
+"rawName": "Imp",
+"levelText": "2"
+},
+{
+"id": "incubus-succubus",
+"name": "Incubus/Succubus",
+"book": "M&M",
+"rawName": "Incubus/Succubus",
+"levelText": "8"
+},
+{
+"id": "incubus-succubus-gm-guide",
+"name": "Incubus/Succubus (GM Guide)",
+"book": "GMG",
+"rawName": "Incubus/Succubus",
+"levelText": "8"
+},
+{
+"id": "infested-husk",
+"name": "Infested Husk",
+"book": "M&M",
+"rawName": "Infested Husk",
+"levelText": "2"
+},
+{
+"id": "iron-goat",
+"name": "Iron Goat",
+"book": "M&M",
+"rawName": "Iron Goat",
+"levelText": "3"
+},
+{
+"id": "iron-golem",
+"name": "Iron Golem",
+"book": "M&M",
+"rawName": "Iron Golem",
+"levelText": "20"
+},
+{
+"id": "iskaryth-the-frostborne",
+"name": "Iskaryth the Frostborne",
+"book": "M&M",
+"rawName": "Iskaryth the Frostborne",
+"levelText": "8"
+},
+{
+"id": "it-that-hurls-the-stone",
+"name": "IT That Hurls THE STONE",
+"book": "M&M",
+"rawName": "IT That Hurls THE STONE",
+"levelText": "4"
+},
+{
+"id": "jabberwocky",
+"name": "Jabberwocky",
+"book": "M&M",
+"rawName": "Jabberwocky",
+"levelText": "19"
+},
+{
+"id": "jacker-bug",
+"name": "Jacker Bug",
+"book": "M&M",
+"rawName": "Jacker Bug",
+"levelText": "2"
+},
+{
+"id": "justiciar",
+"name": "Justiciar",
+"book": "M&M",
+"rawName": "Justiciar",
+"levelText": "6"
+},
+{
+"id": "kelebek-entomancer",
+"name": "Kelebek, Entomancer",
+"book": "GMG",
+"rawName": "Kelebek, Entomancer",
+"levelText": "3"
+},
+{
+"id": "knight",
+"name": "Knight",
+"book": "M&M",
+"rawName": "Knight",
+"levelText": "6"
+},
+{
+"id": "knight-dragoon",
+"name": "Knight Dragoon",
+"book": "M&M",
+"rawName": "Knight Dragoon",
+"levelText": "8"
+},
+{
+"id": "kobold",
+"name": "Kobold",
+"book": "M&M",
+"rawName": "Kobold",
+"levelText": "1/3"
+},
+{
+"id": "kobold-gm-guide",
+"name": "Kobold (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold",
+"levelText": "1/3"
+},
+{
+"id": "kobold-clanger",
+"name": "Kobold Clanger",
+"book": "M&M",
+"rawName": "Kobold Clanger",
+"levelText": "1"
+},
+{
+"id": "kobold-clanger-gm-guide",
+"name": "Kobold Clanger (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold Clanger",
+"levelText": "2"
+},
+{
+"id": "kobold-denwarden",
+"name": "Kobold Denwarden",
+"book": "M&M",
+"rawName": "Kobold Denwarden",
+"levelText": "2"
+},
+{
+"id": "kobold-denwarden-gm-guide",
+"name": "Kobold Denwarden (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold Denwarden",
+"levelText": "3"
+},
+{
+"id": "kobold-dragon-relic",
+"name": "Kobold Dragon Relic",
+"book": "M&M",
+"rawName": "Kobold Dragon Relic",
+"levelText": "3x"
+},
+{
+"id": "kobold-minion",
+"name": "Kobold Minion",
+"book": "M&M",
+"rawName": "Kobold Minion",
+"levelText": ""
+},
+{
+"id": "kobold-minion-gm-guide",
+"name": "Kobold Minion (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold Minion",
+"levelText": ""
+},
+{
+"id": "kobold-sneak",
+"name": "Kobold Sneak",
+"book": "M&M",
+"rawName": "Kobold Sneak",
+"levelText": "1/2"
+},
+{
+"id": "kobold-sneak-gm-guide",
+"name": "Kobold Sneak (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold Sneak",
+"levelText": "1"
+},
+{
+"id": "kobold-trapper",
+"name": "Kobold Trapper",
+"book": "M&M",
+"rawName": "Kobold Trapper",
+"levelText": "1"
+},
+{
+"id": "kobold-trapper-gm-guide",
+"name": "Kobold Trapper (GM Guide)",
+"book": "GMG",
+"rawName": "Kobold Trapper",
+"levelText": "2"
+},
+{
+"id": "krogg-goblin-king",
+"name": "Krogg, Goblin King",
+"book": "M&M",
+"rawName": "Krogg, Goblin King",
+"levelText": "2"
+},
+{
+"id": "krogg-goblin-king-gm-guide",
+"name": "Krogg, Goblin King (GM Guide)",
+"book": "GMG",
+"rawName": "Krogg, Goblin King",
+"levelText": "2"
+},
+{
+"id": "lashfiend",
+"name": "Lashfiend",
+"book": "M&M",
+"rawName": "Lashfiend",
+"levelText": "10"
+},
+{
+"id": "legion-captain",
+"name": "Legion Captain",
+"book": "M&M",
+"rawName": "Legion Captain",
+"levelText": "6"
+},
+{
+"id": "legion-cavalry",
+"name": "Legion Cavalry",
+"book": "M&M",
+"rawName": "Legion Cavalry",
+"levelText": "4"
+},
+{
+"id": "legion-general",
+"name": "Legion General",
+"book": "M&M",
+"rawName": "Legion General",
+"levelText": "11"
+},
+{
+"id": "legion-siegeworks",
+"name": "Legion Siegeworks",
+"book": "M&M",
+"rawName": "Legion Siegeworks",
+"levelText": "12"
+},
+{
+"id": "legion-soldier",
+"name": "Legion Soldier",
+"book": "M&M",
+"rawName": "Legion Soldier",
+"levelText": "1"
+},
+{
+"id": "legion-veteran",
+"name": "Legion Veteran",
+"book": "M&M",
+"rawName": "Legion Veteran",
+"levelText": "2"
+},
+{
+"id": "lidless-pest",
+"name": "Lidless Pest",
+"book": "M&M",
+"rawName": "Lidless Pest",
+"levelText": "1"
+},
+{
+"id": "lindworm",
+"name": "Lindworm",
+"book": "M&M",
+"rawName": "Lindworm",
+"levelText": "4"
+},
+{
+"id": "lindworm-gm-guide",
+"name": "Lindworm (GM Guide)",
+"book": "GMG",
+"rawName": "Lindworm",
+"levelText": "4"
+},
+{
+"id": "lion",
+"name": "Lion",
+"book": "M&M",
+"rawName": "Lion",
+"levelText": "2"
+},
+{
+"id": "lion-packleader",
+"name": "Lion Packleader",
+"book": "M&M",
+"rawName": "Lion Packleader",
+"levelText": "5"
+},
+{
+"id": "lithogallus-the-impeccable",
+"name": "Lithogallus the Impeccable",
+"book": "M&M",
+"rawName": "Lithogallus the Impeccable",
+"levelText": "1"
+},
+{
+"id": "living-flame",
+"name": "Living Flame",
+"book": "M&M",
+"rawName": "Living Flame",
+"levelText": "2"
+},
+{
+"id": "living-glacier",
+"name": "Living Glacier",
+"book": "M&M",
+"rawName": "Living Glacier",
+"levelText": "11"
+},
+{
+"id": "living-tornado",
+"name": "Living Tornado",
+"book": "M&M",
+"rawName": "Living Tornado",
+"levelText": "10"
+},
+{
+"id": "lizardfolk-broodguard",
+"name": "Lizardfolk Broodguard",
+"book": "M&M",
+"rawName": "Lizardfolk Broodguard",
+"levelText": "6"
+},
+{
+"id": "lizardfolk-greatscale",
+"name": "Lizardfolk Greatscale",
+"book": "M&M",
+"rawName": "Lizardfolk Greatscale",
+"levelText": "10"
+},
+{
+"id": "lizardfolk-hunter",
+"name": "Lizardfolk Hunter",
+"book": "M&M",
+"rawName": "Lizardfolk Hunter",
+"levelText": "4"
+},
+{
+"id": "lizardfolk-reedstalker",
+"name": "Lizardfolk Reedstalker",
+"book": "M&M",
+"rawName": "Lizardfolk Reedstalker",
+"levelText": "1"
+},
+{
+"id": "lizardfolk-scalebreaker",
+"name": "Lizardfolk Scalebreaker",
+"book": "M&M",
+"rawName": "Lizardfolk Scalebreaker",
+"levelText": "3"
+},
+{
+"id": "lizardfolk-shaman",
+"name": "Lizardfolk Shaman",
+"book": "M&M",
+"rawName": "Lizardfolk Shaman",
+"levelText": "8"
+},
+{
+"id": "lumbrax",
+"name": "Lumbrax",
+"book": "M&M",
+"rawName": "Lumbrax",
+"levelText": "4"
+},
+{
+"id": "mage-lvl-10",
+"name": "Mage (lvl 10)",
+"book": "M&M",
+"rawName": "Mage",
+"levelText": "10"
+},
+{
+"id": "mage-lvl-2",
+"name": "Mage (lvl 2)",
+"book": "M&M",
+"rawName": "Mage",
+"levelText": "2"
+},
+{
+"id": "mage-lvl-4",
+"name": "Mage (lvl 4)",
+"book": "M&M",
+"rawName": "Mage",
+"levelText": "4"
+},
+{
+"id": "mage-lvl-6",
+"name": "Mage (lvl 6)",
+"book": "M&M",
+"rawName": "Mage",
+"levelText": "6"
+},
+{
+"id": "mammoth",
+"name": "Mammoth",
+"book": "M&M",
+"rawName": "Mammoth",
+"levelText": "11"
+},
+{
+"id": "maneater-bug",
+"name": "Maneater Bug",
+"book": "M&M",
+"rawName": "Maneater Bug",
+"levelText": "5"
+},
+{
+"id": "manticore",
+"name": "Manticore",
+"book": "M&M",
+"rawName": "Manticore",
+"levelText": "7"
+},
+{
+"id": "mav-the-winter-queen",
+"name": "Mav, The Winter Queen",
+"book": "M&M",
+"rawName": "Mav, The Winter Queen",
+"levelText": "10"
+},
+{
+"id": "medium-mimic",
+"name": "Medium Mimic",
+"book": "GMG",
+"rawName": "Medium Mimic",
+"levelText": "6"
+},
+{
+"id": "mist-wyrm",
+"name": "Mist Wyrm",
+"book": "M&M",
+"rawName": "Mist Wyrm",
+"levelText": "9"
+},
+{
+"id": "mote-of-fire",
+"name": "Mote of Fire",
+"book": "M&M",
+"rawName": "Mote of Fire",
+"levelText": "1"
+},
+{
+"id": "mummified-beast",
+"name": "Mummified Beast",
+"book": "M&M",
+"rawName": "Mummified Beast",
+"levelText": "4"
+},
+{
+"id": "mummy",
+"name": "Mummy",
+"book": "M&M",
+"rawName": "Mummy",
+"levelText": "6"
+},
+{
+"id": "mummy-gm-guide",
+"name": "Mummy (GM Guide)",
+"book": "GMG",
+"rawName": "Mummy",
+"levelText": "6"
+},
+{
+"id": "mummy-lord",
+"name": "Mummy Lord",
+"book": "M&M",
+"rawName": "Mummy Lord",
+"levelText": "21"
+},
+{
+"id": "mummy-lord-gm-guide",
+"name": "Mummy Lord (GM Guide)",
+"book": "GMG",
+"rawName": "Mummy Lord",
+"levelText": "21"
+},
+{
+"id": "naga-skeleton",
+"name": "Naga Skeleton",
+"book": "M&M",
+"rawName": "Naga Skeleton",
+"levelText": "8"
+},
+{
+"id": "naga-warden",
+"name": "Naga Warden",
+"book": "M&M",
+"rawName": "Naga Warden",
+"levelText": "13"
+},
+{
+"id": "nalfeshnee",
+"name": "Nalfeshnee",
+"book": "M&M",
+"rawName": "Nalfeshnee",
+"levelText": "19"
+},
+{
+"id": "nalzar-apex-predator",
+"name": "Nalzar, Apex Predator",
+"book": "GMG",
+"rawName": "Nalzar, Apex Predator",
+"levelText": "6"
+},
+{
+"id": "narbles-his-stack-of-friends",
+"name": "Narbles & His Stack of Friends",
+"book": "M&M",
+"rawName": "Narbles & His Stack of Friends",
+"levelText": "2"
+},
+{
+"id": "nestweaver",
+"name": "Nestweaver",
+"book": "M&M",
+"rawName": "Nestweaver",
+"levelText": "6"
+},
+{
+"id": "nestweaver-gm-guide",
+"name": "Nestweaver (GM Guide)",
+"book": "GMG",
+"rawName": "Nestweaver",
+"levelText": "6"
+},
+{
+"id": "night-hag",
+"name": "Night Hag",
+"book": "M&M",
+"rawName": "Night Hag",
+"levelText": "10"
+},
+{
+"id": "nightmare",
+"name": "Nightmare",
+"book": "M&M",
+"rawName": "Nightmare",
+"levelText": "7"
+},
+{
+"id": "nilbog",
+"name": "Nilbog",
+"book": "M&M",
+"rawName": "Nilbog",
+"levelText": "3"
+},
+{
+"id": "nixie",
+"name": "Nixie",
+"book": "M&M",
+"rawName": "Nixie",
+"levelText": "5"
+},
+{
+"id": "noble",
+"name": "Noble",
+"book": "M&M",
+"rawName": "Noble",
+"levelText": "1/4"
+},
+{
+"id": "oathsworn-lvl-10",
+"name": "Oathsworn (lvl 10)",
+"book": "M&M",
+"rawName": "Oathsworn",
+"levelText": "10"
+},
+{
+"id": "oathsworn-lvl-2",
+"name": "Oathsworn (lvl 2)",
+"book": "M&M",
+"rawName": "Oathsworn",
+"levelText": "2"
+},
+{
+"id": "oathsworn-lvl-4",
+"name": "Oathsworn (lvl 4)",
+"book": "M&M",
+"rawName": "Oathsworn",
+"levelText": "4"
+},
+{
+"id": "oathsworn-lvl-6",
+"name": "Oathsworn (lvl 6)",
+"book": "M&M",
+"rawName": "Oathsworn",
+"levelText": "6"
+},
+{
+"id": "ochre-jelly",
+"name": "Ochre Jelly",
+"book": "M&M",
+"rawName": "Ochre Jelly",
+"levelText": "4"
+},
+{
+"id": "ochre-jelly-gm-guide",
+"name": "Ochre Jelly (GM Guide)",
+"book": "GMG",
+"rawName": "Ochre Jelly",
+"levelText": "4"
+},
+{
+"id": "ocular-tyrant",
+"name": "Ocular Tyrant",
+"book": "M&M",
+"rawName": "Ocular Tyrant",
+"levelText": "18"
+},
+{
+"id": "ogre",
+"name": "Ogre",
+"book": "M&M",
+"rawName": "Ogre",
+"levelText": "5"
+},
+{
+"id": "ogre-zombie",
+"name": "Ogre Zombie",
+"book": "M&M",
+"rawName": "Ogre Zombie",
+"levelText": "5"
+},
+{
+"id": "ogre-zombie-gm-guide",
+"name": "Ogre Zombie (GM Guide)",
+"book": "GMG",
+"rawName": "Ogre Zombie",
+"levelText": "5"
+},
+{
+"id": "oni",
+"name": "Oni",
+"book": "M&M",
+"rawName": "Oni",
+"levelText": "7"
+},
+{
+"id": "ooze-minion",
+"name": "Ooze Minion",
+"book": "M&M",
+"rawName": "Ooze Minion",
+"levelText": ""
+},
+{
+"id": "ooze-minion-gm-guide",
+"name": "Ooze Minion (GM Guide)",
+"book": "GMG",
+"rawName": "Ooze Minion",
+"levelText": ""
+},
+{
+"id": "orc",
+"name": "Orc",
+"book": "M&M",
+"rawName": "Orc",
+"levelText": "1"
+},
+{
+"id": "orc-battlebard",
+"name": "Orc Battlebard",
+"book": "M&M",
+"rawName": "Orc Battlebard",
+"levelText": "4"
+},
+{
+"id": "orc-elite",
+"name": "Orc Elite",
+"book": "M&M",
+"rawName": "Orc Elite",
+"levelText": "6"
+},
+{
+"id": "orc-giant",
+"name": "Orc Giant",
+"book": "M&M",
+"rawName": "Orc Giant",
+"levelText": "14"
+},
+{
+"id": "orc-raider",
+"name": "Orc Raider",
+"book": "M&M",
+"rawName": "Orc Raider",
+"levelText": "3"
+},
+{
+"id": "orc-warchief",
+"name": "Orc Warchief",
+"book": "M&M",
+"rawName": "Orc Warchief",
+"levelText": "8"
+},
+{
+"id": "otyugh",
+"name": "Otyugh",
+"book": "M&M",
+"rawName": "Otyugh",
+"levelText": "10"
+},
+{
+"id": "overlord",
+"name": "Overlord",
+"book": "M&M",
+"rawName": "Overlord",
+"levelText": "15"
+},
+{
+"id": "owlbear",
+"name": "Owlbear",
+"book": "M&M",
+"rawName": "Owlbear",
+"levelText": "6"
+},
+{
+"id": "pactmonger",
+"name": "Pactmonger",
+"book": "M&M",
+"rawName": "Pactmonger",
+"levelText": "3"
+},
+{
+"id": "pinky",
+"name": "Pinky",
+"book": "GMG",
+"rawName": "Pinky",
+"levelText": "2"
+},
+{
+"id": "pixie",
+"name": "Pixie",
+"book": "M&M",
+"rawName": "Pixie",
+"levelText": "1/2"
+},
+{
+"id": "polar-bear",
+"name": "Polar Bear",
+"book": "M&M",
+"rawName": "Polar Bear",
+"levelText": "5"
+},
+{
+"id": "poppy-giant-stinkbug",
+"name": "Poppy, Giant Stinkbug",
+"book": "GMG",
+"rawName": "Poppy, Giant Stinkbug",
+"levelText": "3"
+},
+{
+"id": "possessed-armor",
+"name": "Possessed Armor",
+"book": "M&M",
+"rawName": "Possessed Armor",
+"levelText": "5"
+},
+{
+"id": "possessed-sword",
+"name": "Possessed Sword",
+"book": "M&M",
+"rawName": "Possessed Sword",
+"levelText": "3"
+},
+{
+"id": "psionic-despot",
+"name": "Psionic Despot",
+"book": "M&M",
+"rawName": "Psionic Despot",
+"levelText": "18"
+},
+{
+"id": "psionic-scourge",
+"name": "Psionic Scourge",
+"book": "M&M",
+"rawName": "Psionic Scourge",
+"levelText": "12"
+},
+{
+"id": "pudge-the-blunderer",
+"name": "Pudge the Blunderer",
+"book": "GMG",
+"rawName": "Pudge the Blunderer",
+"levelText": "2"
+},
+{
+"id": "quasit",
+"name": "Quasit",
+"book": "M&M",
+"rawName": "Quasit",
+"levelText": "1"
+},
+{
+"id": "queen-aranya-broodmother",
+"name": "Queen Aranya, Broodmother",
+"book": "GMG",
+"rawName": "Queen Aranya, Broodmother",
+"levelText": "6"
+},
+{
+"id": "raging-inferno",
+"name": "Raging Inferno",
+"book": "M&M",
+"rawName": "Raging Inferno",
+"levelText": "10"
+},
+{
+"id": "rakshasa",
+"name": "Rakshasa",
+"book": "M&M",
+"rawName": "Rakshasa",
+"levelText": "9"
+},
+{
+"id": "rat-swarm",
+"name": "Rat Swarm",
+"book": "M&M",
+"rawName": "Rat Swarm",
+"levelText": "1"
+},
+{
+"id": "rat-swarm-gm-guide",
+"name": "Rat Swarm (GM Guide)",
+"book": "GMG",
+"rawName": "Rat Swarm",
+"levelText": "1"
+},
+{
+"id": "ravager-of-the-lowlands",
+"name": "Ravager of the Lowlands",
+"book": "GMG",
+"rawName": "Ravager of the Lowlands",
+"levelText": "5"
+},
+{
+"id": "razzle-gremlin-iconoclast",
+"name": "Razzle, Gremlin Iconoclast",
+"book": "M&M",
+"rawName": "Razzle, Gremlin Iconoclast",
+"levelText": "7"
+},
+{
+"id": "red-dragon",
+"name": "Red Dragon",
+"book": "M&M",
+"rawName": "Red Dragon",
+"levelText": "12"
+},
+{
+"id": "redcap",
+"name": "Redcap",
+"book": "M&M",
+"rawName": "Redcap",
+"levelText": "7"
+},
+{
+"id": "reef-shark",
+"name": "Reef Shark",
+"book": "M&M",
+"rawName": "Reef Shark",
+"levelText": "1"
+},
+{
+"id": "remorhaz",
+"name": "Remorhaz",
+"book": "M&M",
+"rawName": "Remorhaz",
+"levelText": "17"
+},
+{
+"id": "rhino-bug",
+"name": "Rhino Bug",
+"book": "M&M",
+"rawName": "Rhino Bug",
+"levelText": "6"
+},
+{
+"id": "rimewisp",
+"name": "Rimewisp",
+"book": "M&M",
+"rawName": "Rimewisp",
+"levelText": "1"
+},
+{
+"id": "roaring-blaze",
+"name": "Roaring Blaze",
+"book": "M&M",
+"rawName": "Roaring Blaze",
+"levelText": "5"
+},
+{
+"id": "roc",
+"name": "Roc",
+"book": "M&M",
+"rawName": "Roc",
+"levelText": "17"
+},
+{
+"id": "roc-gm-guide",
+"name": "Roc (GM Guide)",
+"book": "GMG",
+"rawName": "Roc",
+"levelText": "17"
+},
+{
+"id": "royal-guard",
+"name": "Royal Guard",
+"book": "M&M",
+"rawName": "Royal Guard",
+"levelText": "5"
+},
+{
+"id": "sage-priest",
+"name": "Sage (Priest)",
+"book": "M&M",
+"rawName": "Sage (Priest)",
+"levelText": "4"
+},
+{
+"id": "salamander",
+"name": "Salamander",
+"book": "M&M",
+"rawName": "Salamander",
+"levelText": "7"
+},
+{
+"id": "sand-elemental",
+"name": "Sand Elemental",
+"book": "M&M",
+"rawName": "Sand Elemental",
+"levelText": "8"
+},
+{
+"id": "sand-shark",
+"name": "Sand Shark",
+"book": "M&M",
+"rawName": "Sand Shark",
+"levelText": "8"
+},
+{
+"id": "satyr",
+"name": "Satyr",
+"book": "M&M",
+"rawName": "Satyr",
+"levelText": "2"
+},
+{
+"id": "scarab-swarm",
+"name": "Scarab Swarm",
+"book": "M&M",
+"rawName": "Scarab Swarm",
+"levelText": "8"
+},
+{
+"id": "scarab-swarm-horde",
+"name": "Scarab Swarm Horde",
+"book": "M&M",
+"rawName": "Scarab Swarm Horde",
+"levelText": "10"
+},
+{
+"id": "scourge-hulk",
+"name": "Scourge Hulk",
+"book": "M&M",
+"rawName": "Scourge Hulk",
+"levelText": "8"
+},
+{
+"id": "scourge-titan",
+"name": "Scourge Titan",
+"book": "M&M",
+"rawName": "Scourge Titan",
+"levelText": "14"
+},
+{
+"id": "sea-hag",
+"name": "Sea Hag",
+"book": "M&M",
+"rawName": "Sea Hag",
+"levelText": "4"
+},
+{
+"id": "shadow-dragon",
+"name": "Shadow Dragon",
+"book": "M&M",
+"rawName": "Shadow Dragon",
+"levelText": "8"
+},
+{
+"id": "shadowmancer-lvl-10",
+"name": "Shadowmancer (lvl 10)",
+"book": "M&M",
+"rawName": "Shadowmancer",
+"levelText": "10"
+},
+{
+"id": "shadowmancer-lvl-2",
+"name": "Shadowmancer (lvl 2)",
+"book": "M&M",
+"rawName": "Shadowmancer",
+"levelText": "2"
+},
+{
+"id": "shadowmancer-lvl-4",
+"name": "Shadowmancer (lvl 4)",
+"book": "M&M",
+"rawName": "Shadowmancer",
+"levelText": "4"
+},
+{
+"id": "shadowmancer-lvl-6",
+"name": "Shadowmancer (lvl 6)",
+"book": "M&M",
+"rawName": "Shadowmancer",
+"levelText": "6"
+},
+{
+"id": "shepherd-lvl-10",
+"name": "Shepherd (lvl 10)",
+"book": "M&M",
+"rawName": "Shepherd",
+"levelText": "10"
+},
+{
+"id": "shepherd-lvl-2",
+"name": "Shepherd (lvl 2)",
+"book": "M&M",
+"rawName": "Shepherd",
+"levelText": "2"
+},
+{
+"id": "shepherd-lvl-4",
+"name": "Shepherd (lvl 4)",
+"book": "M&M",
+"rawName": "Shepherd",
+"levelText": "4"
+},
+{
+"id": "shepherd-lvl-6",
+"name": "Shepherd (lvl 6)",
+"book": "M&M",
+"rawName": "Shepherd",
+"levelText": "6"
+},
+{
+"id": "shield-guardian",
+"name": "Shield Guardian",
+"book": "M&M",
+"rawName": "Shield Guardian",
+"levelText": "12"
+},
+{
+"id": "skeleton",
+"name": "Skeleton",
+"book": "M&M",
+"rawName": "Skeleton",
+"levelText": "1/3"
+},
+{
+"id": "skeleton-gm-guide",
+"name": "Skeleton (GM Guide)",
+"book": "GMG",
+"rawName": "Skeleton",
+"levelText": "1/3"
+},
+{
+"id": "slug-swarm",
+"name": "Slug Swarm",
+"book": "M&M",
+"rawName": "Slug Swarm",
+"levelText": "4"
+},
+{
+"id": "small-mimic",
+"name": "Small Mimic",
+"book": "GMG",
+"rawName": "Small Mimic",
+"levelText": "2"
+},
+{
+"id": "snake-swarm",
+"name": "Snake Swarm",
+"book": "M&M",
+"rawName": "Snake Swarm",
+"levelText": "2"
+},
+{
+"id": "snake-swarm-horde",
+"name": "Snake Swarm Horde",
+"book": "M&M",
+"rawName": "Snake Swarm Horde",
+"levelText": "5"
+},
+{
+"id": "snakeman",
+"name": "Snakeman",
+"book": "M&M",
+"rawName": "Snakeman",
+"levelText": "1"
+},
+{
+"id": "snakeman-gm-guide",
+"name": "Snakeman (GM Guide)",
+"book": "GMG",
+"rawName": "Snakeman",
+"levelText": "1"
+},
+{
+"id": "snakeman-minion",
+"name": "Snakeman Minion",
+"book": "M&M",
+"rawName": "Snakeman Minion",
+"levelText": ""
+},
+{
+"id": "snakeman-minion-gm-guide",
+"name": "Snakeman Minion (GM Guide)",
+"book": "GMG",
+"rawName": "Snakeman Minion",
+"levelText": ""
+},
+{
+"id": "songweaver-lvl-10",
+"name": "Songweaver (lvl 10)",
+"book": "M&M",
+"rawName": "Songweaver",
+"levelText": "10"
+},
+{
+"id": "songweaver-lvl-2",
+"name": "Songweaver (lvl 2)",
+"book": "M&M",
+"rawName": "Songweaver",
+"levelText": "2"
+},
+{
+"id": "songweaver-lvl-4",
+"name": "Songweaver (lvl 4)",
+"book": "M&M",
+"rawName": "Songweaver",
+"levelText": "4"
+},
+{
+"id": "songweaver-lvl-6",
+"name": "Songweaver (lvl 6)",
+"book": "M&M",
+"rawName": "Songweaver",
+"levelText": "6"
+},
+{
+"id": "specter",
+"name": "Specter",
+"book": "M&M",
+"rawName": "Specter",
+"levelText": "3"
+},
+{
+"id": "specter-gm-guide",
+"name": "Specter (GM Guide)",
+"book": "GMG",
+"rawName": "Specter",
+"levelText": "3"
+},
+{
+"id": "spider-swarm",
+"name": "Spider Swarm",
+"book": "M&M",
+"rawName": "Spider Swarm",
+"levelText": "1"
+},
+{
+"id": "spider-swarm-horde",
+"name": "Spider Swarm Horde",
+"book": "M&M",
+"rawName": "Spider Swarm Horde",
+"levelText": "3"
+},
+{
+"id": "spiny-fiend",
+"name": "Spiny Fiend",
+"book": "M&M",
+"rawName": "Spiny Fiend",
+"levelText": "4"
+},
+{
+"id": "spiny-fiend-gm-guide",
+"name": "Spiny Fiend (GM Guide)",
+"book": "GMG",
+"rawName": "Spiny Fiend",
+"levelText": "4"
+},
+{
+"id": "spire-hulk",
+"name": "Spire Hulk",
+"book": "M&M",
+"rawName": "Spire Hulk",
+"levelText": "8"
+},
+{
+"id": "spire-titan",
+"name": "Spire Titan",
+"book": "M&M",
+"rawName": "Spire Titan",
+"levelText": "14"
+},
+{
+"id": "spit-bug",
+"name": "Spit Bug",
+"book": "M&M",
+"rawName": "Spit Bug",
+"levelText": "5"
+},
+{
+"id": "spring-golem",
+"name": "Spring Golem",
+"book": "M&M",
+"rawName": "Spring Golem",
+"levelText": "5"
+},
+{
+"id": "sprite",
+"name": "Sprite",
+"book": "M&M",
+"rawName": "Sprite",
+"levelText": "1/2"
+},
+{
+"id": "spy",
+"name": "Spy",
+"book": "M&M",
+"rawName": "Spy",
+"levelText": "3"
+},
+{
+"id": "steam-mephit",
+"name": "Steam Mephit",
+"book": "M&M",
+"rawName": "Steam Mephit",
+"levelText": "1"
+},
+{
+"id": "stenchling",
+"name": "Stenchling",
+"book": "M&M",
+"rawName": "Stenchling",
+"levelText": "1/2"
+},
+{
+"id": "stenchling-gm-guide",
+"name": "Stenchling (GM Guide)",
+"book": "GMG",
+"rawName": "Stenchling",
+"levelText": "1/2"
+},
+{
+"id": "stirge",
+"name": "Stirge",
+"book": "M&M",
+"rawName": "Stirge",
+"levelText": "1/2"
+},
+{
+"id": "stirge-gm-guide",
+"name": "Stirge (GM Guide)",
+"book": "GMG",
+"rawName": "Stirge",
+"levelText": "1/2"
+},
+{
+"id": "stone-giant",
+"name": "Stone Giant",
+"book": "M&M",
+"rawName": "Stone Giant",
+"levelText": "12"
+},
+{
+"id": "stone-golem",
+"name": "Stone Golem",
+"book": "M&M",
+"rawName": "Stone Golem",
+"levelText": "16"
+},
+{
+"id": "storm-giant",
+"name": "Storm Giant",
+"book": "M&M",
+"rawName": "Storm Giant",
+"levelText": "19"
+},
+{
+"id": "stormshifter-lvl-10",
+"name": "Stormshifter (lvl 10)",
+"book": "M&M",
+"rawName": "Stormshifter",
+"levelText": "10"
+},
+{
+"id": "stormshifter-lvl-2",
+"name": "Stormshifter (lvl 2)",
+"book": "M&M",
+"rawName": "Stormshifter",
+"levelText": "2"
+},
+{
+"id": "stormshifter-lvl-4",
+"name": "Stormshifter (lvl 4)",
+"book": "M&M",
+"rawName": "Stormshifter",
+"levelText": "4"
+},
+{
+"id": "stormshifter-lvl-6",
+"name": "Stormshifter (lvl 6)",
+"book": "M&M",
+"rawName": "Stormshifter",
+"levelText": "6"
+},
+{
+"id": "summer-golem",
+"name": "Summer Golem",
+"book": "M&M",
+"rawName": "Summer Golem",
+"levelText": "8"
+},
+{
+"id": "surging-bolt",
+"name": "Surging Bolt",
+"book": "M&M",
+"rawName": "Surging Bolt",
+"levelText": "3"
+},
+{
+"id": "surging-tide",
+"name": "Surging Tide",
+"book": "M&M",
+"rawName": "Surging Tide",
+"levelText": "16"
+},
+{
+"id": "suspension-vat",
+"name": "Suspension Vat",
+"book": "M&M",
+"rawName": "Suspension Vat",
+"levelText": "1"
+},
+{
+"id": "swamp-raptor",
+"name": "Swamp Raptor",
+"book": "M&M",
+"rawName": "Swamp Raptor",
+"levelText": "2"
+},
+{
+"id": "swarm-of-bats",
+"name": "Swarm of Bats",
+"book": "M&M",
+"rawName": "Swarm of Bats",
+"levelText": ""
+},
+{
+"id": "the-bog-tyrant",
+"name": "The Bog Tyrant",
+"book": "M&M",
+"rawName": "The Bog Tyrant",
+"levelText": "5"
+},
+{
+"id": "the-cheat-lvl-10",
+"name": "The Cheat (lvl 10)",
+"book": "M&M",
+"rawName": "The Cheat",
+"levelText": "10"
+},
+{
+"id": "the-cheat-lvl-2",
+"name": "The Cheat (lvl 2)",
+"book": "M&M",
+"rawName": "The Cheat",
+"levelText": "2"
+},
+{
+"id": "the-cheat-lvl-4",
+"name": "The Cheat (lvl 4)",
+"book": "M&M",
+"rawName": "The Cheat",
+"levelText": "4"
+},
+{
+"id": "the-cheat-lvl-6",
+"name": "The Cheat (lvl 6)",
+"book": "M&M",
+"rawName": "The Cheat",
+"levelText": "6"
+},
+{
+"id": "the-rat-prince",
+"name": "The Rat Prince",
+"book": "GMG",
+"rawName": "The Rat Prince",
+"levelText": "3"
+},
+{
+"id": "thorn-quickblade",
+"name": "Thorn Quickblade",
+"book": "GMG",
+"rawName": "Thorn Quickblade",
+"levelText": "4"
+},
+{
+"id": "thrum-bug",
+"name": "Thrum Bug",
+"book": "M&M",
+"rawName": "Thrum Bug",
+"levelText": "4"
+},
+{
+"id": "timberwolf",
+"name": "Timberwolf",
+"book": "M&M",
+"rawName": "Timberwolf",
+"levelText": "3"
+},
+{
+"id": "tiny-mimic",
+"name": "Tiny Mimic",
+"book": "GMG",
+"rawName": "Tiny Mimic",
+"levelText": "1"
+},
+{
+"id": "titan-of-the-deep-woods",
+"name": "Titan of the Deep Woods",
+"book": "GMG",
+"rawName": "Titan of the Deep Woods",
+"levelText": "10"
+},
+{
+"id": "toughrider-bug",
+"name": "Toughrider Bug",
+"book": "M&M",
+"rawName": "Toughrider Bug",
+"levelText": "1"
+},
+{
+"id": "treasure-chest-mimic",
+"name": "Treasure Chest Mimic",
+"book": "M&M",
+"rawName": "Treasure Chest Mimic",
+"levelText": "5"
+},
+{
+"id": "troglodyte",
+"name": "Troglodyte",
+"book": "M&M",
+"rawName": "Troglodyte",
+"levelText": "1/3"
+},
+{
+"id": "troglodyte-champion",
+"name": "Troglodyte Champion",
+"book": "M&M",
+"rawName": "Troglodyte Champion",
+"levelText": "4"
+},
+{
+"id": "troglodyte-muckthrower",
+"name": "Troglodyte Muckthrower",
+"book": "M&M",
+"rawName": "Troglodyte Muckthrower",
+"levelText": "2"
+},
+{
+"id": "troglodyte-screecher",
+"name": "Troglodyte Screecher",
+"book": "M&M",
+"rawName": "Troglodyte Screecher",
+"levelText": "3"
+},
+{
+"id": "troglodyte-swollen-one",
+"name": "Troglodyte Swollen One",
+"book": "M&M",
+"rawName": "Troglodyte Swollen One",
+"levelText": "5"
+},
+{
+"id": "troglodyte-tunneler",
+"name": "Troglodyte Tunneler",
+"book": "M&M",
+"rawName": "Troglodyte Tunneler",
+"levelText": "1"
+},
+{
+"id": "troll",
+"name": "Troll",
+"book": "M&M",
+"rawName": "Troll",
+"levelText": "10"
+},
+{
+"id": "troll-gm-guide",
+"name": "Troll (GM Guide)",
+"book": "GMG",
+"rawName": "Troll",
+"levelText": "10"
+},
+{
+"id": "ul-vek-psionic-despot",
+"name": "Ul'vek, Psionic Despot",
+"book": "GMG",
+"rawName": "Ul'vek, Psionic Despot",
+"levelText": "11"
+},
+{
+"id": "umber-hulk",
+"name": "Umber Hulk",
+"book": "M&M",
+"rawName": "Umber Hulk",
+"levelText": "10"
+},
+{
+"id": "umber-hulk-gm-guide",
+"name": "Umber Hulk (GM Guide)",
+"book": "GMG",
+"rawName": "Umber Hulk",
+"levelText": "10"
+},
+{
+"id": "umbral-minion",
+"name": "Umbral Minion",
+"book": "M&M",
+"rawName": "Umbral Minion",
+"levelText": ""
+},
+{
+"id": "unicorn",
+"name": "Unicorn",
+"book": "M&M",
+"rawName": "Unicorn",
+"levelText": "10"
+},
+{
+"id": "vael-undying-necromancer",
+"name": "Vael, Undying Necromancer",
+"book": "GMG",
+"rawName": "Vael, Undying Necromancer",
+"levelText": "9"
+},
+{
+"id": "vampire-fullblood",
+"name": "Vampire (fullblood)",
+"book": "M&M",
+"rawName": "Vampire (fullblood)",
+"levelText": "19"
+},
+{
+"id": "vampire-gorger",
+"name": "Vampire Gorger",
+"book": "M&M",
+"rawName": "Vampire Gorger",
+"levelText": "15"
+},
+{
+"id": "vampire-outlander",
+"name": "Vampire Outlander",
+"book": "M&M",
+"rawName": "Vampire Outlander",
+"levelText": "17"
+},
+{
+"id": "vampire-spawn",
+"name": "Vampire Spawn",
+"book": "M&M",
+"rawName": "Vampire Spawn",
+"levelText": "10"
+},
+{
+"id": "vampire-thinblood",
+"name": "Vampire Thinblood",
+"book": "M&M",
+"rawName": "Vampire Thinblood",
+"levelText": "14"
+},
+{
+"id": "vermis-skittersnack",
+"name": "Vermis & Skittersnack",
+"book": "M&M",
+"rawName": "Vermis & Skittersnack",
+"levelText": "3"
+},
+{
+"id": "vesha-the-beauty",
+"name": "Vesha, the Beauty",
+"book": "M&M",
+"rawName": "Vesha, the Beauty",
+"levelText": "8"
+},
+{
+"id": "vicejaw-bug",
+"name": "Vicejaw Bug",
+"book": "M&M",
+"rawName": "Vicejaw Bug",
+"levelText": "4"
+},
+{
+"id": "vorgrath-the-insatiable",
+"name": "Vorgrath, the Insatiable",
+"book": "M&M",
+"rawName": "Vorgrath, the Insatiable",
+"levelText": "14"
+},
+{
+"id": "vrock",
+"name": "Vrock",
+"book": "M&M",
+"rawName": "Vrock",
+"levelText": "11"
+},
+{
+"id": "walking-iceberg",
+"name": "Walking Iceberg",
+"book": "M&M",
+"rawName": "Walking Iceberg",
+"levelText": "8"
+},
+{
+"id": "warpig",
+"name": "Warpig",
+"book": "M&M",
+"rawName": "Warpig",
+"levelText": "1/2"
+},
+{
+"id": "water-elemental",
+"name": "Water Elemental",
+"book": "M&M",
+"rawName": "Water Elemental",
+"levelText": "10"
+},
+{
+"id": "water-weird",
+"name": "Water Weird",
+"book": "M&M",
+"rawName": "Water Weird",
+"levelText": "6"
+},
+{
+"id": "wax-golem",
+"name": "Wax Golem",
+"book": "M&M",
+"rawName": "Wax Golem",
+"levelText": "1"
+},
+{
+"id": "wax-golem-gm-guide",
+"name": "Wax Golem (GM Guide)",
+"book": "GMG",
+"rawName": "Wax Golem",
+"levelText": "1"
+},
+{
+"id": "werebear",
+"name": "Werebear",
+"book": "M&M",
+"rawName": "Werebear",
+"levelText": "10"
+},
+{
+"id": "wereboar",
+"name": "Wereboar",
+"book": "M&M",
+"rawName": "Wereboar",
+"levelText": "8"
+},
+{
+"id": "wererat",
+"name": "Wererat",
+"book": "M&M",
+"rawName": "Wererat",
+"levelText": "4"
+},
+{
+"id": "werewolf",
+"name": "Werewolf",
+"book": "M&M",
+"rawName": "Werewolf",
+"levelText": "6"
+},
+{
+"id": "whirling-gust",
+"name": "Whirling Gust",
+"book": "M&M",
+"rawName": "Whirling Gust",
+"levelText": "2"
+},
+{
+"id": "will-o-wisp",
+"name": "Will-o-Wisp",
+"book": "M&M",
+"rawName": "Will-o-Wisp",
+"levelText": "4"
+},
+{
+"id": "winter-golem",
+"name": "Winter Golem",
+"book": "M&M",
+"rawName": "Winter Golem",
+"levelText": "12"
+},
+{
+"id": "wolf",
+"name": "Wolf",
+"book": "M&M",
+"rawName": "Wolf",
+"levelText": "1/2"
+},
+{
+"id": "wondrous-dryad",
+"name": "Wondrous Dryad",
+"book": "M&M",
+"rawName": "Wondrous Dryad",
+"levelText": "8"
+},
+{
+"id": "worg",
+"name": "Worg",
+"book": "M&M",
+"rawName": "Worg",
+"levelText": "1"
+},
+{
+"id": "worg-gm-guide",
+"name": "Worg (GM Guide)",
+"book": "GMG",
+"rawName": "Worg",
+"levelText": "1"
+},
+{
+"id": "wraith",
+"name": "Wraith",
+"book": "M&M",
+"rawName": "Wraith",
+"levelText": "10"
+},
+{
+"id": "wraith-gm-guide",
+"name": "Wraith (GM Guide)",
+"book": "GMG",
+"rawName": "Wraith",
+"levelText": "10"
+},
+{
+"id": "writhing-balloons",
+"name": "Writhing Balloons",
+"book": "M&M",
+"rawName": "Writhing Balloons",
+"levelText": "1"
+},
+{
+"id": "wyvern",
+"name": "Wyvern",
+"book": "M&M",
+"rawName": "Wyvern",
+"levelText": "11"
+},
+{
+"id": "yeti",
+"name": "Yeti",
+"book": "M&M",
+"rawName": "Yeti",
+"levelText": "6"
+},
+{
+"id": "young-red-dragon",
+"name": "Young Red Dragon",
+"book": "M&M",
+"rawName": "Young Red Dragon",
+"levelText": "6"
+},
+{
+"id": "young-remorhaz",
+"name": "Young Remorhaz",
+"book": "M&M",
+"rawName": "Young Remorhaz",
+"levelText": "10"
+},
+{
+"id": "zephyr-lvl-10",
+"name": "Zephyr (lvl 10)",
+"book": "M&M",
+"rawName": "Zephyr",
+"levelText": "10"
+},
+{
+"id": "zephyr-lvl-2",
+"name": "Zephyr (lvl 2)",
+"book": "M&M",
+"rawName": "Zephyr",
+"levelText": "2"
+},
+{
+"id": "zephyr-lvl-4",
+"name": "Zephyr (lvl 4)",
+"book": "M&M",
+"rawName": "Zephyr",
+"levelText": "4"
+},
+{
+"id": "zephyr-lvl-6",
+"name": "Zephyr (lvl 6)",
+"book": "M&M",
+"rawName": "Zephyr",
+"levelText": "6"
+},
+{
+"id": "zombie",
+"name": "Zombie",
+"book": "M&M",
+"rawName": "Zombie",
+"levelText": "1/2"
+},
+{
+"id": "zombie-gm-guide",
+"name": "Zombie (GM Guide)",
+"book": "GMG",
+"rawName": "Zombie",
+"levelText": "1/2"
+}
+]

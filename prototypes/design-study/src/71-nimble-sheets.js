@@ -212,21 +212,23 @@ const NPCN = { name: 'Captain Ysolde Krenn', role: 'Commander of the copper-vaul
 GNS.npcExtras = () => h('div.npc-stats', h('span.npc-stat', 'Level ', h('b', '3')), h('span.npc-stat', GN.armor('medium'), ' Armor'), h('span.npc-stat', h('span', { style: { color: 'var(--g-hp)', display: 'inline-flex' } }, GN.heart(14)), h('b', '33')), h('span.npc-ref', icon('book', 13), 'nimble: Vault Captain'), btn({ size: 'sm', icon: 'swords', text: 'Add to fight' }));
 
 /* ---------- Blocks ---------- */
-/** The books' block: a box with cut corners, the name in heavy italic small caps, the level beside it,
- *  icons on the right (HP in a red heart, the armor shield, speed), passives in a khaki ribbon that pokes out of the box. */
-GNS.icons = (hp, armor, extra) => h('div.xnb-ic',
+/** The books' block: a box with cut corners, the name in heavy italic small caps with its subtitle line under it,
+ *  icons on the right (HP in a red heart, the armor shield, speed; saves on a row of their own), passives in a khaki
+ *  ribbon that pokes out of the box. */
+GNS.icons = (hp, armor, extra, saves, defense) => h('div.xnb-ic',
 	h('span.hp', { title: 'Hit points' }, GN.heart(16), h('b.ev-num', String(hp))),
-	armor ? GN.armor(armor) : null,
-	extra || null);
+	armor ? GN.armor(armor, defense) : null,
+	extra || null,
+	saves || null);
 GNS.ribbon = (name, text) => h('div.xnb-banner', h('b', name), ' ', text);
 GNS.block = (kind = 'regular', size = 'full') => kind === 'regular'
 	? h('div.xnb' + (size === 'compact' ? '.compact' : ''),
-		h('div.xnb-h', h('h2', 'Bramblehound', h('small', 'Lvl 3, beast')), GNS.icons(33, 'medium', h('span.sp', { title: 'Speed 8' }, icon('footprints', 15), h('b.ev-num', '8')))),
+		h('div.xnb-h', h('div.xnb-t', h('h2', 'Bramblehound'), h('div.k', 'Lvl 3, Beast, Bestial')), GNS.icons(33, 'medium', h('span.sp', { title: 'Speed 8' }, icon('footprints', 15), h('b.ev-num', '8')), null, 10)),
 		GNS.ribbon('Burr Coat.', ['A melee attacker who rolls a 1 takes ', h('span.x5b-r', '1d4'), '.']),
 		h('div.xnb-sec', 'Choose 1'),
 		h('div.xnb-or', h('p', '• ', h('b', 'Bite (2×).'), ' ', h('span.x5b-r', '1d8 + 4'), ' each. On a crit: ', term('Grappled'), '.'), h('small', 'or'), h('p', '• ', h('b', 'Maul.'), ' ', h('span.x5b-r', '2d8 + 6'), '.'), h('small', 'or'), h('p', '• ', h('b', 'Thorn Spray.'), ' ', h('span.x5b-r', '1d8 + 4'), ' (Range 6).')))
 	: h('div.xnb.leg' + (size === 'compact' ? '.compact' : ''),
-		h('div.xnb-h', h('div', h('div.k', 'Level 3 Solo · Large · Swamp Matron'), h('h2', 'Old Mother Grell')), GNS.icons(100, 'medium', h('span.sv', { title: 'Saves: STR advantaged, INT disadvantaged' }, 'STR', GNS.tri(true, false), ' INT', GNS.tri(true, true)))),
+		h('div.xnb-h', h('div.xnb-t', h('h2', 'Old Mother Grell'), h('div.k', 'Level 3 Solo · Large · Swamp Matron')), GNS.icons(100, 'medium', h('span.sp', { title: 'Speed 6' }, icon('footprints', 15), h('b.ev-num', '6')), h('span.sv', { title: 'Saves: STR advantaged, INT disadvantaged' }, 'STR', GNS.tri(true, false), ' INT', GNS.tri(true, true)))),
 		GNS.ribbon('Slick Hide.', 'Grapples against her are made with disadvantage.'),
 		h('div.xnb-cols',
 			h('div', h('div.xnb-sec', 'Actions', h('small', 'after each hero’s turn, choose one')),
@@ -260,12 +262,13 @@ Object.assign(DEFS.nimble, {
 		shots: [{ device: 'pair', cap: 'GM view and player view', sub: 'The captain’s numbers and tactics for the GM; the party’s own notes for the players.', items: [{ el: () => h('div.g-nimble', { style: { width: '620px', background: 'var(--g-bg)', padding: '20px', borderRadius: '14px' } }, npcCard(NPCN, { extras: GNS.npcExtras() })), cap: 'GM' }, { el: () => h('div.g-nimble', { style: { width: '620px', background: 'var(--g-bg)', padding: '20px', borderRadius: '14px' } }, npcCard(NPCN, { mode: 'player' })), cap: 'Player' }] }],
 	},
 	block: {
-		title: 'Monster blocks', lede: 'A regular monster and a legendary one, drawn like the GM’s Guide: a box with cut corners, the name in heavy italic small caps with its level beside it, HP in a red heart, the armor shield with its letter, passives on a khaki ribbon that pokes out past the box, and for legendaries the after-each-hero actions beside Bloodied and Last Stand.',
+		title: 'Monster blocks', lede: 'A regular monster and a legendary one, drawn like the GM’s Guide: a box with cut corners, the name in heavy italic small caps with a subtitle line under it (level, size, tactic), HP in a red heart, the armor shield with its letter or Monsters & More’s Defense number, passives on a khaki ribbon that pokes out past the box, and for legendaries the after-each-hero actions beside Bloodied and Last Stand.',
 		research: { cards: [
 			{ t: 'Regular monsters (GMG pp.25, 33–34)', li: [['Name and level inline; icons on the right for HP, armor (M/H, a dash for none) and speed, always shown so the GM never has to remember the defaults (the "Always show armor and speed" setting, on by default, can leave out no armor and speed 6).', S('GMG p.33', '#')], ['Passives in a pointed grey banner; actions as one line, "(2×)", bullet choices ending in OR, or Then: sequences.', S('GMG p.34', '#')], ['Minions: no HP, any damage kills one; one die each, no crits, miss on a 1.', S('GMG p.25', '#')]] },
 			{ t: 'Legendary monsters (GMG pp.43–47)', li: [['A kicker ("Level 4 Solo Human Criminal"), the big name, icons for HP, armor and saves.', S('GMG p.45', '#')], ['"Actions: after each hero’s turn, choose one", 2–3 bullets, one may be "(1 use)"; then Bloodied at half HP and Last Stand, numbers in red.', S('GMG p.45', '#')]] },
 			{ t: 'The plugin today', li: [['The renderer labels legendary actions "Legendary:" where the book says "Actions:"; armor uses the 3.x draft numbers (−10 / −20).', S('src/systems/nimble/render.ts', '../src/systems/nimble/render.ts')]] },
-		], borrow: ['The khaki ribbon that pokes out of the box', 'Cut corners on the box', 'Names in heavy italic small caps, level in small caps beside', 'Filled icons: heart for HP, shield with M or H for armor', 'Actions beside Bloodied and Last Stand, numbers in red'], avoid: ['Printing default stats', 'The label "Legendary:" for the after-hero actions', 'An outline shield with a letter that floats off centre'], direction: ['<b>The book’s block, every number a roll.</b> Draft rules called out where they differ.'] },
+			{ t: 'The head (Dec 2026 pass)', li: [['Monsters & More v0.2 adds a tactic to every head ("Lvl 4, Cunning"), so a level beside the name pushed HP, armor and speed under it. The subtitle now sits under the name, for legendaries too, and the stats keep their place on the right; saves, and on a narrow block a long speed, take rows of their own there, so the name wraps before the stats move.', S('user review of the v0.2 bestiary', '#')], ['The stats centre on the middle of the name’s small capitals as they’re drawn, by one rule at every size (centred on the name’s line, then 1px lower for each 6px of name above 22px), picked by eye and measured at 1x and 2x.', S('prototypes/statblock-header-draft.html', '#')], ['Defense numbers are upright: an italic “10” sat 0.65px right of the shield’s centre.', S('measured in headless Chrome', '#')]] },
+		], borrow: ['The khaki ribbon that pokes out of the box', 'Cut corners on the box', 'Names in heavy italic small caps, a subtitle line in small caps under them', 'Filled icons: heart for HP, shield with M or H for armor', 'Actions beside Bloodied and Last Stand, numbers in red'], avoid: ['Printing default stats', 'The label "Legendary:" for the after-hero actions', 'An outline shield with a letter that floats off centre'], direction: ['<b>The book’s block, every number a roll.</b> Draft rules called out where they differ.'] },
 		shots: [
 			{ device: 'pair', cap: 'In a note: regular and legendary', sub: 'Bramblehound (Bite twice, or a Maul/Thorn Spray choice) and Old Mother Grell (two after-hero actions, Bloodied, Last Stand).', items: [{ el: () => h('div.g-nimble', { style: { width: '540px', background: 'var(--g-bg)', padding: '22px', borderRadius: '14px' } }, GNS.block('regular')), cap: 'Regular' }, { el: () => h('div.g-nimble', { style: { width: '540px', background: 'var(--g-bg)', padding: '22px', borderRadius: '14px' } }, GNS.block('legendary')), cap: 'Legendary' }] },
 			{ device: 'hover', title: 'Q7 The bog', path: 'Campaigns / The copper vaults / Q7 The bog', cap: 'Hover card', sub: 'Hovering nimble:Old Mother Grell in a location note.', under: () => proseWith('nimble:Old Mother Grell', { title: 'Q7 The bog', text: 'Reeds close over the path behind you. Something hums under the water.', text2: 'At the centre of the bog,' }, 'waits for the heroes to come to her.'), render: () => GNS.block('legendary', 'compact') },

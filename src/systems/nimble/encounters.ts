@@ -62,7 +62,7 @@ export function monsterHit(c: Pick<EncounterCreature, 'monster' | 'currentHp' | 
 	hp: number;
 	breakdown: string;
 } {
-	const r = monsterDamage(c.monster.armor, amount, crit, opts);
+	const r = monsterDamage(c.monster.armor, amount, crit, { ...opts, defense: c.monster.defense });
 	const absorbed = Math.min(c.tempHp ?? 0, r.applied);
 	const taken = r.applied - absorbed;
 	return { applied: r.applied, absorbed, taken, hp: Math.max(0, c.currentHp - taken), breakdown: r.breakdown };
@@ -571,8 +571,14 @@ export class EncounterStore extends Events {
 		if (effect) {
 			c.currentHp = effect.hp;
 			c.maxHp = Math.max(c.maxHp, effect.hp);
-			if (effect.kind === 'pool' && effect.armor) c.monster.armor = effect.armor;
-			msg += effect.kind === 'regain' ? ` and regains ${effect.hp} HP` : ` (${effect.hp} more damage to finish${effect.armor ? `, now ${effect.armor} armor` : ''})`;
+			if (effect.armor) {
+				c.monster.armor = effect.armor;
+				// A Monsters & More monster's Defense follows: the number the text gives, or its armor's.
+				if (effect.defense !== undefined) c.monster.defense = effect.defense;
+				else if (c.monster.defense !== undefined) c.monster.defense = effect.armor === 'heavy' ? 20 : effect.armor === 'medium' ? 10 : 0;
+			}
+			const now = !effect.armor ? '' : c.monster.defense ? `, now Defense ${c.monster.defense}` : `, now ${effect.armor === 'none' ? 'no' : effect.armor} armor`;
+			msg += effect.kind === 'regain' ? ` and regains ${effect.hp} HP${now}` : ` (${effect.hp} more damage to finish${now})`;
 		}
 		this.log(enc, msg, false);
 		this.commit();

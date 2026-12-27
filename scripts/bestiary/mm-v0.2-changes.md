@@ -1,0 +1,563 @@
+# Monsters & More v0.2: what changed in the bundled bestiary
+
+Generated from the transcriptions in `raw/` (the `changes` and `notes` each transcriber recorded against the v0.1 entry). The bestiary now has 666 monsters (was 525).
+
+- 543 v0.2 stat blocks: 131 new, 397 changed, 15 unchanged
+- 15 renamed (the old name still works as an alias)
+- 9 v0.1 monsters v0.2 dropped and no other book prints, kept as Monsters & More v0.1
+- 13 monsters from official supplements that no book reprints
+- Krogg, Goblin King and Alaric Draegoth, the Crimson Count: v0.2 dropped them; their GM Guide printings carry on
+
+## Across the book
+
+- **Defense replaces armor.** Every block prints a number (0, 5, 10, 20): non-crit damage a hit loses. 10 and 20 match the old Medium and Heavy; two monsters (Defense 5) are new. Rules text says Defense where it said armor.
+- **Every header names a tactic** (Bestial, Cunning, Skirmisher, Fixation: X, Protector: X…), explained on p.4–5.
+- **New Leap speed.**
+- **Solo is now Legendary** in headers.
+- **Family abilities moved into each block** (Kobolds' Nooooo!, Bandits' Parry/Tenacity, Orcs' Tough as Nails, Iron Legion, Mighty Bugs).
+- **Rival Heroes** (was Enemy Heroes) print no difficulty tips.
+- **Traps and hazards** with a level are now in the bestiary too (31), as Hazard.
+
+## Renamed
+
+- Red Dragon → **Adult Red Dragon** p.141
+- Bandit Mage → **Bandit Spark Mage** p.19
+- Bug → **Bug Minion** p.79
+- Lindworm → **Cobra Matriarch** p.111
+- Commoner → **Commoner/Noble** p.31
+- Dire Wolf Pack Leader → **Dire Wolf Alpha** p.72
+- Ettin → **Goryo & Oyrog** p.67
+- Banshee → **Grey Ingrid, Banshee** p.56
+- Hallway Mimic → **Hallway Pit Mimic** p.46
+- Elemental Frost → **Ice Elemental** p.127
+- Narbles & His Stack of Friends → **Narbles & His Friendstack** p.11
+- Orc Giant → **Orc Earthshaker** p.25
+- Raging Inferno → **Roaring Blaze** p.135
+- Umber Hulk → **Umber Husk** p.149
+- Vampire (fullblood) → **Vampire** p.182
+
+## New in v0.2
+
+- **Bandits:** Bandit Mastermind (p.19)
+- **Coast & Sky:** Flying Monkey (p.118), Stormhawk (p.119), Winged Eel (p.119), Cloudwhale (p.119), Sahuagin (p.119), Sahuagin Raider (p.119), Sahuagin Ruler (p.119), Living Lightning (p.122), Stormrider (p.122)
+- **Corporeal Undead:** Zombie Horde (p.54), Zombie Runner (p.54), Ghast (p.54), Wight (p.54)
+- **Cultists:** Cult Initiate (p.49), Cult Devotee (p.49), Cult Unraveler (p.49), Cult Breather of Lies (p.49), Cult Shadow (p.49), Cult Reaper (p.49), High Cultist (p.49)
+- **Death Knights:** Caelias, Baron of Ash (p.60), Tyr, Lord of Legions (p.60)
+- **Desert Sands:** Sandstorm (p.110), Greater Sandstorm (p.110), Jagged Wastelands (p.110), Volatile Oil Fields/Tar Pits (p.110), Snakeman Ambusher (p.111), Dust Mephit (p.114), Sphinx (p.114), Young Blue Dragon (p.117), Adult Blue Dragon (p.117)
+- **Dracolich:** Dracolich (p.62)
+- **Dungeon Denizens:** Rat Swarm Horde (p.40), Rust Monster (p.40), Greater Rust Monster (p.40), Gelatinous Cube (p.41), Minor Slime Dispenser (p.43), Major Slime Dispenser (p.43), Shard-Covered Floor (p.43), Spinning Blades Trap (p.43), Minotaur (p.44), Cyclops (p.44), Medusa (p.44), Behir (p.44)
+- **Fiery Domain:** Powder Keg (p.139), Giant Bellows (p.139)
+- **Forest:** Slug Swarm Horde (p.71), Shambling Mound (p.73), Briarbane Thorncaster (p.74), Tanglefoot Trap (p.75), Briarbane Pollinator (p.75), Broodfly Drake (p.81), Young Green Dragon (p.83), Adult Green Dragon (p.83)
+- **Gnolls:** Gnoll Minion (p.20), Gnoll Fang of Possession (p.21)
+- **Goblins:** Goblin Runner (p.14), Goblin "Flier" (p.14), Goblin Yuckchucker (p.14), Bugbear Warrior (p.15), Gob-lion (p.15), Tripping Hazards (p.16), Goblin Spikefield (p.16), Goblin Pit Trap (p.16), Ratapult (p.16), Mogg, Bugbear Assassin (p.17)
+- **Grim Domain:** Animated Silverware (p.175), Porcelain Doll (p.176), Shadow (p.176), Gravehound (p.176), Bone Golem (p.176), Monster Hunter (p.177), Bodak (p.177), Headless Horseman (p.177), Werewolf Packleader (p.179)
+- **Hill & Field:** Swarm of Ravens (p.65), Bridge Troll (p.68)
+- **Icy & Mountain Peaks:** Boulder Run (p.126), Avalanche! (p.126), Young White Dragon (p.131), Adult White Dragon (p.131)
+- **Incorporeal Undead:** Poltergeist (p.56)
+- **Iron Legion:** Legion Heavy Artillerist (p.29)
+- **Magical Domain:** Apprentice Mage (p.167), Arcane Mage (p.167), Arcane Archmage (p.167), Chaos Tadpole (p.170), Red Spawntoad (p.170), Blue Spawntoad (p.171), Green Spawntoad (p.171), Gray Spawntoad (p.171), Black Spawntoad (p.171)
+- **Other:** Aboleth (p.191), Mindless Thrall (p.191)
+- **Shadow Dragon:** Shadow Sand (p.51), Cursed Harpoon (p.51), Nightmare Mist (p.51)
+- **Skeletal Undead:** Skeletal Archer (p.55), Skeletal Warrior (p.55), Flaming Skeleton (p.55), Skeletal Mage (p.55)
+- **Swamp & Bog:** Swamp Critter (p.104), Birds of Dread (p.104), Giant Constrictor Snake (p.104), Bog Strider (p.104), Giant Crocodile (p.104), Swamp Ogre (p.104), Lobstrock (p.105), Hermit Crab (p.105), Bog Spikes (p.107), Muck Net Trap (p.107), Young Black Dragon (p.109), Adult Black Dragon (p.109)
+- **The Lich:** Lich (p.63)
+- **Underground:** Spiderling (p.145), Tinkerbot (p.146), Whoops, A Cave In! (p.146), Ooh, Shiny! (p.146), Arachnotitan (p.148), Funnel Webs (p.148), Giant Cobweb (p.148), Roper (p.149), Molerat Hotshot (p.151), Molerat Stabber (p.151), Molerat Excavator (p.151), Molerat Shaman (p.151), Molehole (p.151)
+- **Voreesh:** Voreesh Larva (p.186), Voreesh Adult (p.186), Voreesh Spawnsire (p.186)
+
+## Changed
+
+- **Kobold Minion** p.10: No Nooooo! (v0.1 had it as a family trait)
+- **Kobold** p.10: HP 10 (was 12); Stab 1d4, can't crit (was 1d4+2); Nooooo! printed in the block, "attack for free" (was family trait "attack once for free")
+- **Kobold Sneak** p.10: Level 1 (was 1/2); HP 20 (was 15); Revenge! renamed Sneaky! and reworded: may move before Nooooo! (was move 6 when an ally dies); Stab 2d4 (was 1d4+2); Nooooo! printed in the block, "attack for free" (was family trait "attack once for free")
+- **Kobold Trapper** p.10: Level 2 (was 1); HP 30 (was 26); Throw Scorpion 2d4+2 once (was 2× 1d4+2); BEEES! 4d4 (was 5d4); Trap! printed in the attacks box (was a trait); Flavour added (was placeholder); Nooooo! printed in the block, "attack for free" (was family trait "attack once for free")
+- **Kobold Clanger** p.10: Level 2 (was 1); Defense 10 (was Heavy armor); Preoccupied Noisemaker adds "(Clang, clang!)"; No Nooooo! (v0.1 had it as a family trait)
+- **Kobold Denwarden** p.10: Level 3 (was 2); Small (was Medium); HP 30 (was 26); Hold! renamed Hooold!: adjacent allies have Defense 10 (was gain Medium Armor); Stab (2×) 2d4+2 (was 1d4+4); Nooooo! printed in the block, "attack for free" (was family trait "attack once for free")
+- **Kobold Dragon Relic** p.10: Time-Worn Stone: max 1 damage at a time, crits deal 2 (was ignores non-critical damage, max 1 per turn); Easier tip drops "Ignore the 1 damage/turn limit."; No Nooooo! (v0.1 had it as a family trait)
+- **Narbles & His Friendstack** p.11: Renamed from Narbles & His Stack of Friends; Legendary (was Solo); 24 HP per hero (was 68 HP); Noooo! reworded: immediately move and attack for free (the falling-off moved to Bloodied/Last Stand); Bloodied named "Toads, Noooooo!"; shield reduces the first attack each turn by 5 (was Medium Armor); Last Stand named "Pasketti Noooooo!": regain 7 HP per hero (was 20 more damage); Flavour drops "a small"; Harder tip: pan reduces damage of 1 attack/turn by 10 (was H armor); No Nooooo! family trait
+- **Cricket & Hamshake** p.11: Legendary (was Solo); Cricket 8 HP per hero (was 30 HP); Hamshake 40 HP per hero (was 120 HP); Cricket's Kick! renamed Pan!; Hamshake's BIG KICK! renamed Clobber!; Header: large hill giant pal (was huge); Flavour added (was placeholder); Harder tip rewritten: let Cricket be defeated quickly; No Nooooo! family trait
+- **Goblin Minion** p.14: Haha, Missed Me! triggers whenever it survives an attack, damage "back", ignoring Defense (was when an attack misses, ignoring armor)
+- **Goblin** p.14: Level 1/2 (was 1/3); Haha, Missed Me! renamed Haha, Didn’t Hurt!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses); Stab can't crit (added); Easier tip removed; Harder tip: "Goad heroes into multiple attacks" (was "into it")
+- **Goblin Ratrider** p.14: Haha, Missed Me! renamed Haha, Nice Try!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses); CHAAARGE!: next attack is advantaged (was attack with advantage once); Flavour reworded; Tips removed
+- **Goblin Taskmaster** p.14: Defense none (was Medium armor); Haha, Missed Me! renamed Gotta Do Better Than That!: whenever it survives an attack, damage back, ignoring Defense (was when an attack misses); Meat Shield: "Interpose for you" (was "for him")
+- **Nilbog** p.14: Small (was Medium); HP 30 (was 40); Backwards Chaos: crits also turn into misses, and takes half damage from AoEs (added); Neener Neener! adds "(ignoring Defense)"; Flavour: "in delight" (was "in reverence")
+- **Bugbear** p.15: Defense none (was Medium armor); Cleave 2d6+2 replaced by Bash: (Reach 2) 3d6, on damage target's next attack is disadvantaged; Javelin 2d6 (was 1d6); Flavour reworded
+- **Bugbear Chieftain** p.15: HP 30 (was 40); Cleave 3d6+2 (was 2d6+10) and adds: On damage, target's next attack is disadvantaged
+- **Vermis & Skittersnack** p.17: Legendary (was Solo); 40 HP per hero (was 120 HP); Mangy Rat: Giant Flea is "a minion that deals 1 damage" (was a d4 minion, on hit 1 damage); Actions: choose 1 after each hero, rec. alternate (was alternate your 2 abilities); Bloodied no longer says "At 60 HP"
+- **Bandit Minion** p.18: Medium (was Small); Inept added: your attacks miss on 8; Stab renamed I’ll Cut Ya!; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit** p.18: HP 10 (was 12); Inept added: your attacks miss on 8; Stab 1d8+1 renamed Hand It Over! 1d8; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Hunter** p.18: HP 17 (was 22); Battlebow 2d8 (was 2d8+2); Flavour drops "Having"; Tips removed; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Bruiser** p.18: Defense none (was Medium armor); HP 27 (was 24); Bash 2d8+4 replaced by And STAY Down! 2d8, on damage Prone; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Assassin** p.18: HP 22 (was 24); Poison Blade 1d8 (was 1d8+2); Parry family trait now Tenacity in the block (same wording: attacks that roll 2 miss)
+- **Bandit Captain** p.18: HP 35 (was 36); Slice (3×) 1d8+1 renamed Blur of Blades (3×) 1d8; Tips removed; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Spark Mage** p.19: Renamed from Bandit Mage; Flavour: "some stolen spellbooks" (was "a lot of stolen spellbooks."); Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Ice Mage** p.19: Arctic Chill (AoE, Cone 4) (was Cone 3); Ice Shard (2×) 1d8+10 (was once, 3d8); Flavour and easier tip added (were placeholders); Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Bandit Fire Mage** p.19: HP 75 (was 40); Fiery Shield 5 fire damage (was 2); Pyromancy 1d8+10, double damage vs Smoldering (was 3d8, +10 vs Smoldering); now first, then Heart's Fire (order swapped); Heart's Fire: "Allow an ally to move or attack" (was "An ally can move or attack"); Flavour removed (was the Bandit Mage's); Tips reworded; Parry (family trait, attacks that roll 2 miss) now Tenacity in the block: attacks miss you on a 2 or less
+- **Gnoll** p.20: HP 20 (was 28); Ravage once, 1d8+2 (was 2× 1d10); Shoot removed
+- **Gnoll Hunter** p.21: HP 30 (was 32); Shoot (2×) 1d8 (was 1d10); Ravage removed; Flavour and tips removed
+- **Gnoll Packleader** p.21: Ravage (2×) 1d8+2 (was 3× 1d10); Flavour reworded; Easier tip rewritten: move Gnolls away from heroes who want to Opportunity Attack
+- **Gnoll Frenzied One** p.21: HP 100 (was 80); Frenzy: (1/turn) move or Ravage for free when damaged (was advantage when damaged); Ravage (2×) 2d8+2 (was 2d10); Flavour reworded; Tips removed
+- **Gnoll Battle Shaman** p.21: HP 100 (was 90); Battle Rattle: "Allies", adds "(stacks with other abilities)" (was All gnolls); Baleful Howl (Reach 12, AoE), Frightened until a Gnoll dies (was Frightened 1 round); Withering Dread (Reach 12, up to 2 targets) 2d8+4, ignores Defense vs Frightened (was Reach 10, 6d6 divided among targets); Actions are two bullets, no THEN:; Tips rewritten
+- **Warpig** p.24: Small (was Medium); Gore adds: On crit, Prone; Harder tip drops "Continually move out of melee reach."; Tough as Nails family trait gone (only Battlelust remains)
+- **Orc** p.24: HP 40 (was 22); Enrage renamed Strikeback 5; Battleaxe 1d10+2 (was 1d10+4); Javelin 1d6+2 (was 1d6+4); Tips say Strikeback (was Enrage); easier tip reworded; Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)
+- **Orc Raider** p.24: HP 60 (was 34); Enrage renamed Strikeback 5; Twin Strike 1d10+2 (was 1d10+4); Javelin 1d6+2 (was 1d6+4); Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)
+- **Orc Battlebard** p.24: HP 75 (was 50); Battle Horn triggers Strikeback (was Enrage); Battleaxe 1d10+2 (was 1d10+4); Harder tip: "a safe or elevated position" (was "an elevated position on the battlefield"); Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)
+- **Orc Elite** p.24: HP 100 (was 60); Enrage (5) renamed Strikeback 10: deals 10; Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)
+- **Orc Warchief** p.24: HP 130 (was 80); Enrage (5) renamed Strikeback 10: deals 10; Tough as Nails now in the block: Increased HP, Vulnerable to magic (was family trait: Medium armor except against magic)
+- **High Orc Flamecaller** p.25: HP 100 (was 70); Abilities trigger Strikeback (was Enrage); Pillar of Flame: "to ALL in a 2×2 area" (was "ALL creatures"); Flavour added (was placeholder); Tough as Nails family trait gone, not printed in the block
+- **Orc Earthshaker** p.25: Renamed from Orc Giant; Defense 10 (was Heavy armor); HP 160 (was 100); Big Mad renamed Strikeback 20: deals 20 (was 10); Furious Charge deals 10 (was 2d10); Smash (2×2 area) 2d10+20, Prone (was vs Prone, Reach 2, 2d10+10); Harder tip reworded for Defense; Tough as Nails family trait gone
+- **Hordecaller Kerem** p.27: Legendary (was Solo); 75 HP per hero (was 250 HP); Hordecaller split: Call Flames (when crit use Hordecaller) + Hordecaller (summon 1 Flamebound Ancestor/hero); Bloodied named "Ancestors, I call upon you!": use Hordecaller immediately for free; Last Stand named Endless Hordes!: regain 24 HP per hero (was 100 more damage); Hordecaller at the end of each hero's turn; Tough as Nails family trait gone
+- **Flamebound Ancestor** p.27: Fiery End added: on death, 5 damage to an adjacent enemy; Flamebound: dissapates when Kerem dies (was unsummoned when the Flamecaller dies)
+- **Legion Soldier** p.28: Level 2 (was 1); HP 22 (was 20); Strike 2d8 renamed Disciplined Strike 2d10; Flavour and tips added; Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)
+- **Legion Veteran** p.28: Level 3 (was 2); Polearm 2d10 (was 2d8); Flavour and tips added; Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)
+- **Legion Cavalry** p.29: Defense 10 (was none); HP 35 (was unprinted); Charge! 2d10, advantage per 2 spaces moved, on crit Knockback 2 and Prone (was 2d8, +1 damage per space moved); Flavour and tips added; Iron Legion family trait gone, not printed in the block
+- **Legion Captain** p.29: HP 50 (was unprinted); Experienced Leader removed; Polearm (2×) and Shoot 2d10 (was 2d8); Command added: move 1 Legionnaire 6, or 2 of them 3 each; Flavour added; Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)
+- **Legion General** p.29: HP 64 (was unprinted); Mighty Leader counts as 2 Legionnaires (was 3, with Heavy armor and advantage 2); Polearm (2×) and Shoot 2d10 (was 2d8); Efficient Killing Machines: "Then choose one:" (was THEN:); Flavour added; Iron Legion now in the block: gain Defense 10 and advantage on attacks for each ally within Reach 1, max 2 (was family trait: Medium/Heavy armor and advantage/advantage 2)
+- **Legion Siegeworks** p.29: Defense none (was Heavy armor); Inanimate War Engine: 2 adjacent creatures to move or fire (was 2 adjacent Legionnaires to fire); Catapult (Range 8–20) 8d8, Prone, must reload replaced by Load! / Fire! (Range 8–24, 3x3 area) 4d10+20, Knockback 2, Prone; Flavour added; Iron Legion family trait gone, not printed in the block
+- **Commoner/Noble** p.31: Commoner and Noble merged into one minion block (were lvl 1/8, 8 HP and lvl 1/4, 10 HP); Minion (was regular); Mortal Panic added: attacks miss you on 2 or less; Come to My Aid! (from the Noble) added; Noble's Unarmed Strike 1d4+1 and flavour dropped
+- **Guard** p.31: Level 1/3 (was 1/4); HP 8 (was 12); Bludgeon can't crit (added); Flavour: "The lowest-skilled" (was "Low-skilled"); Keepers of Peace: "arrest foes rather than killing" (word order)
+- **City Watch** p.31: Flavour replaced (now a shortened version of the old City Guard flavour); Keepers of Peace: "arrest foes rather than killing" (word order)
+- **City Guard** p.31: Flavour replaced (now a shortened version of the old City Watch flavour); Keepers of Peace: "arrest foes rather than killing" (word order)
+- **Sage (Priest)** p.31: Blessings Upon You!: Empower 10 an ally and +10 Defense on the next attack against them (was 1/round, +10 damage next attack and –10 damage next time attacked); Smite ignores Defense (was armor); Flavour drops "to the point of fanaticism"
+- **Knight** p.31: Defender of the Realm adds: gain Empowered 10 on your next attack when you do; Flavour replaced with the v0.1 Royal Guard's flavour
+- **Knight Dragoon** p.31: Flavour drops "Fearsome warriors who"
+- **Spy** p.32: Unfair Edge added: always attacks with advantage (was "with advantage" on the attack); I’m Outta Here! triggers when hit in melee (was crit); Poisoned Daggers 1d4+4, Poisoned on hit (was 1d4+2, Poisoned on crit); +20 on crit is "instead of rolling additional dice"; Harder tip: "keep out of melee" (was "out of the melee")
+- **Assassin** p.32: Unfair Edge added: always attacks with advantage (Cruel Blades no longer says "with advantage"); Killer: "Distracted targets" (was "creatures"); Bloodied no longer says (60hp)
+- **Berserker** p.33: Battleaxe 1d12+5 (was 1d12+8); Tips removed
+- **Berserker** p.33: That all you got?! reduces by 3 (was 2); Whirlwind 1d12+10 (was 1d12+8); Tips removed
+- **Berserker** p.33: That all you got?! reduces by 4 (was 3); Whirlwind 2d12+10 (was 1d12+10); Tips removed
+- **Berserker** p.34: That all you got?! reduces damage by 5 (was 4); Whirlwind now (AoE, Reach 1) 2d12+20 (was (AoE) 2d12+10); difficulty tips removed
+- **The Cheat** p.34: Slippery reworded ("Move 2 after attacking or being attacked"); Daggers 1d4+10 (was 2d4+10, either die can be Primary); difficulty tips removed
+- **The Cheat** p.34: Slippery reworded: (1 use) move before you are attacked, causing it to miss (was make an attack miss you); Daggers: treat the highest as Primary (was either die can be Primary); difficulty tips removed
+- **The Cheat** p.34: HP 64 (was 58); Slippery reworded: (1 use) move before you are attacked, causing it to miss (was make an attack miss you); Daggers 3d4+10, treat the highest as Primary (was 2d4+10, either die); difficulty tips removed
+- **The Cheat** p.34: HP 100 (was 90); Slippery moves 4 (was 6); new Fight Dirty trait replaces Slippery's (1 use) miss-and-Blind; Daggers 4d4+10, treat the highest as Primary (was 2d4+10, either die); difficulty tips removed
+- **Commander** p.34: HP 31 (was 27); Defense not listed (was Medium armor); difficulty tips removed
+- **Commander** p.34: HP 37 (was 34); Veteran uses Command "for free"; difficulty tips removed
+- **Commander** p.34: HP 50 (was 42); Veteran uses Command "for free"; difficulty tips removed
+- **Commander** p.34: HP 88 (was 80); Defense 20 (was Medium armor); Veteran uses Command "for free"; difficulty tips removed
+- **Hunter** p.34: Hidden Trap escape DC 11 (was 10); difficulty tips removed
+- **Hunter** p.34: HP 50 (was 40); Hidden Trap escape DC 12 and 5 damage (was DC 10 and 1d8); Longbow 2d8+10 (was 1d8+8); difficulty tips removed
+- **Hunter** p.34: HP 70 (was 60); Hidden Trap escape DC 13 and 10 damage (was DC 12 and 1d8+8); difficulty tips removed
+- **Hunter** p.35: HP 110 (was 100); Hidden Trap deals 15 damage (was 2d8+8); difficulty tips removed
+- **Mage** p.35: difficulty tips removed
+- **Mage** p.35: Echo Casting replaced by Fiery Reprisal; Flame Blast 2d10+10 (was 1d10+15); Flamethrower removed; difficulty tips removed
+- **Mage** p.35: HP 52 (was 50); Echo Casting replaced by Fiery Reprisal; Flame Blast 2d10+20 (was 1d10+20); Flamethrower 2d10+10 (was 1d10+10); difficulty tips removed
+- **Mage** p.35: Echo Casting replaced by Fiery Reprisal; Flame Blast 2d10+30 (was 1d10+30); Flamethrower 2d10+20 (was 1d10+20); difficulty tips removed
+- **Oathsworn** p.35: HP 30 (was 20); Defense 5 (was Heavy armor); Revenge reads "+8 damage" (was "+8 more"); difficulty tips removed
+- **Oathsworn** p.35: HP 40 (was 30); Defense 10 (was Heavy armor); Revenge 1d8+10 (was 1d8+2); difficulty tips removed
+- **Oathsworn** p.35: HP 60 (was 42); Defense 10 (was Heavy armor); Revenge 2d8+10 (was 1d8+10); difficulty tips removed
+- **Oathsworn** p.35: HP 90 (was 72); Revenge 2d8+20 (was 2d8+10); difficulty tips removed
+- **Shadowmancer** p.36: HP 26 (was 30); difficulty tips removed
+- **Shadowmancer** p.36: HP 46 (was 40); Conduit of Swarms added; difficulty tips removed
+- **Shadowmancer** p.36: HP 70 (was 60); Conduit of Swarms added; Shadowblast added; difficulty tips removed
+- **Shadowmancer** p.36: HP 110 (was 100); Conduit of Swarms added; Shadowblast added; difficulty tips removed
+- **Shepherd** p.36: HP 26 (was 27); Defense 5 (was Medium armor); Radiate Strike renamed Radiant Strike: (Reach 4) 2d8 ignoring Defense (was 1d8+2, ignores Cover, cannot be Defended or Interposed); difficulty tips removed
+- **Shepherd** p.36: HP 36 (was 34); Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+10 attack; Radiate Strike renamed Radiant Strike: (Reach 4) 2d8+5 ignoring Defense (was 1d8+6, ignores Cover, cannot be Defended or Interposed); difficulty tips removed
+- **Shepherd** p.36: HP 60 (was 42); Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+20 attack; Radiate Strike renamed Radiant Strike: (Reach 4) 2d8+10 ignoring Defense (was 1d8+10, ignores Cover, cannot be Defended or Interposed); difficulty tips removed
+- **Shepherd** p.36: HP 110 (was 80); Final Judgment is now a trait (2× damage to creatures who crit or killed an ally) instead of a 2d8+30 attack; Revive added; Radiate Strike (2×) renamed Radiant Strike, single attack: (Reach 4) 2d8+20 ignoring Defense (was 1d8+10, ignores Cover, cannot be Defended or Interposed); difficulty tips removed
+- **Songweaver** p.36: HP 25 (was 30); Battle Hymn added; Vicious Mockery replaced by Sharp Mocker: Rattled instead of Taunted; difficulty tips removed
+- **Songweaver** p.36: HP 46 (was 40); Battle Hymn added; I'm too pretty to die! removed; Vicious Mockery (1x) 1d4+5 Taunted replaced by Sharp Mocker 1d4+8 Rattled; difficulty tips removed
+- **Songweaver** p.36: Battle Hymn added; I'm too pretty to die! removed; Vicious Mockery (2x) 1d4+5 Taunted replaced by Sharp Mocker (2×) 1d4+8 Rattled; difficulty tips removed
+- **Songweaver** p.36: HP 110 (was 90); Battle Hymn added; I'm Too Pretty To Die! is 1 use (was 2 uses); Vicious Mockery (2x) 1d4+10 Taunted replaced by Sharp Mocker (2×) 1d4+12 Rattled; difficulty tips removed
+- **Stormshifter** p.37: difficulty tips removed
+- **Stormshifter** p.37: HP 50 (was 45); difficulty tips removed
+- **Stormshifter** p.37: HP 75 (was 60); difficulty tips removed
+- **Stormshifter** p.37: HP 125 (was 90); difficulty tips removed
+- **Zephyr** p.37: difficulty tips removed
+- **Zephyr** p.37: difficulty tips removed
+- **Zephyr** p.37: difficulty tips removed
+- **Zephyr** p.37: difficulty tips removed
+- **Wax Golem** p.39: HP 25 (was 28); Sticky no longer says it grapples on hit; Wax Grip 1d10, Grappled (escape DC 10) (was 1d4); Crush 2d10 (was 1d12); difficulty tips added
+- **Clay Golem** p.39: HP 180 (was 160); Subsuming Grasp reworded: knock Prone or Restrain when you deal damage, escape DC 15 (was DC 16); flavour reworded; difficulty tips added
+- **Stone Golem** p.39: Stone Shards now deals (AoE, Reach 2) 5 damage for every 10 bludgeoning damage taken (was 2d12 to others in Reach 2); Slam 2d8+10 (was 4d8+5); difficulty tips added
+- **Cockatrice** p.40: Stony Peck 3d4 (was 3d4+3); flavour reworded; difficulty tips removed
+- **Lithogallus the Impeccable** p.40: legendary (was solo); size Small (was unlisted); kind Cockatrice (was Ornery Cockatrice); HP 22 per hero (was 50); Heelspur renamed Razor Spur; Stony Peck 3d4 (was 3d4+2); Bloodied no longer gives an HP threshold (was 25); flavour adds "everyone and"; difficulty tips removed
+- **Rat Swarm** p.40: Swarm reworded: reduce all damage taken to 1, AoEs deal 2; Persistent reworded: summon 1 rat minion (d4)
+- **Stirge** p.41: Fly 8 (was unlisted); Latched On condition removed; Latch On now: can't crit, on hit Riding and attacks can't miss or be Defended/Interposed; flavour extended (hangs from high ceilings); difficulty tips reworded
+- **Greater Stirge** p.41: Fly 8 (was unlisted); Latched On condition removed; Latch On now: on hit Riding and attacks can't miss or be Defended/Interposed; difficulty tips reworded
+- **Carrion Worm** p.41: Foul Aura split into Foul Aura and a Befouled definition; Befouled now hits heroes at the end of your turn; Foul Excretion reworded; flavour reworded; difficulty tips reworded
+- **Ooze Minion** p.42: Acidic Touch adds Digested 0
+- **Gray Ooze** p.42: HP 18 (was 28); Goopy 2 is now 1/round; Acidic Touch 1d6, Digested 2, once (was (2×) 1d6+2); Digested renamed Digested 2, counts times "already" Digested
+- **Ochre Jelly** p.42: HP 46 (was 52); Goopy 3 is now 1/round; Acidic Touch 1d6+6, Digested 3, once (was (2×) 1d6+3); Digested renamed Digested 3, counts times "already" Digested
+- **Black Pudding** p.42: HP 94 (was 90); Goopy 5 is now 1/round; Acidic Touch 1d6+6 (was 1d6+5); Digested renamed Digested 5, counts times "already" Digested
+- **Elder Ooze** p.42: HP 148 (was 150); Goopy 6 is now 1/round; Digested renamed Digested 6, counts times "already" Digested
+- **Basilisk** p.44: level 6 (was 7); Defense 10 (was Heavy armor); HP 50 (was 48); Ossify replaced by Lithify; Stone Gaze now (Reach 16) Lithify 1 creature in sight, AND (was Ossify 1 creature, then); Envenom d44, advantage vs creatures with fewer than 3 actions (was 1d8+10, advantage vs Dazed); difficulty tips added
+- **Book Mimic** p.46: Read THIS! Reach 2 (was 3); Too Close! reworded: gain Riding, your attacks can't miss; easier tip added
+- **Clothing Mimic** p.46: Worn reworded: gain Riding, your attacks can't miss; Enwrap reworded; flavour: "garb" (was "garbs"); easier tip added
+- **Treasure Chest Mimic** p.46: HP 64 (was 50); Wow, A Treasure Chest! uses an INT save (was WIL); Ambusher adds Advantage 3; Pseudopod 1d6+5 (was 1d6); Bite 1d6+15 (was 2d12+10); difficulty tips added
+- **Door Mimic** p.46: Totally a Real Door! reworded: Defense 20 on one side (was heavy armor); Ambusher adds Advantage 3; Pseudopod 1d6+5 (was 1d12); Bite 1d6+20 (was 2d12+20); Unlock reworded: disadvantage only if in combat; difficulty tips added
+- **Hallway Pit Mimic** p.46: renamed Hallway Pit Mimic (was Hallway Mimic); legendary (was solo); header adds "trap"; HP 9 per hero × level (was 20 × level); Perfectly Normal Hallway… reworded; Escape! reworded: no DC; Bloodied reworded (no "at half HP"); Last Stand now regains 3 HP per hero × level (was dying, 10 × level more damage)
+- **Shadow Dragon** p.50: Legendary (was Solo); HP 80 per hero (was 230); Saves ALL+, WIL++ added; No Defense listed (was Medium armor); Ebon Claws now Move 6 first; Black Bite added (Move 3, Reach 3, 4d10, Weakened 10); Entropic Breath moved to Bloodied: Fly 8 (1 use, AoE, Cone 5) 5d10 (was a choose-one action); Bloodied no longer summons 1 Umbral Minion/hero; Last Stand renamed Umbral Swarm: regain 30 HP (was 80), no longer recharges Entropic Breath
+- **Zombie** p.54: HP 12 (was 15); Crunch now 1d4+2, Grapple (escape DC 10), can't crit (was 1d4+4, Grapple); Flavor shortened; Easier tip removed; harder tip reworded
+- **Ghoul** p.54: HP 22 (was 20); Unliving, Undying removed; Sickening Claw 1d4+5 (was 1d4+8); Easier tip removed
+- **Ogre Zombie** p.54: HP 54 (was 46); Greatclub one attack for 1d4+18 (was 2× 1d4+8); Flavor added; Tips removed
+- **Giant Zombie** p.54: HP 90 (was 73); Decaying Swipe can now knock Prone instead of knockback
+- **Skeleton** p.55: Level 1/2 (was 1/3); HP 15 (was 10); Splintering Bones replaces Unliving, Undying; Disused Blade 1d4+2, can't crit replaces Grave Arrow (1d4+3, Range 8)
+- **Flaming Skull** p.55: HP 70 (was 60); Splintering Bones replaces Unliving, Undying; Fireblast renamed Pyroblast: d44, half on DC 13 DEX save (was 8d6); Flavor and tips removed
+- **Specter** p.56: HP 34 (was 30); Ephemeral Substance added; Harder tip reworded (no longer says to stay in the air)
+- **Ghost** p.56: Fly 6 added; Possess: the Ghost no longer takes damage when the possessed hero is healed; Tips shortened
+- **Wraith** p.56: HP 100 (was 94); Flavor reworded
+- **Grey Ingrid, Banshee** p.56: Renamed Grey Ingrid, Banshee (was Banshee); Legendary (was Solo); HP 34 per hero (was 70); Fly 6 no longer listed; Deathly Wail reworded: lose all HP, half max HP on save; Ghastly Touch: Fly 4, 2d10 (was Fly 4 then 2d10); Last Stand: regain 8 HP per hero; Deathly Wail no longer used immediately; Tips reworded
+- **Grave Crow** p.58: Fly 8 added; Flavor added (was a placeholder); Easier tip removed; harder tip reworded
+- **Grave Squire** p.58: Zealous Strike (1d10) added; Tips reworded
+- **Hollow Knight** p.58: Flavor reworded ("A devoted Grave Squire"); Tips reworded
+- **Death Knight** p.59: HP 60 (was 50); Merciless Aura reworded (Creatures, was Enemies); Hatred of Light now its own trait: strike back or summon 1 Grave Crow; Call Servant replaced by Call Murder: (1 use) summon 4 Grave Crows; Gravewalk Prone radius Reach 1 (was 2); Flavor added (was a placeholder); Harder tip reworded
+- **Death Knight Marshal** p.59: Merciless Aura reworded (Creatures, was Enemies); Hatred of Light now its own trait: strike back or summon 1 Grave Squire; Doomblade Interpose save DC 15 (was 16); Call Servant summons 1 Grave Squire (was 2 Grave Crows or 1 Grave Squire); Gravewalk up to 8 spaces (was 6), DC 15 (was 16); Flavor added (was a placeholder); Harder tip reworded
+- **Death Knight Baron** p.59: Merciless Aura reworded (Creatures, was Enemies); Hatred of Light now its own trait: strike back or pull them adjacent; Doomblade Interpose save DC 16 (was 18); Call Servant renamed Form Militia; Gravewalk DC 16 (was 18); Flavor added (was a placeholder); Harder tip reworded
+- **Death Knight Regent** p.59: Merciless Aura reworded (Creatures, was Enemies); Hatred of Light now its own trait: strike back or use Gravewalk for free; Doomblade Interpose save DC 18 (was 20); Call Servant renamed Muster Army; Gravewalk Prone radius Reach 3 (was 4), DC 18 (was 20); Flavor added (was a placeholder); Harder tip reworded
+- **Worg** p.65: Rip Apart one attack for 2d6 (was 2× 1d6+2)
+- **Lion** p.65: HP 26 (was 34); Speed 10 (was 8); Tips removed
+- **Lion Packleader** p.65: Level 4 (was 5); HP 44 (was 58); Tips removed
+- **Griffon** p.66: HP 42 (was 50); Talons 2d8+10 (was 1d6+10); Easier tip removed
+- **Ogre** p.66: HP 72 (was 58); Who Hit Me?? renamed Who Hitted Me??; Club 1d4+25 (was 2d10+10); Rock 1d4+25 with disadvantage (was 2d10)
+- **Manticore** p.66: Cruel trait added; Venomous Stinger renamed Stinger: Reach 2, 6d10, Poisoned (was Reach 3, 3d10+10); Ravage 2d10, Vicious, Frightened on crit (was 1d10+5, Vicious); Bloodied: take a free turn and recharge Stinger (was Fly 8 and recharge)
+- **Bulette** p.66: HP 90 (was 74); Burst Forth! reworded: 1d20+20, half on DC 14 DEX save (was 1d12+20); Leap & Bite 1d20+20, Grapple (escape DC 14) (was 1d12+20); Drag Below 1d20 and burrow away (was 2d12 then burrow 6)
+- **Troll** p.66: Bite 1d10+20 (was 1d4+20); Claws 1d10+10, Prone on damage (was 1d4+10, Prone on crit); Harder tip reworded
+- **Roc** p.66: HP 230 (was 195); No Defense listed (was Medium armor); Pluck Up 1d12+20, escape DC 17 (was 3d12+20, DC 18); Rip & Tear added; Crush & Drop deals 2d20 (was 20); Bloodied: Terrible Shriek added; Easier tip reworded
+- **Ettin** p.67: HP 120 (was 110); Not like THAT, like THIS! renamed Not like DAT, like DIS! and reworded
+- **Goryo & Oyrog** p.67: Renamed Goryo & Oyrog (was the solo Ettin); Legendary (was Solo); HP 40 per hero (was 120); Saves STR++ added; Not like THAT, like THIS! renamed Not like DAT, like DIS! and reworded; Bloodied: roll d12s for attacks (was gain Medium armor); Last Stand: regain 10 HP, attacks only miss on 1, choose twice each turn (was dying with 30 more damage, use both attacks)
+- **Summer Golem** p.68: Level 9 (was 8); HP 85 (was 75); Brilliant Shine: Blind enemies for 1 round when crit (no longer Reach 12, no longer grants target 1 action on damage); Heat Ray now AoE
+- **Hill Giant** p.69: HP 130 (was 120); Punt 1d6+20, Knockback 1+Primary Die spaces (was 1d12+10, Knockback Primary Die spaces); Bloodied added: take 1 turn for free; Flavor adds Kobolds; Harder tip reworded
+- **Spider Swarm** p.71: Level 2 (was 1); HP 4 (was 3); Swarm reworded (Reach 0; reduce all damage taken to 1, AoEs deal 2); Tips added (shared swarm tips); Swarms group note added
+- **Spider Swarm Horde** p.71: Level 5 (was 3); Swarm reworded (Reach 0; reduce all damage taken to 1, AoEs deal 2); Choose twice (was choose one); Tips added (shared swarm tips); Swarms group note added
+- **Snake Swarm** p.71: Level 3 (was 2); Swarm reworded (Reach 0; reduce all damage taken to 1, AoEs deal 2); Venomous Bites Poisoned no longer says (healing ends)
+- **Snake Swarm Horde** p.71: Level 6 (was 5); HP 7 (was 8); Swarm reworded (Reach 0; reduce all damage taken to 1, AoEs deal 2)
+- **Slug Swarm** p.71: Swarm reworded (Reach 0; reduce all damage taken to 1, AoEs deal 2); no longer cut off; Tips now the shared swarm tips (was only harder: drop down from above); Swarms group note added
+- **Wolf** p.72: Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)
+- **Dire Wolf** p.72: Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)
+- **Dire Wolf Alpha** p.72: renamed from Dire Wolf Pack Leader; Fearsome Howl (group trait) reworded: Initiative is a WIL save; creatures who start with 1 action are Frightened until a wolf dies (was DC 13 WIL save at start of combat)
+- **Spring Golem** p.72: harder tip reworded ("to use Swiftspear" was "so you can use Swiftspear")
+- **Duskprowler** p.72: HP 60 (was 70); Ravage 2d8+3 (was 2d8+2)
+- **Druid** p.72: HP 80 (was 90); Beastshift 2d4+10 (2×) (was 4d4+10)
+- **Briarbane Seedling** p.74: Defense unlisted (was Heavy armor); HP 12 (was 8); Thorn Seed 1d6+2, can't crit (was 2d6+2); Peeling Bark group trait removed (now only on Rootbreaker and Treant); easier tip drops "Attack while heroes are adjacent."
+- **Briarbane Acidpod** p.74: Defense unlisted (was Heavy armor); HP 18 (was 8); Grab: Grapple (escape DC 12) (was DC 12 DEX save or Grappled); Caustic Eruption: (Reach 2, AoE) 4d6 on death (was 4d6 to ALL in Reach 1); Peeling Bark group trait removed (now only on Rootbreaker and Treant); easier tip reworded; harder tip reworded (adds Thorncasters and Treants, drops Tangler combo)
+- **Briarbane Tangler** p.74: Defense unlisted (was Heavy armor); HP 32 (was 20); actions now "Choose twice:" Tangle or Pull (was Tangle (2×) OR Pull); Tangle 1d6 (was 1d6+2); Pull reworded: (vs Grappled) Move them 4 spaces; Remember! reminder removed; Peeling Bark group trait removed (now only on Rootbreaker and Treant); harder tip typo fixed (amongst)
+- **Briarbane Rootbreaker** p.74: HP 58 (was 50); Slam (2×) 1d6+5, on damage Knockback 2 or Prone (was 3d6+6, on crit knockback 2); Peeling Bark now its own trait: being hit degrades Defense by 10 (was group trait H » M » None)
+- **Briarbane Treant** p.74: HP 150 (was 170); Enrage: while at Defense 0 (was when unarmored); Peeling Bark now its own trait: being hit degrades Defense by 10 (was group trait H » M » None); BLOODIED: Fungus Array added
+- **Dryad** p.77: Defense unlisted (was Heavy armor); HP 30 (was 20); Dryad Magic 1d6+6 (was 1d6+10); Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)
+- **Greater Dryad** p.77: Defense 10 (was Heavy armor); HP 36 (was 30); Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)
+- **Wondrous Dryad** p.77: HP 60 (was 40); Dryad Magic 3d6+20 (was 3d6+10); Dryad Magic Rootlash: escape also on slashing/fire damage (was slashing)
+- **Bug Minion** p.79: renamed from Bug; Bite drops "On hit: deal 2 damage instead" (now follows minion rules); easier tip removed; harder tip shortened ("tons of minions", drops the low-armor aside)
+- **Giant Bug** p.79: HP 10 (was 12); Swarming Pheromones printed in the block (was a group trait for non-minion bugs)
+- **Toughrider Bug** p.79: Defense unlisted (was Medium armor); HP 10 (was 20); TOUGH added: reduce the first attack each turn to 0; Strong Jaws: "1d4+4, Riding." (was "On hit: Riding"); Swarming Pheromones printed in the block (was a group trait for non-minion bugs); tips say Defense/TOUGH instead of armor/Medium armor
+- **Jacker Bug** p.79: Swarming Pheromones printed in the block (was a group trait for non-minion bugs)
+- **Acidshot Bug** p.79: HP 30 (was 34); Swarming Pheromones printed in the block (was a group trait for non-minion bugs); tips removed
+- **Bonfire Bug** p.79: HP 30 (was 34); Swarming Pheromones printed in the block (was a group trait for non-minion bugs); Skittering Eruption: (AoE, Reach 1) 10 damage (was 10 damage to all adjacent creatures)
+- **Hivedriver Bug** p.79: Defense 10 (was no armor); size unlisted, so Medium (was Large); HP 30 (was 34); Bite on crit: Prone (was move a Bug Minion); Swarming Pheromones printed in the block (was a group trait for non-minion bugs)
+- **Vicejaw Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); HP 36 (was 25); Vicejaw 3d10, Grappled (escape DC 13) (was 2d10+8, on hit Grappled escape DC 12); harder tip: "from allies" (was "from their allies")
+- **Thrum Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); HP 60 (was 25); Ominous Vibrations: AoE, 12 psychic minus an INT save (disadvantage if adjacent), on damage Prone (was WIL save, on damage Frightened for 1 round)
+- **Spit Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); HP 50 (was 30); Gooey Spit: "1d10+5, Restrained" (was "On hit: Restrained"); Acid Spit 2d10+10 (was 2d10+5); flavour drops "but"
+- **Maneater Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); HP 40 (was 30); Quick Strike 2d10, Grappled and –5 to Initiative (was 1d10+10, on damage Grappled and –5 to their Initiative roll); Devour (vs Grappled) 4d10+10 (was 2d20+10)
+- **Rhino Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); HP 60 (was 40)
+- **Ballistic Bug** p.80: Defense 10 (replaces the Chitinous Plating group trait: reduce non-critical damage by 10); level 8 (was 6); HP 84 (was 40)
+- **Pixie** p.87: HP 10 (was 14); Fey Trick 1d4+2, can't crit (was 1d4+4); Flutter & Feint printed in the block: "Attackers are disadvantaged, 2s miss." (was group trait "disadvantage and miss on 2 or less"); flavour reworded and shortened
+- **Faerie** p.87: HP 20 (was 26); Tricksy Magic 1d4+6 (was 1d4+10); Flutter & Feint printed in the block: "Attackers are disadvantaged, 2s miss." (was group trait "disadvantage and miss on 2 or less")
+- **Faerie Troubadour** p.87: HP 30 (was 34); Clamorous Chorus: minus an INT save (was a WIL save); Flutter & Feint printed in the block: "Attackers are disadvantaged, 2s miss." (was group trait "disadvantage and miss on 2 or less")
+- **Faerie Merrymaker** p.87: HP 40 (was 38); Prank Bomb: "choose 1" (was "On hit, choose 1"); Flutter & Feint printed in the block: "Attackers are disadvantaged, 2s miss." (was group trait "disadvantage and miss on 2 or less"); harder tip says Troubadour's (was Faerie Troubadour's)
+- **Faerie Trickmage** p.87: HP 60 (was 50); Stop Hitting Yourselves!: (Reach 4, Reaction), no longer 1/Round; Illusory Assault: minions appear adjacent to a hero (was in empty spaces adjacent) and dissipate when the Trickmage is defeated; Minions & Advantage note removed; Flutter & Feint printed in the block: "Attackers are disadvantaged, 2s miss." (was group trait "disadvantage and miss on 2 or less")
+- **Sprite** p.88: flavour drops "to which they are bound"
+- **Forest Gnome** p.88: HP 15 (was 18); Weeee! reworded: attacks against you are disadvantaged while Riding; misses no longer damage the ridden creature; attack renamed Pinch, Pull, & Bite (was Bite, Pinch, & Pull); "1d4+3, Riding." (was "On hit, gain Riding")
+- **Satyr** p.89: HP 30 (was 34); Revel! adds: the next attack against you is disadvantaged
+- **Faerie Dragon** p.89: actions now "Choose 1:" (was Enchanting Touch OR Liminal Breath); Enchanting Touch: Enchanted (target follows you this turn and its next attack is Empowered 10) (was on hit: target follows you this turn); Liminal Breath: Dazed (was Daze); BLOODIED: Iridescent Glamor triggers at 5 damage (was (20hp): improves to 5 damage); flavour: "Faerie Dragons" (was "the Faeries Dragons")
+- **Unicorn** p.89: BLOODIED now named Radiant Beauty, drops the (50hp) threshold; creature Interposes "for you" (was "for them")
+- **Will-o-Wisp** p.90: size Tiny (was Medium); Lure: DC 13 INT save (was WIL save)
+- **Nixie** p.90: HP 60 (was 58); Waterbound reworded: Land is Difficult Terrain; Abduct 2d8 (was 1d8); Drown targets (vs Grappled in water) (was target in water); harder tip drops "If possible,"
+- **Redcap** p.91: HP 90 (was 60); actions now Iron Boots OR Cursed Iron Sickle (was Choose Twice); Iron Boots 1d10+10 (was 1d10); Cursed Iron Sickle (vs Prone) 2d10+20 (was 1d10, on damage +20); easier tip drops "Target high defense heroes"
+- **Jabberwocky** p.91: now a legendary block: level 9 (was 19), 80 HP per hero (was 240 HP), saves ALL+; no fly speed printed (was fly 8); Mad Babbling rewritten: Initiative is an INT save; rolls succeed/fail inverted unless Befuddled or wielding a Vorpal Sword; actions rewritten as LEGENDARY options: Gyre and Gimble (new), Claws That Catch, Jaws That Bite, Eyes of Flame (all new numbers and effects); BLOODIED rewritten: Confusing Verse (was Mad Babbling again at 120 hp); Clarity condition added; tips removed
+- **Gremlin Wrestler** p.92: I’mma Mess You Up!: "2d6+10, Grappled" (was "On hit: Grappled")
+- **Bogey** p.93: Smash and Grab 1d6+10 (was 1d10+5); Headbutt (vs Grappled) 1d6+10, Dazed (was (If Grappling) 1d10+10 damage and Dazed)
+- **Gremlin Minion** p.95: Bully: "vs Blinded or Ridden" (was "vs a Blinded or Ridden target")
+- **Razzle, Gremlin Iconoclast** p.95: now a LEGENDARY block (was read as solo); Defense unlisted (was Medium armor); 60 HP per hero (was 180 HP); saves STR/WIL++ (new); The Boys: Initiative: summon 2 Gremlin Minions/hero (was 2 minions/hero arrive when combat begins); Get ‘em Boys! no longer needs "no minions died last turn"; Poke Eyes, Pull Hair: no trigger condition; Riding (escape DC 13), Blind (1 round), always summons 1 minion/hero; BLOODIED: drops "At 90 HP"; LAST STAND renamed Let's Have Some Fun!: regain 20 HP per hero, summon 3 Gremlin Minions/hero, turns Invisible (was 70 more damage then banished); action intro: "After each hero, choose 1 (rec. alternate):"
+- **Mav, The Winter Queen** p.97: now a Legendary block (was Solo); Defense unlisted (was Medium armor); 80 HP per hero (was 280 HP); Ice Avatar renamed Avatar of Ice; "her next attack is advantaged"; Winter’s Wrath: "continues until Last Stand" (was "remains"); Wolf-Spirit’s Bite: drag target along with you any amount (was 2 spaces in any direction); Stormlord’s Gust reworded: move all heroes 4, half on DC 15 STR save; BLOODIED named Increasing Storm, drops "At 140 HP", "Her forced movement" (was "Your"); LAST STAND renamed Rimebound: regain 30 HP per hero, shards everywhere within Reach 12 deal 2 per space (was 100 more damage then banished, 3 per space); action intro: "After each hero, choose 1 (rec. in order):"
+- **Sea Hag** p.99: Blackwater Eye now also deals 10 psychic damage, half on save (was Frighten only); attack renamed Cursed Claws (was Sick Claws); 1d6+4 (was 1d8+4); BLOODIED drops (25hp); heroes "begin" Drowning (was "gain"); Drowning drops "while drowning"; tips added (were placeholders)
+- **Green Hag** p.99: Naughty Child! deals double that much damage back (was that much); Sweets for My Dearie!: "Move an enemy 6." (drops "spaces"); Sick Claw: Dazed (was on damage, Poisoned (healing ends)); BLOODIED drops (40 hp); DC 13 DEX save (was WIL)
+- **Night Hag** p.99: Gloam Step: teleport "next to" an enemy (was "adjacent to"); BLOODIED drops (60 hp); DC 15 INT save (was WIL); tips added (were placeholders)
+- **Vesha, the Beauty** p.100: now a Legendary block (was Solo); 70 HP per hero (was 220 HP); saves INT/WIL++ (new); Enchanting Beauty added (starts Beautiful: 1/round enemy Helps or Interposes for her), replacing Made Beautiful; Don’t Look At Me, I’m Hideous! reworded (until she Steals Beauty again; drops "retching or"); Hagified: INT save (was WIL save); Hag’s Curse renamed Steal Beauty: on damage, Hagified (Vesha no longer Made Beautiful by it); Jealous Outburst renamed Resentful Outburst; BLOODIED named Rotcurse, drops "At 110hp"; LAST STAND: regain 25 HP per hero, ALL heroes Rotcursed (was 80 more damage and she dies); action intro adds (rec. alternate); tips added (were placeholders)
+- **Lizardfolk Reedstalker** p.102: HP 20 (was 26); flavour rewritten and shortened; easier tip removed
+- **Lizardfolk Scalebreaker** p.102: Bash 1d8+6, 2d8+10 vs Hampered instead (was 2d8+2, +10 vs Hampered); flavour: "of the tribe" (was "of a Lizardfolk tribe"); tips removed
+- **Lizardfolk Hunter** p.102: HP 42 (was 34); easier tip removed; harder tip: "max Range" (was "maximum Range")
+- **Lizardfolk Broodguard** p.102: Defense 10 (was Heavy armor); HP 60 (was 54); Shell Bash: Dazed on damage (was on crit); easier tip drops "Hold position near other lizardfolk and forego attacking."
+- **Lizardfolk Shaman** p.102: Broodward: the other Lizardfolk immediately gets a turn for free (was immediately move and attack); Swampsong: d12s (was d10s)
+- **Lizardfolk Greatscale** p.102: size Large (was Medium); Tail Swipe (AoE, Reach 2) 1d8, Prone (was 2d8 to all enemies within Reach 2, on damage Prone); Crush: 2× damage vs Prone (was on crit: Dazed); flavour drops "to prove the tribe’s might"
+- **Swamp Raptor** p.103: HP 24 (was 28); easier tip drops "the"
+- **Hydra** p.103: HP 170 (was 160)
+- **Bogleech** p.104: Waterborne reworded (land is Difficult Terrain); Drain Blood: Daze & Riding (escape DC 11) replaces Daze & Latched On; subsequent attacks can't miss, be Defended, or Interposed; harder tip reworded (until heroes are weakened)
+- **Crabman** p.105: HP 22 (was 26); Gullible trait added; Claw (2x) 1d8+1, Grapple on crit replaced by Crushing Claw 2d6, Grapple (escape DC 10); flavour reworded (often easier); tips now the family's Crabman Tactics (easier reworded, harder replaced)
+- **Crabman Brute** p.105: level 3 (was 2); HP 30 (was 40); Gullible trait added; Bash (2x) 2d8+1, Knockback 2 replaced by Charge! 2d6+10, Prone on crit; tips now the family's Crabman Tactics (both replaced)
+- **Croakoa Tadpole** p.106: Poison Touch no longer says (healing ends)
+- **Croakoa Darter** p.106: Blowgun 2d6 (was 1d6) and no longer (1x)
+- **Croakoa Venomslicer** p.106: Venom Slice 2d6+10 (was 1d6+10); harder tip added
+- **Croakoa Brute** p.106: Leap Squash: 'Prone & Grapple' (was 'knock Prone & Grapple'); Squish (vs Grappling) 4d6+10 (was (If Grappling) 3d6+10)
+- **Croakoa Hunter** p.106: Sticky Tongue 4d6+10 (was 3d6+10)
+- **Croakoa Royal Defender** p.107: Polliwhomp 2d6+10 (was 1d6+10)
+- **Croakoa Brood Queen** p.107: On Death is now named Eggsplosion (printed as DEATH: Eggsplosion); Hatch Brood: 'Then:' (was 'Then choose 1:'); Crushing Roll adds escape DC 14 to Restrained; Danger Croak! no longer triggers at 40 HP (plain Bloodied)
+- **Writhing Balloons** p.107: harder tip completed (was cut off mid-sentence)
+- **Snakeman Minion** p.111: Slither trait added
+- **Snakeman** p.111: HP 22 (was 26); Slither trait added; Coiling Strike is now an attack (1d6+3, Grappled) instead of a grapple-on-crit trait; Slash 1d6+6 (or Spit, Range 8) replaced by Squeeze (vs Grappled) 1d6+6, Silenced; harder tip added
+- **Cobra Captain** p.111: Slither trait added; Slash (2×) 1d6+6 (or Spit, Range 8) replaced by Command Cobra! (give an ally 1 action, then Venom Bow, Coiling Strike or Squeeze)
+- **Giant Cobra** p.111: HP 84 (was 76); Slither trait added; Crush 2d6+20, advantage vs smaller replaced by Choose Twice: Coiling Strike / Crush (vs Grappled, cumulative 1d6+5)
+- **Cobra Matriarch** p.111: renamed Cobra Matriarch (was Lindworm); level 6 (was 4); legendary (was solo); HP 56 per hero (was 120); saves STR/DEX++ added; intro now 'After each hero, choose 1 (rec. alternate):'; Bloodied now named Acid Spray, plain Bloodied (was at 60 HP), poisons enemies (not any creature) with no 'until healed'; Last Stand now Spitting Mad: regain 12 HP per hero (was 40 more damage and it dies)
+- **Dune Stalker** p.112: HP 30 (was 34); Skirmisher reworded (After attacking, move 4); Rended reworded (2 damage/space moved); flavour added; tips added; Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)
+- **Giant Vulture** p.112: Feathery Gale 1d8+2, Knockback half as many spaces (was 1d4+2, Knockback that many); Beak and Talon 2d8+4 (was 2d8+2); flavour added; tips added; Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)
+- **Chalice Beetle** p.112: Ram 2d8+4 (was 2d8+5); flavour added; tips added; Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)
+- **Mummified Beast** p.112: Bound and Embalmed renamed Bound, Embalmed and reworded; Cursed Bite 3d8+6, Grappled (was 2d10+5, Grappled on damage); Dead-Eye Curse reworded (hostile dead-eyed foe; mindless-monster aside dropped); flavour added; tips added; Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)
+- **Sand Elemental** p.112: Arid Ephemeral reworded (unless wet); Sandstorm 2d8+4 (was 2d8+3); flavour added; Unyielding Stalkers reworded (Initiative is a STR save; disadvantage if most Hit Dice are spent)
+- **Cactus Viper** p.113: Serpentine Movements renamed Serpentine Camoflauge; flavour added; tips added; Something Feels… Off reworded (first check is now Insight)
+- **Flying Centipede** p.113: Defense 0 (was Heavy armor); Bug Zap deals 10 acid damage (was 5); Snap! escape DC 10 (was 8); flavour added; harder tip added; Something Feels… Off reworded (first check is now Insight)
+- **Giant Scorpion** p.113: size Medium (was Large; no size printed); Defense 10 (was Heavy armor); HP 72 (was 50); Climb 6 (was unnumbered); Grappling box renamed Double Claws; Claw (2×) 1d4+10, joined by OR (was 1d10+1, THEN); Sting (if advantaged) 1d4+30 (was 1d4+5, +20 envenomed on damage); flavour added; tips added; Something Feels… Off reworded (first check is now Insight)
+- **Sand Shark** p.113: Ambusher (max damage on first attack) replaced by From Below (1st attack max damage, ignores Def.); Bloodthirsty reworded; Bite 2d20 (was 3d12); flavour added; easier tip added; Something Feels… Off reworded (first check is now Insight)
+- **Elder Sand Shark** p.113: Ambusher (max damage on first attack) replaced by From Below (1st attack max damage, ignores Def.); Bloodthirsty now vs Wounded targets (was damaged); flavour added; Something Feels… Off reworded (first check is now Insight)
+- **Scarab Swarm** p.114: level 4 (was 8); size Medium (was Large; no size printed); Mighty Swarm and Swarm Note replaced by Swarm (Reach 0, enter spaces, all damage reduced to 1, AoEs deal 2); Crunch! now grapples (escape DC 14)
+- **Mummy** p.114: HP 60 (was 54); Slam 1d4+20, Dazed on crit (was Slam (2×) 1d8+4, Dazed on damage); Bloodied now named Infested, plain Bloodied (was at 27 HP)
+- **Scarab Swarm Horde** p.114: size Large (was Huge); HP 8 (was 6); Mighty Swarm and Swarm Note replaced by Swarm (Reach 0, enter spaces, all damage reduced to 1, AoEs deal 2); Crunch! now grapples (escape DC 16); harder tip added
+- **Mummy Lord** p.114: HP 240 (was 280); Cursed Gaze reworded (the attacker must make the save); Infest no longer says 'with 2 HP'; Slam (2×) 1d4+20, Dazed on crit (was 1d8+20, Dazed on damage); Bloodied: Cursed Contagion added
+- **Audun, Desert's Maw** p.115: legendary (was solo); header now says legendary; HP 56 per hero (was 180); Climb, Everyone! CLIMB!! reworded; How to Harm? shortened (mouth or tentacles damaged as normal); Eaten now 2d20 damage and a Wound at end of each turn; attacks advantaged vs Audun; intro now 'After each hero, choose 1 (rec. alternate):'; Tentacle 2d6+10 (was 1d4+10); 'Rec. target' (was 'Target'); Sandquake now a DC 13 STR save, pulled 4 spaces (was DEX save); Last Stand: 'Choose TWICE on each of its turns' (was 'Until then, it can choose TWICE'); tips added
+- **Blue Drake** p.118: HP 25 (was 34); Shocking Bite 2d8 (was 1d12+5); On Death 2d8 (was 1d12); flavour added; tips added
+- **Harpy** p.118: Skittish reworded (Your attacks miss whenever one Interposes); flavour added; tips added
+- **Harpy Matriarch** p.118: 'Choose Twice:' added; Vicious Claws no longer (2x); flavour added; both tips replaced
+- **Wyvern** p.119: Claws joined by THEN (was 'And:'); Stinger: Poisoned (no longer until healed); Daze if already Poisoned; flavour added; harder tip extended
+- **Reef Shark** p.120: Bite 1d4+4 (was 2d4); Shake renamed Tear: (vs Grappled) 1d4+8 (was 2d4+10); flavour added
+- **Hunter Shark** p.120: HP 50 (was 40); Bite 2d4+10 (was 4d4); Shake renamed Tear: (vs Grappled) 2d4+20 (was 4d4+20); flavour added
+- **Giant Shark** p.120: HP 120 (was 110); Bite 2d4+20 (was 4d4); Shake renamed Tear: (vs Grappled) 2d4+40 (was 4d4+40); flavour added
+- **Water Weird** p.120: Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits); Living Water reworded; Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn; Water Blast 2d8+10 (was 2d8); flavour and tips added
+- **Water Elemental** p.120: HP 110 (was 120); Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits); Living Water reworded; Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn; Pull renamed Tidal Pull, 2d8+20 (was 3d8); flavour and tips added
+- **Surging Tide** p.120: HP 200 (was 230); Living Water, Vulnerable to Lightning and Submerge now printed in each block (were family traits); Living Water reworded; Submerge reworded: Silenced & Grappled with the escape DC, damage at the end of your turn; Pull (2x) renamed Ripcurrent (2×): Reach 12, 1d8+20 (was Reach 8, 3d8); flavour and tips added
+- **Breeze Mote** p.121: level 1 (was 1/2); HP 16 (was 15); Razor Winds reworded; Dizzying Vortex now also moves them 2; flavour and tips added
+- **Whirling Gust** p.121: level 3 (was 2); HP 32 (was 25); Razor Winds reworded; Dizzying Vortex now 'a creature' and moves them 2; flavour and tips added
+- **Howling Gale** p.121: level 6 (was 4); HP 64 (was 40); Razor Winds +20 (was +10); Slicing Gale also effects 1 space adjacent to the target; Dizzying Vortex now moves them 2; flavour and tips added
+- **Living Tornado** p.121: Razor Winds +20 (was +10); Maelstrom and Slicing Gale now marked AoE; Slicing Gale: each of this attack's dice can crit (was treat the highest die as primary, this attack can crit); flavour and tips added
+- **Elemental Spark** p.122: level 1 (was 1/2); Elemental Lightning reworded: +10 damage vs wet or flying (was 2x damage), Dying creatures also regain 1 HP; no longer immune to lightning; Lightning Strike 2d8 (was 1d8); Electroswap now Reach 8; flavour and tips added
+- **Surging Bolt** p.122: HP 42 (was 34); Elemental Lightning reworded: +10 damage vs wet or flying (was 2x damage), Dying creatures also regain 1 HP; no longer immune to lightning; Lightning Strike 2d8+10 (was 2d8); Electroswap now Reach 8; flavour and tips added
+- **Storm Giant** p.123: Forked Lightning: (Reaction, Reach 8) (was Reaction: at 145 HP); flavour lightly reworded; harder tip reworded; group Storm Giants (was none)
+- **Iron Goat** p.125: HP 30 (was 20); Defense 10 (was Heavy armor)
+- **Polar Bear** p.125: size Large (was Medium); Mighty Swipes 1d10+3 (was 1d10+2)
+- **Yeti** p.125: HP 80 (was 140); Frost Breath moved to Bloodied: (1 use, AoE Cone 4) 5d10 (was a choose-1 option, Cone 4, 3d10, Slowed); 'Choose 1' intro removed; Claws OR Icicle Skewer; Icicle Skewer 2d10+10 (was 2d10)
+- **Young Remorhaz** p.125: size Large (was Medium); Living Blast Furnace reworded: creatures within Reach 1 (was who come within); 'Choose Twice' replaces Enwrap (2x); Enwrap 1d10+10 (was 1d10); Swallowed now its own definition, ignoring Defense
+- **Mammoth** p.125: HP 160 (was 150); Tusks 2d10+20 (was 3d10+10); Stomp 2d10+40 (was 5d10+10)
+- **Winter Golem** p.125: Icy Doom reworded: when crit, your next attack crits (was the next attack against the attacker deals max damage); Bloodied renamed Doom: Icy Doom whenever you're damaged; flavour and tips added
+- **Ice Troll** p.125: HP 150 (was 166); Regenerate removed; Icy Blood added; Claws renamed Icy Claws: on damage, Slowed (was Prone); Bite replaced by Feast: (vs Hampered) 1d12+20; flavour rewritten
+- **Remorhaz** p.125: Living Blast Furnace 1d20 to creatures within Reach 1 (was 2d10 to creatures who come within); 'Choose Twice' replaces Enwrap (2x); Enwrap 1d10+10 (was 2d10); Swallowed now its own definition, ignoring Defense
+- **Abominable Yeti** p.126: 'Choose 1' intro removed; options joined with OR; Limb from Limb's lost-limb effect moved to a separate Lost Limb definition, reworded; Bloodied now Frost Breath: (1 use, AoE Cone 5) 2d20+20, Slowed (was gained at 90hp, Cone 5); flavour: '100 years' (was '100 hundred years')
+- **Rimewisp** p.127: size Small (was Tiny); Icy Armor and its fire/bludgeoning vulnerability removed; Icewall: 3 empty contiguous spaces, each Defense 10, 1 HP (was a wall, Heavy armor, 20hp); flavour added
+- **Elemental Frost** p.127: size Medium (was Small); HP 26 (was 25); Defense 10 (was Heavy armor); Icy Armor now printed in the block (was a family trait); Slam reworded: 'Can't use this attack next turn'; flavour added
+- **Ice Elemental** p.127: renamed Ice Elemental (was the lvl 5 Elemental Frost); size Large (was Medium); Icy Armor now printed in the block (was a family trait); Slam d44+4 (was d44); flavour added
+- **Walking Iceberg** p.127: size Huge (was Large); HP 60 (was 55); Icy Armor now printed in the block (was a family trait); Slam d66+6 (was d66); flavour added
+- **Living Glacier** p.127: size Gargantuan (was Huge); HP 100 (was 80); Icy Armor now printed in the block (was a family trait); Slam now (Reach 2, 3x3 area) d88+8, Restrained escape DC 14 (was d88); flavour added
+- **Frost Giant** p.128: HP 110 (was 130); Ice Tomb: Restrain in Ice with Defense 20, 1 HP (was encase, 10 hp); Twin Greataxes (2x) renamed Frostaxe (2×); bonus now vs Restrained creatures, ending the Restraint; Bloodied Avalanche (DEX save, at 65 HP) replaced by Flash Freeze (Reaction, DC 16 STR save); tips added (were placeholders); flavour added (family paragraph)
+- **Stone Giant** p.129: HP 105 (was 90); Defense 20 (was no armor); Shattering Throw 2d12+30 (was 1d12+30); Quake Stomp 1d12+15 (was 1d12+10); Bloodied Aftershock added; flavour and tips now the Stone Giant's own (v0.1 had the Fire Giant's copied in)
+- **Mote of Fire** p.135: HP 18 (was 26); Searing Strikes now printed in the block, reworded; Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured); Stoke the Flames +2×LVL (was +LVL); Singe now fire damage; flavour adds 'without gloves'
+- **Living Flame** p.135: HP 26 (was 34); Searing Strikes now printed in the block, reworded; Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured); Stoke the Flames +2×LVL (was +LVL); Burn (2x) 1d10 is now Burn 1d10+5 fire damage; flavour lightly reworded
+- **Roaring Blaze** p.135: HP 56 (was 58); Searing Strikes now printed in the block, reworded; Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured); Stoke the Flames +2×LVL (was +LVL); Scorch now fire damage; flavour lightly reworded
+- **Roaring Blaze** p.135: renamed Roaring Blaze (was Raging Inferno); size Large (was Medium); HP 126 (was 104); Searing Strikes now printed in the block, reworded; Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured); Stoke the Flames +2×LVL (was +LVL); Incinerate now fire damage; flavour added
+- **Firelord Blackflame** p.135: legendary (was solo); HP 70 per hero (was 200); Searing Strikes no longer listed; Steam Cloud reworded: Vul to Ice/Water, Reach 2, Blind 1 round (was Ice, Reach 6, obscured); Stoke the Flames +2×LVL (was +LVL); Opening Move renamed Stoke: (1 use); Incinerate now AoE; Bloodied no longer at 100hp; Last Stand: Regain 25 HP per hero, then summon (was at 100hp); flavour added; harder tip: include allies (was fire elementals)
+- **Steam Mephit** p.136: HP 16 (was 20); fly 8 added; On Death trait now a DEATH: Caustic Eruption line; tips added
+- **Fire Snake** p.136: HP 40 (was 30); Scorch drops the word 'damage'; tips added
+- **Salamander** p.136: Cruel reworded (2× damage); Flaming Trident (2x) replaced by Flaming Glaive, once
+- **Fire Giant** p.137: HP 130 (was 120); group Fire Giants (was none); Deep Burn reworded; 'Choose twice' replaced by Flamestrike then Molten Hammer; Flamestrike: 2d20+10 beyond Reach 8 (was +1d20); Molten Hammer now AoE; Meltdown: (Reaction, AoE, Reach 8), on damage Dazed (was at 60hp, all enemies); flavour added (family paragraph)
+- **Brimstone Blasthand** p.138: Fire! now AoE; must spend a turn reloading (was an attack to reload); flavour added; tips reworded
+- **Brimstone Blackguard** p.138: Defense 10 (was no armor); Blackguard: adjacent allies can use your Defense (was you and adjacent allies reduce damage by 5); Hack renamed Smash, 2d8+8 (was 2d8+9); flavour and tips added
+- **Brimstone Whipmaster** p.138: HP 64 (was 58); Obey! 2d8 (was 1d8); Get Over Here! 2d8 (was 1d8); flavour added; tips reworded
+- **Brimstone Scorchsmith** p.138: HP 75 (was 68); Forge Take You! renamed Hammer & Tongs! (2×); flavour added
+- **Cinderbelcher** p.138: Pyretic End now an ON DEATH line, AoE, summons a Roaring Blaze (was a Fire Elemental); flavour added; harder tip extended
+- **Iron Golem** p.139: HP 200 (was 100); Iron Will: immune to conditions (was immune to Hampered, damage floor/cap of 10); now 'Choose twice' from Iron Grip, Squeeze, Dross Blast (was Iron Grip then Dross Fumes); Iron Grip's per-round damage split out as Squeeze; Dross Fumes (Reach 2 AoE 1d20) replaced by Dross Blast (Reach 8) 1d20+20; Mighty Leap no longer at 50hp; flavour and tips added
+- **Forge Tyrant Drunzir** p.139: legendary (was solo); HP 86 per hero (was 200); intro now LEGENDARY 'rec. alterante' (was Mounted Combatant); Intimidating Roar no longer at 100 hp; Last Stand named Manticore Slain: regains 20 HP per hero and Defense 20 (was gains Heavy armor at 0hp); Venomous Stinger in Last Stand: (vs Restrained), attacks vs Restrained have advantage; tips added
+- **Young Red Dragon** p.141: legendary (was solo); kind 'Wyrm, seeking her domain' (was 'seeking to establish her domain'); flavour added (family paragraph)
+- **Adult Red Dragon** p.141: renamed Adult Red Dragon (was Red Dragon); legendary (was solo); flavour added (family paragraph)
+- **Drow Scout** p.144: HP 30 (was 26); family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Cruelty added; Poisoned Crossbow 1d8+8, Poisoned (was 1d8+5)
+- **Drow Warrior** p.144: HP 60 (was 34); family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Cruelty added; Blade Flurry (2x) 1d8+5 replaced by Wicked Blades 2d8+8; Poisoned Crossbow 1d8+8, Poisoned (was 1d8+5); harder tip reworded
+- **Drow Arachnomancer** p.144: HP 70 (was 50); family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Cruelty added; Web Wall reworded: touching it makes you Webbed (was Restrained, lasts until you die); Fanglash and Pyrotoxin replaced by Venomweb; Webbed definition added; easier tip reworded
+- **Drow Elite Warrior** p.144: HP 90 (was 70); family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Cruelty added; Blade Flurry 1d8+8 (was 1d8+10); tips reworded (poisoned/restrained instead of Hampered)
+- **Drider** p.144: HP 100 (was 90); climb 8 (was Speed 8); family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Horrible Sight lightly reworded; Charge 1d20+8, Prone (was 3d20, on hit Prone); Impale added
+- **Drow Priestess** p.144: family traits: Ambush Combatants renamed Lithe Ambushers; Cruel Poisoners removed; Dark Benediction: allies' Primary Dice 1 face higher (was allies' attacks cannot miss); Broodmother summons 2 Spiderlings (was 3 Spiderling minions within Reach 8, size d8); Pyrotoxin added after Broodmother; Deathcry: Horrible Emergence now 'On Death: Transform into a Drider'
+- **Infested Husk** p.145: HP 20 (was 18); Mindless Charge 2d8, Prone (was 1d8, on damage knock Prone)
+- **Blood Spider** p.145: HP 30 (was 33); Speed 8 (was 6); Enweb: (Reach 4) Webbed (was Restrain, escape DC 10); Bite (vs Hampered) 2d8+8, Poisoned (was 2d12+5, healing ends); Webbed definition added
+- **Deep Gnome** p.146: Rockmeld renamed Lil. and reworded ('Ranged attacks have disadvantage against you.'); Rockstep is now a passive trait (was an action ending 'Then:'); Hey, Over Here! deals 1d6+4 (was 1d6+6) and Taunts without 'On hit'
+- **Deep Gnome Tinkerer** p.146: Rockmeld renamed Lil. and reworded ('Ranged attacks have disadvantage against you.'); Rockstep is now a passive trait (was an action ending 'Then:'); Tinker! summons 3 Tinkerbots (was 2 tinkerbot minions (size:d6))
+- **Fungusfolk Sentinel** p.147: Hazardous Ground reworded ('1 damage per space moved', was '1 damage/space moved'); Calming Spores now 'Dazed' (was 'Daze'); Enticing Spores: target must spend 1 action moving toward you; no 'On hit' and no +1 damage per space moved; Easier tip removed; Harder tip adds 'Multiple Sentinels make moving VERY painful.'
+- **Fungusfolk Psychotrope** p.147: HP 44 (was 36); Headbutt: Hallucinate without 'On hit'; GM's action no longer limited to moving or a basic attack; Flavour completed ('...to communal ends.', was unfinished); Easier tip: 'to safety' (was 'safely')
+- **Fungusfolk Sovereign** p.147: Mycelial Network: Reach 90 (was 100), 'Fungusfolk have advantage' (was 'gain advantage on attacks'); Easier tip: 'waste' (was 'wast')
+- **Giant Spider** p.148: Defense 0 (was Medium armor); HP 32 (was 27); Climb 8 (was climb with no number); Bite deals 1d8+5 (was 2d8+4) and Poisoned no longer says '(healing ends)'; Flavour: 'strong as chain' (was 'strong as steel cables')
+- **Ettercap** p.148: HP 50 (was 49); Climb 8 (was climb with no number); Web Garrote deals 1d8+10 (was 1d8+2), escape DC 12 (was 13), Grappled and Silenced together
+- **Nestweaver** p.148: HP 40 (was 54); No climb speed printed (was climb); Infest renamed Swarm and summons 3 spider minions (size:d8) (was 2); Bite deals 1d8+10, Poisoned (healing ends) (was 3d8+6 and Poisoned (magical healing ends))
+- **Grick Wormlet** p.149: Eyeless Sight printed in the block (was a family trait)
+- **Grick** p.149: Eyeless Sight printed in the block (was a family trait); Crushing Beak now needs the Grick to be Advantaged (was vs Grappled) and is listed first; Grasping Tentacles: no advantage, escape DC 12 (was 14, or when crit)
+- **Grick Alpha** p.149: Eyeless Sight printed in the block (was a family trait); Alpha Predator added; Crushing Beak now needs the Alpha to be Advantaged (was vs Grappled), deals 3d4+30 (was 2d4+30), listed first; Grasping Tentacles deals 3d4+10 (was 2d4+10 with advantage), escape DC 15 (was 14, or when crit)
+- **Deep Cnidar** p.149: Psion: half damage on 10+ (was 'if a 12 or higher is rolled'); Eyeless Sight no longer applies (was a family trait)
+- **Umber Husk** p.149: Renamed Umber Husk (was Umber Hulk); HP 80 (was 70); Confounding Pheromones is now an action ending 'Then:': Reach 3, DC 14 INT save, enemies (was a trait: Reach 6, DC 15 WIL save at the end of heroes' turns); Confused: 'spends 1 action for you' (was 'spends 1 action'); Eyeless Sight no longer applies (was a family trait)
+- **Deep Giants** p.150: Gnarled Eye Curse: DC 15 INT save (was WIL); Harder tip ends at 'tight clumps.' (dropped 'for better follow up attacks'); Eyeless Sight no longer applies (was a family trait)
+- **Cloaker** p.150: Horrifying Wail is an AoE hitting all others (was 'Enemies'); Eyeless Sight no longer applies (was a family trait)
+- **Great Worm** p.150: HP 130 (was 140); Tremor Sight: Disadvantage vs targets who didn't move (was only advantage vs any who moved); Bite/Swallow renamed Bite; Eyeless Sight no longer applies (was a family trait)
+- **Troglodyte** p.153: Level 1/2 (was 1/3); HP 12 (was 14); Claws deal 1d6 and can't crit (was 1d6+3); Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned); Tips added (were placeholders)
+- **Troglodyte Tunneler** p.153: HP 16 (was 14); Burrower: 'creatures have advantage' (was 'advantage'); From Below! works if burrowed or Grappling, deals 2d6 (was if Burrowed, 1d6+3), Grappled without 'On hit'; Back Down Below! has no condition (was if unburrowed and not Grappling); Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned); Flavour: 'claws and chitin-tipped tools' (was 'or')
+- **Troglodyte Muckthrower** p.153: HP 22 (was 20); Glob Lob deals 2d6 (was 1d6+3); Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned); Easier tip added; Harder tip reworded
+- **Troglodyte Screecher** p.153: HP 34 (was 30); Screech deals 2d6 (was 1d6+3); Remember! reminder box removed; Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned)
+- **Troglodyte Champion** p.153: Defense 10 (was no armor); HP 34 (was 44); Spiked Club attacks twice for 2d6 (was once for 3d6+9); Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned); Flavour: 'the profane Titan of the underground realms' (was 'the profane Deep Titan'); Harder tip: 3 to 1 (was 4 to 1)
+- **Troglodyte Swollen One** p.154: HP 56 (was 40); Throw: any ally (was an adjacent ally); Pervading Stench deals 2d6 psychic damage (was 1d6+3); Family Death Stench trait replaced by its own On Death: Sickening Odor (1d6 psychic damage, Poisoned; Dazed if already Poisoned); Easier tip added
+- **Fungal Hulk** p.154: HP 40 (was 50); Siege Vehicle: immune to conditions; riders gain Defense 10 (was Medium armor) and no longer direct its movement; Falling Prone on destruction moved to On Death: Sudden Collapse; Squish: a rider spends an action to move it and deal 3d6 to smaller creatures in its path (was 1 smaller creature in its path, 3d6)
+- **Gloom Moth** p.154: Gloom Dust: '1d12 psychic damage' (was 'unblockable psychic damage'); Flavour: 'mask the sound of tunneling' (was 'of the Troglodyte tunneling'); Easier tip added; Harder tip reworded ('Remains airborne', drops Vicious Mockery)
+- **IT That Hurls THE STONE** p.155: Level 6 (was 4); Legendary (was Solo); HP 50 per hero (was 130); STONE, Armor & Weapon renamed THE STONE: Armor & Weapon; Legendary intro: 'After each hero, alternate:' (was 'After each hero’s turn, pick 1 (alternate):'); HURL THE STONE! is Reach 12, 1d20+20, Prone (was Range 12, 1d12+20, Prone on hit); Reek Aura: no HP threshold, DC 13 STR save to ignore (was DC 12, at 65 HP); Last Stand: IT regains 10 HP per hero, Reek Aura DC 15 and Reach 5 (was 40 more damage, DC 14, Reach 4)
+- **Stenchling** p.157: HP 14 (was 18); Bite deals 1d6 and can't crit (was 2d6)
+- **Imp** p.157: HP 30 (was 34)
+- **Spiny Fiend** p.157: HP 45 (was 49)
+- **Hookspawn** p.157: HP 75 (was 68)
+- **Incubus/Succubus** p.157: HP 80 (was 90)
+- **Vrock** p.157: HP 110 (was 130); Horrid Screech: 10 psychic damage out to Reach 12, +10 damage and the Dazed save only within Reach 2 (was 20 within Reach 6, 10 with advantage on the save within Reach 18)
+- **Hezrou** p.157: Powerful Predator added; Bite (2x) renamed Gluttonous Bite (2×), deals 2d6+10 (was 2d6+6, Overpowering); Consumed: 10 damage per turn (was 2d6+6), escape DC 15 only (was teleport or escape DC 15); Easier tip: '...or ones that can teleport to consume.' (was 'to be consumed.')
+- **Glabrezu** p.157: HP 120 (was 110); Doomclaw deals 1d6+20 (was 3d6+10), escape DC 16 (was 17); Tear Asunder: DC 16 STR save (was 17)
+- **Nalfeshnee** p.157: Movement is Fly 12 (teleport) (was Speed 12 (teleport))
+- **Quasit** p.158: Harder tip drops 'moving past them or'
+- **Grumbulus** p.158: HP 34 (was 32); Gnash deals 1d8+4 (was 2d8+4)
+- **Pactmonger** p.158: Reckoning reworded ('2× damage', was 'or twice as much')
+- **Lumbrax** p.158: Brutalize reads '2d20.' (was '2d20 damage.')
+- **Lashfiend** p.158: I Offer You REVENGE! now spells out success (pick a die for the Lashfiend to suffer) and failure (the Lashfiend adds its d20 roll); Punish is just 2d20+10 (the offer rules moved out of it)
+- **Hierarch** p.159: I Offer You ABSOLUTION! punishes for 2d20+20 (was 2d20+10)
+- **Overlord** p.159: HP 180 (was 200); Rise, My Minions! summons size:d20 minions (was size:d8); We Offer You Clarity! replaced by I Offer You POWER! (Empowered 10 on their next attack); Flavour shortened (drops 'that tip the scales ever in their own favor')
+- **Executor** p.159: HP 250 (was 270)
+- **Vorgrath, the Insatiable** p.161: Defense 0 (was Medium armor); Legendary (was Solo); HP 110 per hero (was 375); Saves ALL++ (was ALL+); Legendary intro: 'choose 1' (was 'perform 1 action'); Serve Me! targets 'vs Prone' (was 'Prone target'); Suffer! is Fly 8 then (Range 8, AoE 3×3 area) d66 (was Fly 8 then Ichorbolt, d66 to creatures in a 3x3 area); Bloodied renamed BLEED With Me! with no HP threshold (was BLEED WITH ME! at 187 HP); Last Stand renamed DIE With Me!: regain 50 HP per hero (was Your Pain Will Be Unending!: 140 more damage and he dies)
+- **Arbalest Scion** p.164: Shoot deals 1d20 (was 1d6+10); Finishing Move renamed Execute: 1d20, crits on 10+ (was 2d20); On Death named Keen Magic: 'An enemy gains advantage' (was '1 enemy gains advantage')
+- **Halberdier Scion** p.164: HP 40 (was 50); Execute replaced by Unwieldy (advantage at Reach 2, disadvantage otherwise) and Sweep the Leg: (Reach 2) 1d20, Prone on 10+ (was Prone on 18+); On Death named Keen Magic: 'An enemy gains advantage' (was '1 enemy gains advantage')
+- **Bladed Scion** p.164: HP 70 (was 60); Flurry: 'next closest target in Reach' (was 'within Reach'); On Death named Keen Magic: 'An enemy gains advantage' (was '1 enemy gains advantage')
+- **Scourge Hulk** p.164: HP 85 (was 75); Mighty added (highest die is Primary, moved out of Punish); Punish deals 3d6+20, Prone on crit (was 3d6, +20 damage & Prone on crit); On Death named Mighty Magic
+- **Spire Hulk** p.164: Level 9 (was 8); Defense 0 (was Medium armor); HP 85 (was 70); Swift Strike renamed Swift Rapier: 2d6+20, 2d20+20 vs Evasive (was 1d6+20, 1d20+20), 'can't be Interposed'; On Death named Fleet Magic
+- **Breaker Hulk** p.164: Level 10 (was 8); HP 90 (was 60); On Death named Defensive Magic; Flavour: 'They excel' (was 'Breakers excel')
+- **Scourge Titan** p.164: HP 160 (was 150); Mighty added (highest die is Primary, moved out of Punish); Punish deals 4d6+30, Prone on crit (was 4d6, +30 damage & Prone on crit); On Death named Powerful Magic
+- **Spire Titan** p.164: Level 15 (was 14); HP 200 (was 150); Aegis renamed Adept Aegis; Swift Strike deals 2d6+30, 2d20+30 vs Evasive (was 1d6+30, 1d20+30), 'can't be Interposed'; On Death named Swift Magic
+- **Breaker Titan** p.165: Level 16 (was 14); HP 140 (was 125)
+- **Cloud Giant** p.166: HP 180 (was 190); Mystical Aura reworded (drops the 'ie: damage, healing...' list); Windshear's cyclone minion reworded ('1d12, move target 1 space'); Rupture Lungs ignores Defense (was armor); Bloodied: choose Cloudform or the new Cloudburst, no HP threshold (was Cloudform at 95 HP)
+- **Shield Guardian** p.167: Defense 20 (was Medium armor); HP 105 (was 120); Guardian Construct no longer limited to 1/round; Slam (2x, Reach 2) renamed Slam (2×) with Reach 2 in the text; 1d20+20 if its master was damaged (was 1d20+10)
+- **Adamantine Golem** p.167: Inexorable also ignores conditions; Crush: no advantage, 1 Wound on damage (was with advantage, 2 Wounds); Structural Compromise: no HP threshold, 'a single damage modifier' (was '(50hp)', 'their normal modifiers'); Berserk: move or attack once
+- **Rakshasa** p.168: role legendary (was solo); HP 80 per hero (was 250); Arcane Nullification now Defense 10 vs magic (was Medium armor VS spells, ignore all damage modifiers); Mystical Claw: On damage, Teleport 4 (was Teleport the target 4); Fireblast now AoE, adds Knockback 2; Freezing Blades replaced by Rime Wall; Bloodied Arcane Rebound reworded: no 125 HP threshold, negates any damage; Last Stand Tiger's Swiftness reworked: regain 25 HP per hero, Teleport +2 Reach, Mystical Claw crits on 4+ (was 90 more damage and Mystical Claw gains 2x); harder tip reworded (adds Rime Wall and spell areas)
+- **Chimera** p.169: HP 140 (was 130); Fire Breath renamed Immolate; save reads 'Half on save: DC 15 DEX'; Ram: Knockback 2, Prone (was Knockback 2 & Prone); Maul: (vs Prone) (was VS Prone creature); Bloodied now named Fiery Anger: Recharge Immolate (was at 65 HP, recharge Fire Breath); flavour added; tips added
+- **Naga Skeleton** p.169: Undead: reset to 20 HP then move or attack once immediately (was reset to 16 hp); Corrupted condition reworded: Suffer +10 damage from all sources (was rolls against you are maximized, 1/turn); flavour added; harder tip added
+- **Naga Warden** p.169: Pestilent: deals 10 damage to allies (was 2d10 damage to others); Charm reworded: Spend a hero's action moving them. DC 13 WIL save; half as far and no action spent; Pestilent Spit: '2d10, Pestilent' (was '2d10, and Pestilent'); Bloodied now named Virulence (was unnamed, at 65hp)
+- **Oni** p.172: role legendary (was solo); kind Nightmare mage (was Shapeshifting Nightmare Mage); HP 44 per hero (was 200); intro reworded: After each hero, move 4 then choose 1; Opening Move: Darkness renamed Darkness, now '(opening move:1 use)'; Naginata and Twisted Charm use Fearmarked (was marked with Malevolence / Malevolent); Cruel Nightmare 3d12 (was 4d12), no longer ignores armor; Bloodied reworded: all enemies Fearmarked, can swap places with a Fearmarked creature (was at 100hp, every enemy marked with Malevolence); Last Stand renamed Malevolence: regain 15 HP per hero (was Overwhelming Malevolence, 70hp); flavour added; tips added
+- **Couatl** p.173: HP 100 (was 104); Resplendent reworded (Couatls, sentences swapped); Searing Bite: On damage, target gains advantage on their next attack (was gain advantage on your next attack); Bloodied Fateseal added; flavour added; tips added
+- **Animated Sword** p.175: Defense unlisted (was Heavy armor); HP 12 (was 10); Slice 1d6+2, can't crit (was 1d6+3)
+- **Animated Armor** p.175: Defense 10 (was Heavy armor); HP 28 (was 25)
+- **Possessed Sword** p.175: Defense 10 (was Heavy armor); size Small (was Medium); HP 28 (was 23); flavour added; tips added
+- **Possessed Armor** p.175: level 4 (was 5); Defense 10 (was Heavy armor); Equip reworded: when you are attacked, they are damaged instead unless they Defend (was they take the same damage, and you suffer 10 when they Defend); flavour added; harder tip added
+- **Animated Rug** p.175: size Large (was Medium); Constrict: '2d6+6. Grappled' (was '2d6+6 on hit, Grappled'); flavour added; harder tip added
+- **Animated Mirror** p.175: Mirror, Mirror: Vulnerable to Bludgeoning (was Bludgeoning crits deal 2x damage); On Death renamed Animated Shards: Summon 10 d4 minions (was Animated Shard Swarm, 10 tiny d4 minions); flavour added; harder tip added
+- **Claw Swarm** p.176: Swarm reworded: Reach 0, reduce all damage taken to 1 (AoEs deal 2) (was reduce HP by 1 when damaged, 2 vs AoE); Choke & Scratch: (AoE), ignoring Defense, Silenced (was Reach 0, On damage silenced with definition); flavour added; tips added
+- **Flesh Golem** p.176: Slam 2d12+25, Knockback 2, On crit Prone (was 4d12+10, Knockback 2)
+- **Autumn Golem** p.176: flavour added
+- **Wererat** p.178: Undying Curse now printed in the block (was a family trait); Bite renamed Cursed Bite: (vs Dying) 2d10. On damage, Lycanthropy (was VS a Dying creature, cursed with Lycanthropy)
+- **Werewolf** p.178: Undying Curse now printed in the block (was a family trait); Bite renamed Cursed Bite, 2d10 (was 3d10)
+- **Wereboar** p.179: Undying Curse now printed in the block (was a family trait); Charge adds 'this turn'; Bite renamed Cursed Bite, 2d10 (was 1d10)
+- **Werebear** p.179: Undying Curse now printed in the block (was a family trait); Maul: Knockback 1 & Prone (was Knockback & Prone); Bite renamed Cursed Bite, 2d10 (was 1d10); Bloodied Rage added
+- **Swarm of Bats** p.181: level 1 (was unlisted); Swarm reworded: Reach 0, reduce all damage taken to 1 (AoEs deal 2) (was cut off mid-sentence); Horrible Distraction: (AoE), 'May move with a creature it is Blinding' (was Reach 0, AoE); flavour added
+- **Timberwolf** p.181: Mangle reworded: (advantage vs Bloodied) (was Advantage VS bloodied creatures); flavour shortened (drops 'as easy to dominate as any other animal')
+- **Blood Thrall** p.181: Nothing Without Master!: Defense 0 (was Unarmored); Cursed Dagger 1d4+25 (was 1d4, on hit +25 damage)
+- **Gargoyle** p.181: HP 36 (was 40); Ungainly Movement added
+- **Bloodstain** p.181: Defense unlisted (was Medium armor); HP 120 (was 75)
+- **Vampire Spawn** p.182: HP 120 (was 118); Sunscorn now printed in the block and reworded: Vulnerable to Radiant (was Radiant deals +10 damage to you, family trait); Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures); Rend now (2x), 1d10+10 (was 1d10+20); Feed 1d20+30 (was 1d20+20)
+- **Vampire Thinblood** p.182: Sunscorn now printed in the block and reworded: Vulnerable to Radiant (was Radiant deals +10 damage to you, family trait); Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures); Mesmerize reworded, now (Reach 8); Rapier 2d10+10 (was 1d10+10); Feed 1d20+40, 1 Wound (was 1d20+30)
+- **Vampire Gorger** p.182: HP 200 (was 230); Bloodgorged reworded; Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures); Devour 1d20+40 (was 1d20+30)
+- **Vampire Outlander** p.182: Hunter's Bola: Restrain the attacker, escape DC 16 (was them, DC 18); Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures); Call of the Wild summons 3 Wolf Minions (was 1 Wolf minion/hero); Crossbow now listed before Feed; Feed 1d20+40, 1 Wound (was 1d20+30)
+- **Vampire** p.182: name Vampire (was Vampire (fullblood)); Predation now printed in the block: Advantage vs Bloodied (was family trait, VS Bloodied creatures); Enthrall: Reach 12, DC 17 (was Range 12, DC 20); Sanguine Strike 2d10+20 (was 1d10+20), now listed before Feed; Feed 1d20+50 (was 1d20+40); Enthralled reworded slightly ('against them')
+- **Gibbering Mouther** p.186: HP 40 (was 34); Reality Warping Utterings! now 'Enemies are Warped.' with a Warped condition box (was enemies begin combat Confused); harder tip says Warped (was confused); flavour added
+- **Otyugh** p.186: flavour added; tips added
+- **Dampening Bell** p.186: Static Weapon: DC 12 INT save (was WIL)
+- **Eye Sprout** p.188: no longer under Traps & Hazards (kind was Hazard); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)
+- **Lidless Pest** p.188: size Small (was Medium); HP 18 (was 26); Eye Ray reworked: 2d6 with an effect by Primary Die (2 Fear, 3 Gravitation, 4 Frost, 5+ Fire +10) (was roll 1d4 or choose, each ray its own damage); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice); tips added
+- **Farseer** p.188: Farsight: (1/turn) replace ANY die (was 1/round, any die); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice); tips added
+- **Ocular Tyrant** p.188: size Large (was Medium); HP 250 (was 240); Eye Rays: Roll 1d6 (or choose) twice, save DCs moved into each ray (was roll 2d6 or choose twice, save DC 16); Warping Ray 1d20+10 (was 2d6+10); Petrification Ray 1d20+10 (was 2d4+10); Heat Ray 1d20+10 psychic, no longer ignores defense (was 2d6+10); Gravitation Ray 1d20+10, Knockback 4 (was 4d6+10, Knockback Primary Die spaces); Charm Ray reworked: spend 2 actions for the target, 1 on a DC 16 WIL save (was move and 2 basic attacks); Death Ray 1d20+30, 1 Wound, half on DC 16 STR save (was 2d20+10); Bloodied now named Backup Plan, also spawns 1d6 Eye Sprouts (was at 130hp, Warping Ray only); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice); tips added
+- **Hollow Tyrant** p.189: size Large (was Medium); kind Undead; HP 280 (was 300); Undead: reset to 30 HP and immediately attack once (was drops to 0hp, reset to 30 hp); Eye Rays replaced with a new set: Rot, Arc, Monstrous, Phantasmal, Exsanguination, Obliteration (was the Ocular Tyrant's six rays, save DC 17); Bloodied now Deathly Vigor: Gravesight mark and attack (was at 130hp, Warping Ray); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice)
+- **Gnosis (Dark Oracle)** p.189: Deepsight reworded: replace ANY number, up to the original die's max; Rake & Bite now first, 1d4+8, joined with 'And:' (was second, 1d4+10); Gorging Gaze 1d4+8 (was 1d4+10, 'Then:'); family trait Eye HATE you! reworded: attacker rolls d20s for the exploding damage (was rolls 1d20 instead of any other dice); flavour added; tips added
+
+## Unchanged
+
+Doppelganger, Umbral Minion, Owlbear, Centaur, Brollachan, Gremlin, Gremlin Roastmaster, Diretoad, Justiciar, Nightmare, Cranial Hound, Psionic Scourge, Cerebral Hulks, Psionic Despot, Suspension Vat
+
+## Kept from v0.1 (cut in v0.2)
+
+Hexbinder, Huskwalker, Iskaryth the Frostborne, Mist Wyrm, Royal Guard, The Bog Tyrant. Shown as **M&M 0.1** in the compendium. Huskwalker and The Bog Tyrant are also in the *Meat! For the Crab King* adventure (same stats; the v0.1 printing adds flavour).
+
+## From official supplements
+
+- **Giant Bog Hornet**: Meat! For the Crab King
+- **Salt Golem**: Tears of a Parched God
+- **Cultist**: Tears of a Parched God
+- **Fanatic**: Tears of a Parched God
+- **Doomsayer**: Tears of a Parched God
+- **Troglodyte Stenchmaster**: Troglodytes
+- **Tarrasque, Cataclysmic Titan**: The Tarrasque
+- **Auntie Fae**: The Emerald Vow
+- **Uncle Fae**: The Emerald Vow
+- **Bewitched Cake**: The Emerald Vow
+- **Captain Bloodbraids**: The Last Song of the Cloudwhales
+- **Mr. Cranston**: The Last Song of the Cloudwhales
+- **Errol, Cursed Octopus**: The Last Song of the Cloudwhales
+
+## Typos and placeholders spotted in v0.2
+
+Kept as printed in the data. Worth passing back as draft feedback.
+
+- **Narbles & His Friendstack** p.11: Subtitle under the name: "(Pasketti and Toads)". Flavour is the intro paragraph beside the block (none inside it). Easier tip typo "area alreadyPoisoned" is the book's.
+- **Goblin Ratrider** p.14: Flavour has a stray ", ." in the book. No size in the header (Medium).
+- **Vermis & Skittersnack** p.17: Header "lvl 3 Legendary Goblin & Large Rat Cavalry"; size Large kept from the rat mount (no size token). Last Stand's "Veris" is the book's typo.
+- **Orc Earthshaker** p.25: Flavour printed as "XX. Protectors of the High Flamecaller." (placeholder dropped).
+- **Legion Captain** p.29: Tips are placeholder "xx" in the book; left null.
+- **Legion General** p.29: Efficient Killing Machines is a bold-named line in the attacks box, kept as actionsIntro. Tips are placeholder "xx" in the book; left null. (They sit at the top of the next column.)
+- **Legion Siegeworks** p.29: Tips are placeholder "xx" in the book; left null.
+- **Stone Golem** p.39: "d88" printed as-is (likely a typo). HP 140 is still lower than the lvl 14 Clay Golem's 180.
+- **Basilisk** p.44: Flavour is a placeholder ("XX"); left null. "d44" printed as-is (likely a typo). Lithify is a boxed definition, stored as a trait.
+- **Minotaur** p.44: Header printed "Lvl 7, Large: Bestial". Reckless Charge ends with a comma in the book. Flavour is a placeholder ("xx"); left null.
+- **Cyclops** p.44: Flavour is a placeholder ("xx"); left null.
+- **Medusa** p.44: "d66" printed as-is. Flavour is a placeholder ("xx"); left null.
+- **Behir** p.44: Only a climb speed (10) is printed. Consumed is a boxed definition, stored as a trait. Flavour is a placeholder ("xx"); left null.
+- **Door Mimic** p.46: No Defense in the header; Defense 20 applies to one side only (per trait). Unlock is printed under the actions, stored as a trait. Flavour is a placeholder ("XX"); left null.
+- **Flaming Skull** p.55: Actions intro printed as 'Actions. Alternate your 2 abilities each round:'. Pyroblast damage printed "d44" (possibly a typo).
+- **Dracolich** p.62: Header "Lvl 11 Legendary Huge Skeletal Dragon". Section intro paragraph is a placeholder copy of the Death Knights intro ("x noble champions…"); no flavor line in the block, no tips.
+- **Lich** p.63: Header "Lvl 15 Cruel Legendary"; section heading "The Lich". Section intro paragraph is a placeholder copy of the Death Knights intro ("x noble champions…"); no flavor line in the block, no tips.
+- **Bulette** p.66: Burst Forth! reads "the heaviest creature makes is Grappled" as printed (book typo).
+- **Troll** p.66: Flavour line is a placeholder ("XX").
+- **Bridge Troll** p.68: Header "Lvl 4 legendary large, Fixation: anyone on bridge". Flavour line is a placeholder ("xx").
+- **Broodfly Drake** p.81: Header: “lvl 9 Legendary large beetledragon”. Its intro paragraph is placeholder text (“x sdfa sdfasdf…”), so no flavour. No tips. Group assumed from the Mighty Bugs spread.
+- **Unicorn** p.89: "d44 damage" is printed as-is (possibly a typo).
+- **Green Hag** p.99: Header printed “lvl, 7”. Hobbled is a boxed condition definition, stored as a trait. Tips are placeholders (“xx”); omitted.
+- **Crabman** p.105: Tips printed once for the family under 'Crabman Tactics'; copied here. Book typo in the easier tip ('to trick them a temporary truce') kept.
+- **Hermit Crab** p.105: Tips printed once for the family under 'Crabman Tactics'; copied here. Stray parentheses in Concussive Snap printed as-is. May take the place of v0.1's The Bog Tyrant (Large Crabmen leader, Heavy armor), but the abilities are all different.
+- **Croakoa Hunter** p.106: Flavour is a placeholder ('XX'); omitted. Leap 6 printed in place of the Speed icon.
+- **Writhing Balloons** p.107: Header 'lvl 1, trap'; Fly 4, no HP printed. Flavour is a placeholder ('xx'). Bog Spikes and Muck Net Trap (same section, 'lvl 1, trap', no HP) skipped as traps, as in v0.1.
+- **Giant Cobra** p.111: Flavour ('XX') and tips ('xx') are placeholders; omitted.
+- **Cobra Matriarch** p.111: Header 'lvl 6 Legendary, huge serpent'. Flavour ('XX') and tips ('xx') are placeholders; omitted.
+- **Mummified Beast** p.112: Optional: Dead-Eye Curse is a boxed sidebar beside the block. Harder tip continues at the top of the next column. Book typo 'it what was' kept.
+- **Young Blue Dragon** p.117: Header 'Lvl 6 Legendary, Large, Bestial'. Last Stand name printed as the placeholder 'X'.
+- **Adult Blue Dragon** p.117: Header 'Lvl 11 Legendary, Huge, Bestial'. Last Stand name printed as the placeholder 'X'.
+- **Stormrider** p.122: Lightning Strike damage printed as 'd88' (book typo). Family difficulty tips printed once under the heading. No flavour text.
+- **Yeti** p.125: Bloodied label printed 'BLOOIDED' in the text layer (book typo).
+- **Abominable Yeti** p.126: Lost Limb is printed in a box below the attacks (keeps the book's stray ')'); listed in traits.
+- **Forge Tyrant Drunzir** p.139: Header 'lvl 10, legendary cruel smith & large manticore'. '(Reach 2)' is part of the bold Venomous Stinger name as printed. 'alterante' and 'Venemous' are book typos. Sidebar 'What Drunzir Says': Opening Attack. *Whip cracks!* “Feeding time!” / On Crit: Bleed, trespasser! Flee, or fall!” / Bloodied: “By brimstone, burn!” / Last Stand: Weak creature! You have failed me, for the last time …I will do what you failed to!
+- **Nestweaver** p.148: Header has no tactic word. Own tips printed as 'xx'. Tips are the family 'Deep Spider Tactics' lines (block has none of its own).
+- **Arachnotitan** p.148: 'd88' as printed. Flavour printed as 'xx'. Tips are the family 'Deep Spider Tactics' lines (block has none of its own).
+- **Roper** p.149: Flavour printed as 'xx'; no tips.
+- **Troglodyte Champion** p.153: Easier tip printed as 'xx'.
+- **Scourge Titan** p.164: Flavour printed as 'xx'. Habitat heading printed 'Macigal Domain' (p162).
+- **Spire Titan** p.164: Flavour printed as 'xx'. Habitat heading printed 'Macigal Domain' (p162).
+- **Breaker Titan** p.165: Flavour printed as 'xx'. Habitat heading printed 'Macigal Domain' (p162).
+- **Arcane Archmage** p.167: Flavour printed as 'xx'.
+- **Shield Guardian** p.167: Header 'protector:master'. Flavour printed as 'xx'.
+- **Adamantine Golem** p.167: Header 'protector:master'. Berserk is printed inside the Bloodied box. Flavour printed as 'xx'. v0.1 had no group.
+- **Naga Warden** p.169: Flavour printed with a leftover 'XX.' prefix. 'Pestilent' is a condition box under the block.
+- **Chaos Tadpole** p.170: 'Mindcontrolled' is a condition box. Family trait Bringers of Chaos is worded for Spawntoads; kept on the tadpole as part of the family. Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Red Spawntoad** p.170: Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Blue Spawntoad** p.171: Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Green Spawntoad** p.171: Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Gray Spawntoad** p.171: Second option is a bold name with no further text. Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Black Spawntoad** p.171: Family intro paragraph is placeholder text copied from the Rakshasa ('Xx Rakshasa is...'). No flavour or tips printed.
+- **Couatl** p.173: Flavour typo 'paochers' as printed.
+- **Porcelain Doll** p.176: Flavour is an 'xx' placeholder. On Death line printed after the attack.
+- **Shadow** p.176: Flavour is an 'xx' placeholder.
+- **Gravehound** p.176: Flavour is an 'xx' placeholder. 'Dread' is a condition box.
+- **Bone Golem** p.176: Flavour is an 'xx' placeholder. Rib Cage ends with a stray 'Then:' as printed. On Death line printed after the actions.
+- **Monster Hunter** p.177: Flavour is an 'xx' placeholder.
+- **Bodak** p.177: Flavour is an 'xx' placeholder. 'd88' as printed.
+- **Headless Horseman** p.177: Flavour is an 'xx' placeholder. Harder tip typo 'yoru' as printed, followed by a stray 'Spooky Adventure Hook:' line (left out).
+- **Wererat** p.178: Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'
+- **Werewolf** p.178: Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'
+- **Werebear** p.179: Flavour is an 'xx' placeholder. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'
+- **Werewolf Packleader** p.179: Flavour is an 'xx' placeholder. Harder tip typo 'Maximuze' as printed. Undying Curse ends with '*', pointing to the page footnote: '*Legends Say… in your world, perhaps lycans are only able to be killed by silver, radiant, fire, or something else!'
+- **Vampire Gorger** p.182: Predation is a box between the traits and the attacks. Flavour typos 'misshappen', 'permanaently' as printed.
+- **Psionic Scourge** p.185: Second action's name is an 'XX' placeholder. Flavour unfinished ('…'). Tip typo 'Seed Though' as printed.
+- **Psionic Despot** p.185: Speed printed '6 (levitate)'. Second action's name is an 'XX' placeholder. Has a BLOODIED entry but is not marked legendary.
+- **Farseer** p.188: Easier tip typo 'intead' as printed.

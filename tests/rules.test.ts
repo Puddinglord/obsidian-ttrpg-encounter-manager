@@ -138,6 +138,16 @@ describe('lastStandEffect', () => {
 	it('reads a final damage pool and armor', () => {
 		expect(lastStandEffect('At 0 HP Krogg is dying! If he takes 20 more damage he dies. Until then, he has Medium Armor.', 4)).toEqual({ kind: 'pool', hp: 20, armor: 'medium' });
 	});
+	it('reads Monsters & More v0.2 Defense: lost, or a new number', () => {
+		expect(lastStandEffect('At 0 HP, the Young Red Dragon is dying! 60 more damage and it dies! Until then, it is Enraged. Lose Defense 10, roll d20s instead of d12s.', 4))
+			.toEqual({ kind: 'pool', hp: 60, armor: 'none', defense: 0 });
+		expect(lastStandEffect('Regain 20 HP per hero and you have Defense 20 instead.', 3)).toEqual({ kind: 'regain', hp: 60, armor: 'heavy', defense: 20 });
+		expect(lastStandEffect("Drunzir loses flying, regains 20 HP per hero, Defense 20, and cleaves off the manticore's stinger.", 4)).toEqual({ kind: 'regain', hp: 80, armor: 'heavy', defense: 20 });
+	});
+	it('reads armor gained or lost alongside regained HP', () => {
+		expect(lastStandEffect('Greenthumb regains 10 HP per hero and Heavy Armor.', 4)).toEqual({ kind: 'regain', hp: 40, armor: 'heavy' });
+		expect(lastStandEffect('Lose Heavy Armor. Regains 30 HP.', 4)).toEqual({ kind: 'regain', hp: 30, armor: 'none', defense: 0 });
+	});
 	it('returns null when there is nothing to apply', () => {
 		expect(lastStandEffect('All heroes have a max of 2 actions each turn.', 4)).toBeNull();
 	});

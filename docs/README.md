@@ -17,7 +17,7 @@ What changed lately is in the **[changelog](../CHANGELOG.md)**.
 | [Quests](quests.md) | Quest notes, their status and properties, `/quest` links and quest pills |
 | [Boxes](boxes.md) | Read-aloud text, treasure, traps, clues, handouts, and restyling them |
 | [The compendium](compendium.md) | Every monster, NPC, companion, spell, item, class feature, class and rule in one search, with typed filters and sorting |
-| [Bestiary and stat blocks](bestiary.md) | The 525 bundled monsters, references, writing your own stat blocks |
+| [Bestiary and stat blocks](bestiary.md) | The 666 bundled monsters, references, writing your own stat blocks |
 | [The builder](builder.md) | Make monsters, spells and items on the books' numbers: quick or full, level first or stats first, from a template |
 | [Encounters](encounters.md) | Encounter blocks, difficulty, scaling monsters, the encounter builder for every game |
 | [GM maps](maps.md) | Maps with pins linked to your notes, tokens |

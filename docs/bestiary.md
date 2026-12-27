@@ -6,12 +6,14 @@ The bestiary now lives in the [compendium](compendium.md), as its Adversaries ta
 
 ## The bundled bestiary
 
-The plugin ships with every monster from the Nimble GM Guide and the Monsters & More draft. That's 525 stat blocks, including 51 legendary/solo monsters and 20 minion types.
+The plugin ships with every monster from the Nimble GM Guide and the Monsters & More draft (v0.2), and the monsters from Nimble's adventures and adversary packs that neither book prints. That's 666 stat blocks, including 71 legendary/solo monsters, 32 minion types and 31 traps and hazards.
 
 - **Open it:** use the book icon in the ribbon, or the **Open compendium** command. Search names, abilities, families and habitats, filter with `type:`, `level:`, `role:`, `armor:` and more, and sort by level, type, role or habitat. See [the compendium](compendium.md).
 - **Use them anywhere:** `` `nimble:Krogg, Goblin King` `` in any note shows a reference you can hover for the full stat block.
 - **Customise one:** use **Copy to vault** to make an editable note. It goes in your campaign's monster folder and replaces the bundled monster in that campaign; outside a campaign it goes to Bestiary and replaces it everywhere.
 - **Duplicates:** monsters in both books keep the Monsters & More name, and the GM Guide version is called "Name (GM Guide)".
+- **Renamed monsters:** when a newer draft renames a monster, the old name still works. `` `nimble:Hallway Mimic` `` finds the Hallway Pit Mimic.
+- **Cut monsters:** the few Monsters & More v0.1 monsters that v0.2 dropped, and no other book prints, are still here, marked **M&M 0.1**.
 
 Turn the bundled bestiary off in settings if you only want your own monsters.
 
@@ -27,8 +29,8 @@ Write `` `nimble:Goblin` `` (inline code) anywhere in a note. It shows as a refe
 
 Stat blocks are drawn the way the GM's Guide draws them, in notes, the compendium, hover cards and the tracker's quick look:
 
-- the name in heavy italic small caps, with the level, size and type beside it (above it for a solo or legendary monster)
-- HP in a red heart, the armor shield with its letter (M or H, a dash for no armor), speed (to leave out no armor and speed 6, as the books do, turn off **Always show armor and speed** in [settings](settings.md#nimble)), and saves as their stat with ▲ or ▼
+- the name in heavy italic small caps, with a line under it for the level, size, type and how it fights (Monsters & More's tactic: Skirmisher, Cunning…)
+- on the right, level with the name: HP in a red heart, the armor shield with its letter (M or H, a dash for no armor) or, for Monsters & More monsters, their Defense number, and speed (to leave out no armor and speed 6, as the books do, turn off **Always show armor and speed** in [settings](settings.md#nimble)). Saves, their stat with ▲ or ▼, go on a row of their own under them when there isn't room
 - passives on a khaki ribbon, and "Choose 1" with an "or" between choices
 - a solo's actions beside **Bloodied** and **Last Stand**, with the HP they happen at in red
 - an icon for each damage type in resistances and vulnerabilities
@@ -70,7 +72,7 @@ Each line is a field, a colon, then its value. Lists (attacks, abilities) are a 
 | `name:` | The only field you need. | `name: Cave Bear` |
 | `level:` | A number, or a fraction for weaklings. | `level: 1/2` |
 | `role:` | `regular` (the default), `minion`, `solo` or `legendary`. | `role: solo` |
-| `size:`, `type:` | Shown beside the name (above it for a solo). | `size: Large` |
+| `size:`, `type:` | Shown under the name. | `size: Large` |
 | `hp:` | A number, or HP per hero for a solo. | `hp: 28/hero` |
 | `armor:` | `none`, `medium` (M) or `heavy` (H). | `armor: M` |
 | `movement:` | Speed 6 if you leave it out. | `movement: 8, climb 6` |

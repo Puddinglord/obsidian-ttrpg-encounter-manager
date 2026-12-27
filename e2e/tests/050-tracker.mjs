@@ -529,48 +529,49 @@ test('legendary: Bloodied and Last Stand prompts, acts after each hero', async (
 	await resetEncounter(o, { party: PARTY });
 	await o.eval((app, plugin) => {
 		plugin.runtime('nimble').encounters.addParty();
-		plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Krogg, Goblin King').monster);
+		plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Young Red Dragon').monster);
 	});
 	await o.page.waitForTimeout(150);
-	// Saved as Krogg, Goblin King-1, shown without the number while he's the only one.
-	const saved = 'Krogg, Goblin King-1';
-	const label = 'Krogg, Goblin King';
+	// Saved as Young Red Dragon-1, shown without the number while it's the only one.
+	const saved = 'Young Red Dragon-1';
+	const label = 'Young Red Dragon';
 	const row = await onCard(o, label);
-	assert.equal(await row.locator('.hp-display').textContent(), '90/90');
-	assert.match(await row.locator('.legendary-line').textContent(), /Bloodied at 45/);
+	assert.equal(await row.locator('.hp-display').textContent(), '180/180');
+	assert.match(await row.locator('.legendary-line').textContent(), /Bloodied at 90/);
+	assert.equal(await row.locator('.creature-meta .armor-chip.is-defense').count(), 1, 'its Defense 10 shield');
 
-	// Past half: a Bloodied prompt with the monster's Bloodied text.
-	await typeHp(o, label, '50');
+	// Past half: a Bloodied prompt with the monster's Bloodied text. 100 − Defense 10 leaves 90.
+	await typeHp(o, label, '100');
 	const bloodied = o.page.locator(`${T} .tracker-prompt.prompt-bloodied`);
 	assert.equal(await bloodied.locator('.prompt-title').textContent(), `${label} is Bloodied`);
-	assert.match(await bloodied.locator('.prompt-text').textContent(), /damage increases to 2d8\+2/);
+	assert.match(await bloodied.locator('.prompt-text').textContent(), /2d12 to all enemies/);
 	assert.equal(await bloodied.locator('.ev-dice-roll').count(), 1);
 	assert.equal(await row.locator('.nimble-phase-chip.is-on').textContent(), 'Bloodied');
 	assert.equal(await notices(o).then(n => n.filter(t => /Bloodied/.test(t)).length), 0, 'Bloodied is a tracker prompt, not a Notice');
 
-	// To 0: Last Stand prompt; Apply gives the final damage pool and Medium armor.
-	await typeHp(o, label, '40');
+	// To 0: Last Stand prompt; Apply gives the final damage pool and takes its Defense away.
+	await typeHp(o, label, '200');
 	const last = o.page.locator(`${T} .tracker-prompt.prompt-laststand`);
 	assert.equal(await last.locator('.prompt-title').textContent(), `${label}: Last Stand!`);
-	assert.match(await last.locator('.prompt-text').textContent(), /20 more damage he dies/);
+	assert.match(await last.locator('.prompt-text').textContent(), /60 more damage and it dies/);
 	assert.equal(await row.locator('.laststand-btn').count(), 1);
-	// Not defeated yet: he's waiting on his Last Stand.
+	// Not defeated yet: it's waiting on its Last Stand.
 	assert.match(await row.locator('.conditions-row').textContent(), /Last Stand ready/);
 	assert.ok(!(await row.evaluate(el => el.classList.contains('is-down'))));
 	await o.page.screenshot({ path: join(ARTIFACTS, 'showcase-tracker-solo.png') });
-	await last.locator('.prompt-action', { hasText: 'Apply: 20 more damage to finish' }).click();
-	let krogg = (await creatures(o)).find(c => c.label === saved);
-	assert.equal(krogg.hp, 20);
-	assert.equal(krogg.armor, 'medium');
-	assert.equal(krogg.lastStand, true);
+	await last.locator('.prompt-action', { hasText: 'Apply: 60 more damage to finish' }).click();
+	let dragon = (await creatures(o)).find(c => c.label === saved);
+	assert.equal(dragon.hp, 60);
+	assert.equal(dragon.armor, 'none');
+	assert.equal(dragon.lastStand, true);
 	assert.equal(await last.count(), 0);
 	assert.equal(await row.locator('.laststand-btn').count(), 0);
 	assert.equal(await row.locator('.nimble-phase-chip.is-on').textContent(), 'Last Stand');
-	assert.equal(await row.locator('.creature-meta .armor-chip.armor-medium').count(), 1);
-	// His new armor applies.
+	assert.equal(await row.locator('.creature-meta .armor-chip.is-defense').count(), 0, 'Defense lost');
+	// Hits land in full now.
 	await typeHp(o, label, '15');
-	krogg = (await creatures(o)).find(c => c.label === saved);
-	assert.equal(krogg.hp, 15);
+	dragon = (await creatures(o)).find(c => c.label === saved);
+	assert.equal(dragon.hp, 45);
 
 });
 

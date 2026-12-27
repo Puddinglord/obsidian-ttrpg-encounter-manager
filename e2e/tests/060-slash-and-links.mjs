@@ -66,7 +66,7 @@ test('slash: long names keep their whole text beside a rating, and the menu stay
 		for (const width of [size.width, 400]) {
 			await o.page.setViewportSize({ width, height: size.height });
 			for (const [typed, names] of [
-				['/add 12 alaric', ['Add 12 × Alaric Draegoth, the Crimson Count', 'Add 12 × Alaric Draegoth, the Crimson Count (GM Guide)']],
+				['/add 12 alaric', ['Add 12 × Alaric Draegoth, the Crimson Count']],
 				['/encounter 2 alaric draegoth, 4 florindris, 12 heytet', ['2 Alaric Draegoth, the Crimson Count, 4 Florindris, Bane of the Forest, 12 Heytet-Seqat, Scorpion Queen']],
 			]) {
 				await o.eval(async (app) => {

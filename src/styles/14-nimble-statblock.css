@@ -24,13 +24,50 @@
 .ev-stat-block.inline { margin: 0; }
 .ev-stat-block p { margin: 5px 0; }
 
-/* Head: the name (and level), the icons on the right; the icons wrap under the name when there's no room. */
-.ev-stat-block .monster-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-bottom: 6px; }
-.ev-stat-block .monster-title { flex: 1 1 auto; min-width: 0; }
-.ev-stat-block .monster-name { margin: 0; font: italic 900 25px/30px var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-text); overflow-wrap: anywhere; }
-.ev-stat-block .monster-title > .monster-kicker { margin-left: 6px; font: 600 13px/1 var(--ev-font-display); font-variant: small-caps; text-transform: lowercase; letter-spacing: 0.04em; color: var(--ev-text-2); white-space: nowrap; }
-.ev-stat-block.role-legendary .monster-title > .monster-kicker { display: block; margin: 0; font: 600 13px/18px var(--ev-font-display); font-variant: normal; text-transform: none; letter-spacing: 0; white-space: normal; }
-.ev-stat-block .monster-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 4px; font: 700 15px/1 var(--ev-font-num); color: var(--ev-text); }
+/* Head (design study: #nimble/block): the name with its subtitle line under it (level, size, tactic) on the left,
+   the stats on the right. The stats' first row (HP, armor, speed) is centred on the middle of the name's small
+   capitals as they're drawn, by one rule at every size: centred on the name's line, then 1px lower for each 6px the
+   name is bigger than the hover card's 22px. Saves, and on a narrow block a speed with several modes, take rows of
+   their own under it, right-aligned, so the name wraps before the stats move under it. Only when the name would get
+   less than 45% of the width (a long name and a full set of stats on a phone) do the stats wrap under the subtitle,
+   still on the right. The player's lore card keeps its own head (40-core-player-mode.css). */
+.ev-stat-block { --nb-name-size: 25px; --nb-name-lh: 30px; }
+.ev-stat-block.is-compact { --nb-name-size: 22px; --nb-name-lh: 26px; }
+.ev-stat-block:not(.nimble-lore-card) .monster-header,
+.ev-stat-block .monster-header.has-art-slot > .nimble-art-titles { display: flex; flex-flow: row wrap; gap: 4px 14px; align-items: flex-start; }
+.ev-stat-block:not(.nimble-lore-card) .monster-header > .monster-title,
+.ev-stat-block .nimble-art-titles > .monster-title { flex: 1 1 45%; }
+.ev-stat-block:not(.nimble-lore-card) .monster-header > .monster-badges,
+.ev-stat-block .nimble-art-titles > .monster-badges { flex: 0 0 auto; margin-left: auto; }
+.ev-stat-block:not(.nimble-lore-card) .monster-header { padding-bottom: 6px; }
+/* A compendium page puts your art beside the head (compendium-art.ts): the name and stats as above, centred beside it. */
+.ev-stat-block .monster-header.has-art-slot { align-items: center; }
+.ev-stat-block .monster-title { min-width: 0; }
+.ev-stat-block .monster-name { margin: 0; font: italic 900 var(--nb-name-size)/var(--nb-name-lh) var(--ev-font-name); font-variant: small-caps; letter-spacing: 0.01em; color: var(--ev-text); overflow-wrap: anywhere; }
+.ev-stat-block .monster-title > .monster-kicker { margin-top: -6px; font: 600 13px/18px var(--ev-font-display); font-variant: small-caps; text-transform: lowercase; letter-spacing: 0.04em; color: var(--ev-text-2); }
+.ev-stat-block .monster-badges {
+	display: grid;
+	grid-template-columns: repeat(var(--nb-stat-cols, 3), max-content);
+	grid-auto-rows: 24px;
+	justify-content: end;
+	align-items: center;
+	gap: 4px 8px;
+	padding-top: calc((var(--nb-name-lh) - 24px) / 2 + (var(--nb-name-size) - 22px) / 6);
+	font: 700 15px/1 var(--ev-font-num);
+	color: var(--ev-text);
+}
+.ev-stat-block .monster-badges > * { justify-self: end; }
+.ev-stat-block .saves-badge { grid-column: 1 / -1; }
+/* Room for everything: saves join the first row. */
+@container (min-width: 600px) {
+	.ev-stat-block .monster-badges { grid-template-columns: none; grid-auto-flow: column; }
+	.ev-stat-block .saves-badge { grid-column: auto; }
+}
+/* Narrow: a speed with several modes takes its own row, and the first row closes up without it. */
+@container (max-width: 420px) {
+	.ev-stat-block .monster-badges { grid-template-columns: repeat(var(--nb-stat-cols-narrow, var(--nb-stat-cols, 3)), max-content); }
+	.ev-stat-block .move-badge.is-long { grid-column: 1 / -1; }
+}
 .ev-stat-block .stat-badge { display: inline-flex; align-items: center; gap: 4px; }
 .ev-stat-block .hp-badge { color: var(--ev-hp); }
 .ev-stat-block .hp-badge .badge-value { color: var(--ev-text); font-style: italic; }
@@ -49,6 +86,9 @@
 .nb-armor.is-none .nb-armor-shape path { fill: none; stroke: var(--ev-line-strong); stroke-width: 1.4; }
 .nb-armor > .badge-value { position: relative; display: block; height: 12px; font: italic 700 12px/12px var(--ev-font-num); }
 .nb-armor.is-none > .badge-value { font-style: normal; color: var(--ev-text-2); }
+/* Monsters & More's Defense is a number (5, 10, 20): a touch smaller, and upright, since italic digits lean right
+   of the shield's centre (measured: 0.65px for "10"; upright is within 0.4px). */
+.nb-armor.is-defense > .badge-value { font-size: 11px; font-style: normal; }
 .theme-dark .nb-armor { --nb-armor-fill: #5A544B; }
 .theme-dark .nb-armor.is-heavy { --nb-armor-fill: #E9E3D7; color: #1B1916; }
 
@@ -135,7 +175,6 @@
 
 /* Hover cards and the quick look: the same block, a size down, one column. */
 .ev-stat-block.is-compact { font-size: 13.5px; line-height: 19px; }
-.ev-stat-block.is-compact .monster-name { font-size: 22px; line-height: 26px; }
 .ev-stat-block.is-compact .monster-body.is-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .ev-stat-block.is-compact .monster-body.is-split > .monster-phases { padding-top: 0; }
 

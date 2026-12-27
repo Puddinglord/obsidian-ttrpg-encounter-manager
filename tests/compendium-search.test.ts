@@ -199,7 +199,8 @@ describe('suggestions', () => {
 		const s = suggest('type:gob', mons, 'adversaries');
 		expect(s[0].token).toBe('type:Goblins');
 		expect(s[0].count).toBeGreaterThan(5);
-		expect(suggest('type:fiendish', mons, 'adversaries')[0].token).toBe('type:"Fiendish Tyrants"');
+		// Monsters & More has Fiendish Horrors and Fiendish Tyrants: both come back, quoted.
+		expect(suggest('type:fiendish', mons, 'adversaries').map(x => x.token)).toEqual(expect.arrayContaining(['type:"Fiendish Horrors"', 'type:"Fiendish Tyrants"']));
 		expect(suggest('tier:', spells, 'spells')[0].token).toBe('tier:cantrip');
 	});
 

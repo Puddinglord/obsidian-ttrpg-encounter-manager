@@ -106,10 +106,10 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		});
 		await o.page.waitForSelector(`${B}.is-lore .ev-cmpx-row[data-id]`, { timeout: 5000 });
 		const input = o.page.locator(`${B} .ev-cmpx-input`);
-		// Krogg is in Monsters & More and the GM Guide: one row, two book pills.
-		await input.fill('krogg');
-		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Krogg row' });
-		assert.deepEqual(await cmpNames(o, B), ['Krogg, Goblin King']);
+		// The Basilisk is in Monsters & More and the GM Guide: one row, two book pills.
+		await input.fill('basilisk');
+		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Basilisk row' });
+		assert.deepEqual(await cmpNames(o, B), ['Basilisk']);
 		assert.deepEqual(await o.page.locator(`${B} .ev-cmpx-row[data-id] .bestiary-tag`).allTextContents(), ['M&M', 'GMG']);
 		assert.equal(await o.page.locator(`${B} .ev-cmpx-row-badge.is-level`).count(), 0, 'no level badges for players');
 		// The row button copies a reference (players don't add monsters to fights).
@@ -117,9 +117,9 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		await cmpRows(o, B).first().click();
 		const card = o.page.locator(`${B} .ev-cmpx-detail .nimble-lore-card`);
 		assert.equal(await card.locator('.lore-source').count(), 2, 'both printings as source pills');
-		// Add notes: makes Campaigns/Beast Lore/Bestiary/Krogg, Goblin King.md and opens it.
+		// Add notes: makes Campaigns/Beast Lore/Bestiary/Basilisk.md and opens it.
 		await card.locator('.statblock-action', { hasText: 'Add notes' }).click();
-		const path = 'Campaigns/Beast Lore/Bestiary/Krogg, Goblin King.md';
+		const path = 'Campaigns/Beast Lore/Bestiary/Basilisk.md';
 		await o.waitFor(async () => (await o.eval((app) => app.workspace.getActiveFile()?.path)) === path, { what: 'notes note opened' });
 		await o.eval(async (app, _p, path) => {
 			const f = app.vault.getAbstractFileByPath(path);
@@ -132,19 +132,19 @@ test('player bestiary: one row per creature with book pills, and your own notes 
 		// is:noted: the creatures you've written about.
 		await input.fill('is:noted ');
 		await o.waitFor(async () => (await cmpChips(o, B)).length === 1, { timeout: 3000, what: 'the is:noted chip' });
-		await o.waitFor(async () => (await cmpNames(o, B)).join('|') === 'Krogg, Goblin King', { timeout: 3000, what: 'only Krogg under is:noted' });
+		await o.waitFor(async () => (await cmpNames(o, B)).join('|') === 'Basilisk', { timeout: 3000, what: 'only Basilisk under is:noted' });
 		await o.page.locator(`${B} .ev-cmpx-chip-x`).click();
-		await input.fill('krogg');
-		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Krogg row again' });
+		await input.fill('basilisk');
+		await o.waitFor(async () => (await cmpRows(o, B).count()) === 1, { timeout: 3000, what: 'one Basilisk row again' });
 		await o.page.waitForTimeout(300);
 		await o.page.screenshot({ path: join(ARTIFACTS, 'player-bestiary-notes.png') });
 		const bad = await o.page.evaluate(pillOffenders, { root: B, tolerance: 1, selectors: PILL_SELECTORS });
 		assert.deepEqual(bad, [], 'misaligned pills in the bestiary');
 
 		// The same notes, and both books, in a hover preview and a quick look from a note in the campaign.
-		await o.eval(async (app) => { await app.vault.create('Campaigns/Beast Lore/Rumours.md', 'They say `nimble:Krogg, Goblin King` is back.\n'); });
+		await o.eval(async (app) => { await app.vault.create('Campaigns/Beast Lore/Rumours.md', 'They say `nimble:Basilisk` is back.\n'); });
 		await o.openFile('Campaigns/Beast Lore/Rumours.md', 'preview');
-		const ref = o.page.locator('.markdown-reading-view .ev-inline-name', { hasText: 'Krogg' });
+		const ref = o.page.locator('.markdown-reading-view .ev-inline-name', { hasText: 'Basilisk' });
 		await ref.waitFor();
 		await ref.hover();
 		await o.page.waitForSelector(`${PREVIEW} .nimble-creature-notes`, { timeout: 4000 });
