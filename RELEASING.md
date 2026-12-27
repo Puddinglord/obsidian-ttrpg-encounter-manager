@@ -72,6 +72,8 @@ The PR's labels pick the bump:
 
 This works for PRs from forks too. Contributors can't set labels, so check a PR's labels before you merge it: a change to the docs or the tests alone usually wants `release: skip`.
 
+Auto release runs on `pull_request_target`, which GitHub blocks in public repositories unless an Actions policy allows it. The repository has one, **Settings → Actions → Policies → Auto release runs on merged PRs**: it allows `pull_request_target` for `.github/workflows/auto-release.yml` only. Without it, a merge shows Auto release as a startup failure and nothing is released.
+
 Set the label before merging. If a PR already sets a new, untagged version in `manifest.json` (say, to raise `minAppVersion` at the same time), that version ships as is.
 
 If you raise `minAppVersion`, change it in `manifest.json` in the PR; the bump records the new minimum in `versions.json`.
