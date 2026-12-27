@@ -168,22 +168,23 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 	const lvl = formatLevel(m.level);
 	const size = m.size && m.size.toLowerCase() !== 'medium' ? m.size : '';
 	const cr = m.cr && !lvl ? `CR ${m.cr}` : '';
+	// The name, and under it a subtitle line in small caps: "Lvl 3, Large, Cunning", or a legendary's
+	// "Level 7 Solo · Large · Dragon".
 	if (role === 'legendary') {
-		// The GM's Guide: a kicker over the big name ("Level 7 Solo · Large · Dragon").
+		title.createEl('h2', { cls: 'monster-name', text: m.name });
 		const lead = [lvl ? `Level ${lvl}` : '', m.roleLabel || 'Legendary'].filter(Boolean).join(' ');
 		title.createDiv({ cls: 'monster-kicker', text: [lead, size, m.type ?? '', m.tactic ?? '', cr].filter(Boolean).join(' · ') });
-		title.createEl('h2', { cls: 'monster-name', text: m.name });
 	} else {
-		// Name and level inline, the level in small caps beside it ("Lvl 3, beast").
-		title.createSpan({ cls: 'monster-name', text: m.name });
+		title.createDiv({ cls: 'monster-name', text: m.name });
 		const lead = [lvl ? `Lvl ${lvl}` : '', role === 'minion' ? 'Minion' : ''].filter(Boolean).join(' ');
 		const kick = [lead, [size, m.type ?? ''].filter(Boolean).join(' '), m.tactic ?? '', cr].filter(Boolean).join(', ');
-		if (kick) title.createSpan({ cls: 'monster-kicker', text: kick });
+		if (kick) title.createDiv({ cls: 'monster-kicker', text: kick });
 	}
 
-	// Icons on the right, as the book sets them: HP in a red heart, the armor shield with its letter,
-	// speed, saves as triangles. No armor (a dash on an outline shield) and speed 6 show too, so the GM
-	// never has to remember the defaults, unless the setting leaves them out (hideDefaults).
+	// Icons on the right, as the book sets them: HP in a red heart, the armor shield with its letter or
+	// Defense number, speed, saves as triangles. No armor (a dash on an outline shield) and speed 6 show
+	// too, so the GM never has to remember the defaults, unless the setting leaves them out (hideDefaults).
+	// HP, armor and speed make the first row (--nb-stat-cols counts them); saves get a row of their own.
 	const badges = top.createDiv({ cls: 'monster-badges' });
 	if (role !== 'minion') {
 		const hp = badges.createSpan({ cls: 'stat-badge hp-badge' });
@@ -200,10 +201,13 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 	if (armorReduction(m.armor, m.defense) > 0 || !opts.hideDefaults) armorGlyph(badges, m.armor, 'armor-badge', m.defense);
 	const speed = parseMovement(m.movement).display;
 	if (speed || !opts.hideDefaults) {
-		const sp = badges.createSpan({ cls: 'stat-badge move-badge', attr: { 'aria-label': `Speed ${m.movement?.trim() || '6'}` } });
+		// A long speed ("8, fly 12, swim 6", not "6, burrow 10") takes its own row when the block is narrow.
+		const sp = badges.createSpan({ cls: `stat-badge move-badge${(speed?.length ?? 0) > 12 ? ' is-long' : ''}`, attr: { 'aria-label': `Speed ${m.movement?.trim() || '6'}` } });
 		setIcon(sp.createSpan({ cls: 'badge-icon' }), evIcon('footprints'));
 		sp.createSpan({ cls: 'badge-value', text: speed ?? '6' });
 	}
+	const first = badges.childElementCount;
+	badges.setCssProps({ '--nb-stat-cols': String(Math.max(1, first)), '--nb-stat-cols-narrow': String(Math.max(1, first - badges.querySelectorAll('.is-long').length)) });
 	const saves = monsterSaves(m);
 	if (saves) {
 		const sv = badges.createSpan({ cls: 'saves-badge', attr: { 'aria-label': `Saves: ${saves.replace(/-/g, '−')}` } });

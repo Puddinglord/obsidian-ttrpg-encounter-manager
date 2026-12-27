@@ -16,6 +16,7 @@ The Nimble bestiary follows Monsters & More v0.2: 666 monsters
 ### Changed
 
 - Every Monsters & More monster matches the v0.2 draft: about 400 have new numbers, abilities or wording. Their shield shows the book's Defense number (10, 20, or the new 5) in place of M or H, and the tracker takes that much off each hit. GM Guide monsters and your own stat blocks keep M and H. See the [tracker guide](docs/tracker.md).
+- Nimble stat blocks put the level, size and tactic on a line under the name, so HP, armor and speed stay on the right, level with the name, instead of dropping to the next line. Saves go on a row of their own under them when there isn't room. Defense numbers sit upright in the centre of the shield. See the [bestiary guide](docs/bestiary.md#how-a-stat-block-looks).
 - A Last Stand that changes a monster's armor now changes it in the tracker: the red dragons lose their Defense, the White Dragon's becomes 20, and Greenthumb gets Heavy armor back. See the [tracker guide](docs/tracker.md).
 - Monsters that v0.2 renamed still answer to their old names, so `nimble:Hallway Mimic` and encounter blocks that list it find the Hallway Pit Mimic. The few v0.1 monsters v0.2 cut stay in the bestiary, marked M&M 0.1. See the [bestiary guide](docs/bestiary.md#the-bundled-bestiary).
 

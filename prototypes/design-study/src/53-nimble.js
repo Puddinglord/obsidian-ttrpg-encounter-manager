@@ -34,9 +34,11 @@ GN.wounds = (on, size = 1) => {
 	return h('span.xn-wounds', { title: `${on} of 6 Wounds` }, svg(m, Math.ceil(r * 2 + 2 + step * 5 + 2), Math.ceil(14 * size)));
 };
 
-/** Armor: the books' filled shield with the letter (M, H) in it; an outline with a dash for none. */
+/** Armor: the books' filled shield with the letter (M, H) in it; an outline with a dash for none. Monsters & More
+ *  v0.2 prints Defense as a number (5, 10, 20): pass it and the shield shows it, upright (italic digits lean off centre). */
 GN.armorPath = 'M11 1.6c3.2 1.5 6.1 2.1 9.4 2.1v7.6c0 5.6-3.9 9.4-9.4 11.3-5.5-1.9-9.4-5.7-9.4-11.3V3.7c3.3 0 6.2-.6 9.4-2.1Z';
-GN.armor = t => {
+GN.armor = (t, defense) => {
+	if (defense) return h('span.xn-armor.is-defense.is-' + (defense >= 20 ? 'heavy' : 'medium'), { title: `Defense ${defense}` }, svg(`<path d="${GN.armorPath}"/>`, 22, 24), h('b', String(defense)));
 	const letter = t === 'medium' ? 'M' : t === 'heavy' ? 'H' : '–';
 	return h('span.xn-armor.is-' + (t || 'none'), { title: t === 'none' || !t ? 'No armor' : t === 'medium' ? 'Medium armor' : 'Heavy armor' },
 		svg(`<path d="${GN.armorPath}"/>`, 22, 24), h('b', letter));

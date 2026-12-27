@@ -86,7 +86,7 @@
 .nimble-encounter-tracker .nimble-armor.is-none svg path { fill: none; stroke: var(--ev-line-strong); stroke-width: 1.4; }
 .nimble-encounter-tracker .nimble-armor b { position: relative; top: -0.5px; display: block; height: 12px; font: italic 700 12px/12px var(--ev-font-num); }
 .nimble-encounter-tracker .nimble-armor.is-none b { color: var(--ev-text-2); font-style: normal; }
-.nimble-encounter-tracker .nimble-armor.is-defense b { font-size: 11px; letter-spacing: -0.4px; }
+.nimble-encounter-tracker .nimble-armor.is-defense b { font-size: 11px; font-style: normal; }
 
 /* A monster's actions on its card; the beat suggests the one it didn't use last */
 .nimble-encounter-tracker .nimble-card-menu { display: grid; gap: 6px; margin-top: 12px; }

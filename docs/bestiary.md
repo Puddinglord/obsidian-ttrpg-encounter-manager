@@ -29,8 +29,8 @@ Write `` `nimble:Goblin` `` (inline code) anywhere in a note. It shows as a refe
 
 Stat blocks are drawn the way the GM's Guide draws them, in notes, the compendium, hover cards and the tracker's quick look:
 
-- the name in heavy italic small caps, with the level, size, type and how it fights (Monsters & More's tactic: Skirmisher, Cunning…) beside it (above it for a solo or legendary monster)
-- HP in a red heart, the armor shield with its letter (M or H, a dash for no armor) or, for Monsters & More monsters, their Defense number, speed (to leave out no armor and speed 6, as the books do, turn off **Always show armor and speed** in [settings](settings.md#nimble)), and saves as their stat with ▲ or ▼
+- the name in heavy italic small caps, with a line under it for the level, size, type and how it fights (Monsters & More's tactic: Skirmisher, Cunning…)
+- on the right, level with the name: HP in a red heart, the armor shield with its letter (M or H, a dash for no armor) or, for Monsters & More monsters, their Defense number, and speed (to leave out no armor and speed 6, as the books do, turn off **Always show armor and speed** in [settings](settings.md#nimble)). Saves, their stat with ▲ or ▼, go on a row of their own under them when there isn't room
 - passives on a khaki ribbon, and "Choose 1" with an "or" between choices
 - a solo's actions beside **Bloodied** and **Last Stand**, with the HP they happen at in red
 - an icon for each damage type in resistances and vulnerabilities
@@ -72,7 +72,7 @@ Each line is a field, a colon, then its value. Lists (attacks, abilities) are a 
 | `name:` | The only field you need. | `name: Cave Bear` |
 | `level:` | A number, or a fraction for weaklings. | `level: 1/2` |
 | `role:` | `regular` (the default), `minion`, `solo` or `legendary`. | `role: solo` |
-| `size:`, `type:` | Shown beside the name (above it for a solo). | `size: Large` |
+| `size:`, `type:` | Shown under the name. | `size: Large` |
 | `hp:` | A number, or HP per hero for a solo. | `hp: 28/hero` |
 | `armor:` | `none`, `medium` (M) or `heavy` (H). | `armor: M` |
 | `movement:` | Speed 6 if you leave it out. | `movement: 8, climb 6` |
