@@ -6,7 +6,18 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+The Nimble bestiary follows Monsters & More v0.2: 666 monsters
+
+### Added
+
+- 141 more Nimble monsters: everything new in the Monsters & More v0.2 draft (rust monsters, a gelatinous cube, the white, green and black dragons, spawntoads, molerats, a headless horseman, an aboleth…), its traps and hazards with a level, and the monsters from Nimble's adventures and adversary packs that no book reprints (the Tarrasque, a salt golem, the Emerald Vow's fae in-laws, the Cloudwhales' pirates). See the [bestiary guide](docs/bestiary.md#the-bundled-bestiary).
+- Monsters & More stat blocks show their tactic beside the level and size ("Lvl 2, Small, Skirmisher") and their Leap speed. See the [bestiary guide](docs/bestiary.md#how-a-stat-block-looks).
+
 ### Changed
+
+- Every Monsters & More monster matches the v0.2 draft: about 400 have new numbers, abilities or wording. Their shield shows the book's Defense number (10, 20, or the new 5) in place of M or H, and the tracker takes that much off each hit. GM Guide monsters and your own stat blocks keep M and H. See the [tracker guide](docs/tracker.md).
+- A Last Stand that changes a monster's armor now changes it in the tracker: the red dragons lose their Defense, the White Dragon's becomes 20, and Greenthumb gets Heavy armor back. See the [tracker guide](docs/tracker.md).
+- Monsters that v0.2 renamed still answer to their old names, so `nimble:Hallway Mimic` and encounter blocks that list it find the Hallway Pit Mimic. The few v0.1 monsters v0.2 cut stay in the bestiary, marked M&M 0.1. See the [bestiary guide](docs/bestiary.md#the-bundled-bestiary).
 
 - Want to help build Ember Vault? [How to contribute](CONTRIBUTING.md) says how to start, and the [style guide](https://puddinglord.github.io/obsidian-ttrpg-encounter-manager/style-guide/) shows how the main parts look in Nimble and 5e, and how to theme a new game.
 

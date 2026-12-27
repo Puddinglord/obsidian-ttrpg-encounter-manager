@@ -55,7 +55,7 @@ A legendary monster acts after each hero's turn. With one in the fight, the butt
 To bring it in only when you want it, turn off **Legendary monsters act after each hero** in **Encounter settings…** (or Settings → Nimble encounters), and tap its row when it's time.
 
 - Its HP is scaled to the party. The card marks where it's **Bloodied** and what its **Last Stand** does ("Last Stand at 0: +24 HP").
-- Bloodied and Last Stand appear as prompts under the card when they happen. **Apply** handles Last Stand HP (regain per hero, or a final damage pool with armor), and **Trigger Last Stand** on the card does it by hand.
+- Bloodied and Last Stand appear as prompts under the card when they happen. **Apply** handles Last Stand HP (regain per hero, or a final damage pool) and any armor or Defense it gains or loses, and **Trigger Last Stand** on the card does it by hand.
 
 ## HP: the keypad
 
@@ -88,7 +88,7 @@ The book button on the card (or **View stat block** in a row's ⋯ menu) opens a
 
 ## Rules it handles
 
-- **Monster armor:** Medium (−10) and Heavy (−20) are subtracted automatically, and crits ignore armor. The card and each row show it on a shield (M, H, or – for none).
+- **Monster armor:** Medium (−10) and Heavy (−20) are subtracted automatically, and crits ignore armor. A Monsters & More monster's Defense number is subtracted the same way. The card and each row show it on a shield (M, H, the Defense number, or – for none).
 - **Heroes:** actions from Initiative on the first turn, three after that. Dropping to 0 HP adds 1 Wound and makes the hero Dying; damage while Dying adds 2 Wounds (3 on a crit).
 - **Minions** share one row, with a square for each. Any hit drops one; big hits drop more (one per full die of damage). **Group attack** on the card rolls all of them at once: 1s miss, no crits, and one Defend covers the total.
 - **Statuses:** all the 3.3 conditions plus minor statuses and your own custom ones. The condition list says what each one does. Apply one for a set number of rounds or until removed; Empowered and Weakened take a value. Durations count down when that combatant's turn ends. See [Timed statuses](#timed-statuses).

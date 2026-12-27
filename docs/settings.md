@@ -57,7 +57,7 @@ See [Music](music.md). Volumes are set in the Music panel.
 These only change Nimble campaigns. **Nimble encounters** is also in the tracker's **⋯** menu, under **Encounter settings…**
 
 - **Nimble bestiary**
-  - **Include the Nimble bestiary:** the 525 bundled monsters. Turn it off if you only want your own. A note in your vault with the same name as a bundled monster always replaces it.
+  - **Include the Nimble bestiary:** the 666 bundled monsters. Turn it off if you only want your own. A note in your vault with the same name as a bundled monster always replaces it.
   - **Help with stat blocks you write:** a quiet line under a stat block when part of it couldn't be shown as written.
 - **Nimble stat blocks**
   - **Stat block style:** Book or Compact.
