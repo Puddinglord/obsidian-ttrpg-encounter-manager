@@ -79,5 +79,5 @@ Files: `CONTRIBUTING.md`, `AGENTS_CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `R
 
 ### Task 4: GitHub
 Files: `.github/ISSUE_TEMPLATE/{bug,idea,new-game}.yml`, `config.yml`, `.github/pull_request_template.md`, `.github/workflows/auto-release.yml`, `RELEASING.md`, `CHANGELOG.md`.
-- [x] Release on `pull_request_target`, `closed`, merged only, checking out `main`.
+- [x] Release on the push a merge makes to `main`, after finding its PR. (First built on `pull_request_target`, which GitHub has blocked in public repositories since December 2, 2026.)
 - [x] Lint the YAML, run the full unit tests, lint and build. Commit.
