@@ -70,6 +70,14 @@ describe('appendRichText', () => {
 		expect(seen).toEqual(['2d6', 'd10', '3d6']);
 	});
 
+	it('marks d44, d66 and d88 with a modifier, but not with a count', () => {
+		const seen: string[] = [];
+		const el = document.createElement('div');
+		appendRichText(el, 'Slam d44+4, Crush d66, Storm d88, not 2d66 or 1d44', { onDice: (_e, x) => seen.push(x) });
+		expect(seen).toEqual(['d44+4', 'd66', 'd88']);
+		expect(el.textContent).toBe('Slam d44+4, Crush d66, Storm d88, not 2d66 or 1d44');
+	});
+
 	it('marks whole-word keywords', () => {
 		const words: string[] = [];
 		const el = document.createElement('div');

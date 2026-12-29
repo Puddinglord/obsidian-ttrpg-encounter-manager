@@ -8,7 +8,7 @@
 // Die: a 1 misses, its max crits and explodes. Extra dice (Judgment Dice and
 // the like) and flat bonuses are added on a hit.
 
-import { DiceExpression, formatDice, rollDie, Rng } from './dice';
+import { describeMod, DiceExpression, formatDice, rollDie, Rng } from './dice';
 
 export interface ExtraDice {
 	/** "Judgment Dice" */
@@ -64,9 +64,37 @@ export function keepAfterEdge(rolls: number[], edge: number): { kept: number[]; 
 const MAX_EXPLOSIONS = 20;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
+/** Roll the extra dice (Judgment Dice…): rolled and spent even on a miss, added only on a hit. */
+function rollExtras(input: EdgeRollInput, rng: Rng) {
+	const extras = (input.extras ?? []).filter(x => x.count > 0).map(x => ({
+		label: x.label, sides: x.sides, damageType: x.damageType, keep: x.keep, held: !!x.faces?.some(f => f > 0),
+		rolls: Array.from({ length: x.count }, (_, i) => x.faces?.[i] || rollDie(x.sides, rng)),
+	}));
+	return {
+		extras,
+		total: sum(extras.flatMap(x => x.rolls)),
+		text: extras.map(x => ` + ${x.label} [${x.rolls.join(', ')}]${x.damageType ? ` ${x.damageType}` : ''}`).join(''),
+	};
+}
+
 export function rollEdge(input: EdgeRollInput, rng: Rng = Math.random): EdgeRollResult {
 	const d = input.dice;
 	const edge = Math.max(-6, Math.min(6, Math.round(input.edge)));
+	if (d.digit) {
+		// Nimble's rule: one extra die per step of advantage, drop the lowest (highest for
+		// disadvantage), and the rest, in order, are the number. Never a miss or crit.
+		const rolled = Array.from({ length: String(d.sides).length + Math.abs(edge) }, () => rollDie(d.digit!, rng));
+		const { kept, dropped } = keepAfterEdge(rolled, edge);
+		const modifier = d.modifier + (input.bonus ?? 0);
+		const x = rollExtras(input, rng);
+		const number = Number(kept.join(''));
+		const dropText = dropped.length ? ` (dropped ${dropped.join(', ')})` : '';
+		return {
+			expression: `${formatDice(d)}${edge > 0 ? ` adv ${edge}` : edge < 0 ? ` dis ${-edge}` : ''}`,
+			total: number + x.total + modifier, kept, dropped, explosions: [], extras: x.extras, modifier,
+			detail: `[${kept.join(', ')}]${dropText} → ${number}${x.text}${describeMod(modifier)}`,
+		};
+	}
 	const rolled = Array.from({ length: d.count + Math.abs(edge) }, () => rollDie(d.sides, rng));
 	const { kept, dropped } = keepAfterEdge(rolled, edge);
 	const modifier = d.modifier + (input.bonus ?? 0);
@@ -80,12 +108,7 @@ export function rollEdge(input: EdgeRollInput, rng: Rng = Math.random): EdgeRoll
 		do { r = rollDie(d.sides, rng); explosions.push(r); } while (r === d.sides && explosions.length < MAX_EXPLOSIONS);
 	}
 	// Extra dice are rolled (and spent) even on a miss; they only add on a hit.
-	const extras = (input.extras ?? []).filter(x => x.count > 0).map(x => ({
-		label: x.label, sides: x.sides, damageType: x.damageType, keep: x.keep, held: !!x.faces?.some(f => f > 0),
-		rolls: Array.from({ length: x.count }, (_, i) => x.faces?.[i] || rollDie(x.sides, rng)),
-	}));
-	const extraTotal = sum(extras.flatMap(x => x.rolls));
-	const extraText = extras.map(x => ` + ${x.label} [${x.rolls.join(', ')}]${x.damageType ? ` ${x.damageType}` : ''}`).join('');
+	const { extras, total: extraTotal, text: extraText } = rollExtras(input, rng);
 	if (missed) {
 		const lost = extras.filter(x => !x.keep).map(x => `${x.label} lost`).join(', ');
 		return { expression, total: 0, kept, dropped, explosions: [], extras, modifier, outcome: 'miss', detail: `[${kept.join(', ')}]${dropText} miss on a 1${lost ? ` · ${lost}` : ''}` };

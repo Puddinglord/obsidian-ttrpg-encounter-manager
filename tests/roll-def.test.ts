@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { actionCost, edgeLabel, keepAfterEdge, rollEdge } from '../src/systems/nimble/roll-def';
+import { parseDice } from '../src/core/dice';
 
 /** An rng that returns these die faces in order (for a die of `sides`). */
 const faces = (sides: number, ...vals: number[]) => { let i = 0; return () => (vals[i++ % vals.length] - 0.5) / sides; };
@@ -52,5 +53,40 @@ describe('advantage and disadvantage', () => {
 		expect(edgeLabel(2)).toBe('Advantage 2');
 		expect(edgeLabel(-1)).toBe('Disadvantage');
 		expect(edgeLabel(0)).toBe('Normal');
+	});
+
+	it('a d44 with advantage drops the lowest and reads the rest in order', () => {
+		const r = rollEdge({ dice: parseDice('d44')!, edge: 1, attack: true }, faces(4, 2, 3, 4));
+		expect(r.kept).toEqual([3, 4]);
+		expect(r.dropped).toEqual([2]);
+		expect(r.total).toBe(34);
+		expect(r.detail).toBe('[3, 4] (dropped 2) → 34');
+	});
+
+	it('a d66 with disadvantage drops the highest', () => {
+		const r = rollEdge({ dice: parseDice('d66')!, edge: -1, attack: false }, faces(6, 5, 2, 6));
+		expect(r.kept).toEqual([5, 2]);
+		expect(r.dropped).toEqual([6]);
+		expect(r.total).toBe(52);
+	});
+
+	it('a digit die attack never misses or crits', () => {
+		const low = rollEdge({ dice: parseDice('d44')!, edge: 0, attack: true }, faces(4, 1, 3));
+		expect(low.total).toBe(13);
+		expect(low.outcome).toBeUndefined();
+		const high = rollEdge({ dice: parseDice('d44')!, edge: 0, attack: true }, faces(4, 4, 4));
+		expect(high.total).toBe(44);
+		expect(high.outcome).toBeUndefined();
+		expect(high.explosions).toEqual([]);
+	});
+
+	it('class dice, the modifier and bonuses add to a digit die', () => {
+		const vals = [(1 - 0.5) / 4, (4 - 0.5) / 4, (5 - 0.5) / 6, (2 - 0.5) / 6];
+		let i = 0;
+		const r = rollEdge({ dice: parseDice('d44+4')!, edge: 0, attack: true, bonus: 1, extras: [{ label: 'Judgment Dice', count: 2, sides: 6 }] }, () => vals[i++]);
+		expect(r.kept).toEqual([1, 4]);
+		expect(r.extras[0].rolls).toEqual([5, 2]);
+		expect(r.total).toBe(14 + 5 + 2 + 4 + 1);
+		expect(r.detail).toBe('[1, 4] → 14 + Judgment Dice [5, 2] + 5');
 	});
 });

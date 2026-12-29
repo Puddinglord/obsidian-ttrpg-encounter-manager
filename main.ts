@@ -521,12 +521,14 @@ export default class EmberVaultPlugin extends Plugin {
 			return null;
 		}
 		// Attacks roll the active game's way (Nimble's explode on a max and miss on a 1).
-		const nimble = kind === 'attack' && this.system().attackRolls?.(this) === 'exploding';
+		const nimble = kind === 'attack' && !dice.digit && this.system().attackRolls?.(this) === 'exploding';
+		// A digit die (d66) is thrown as one die per digit.
+		const die = dice.digit ?? dice.sides;
 		// `forced` feeds set values to the roller (the settings' "Test a crit" button).
-		const rng = forced ? (() => { let i = 0; return () => (forced[i++ % forced.length] - 0.5) / dice.sides; })() : undefined;
+		const rng = forced ? (() => { let i = 0; return () => (forced[i++ % forced.length] - 0.5) / die; })() : undefined;
 		const result = nimble ? rollExplodingAttack(dice, rng) : rollPlain(dice, rng);
 		// The roll is decided here; 3D dice just show it, and the notice waits for them to land.
-		const landed = this.show3dDice(dice.sides, dice.count, result.rolls, nimble, result.outcome);
+		const landed = this.show3dDice(die, dice.digit ? result.rolls.length : dice.count, result.rolls, nimble, result.outcome, [], !!dice.digit);
 		const entry = this.logRoll({ label: label || result.expression, expression: result.expression, total: result.total, detail: result.detail, outcome: result.outcome }, landed);
 		if (onLanded) {
 			if (landed) void landed.then(() => onLanded(entry));
@@ -603,10 +605,10 @@ export default class EmberVaultPlugin extends Plugin {
 		// the roller chains explosions one at a time after the throw lands.
 		const thrown = [...r.kept, ...r.dropped];
 		const all = [...thrown, ...r.explosions];
-		const nimble = input.attack && this.system().attackRolls?.(this) === 'exploding';
+		const nimble = input.attack && !input.dice.digit && this.system().attackRolls?.(this) === 'exploding';
 		// Class dice put into the roll (Judgment Dice) tumble with it, in their own colour.
 		const extra = r.extras.filter(x => !x.held).flatMap(x => x.rolls.map(value => ({ sides: x.sides, value })));
-		const landed = this.show3dDice(input.dice.sides, thrown.length, all, nimble, r.outcome, extra);
+		const landed = this.show3dDice(input.dice.digit ?? input.dice.sides, thrown.length, all, nimble, r.outcome, extra, !!input.dice.digit);
 		this.logRoll({ label, expression: r.expression, total: r.total, detail: r.detail, outcome: r.outcome }, landed);
 		return r;
 	}
@@ -632,7 +634,7 @@ export default class EmberVaultPlugin extends Plugin {
 		void warm3d(dice, rollOptions(s.dice)).catch(() => undefined);
 	}
 
-	private show3dDice(sides: number, count: number, rolls: number[], nimble: boolean, outcome?: 'miss' | 'crit', extra: { sides: number; value: number }[] = []): Promise<void> | undefined {
+	private show3dDice(sides: number, count: number, rolls: number[], nimble: boolean, outcome?: 'miss' | 'crit', extra: { sides: number; value: number }[] = [], plain = false): Promise<void> | undefined {
 		const s = this.settings;
 		if (!s.dice3d || (Platform.isPhone && !s.dice3dOnPhone) || !dice3dSupported()) return undefined;
 		const thrown = diceForRoll(sides, count, rolls, nimble);
@@ -640,7 +642,8 @@ export default class EmberVaultPlugin extends Plugin {
 		// A d100, or more dice than fit on the table, would show faces that contradict the result.
 		if (!canRoll3d([...thrown, ...classDice])) return undefined;
 		const dice = [...dressDice(this, thrown, outcome === 'crit'), ...this.classDiceLook(dressDice(this, classDice, false))];
-		const landed = roll3d(dice, rollOptions(s.dice, rollEvent(sides, rolls.slice(0, count), outcome)))
+		// A digit die (d66) plays no effect: no max, min, crit or miss.
+		const landed = roll3d(dice, rollOptions(s.dice, plain ? undefined : rollEvent(sides, rolls.slice(0, count), outcome)))
 			.catch((e) => { console.warn('Ember Vault: 3D dice failed, showing the result only', e); });
 		// Dice that never land (a minimised window draws no frames) mustn't hold the result back for good.
 		return landedWithin(landed, (6000 + 2000 * Math.max(0, rolls.length - count)) / (s.dice.speed || 1));
