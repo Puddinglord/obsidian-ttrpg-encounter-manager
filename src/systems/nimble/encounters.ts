@@ -115,6 +115,11 @@ export const awaitingLastStand = (c: EncounterCreature) =>
 export const isDown = (c: EncounterCreature) =>
 	isMinionGroup(c) ? (c.alive ?? 0) <= 0 : isHero(c) ? (c.wounds ?? 0) >= (c.maxWounds ?? 6) : c.currentHp <= 0 && !awaitingLastStand(c);
 
+/** Heroes in the encounter who can still take damage (living or Dying, not dead). */
+export function eligibleHeroTargets(creatures: readonly EncounterCreature[]): EncounterCreature[] {
+	return creatures.filter(c => isHero(c) && !isDown(c));
+}
+
 /** Whoever is on the card now (Encounter.acting), if they're still in the encounter. */
 export function actingCreature(enc: Encounter): EncounterCreature | undefined {
 	return enc.acting ? enc.creatures.find(c => c.id === enc.acting) : undefined;
@@ -147,8 +152,8 @@ export function initiativeActions(roll: number): number {
  */
 export interface HeroReaction {
 	defend?: boolean;
-	/** The friend who steps in and takes it. */
-	interpose?: string;
+	/** The friend who steps in and takes it, or `true` when the clicked hero itself interposes. */
+	interpose?: string | boolean;
 }
 
 /** Damage after a Defend: the defender's Defense off, nothing off a crit. */
@@ -535,12 +540,13 @@ export class EncounterStore extends Events {
 		const enc = this.find(encId);
 		const hit = enc?.creatures.find(x => x.id === creatureId);
 		if (!enc || !hit || cmd.kind !== 'damage') return this.applyHp(encId, creatureId, cmd);
-		const friend = react.interpose ? enc.creatures.find(x => x.id === react.interpose && isHero(x)) : undefined;
+		const friend = typeof react.interpose === 'string' ? enc.creatures.find(x => x.id === react.interpose && isHero(x)) : undefined;
 		const target = friend ?? hit;
 		const spend = (c: EncounterCreature) => { c.actions = Math.max(0, (c.actions ?? 3) - 1); };
 		let amount = cmd.amount;
 		const said: string[] = [];
 		if (friend) { spend(friend); said.push(`${friend.label} interposes for ${hit.label}`); }
+		else if (react.interpose === true) { spend(target); said.push(`${shownLabel(target, enc.creatures)} interposes`); }
 		if (react.defend) {
 			amount = defendedDamage(amount, target.defense, !!cmd.crit);
 			spend(target);

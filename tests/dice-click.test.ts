@@ -10,7 +10,11 @@ function fakePlugin(clickableDice: boolean) {
 	const rolls: Rolled[] = [];
 	const plugin = {
 		settings: { clickableDice },
-		rollDice: (expression: string, label: string, kind?: string) => { rolls.push([expression, label, kind]); return null; },
+		rollDice: (expression: string, label: string, kind?: string, _forced?: number[], onLanded?: (entry: { id: string; time: number; label: string; expression: string; total: number; detail: string }) => void) => {
+			rolls.push([expression, label, kind]);
+			onLanded?.({ id: '1', time: 0, label, expression, total: 1, detail: '' });
+			return null;
+		},
 	} as never;
 	return { plugin, rolls };
 }
@@ -73,6 +77,15 @@ describe('the Clickable dice setting', () => {
 		diceHandler(plugin, () => seen.push(rolls.length))!(el, '1d8', 'x', 'effect');
 		el.click();
 		expect(seen).toEqual([1]);
+	});
+
+	it('passes landed entry and element to `landed` callback', () => {
+		const { plugin } = fakePlugin(true);
+		const got: Array<{ expr: string; el: HTMLElement }> = [];
+		const el = document.body.createSpan();
+		diceHandler(plugin, undefined, (entry, span) => got.push({ expr: entry.expression, el: span }))!(el, '2d6', 'Goblin: Claws', 'attack');
+		el.click();
+		expect(got).toEqual([{ expr: '2d6', el }]);
 	});
 });
 

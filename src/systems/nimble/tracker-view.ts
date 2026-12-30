@@ -10,7 +10,7 @@ import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
 import { AppliedCondition, Encounter, EncounterCreature, MonsterIndexEntry } from './types';
 import {
-	actingCreature, awaitingLastStand, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, shownLabel,
+	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, shownLabel,
 } from './encounters';
 import { formatLevel, groupAttack, lastStandEffect, minionDie, monsterRole, parseHpCommand, pipStep } from './rules';
 import { appendRichText } from '../../core/markdown';
@@ -38,6 +38,7 @@ import { nimble } from './runtime';
 export { ENCOUNTER_VIEW_TYPE } from './view-types';
 import { ENCOUNTER_VIEW_TYPE } from './view-types';
 import { diceHandler } from '../../core/dice-click';
+import type { RollLogEntry } from '../../core/types';
 
 export function hpClass(current: number, max: number): string {
 	const ratio = max > 0 ? current / max : 0;
@@ -45,6 +46,14 @@ export function hpClass(current: number, max: number): string {
 	if (ratio > 0.25) return 'hp-wounded';
 	if (ratio > 0) return 'hp-critical';
 	return 'hp-dead';
+}
+
+/** False for dice that aren't damage: a distance ("1d10 spaces"), a head count, a minion's size, a table to roll on ("roll 3d6 instead" is its attacks). */
+export function rollsDamage(dice: HTMLElement): boolean {
+	const before = dice.previousSibling?.textContent ?? '';
+	const after = dice.nextSibling?.textContent ?? '';
+	if (/\broll\s*$/i.test(before)) return /^\s*instead\b/i.test(after);
+	return !/(?:\(size:|\b(?:spawn|summon))\s*$/i.test(before) && !/^\s*(?:spaces?|\w+ allies)\b/i.test(after);
 }
 
 interface Prompt {
@@ -569,7 +578,7 @@ export class EncounterTrackerView extends TrackerView {
 		if (isMinionGroup(c)) {
 			const menu = card.createDiv({ cls: 'nimble-card-menu' });
 			menu.createDiv({ cls: 'nimble-card-menu-h', text: `All ${m.name}s on one hero` });
-			this.groupAttackButton(menu, c);
+			this.groupAttackButton(menu, enc, c);
 			return;
 		}
 		const list = m.attacks ?? [];
@@ -589,7 +598,9 @@ export class EncounterTrackerView extends TrackerView {
 			const mark = () => { if (role === 'legendary') this.store.useBeatAction(enc.id, c.id, name); };
 			// The action's name in the book's face: bold already ("**Bite.** 2d6"), or the words before its dice.
 			const raw = !/^\s*\*\*/.test(atk.raw) && name && atk.raw.startsWith(name) ? `**${name}**${atk.raw.slice(name.length)}` : atk.raw;
-			this.rich(row, raw, who, 'attack', role === 'legendary' ? mark : undefined);
+			this.rich(row, raw, who, 'attack', role === 'legendary' ? mark : undefined, (entry, span) => {
+				if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry);
+			});
 			if (used) row.createSpan({ cls: 'nimble-card-act-note', text: 'used last' });
 			if (role === 'legendary') {
 				row.setAttr('aria-label', `${name}: use it`);
@@ -599,18 +610,19 @@ export class EncounterTrackerView extends TrackerView {
 		}
 	}
 
-	private groupAttackButton(parent: HTMLElement, c: EncounterCreature): void {
+	private groupAttackButton(parent: HTMLElement, enc: Encounter, c: EncounterCreature): void {
 		const attack = pill(parent, { tag: 'button', icon: evIcon('dice'), text: `Group attack ×${c.alive}`, cls: 'group-attack nimble-card-act-btn' }) as HTMLButtonElement;
 		attack.disabled = !c.alive;
 		const roll = (n: number) => {
 			const die = minionDie(c.monster);
 			const r = groupAttack(Math.min(n, c.alive ?? 0), die);
-			this.plugin.logRoll({
+			const entry = this.plugin.logRoll({
 				label: `${n} ${c.monster.name}${n === 1 ? '' : 's'} attack together`,
 				expression: `${n}d${die}`,
 				total: r.total,
 				detail: `[${r.dice.join(', ')}]${r.misses ? `, ${r.misses} miss${r.misses === 1 ? '' : 'es'}` : ''}. One Defend covers it`,
 			});
+			this.offerHeroDamage(enc, attack, entry);
 		};
 		attack.onclick = (e) => {
 			// Shift-click (or any tap on touch screens) asks how many attack this target.
@@ -862,10 +874,11 @@ export class EncounterTrackerView extends TrackerView {
 			x.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 			const creature = p.creatureId ? enc.creatures.find(c => c.id === p.creatureId) : undefined;
 			const name = (creature ? this.nm(enc, creature) : '') || p.monsterName || '';
-			if (p.text) this.rich(main.createDiv({ cls: 'prompt-text' }), p.text, name);
+			const landed = (entry: RollLogEntry, span: HTMLElement) => { if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry); };
+			if (p.text) this.rich(main.createDiv({ cls: 'prompt-text' }), p.text, name, 'effect', undefined, landed);
 			if (p.lines?.length) {
 				const ul = main.createEl('ul', { cls: 'prompt-lines' });
-				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack');
+				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, landed);
 			}
 			if (p.action) {
 				const b = main.createEl('button', { cls: 'mod-cta prompt-action', text: p.action.label });
@@ -875,13 +888,95 @@ export class EncounterTrackerView extends TrackerView {
 	}
 
 	/** Rules text with clickable dice and condition names. */
-	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: () => void): void {
-		const dice = diceHandler(this.plugin, onRoll);
+	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: () => void, onLanded?: (entry: RollLogEntry, span: HTMLElement) => void): void {
+		const dice = diceHandler(this.plugin, onRoll, onLanded);
 		appendRichText(el, text, {
 			onDice: dice && ((span, expr) => dice(span, expr, label, kind)),
 			keywords: nimble().conditionKeywords(),
 			onKeyword: (span, word) => nimble().markWord(span, word),
 		});
+	}
+
+	/** After a monster attack rolls, offer to deal that damage to a hero in this encounter. */
+	private offerHeroDamage(enc: Encounter, anchor: HTMLElement, entry: Pick<RollLogEntry, 'total' | 'expression' | 'outcome'>): void {
+		if (!this.plugin.settings.applyMonsterRollDamage || entry.outcome === 'miss' || entry.total <= 0) return;
+		if (!this.root.isConnected) return;
+		const live = this.store.find(enc.id);
+		if (!live) return;
+		const heroes = eligibleHeroTargets(live.creatures);
+		if (!heroes.length) return;
+		// The dice took a moment to land: leave a keypad or picker opened since alone.
+		const open = this.root.ownerDocument.querySelector<HTMLElement>('.ev-popover');
+		if (open && !open.hasClass('nimble-roll-damage')) return;
+		const targetAnchor = anchor.isConnected ? anchor : (this.root.querySelector<HTMLElement>('.ev-card') ?? this.root);
+		const crit = entry.outcome === 'crit';
+		let defend = false;
+		let interpose = false;
+
+		openPopover(targetAnchor, (el, close) => {
+			const head = el.createDiv({ cls: 'nimble-rd-head' });
+			const title = head.createDiv({ cls: 'nimble-rd-title' });
+			title.createSpan({ cls: 'nimble-rd-total', text: `${entry.total} damage` });
+			if (crit) title.createSpan({ cls: 'ev-roll-tag is-crit', text: 'CRIT' });
+			head.createSpan({ cls: 'nimble-rd-expr', text: entry.expression });
+
+			const reacts = el.createDiv({ cls: 'nimble-rd-reacts' });
+			const dmgChips: Array<{ hero: EncounterCreature; out: HTMLElement }> = [];
+			// A hit on a Dying hero costs Wounds, not HP.
+			const hitText = (h: EncounterCreature, dealt: number) =>
+				h.currentHp <= 0 && dealt > (h.tempHp ?? 0) ? `+${crit ? 3 : 2} Wounds` : `−${dealt}`;
+			const updatePreview = () => {
+				for (const item of dmgChips) {
+					const dealt = defend ? defendedDamage(entry.total, item.hero.defense, crit) : entry.total;
+					item.out.setText(hitText(item.hero, dealt));
+				}
+			};
+			const makeToggle = (text: string, sub: string, disabled: boolean, onToggle: (on: boolean) => void) => {
+				const btn = pill(reacts, { tag: 'button', text, cls: 'nimble-rd-react' }) as HTMLButtonElement;
+				btn.createSpan({ cls: 'nimble-rd-react-sub', text: sub });
+				btn.setAttr('aria-pressed', 'false');
+				btn.disabled = disabled;
+				if (disabled) btn.setAttr('title', "Defense doesn't reduce a crit");
+				let on = false;
+				btn.onclick = () => {
+					on = !on;
+					btn.toggleClass('is-active', on);
+					btn.setAttr('aria-pressed', String(on));
+					onToggle(on);
+				};
+				return btn;
+			};
+			const defendBtn = makeToggle('Defend', crit ? 'crit' : '−Def · 1 act', crit, (on) => { defend = on; updatePreview(); });
+			const interposeBtn = makeToggle('Interpose', '1 act', false, (on) => { interpose = on; ask.setText(on ? 'Who steps in?' : 'Who was hit?'); });
+
+			const ask = el.createDiv({ cls: 'nimble-rd-expr', text: 'Who was hit?' });
+			const list = el.createDiv({ cls: 'nimble-rd-list', attr: { role: 'list', 'aria-label': 'Apply damage to hero' } });
+			const metaText = (c: EncounterCreature) => [
+				isDown(c) ? 'Dead' : c.currentHp <= 0 ? 'Dying' : `HP ${c.currentHp}/${c.maxHp}`,
+				...(c.tempHp ? [`+${c.tempHp} temp`] : []),
+				...(c.defense !== undefined ? [`Def ${c.defense}`] : []),
+			].join(' · ');
+			for (const h of heroes) {
+				const row = list.createEl('button', { cls: 'nimble-rd-hero', attr: { role: 'listitem' } });
+				const left = row.createDiv({ cls: 'nimble-rd-hero-main' });
+				left.createSpan({ cls: 'nimble-rd-hero-name', text: shownLabel(h, live.creatures) });
+				const meta = left.createSpan({ cls: 'nimble-rd-hero-meta', text: metaText(h) });
+				const out = row.createSpan({ cls: 'nimble-rd-hero-dmg', text: hitText(h, entry.total) });
+				const chip = { hero: h, out };
+				dmgChips.push(chip);
+				row.onclick = () => {
+					this.applyCmd(live, h, { kind: 'damage', amount: entry.total, crit }, { defend, interpose });
+					// Stay open: the attack may hit someone else too. A click anywhere else closes the list.
+					dmgChips.splice(dmgChips.indexOf(chip), 1);
+					if (!dmgChips.length) { close(); return; }
+					row.disabled = true;
+					out.setText('Hit');
+					meta.setText(metaText(this.store.creature(live.id, h.id) ?? h));
+					// Defend and Interpose were this hero's choice, not the next one's.
+					for (const btn of [defendBtn, interposeBtn]) if (btn.hasClass('is-active')) btn.click();
+				};
+			}
+		}, { cls: 'ev-sys-nimble nimble-roll-damage', width: 292, placement: 'side', sideOf: this.root });
 	}
 
 	/** The name as shown: a lone monster without its number ("Goblin", not "Goblin-1"). */

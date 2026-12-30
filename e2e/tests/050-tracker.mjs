@@ -525,6 +525,39 @@ test('conditions: durations count down at end of turn, X values, chip editor', a
 	assert.equal(await o.page.locator('.ev-popover').count(), 0);
 });
 
+test('monster roll damage: a Bloodied prompt\'s dice offer the heroes, only with the setting on', async (o) => {
+	await resetEncounter(o, { party: PARTY });
+	await o.eval(async (app, plugin) => {
+		plugin.settings.dice3d = false;
+		plugin.settings.applyMonsterRollDamage = false;
+		plugin.runtime('nimble').encounters.addParty();
+		await plugin.runtime('nimble').addToEncounter(plugin.runtime('nimble').index.get('Young Red Dragon').monster);
+	});
+	await o.page.waitForTimeout(150);
+	const list = o.page.locator('.ev-popover.nimble-roll-damage');
+	try {
+		await typeHp(o, 'Young Red Dragon', '100');
+		const die = o.page.locator(`${T} .tracker-prompt.prompt-bloodied .ev-dice-roll`);
+		await die.click();
+		await o.page.waitForTimeout(200);
+		assert.equal(await list.count(), 0, 'nothing to pick with the setting off');
+
+		await o.eval((app, plugin) => { plugin.settings.applyMonsterRollDamage = true; });
+		await die.click();
+		await list.waitFor({ timeout: 3000 });
+		// 2d12 to all enemies: one roll, then each hero in turn.
+		const total = (await o.eval((app, plugin) => plugin.settings.rollLog))[0].total;
+		assert.equal(await list.locator('.nimble-rd-total').textContent(), `${total} damage`);
+		for (const name of ['Bram', 'Aria']) await list.locator('.nimble-rd-hero', { hasText: name }).click();
+		assert.equal(await list.count(), 0, 'closes once everyone is hit');
+		const party = await creatures(o);
+		assert.equal(party.find(c => c.label === 'Bram').hp, Math.max(0, 20 - total));
+		assert.equal(party.find(c => c.label === 'Aria').hp, Math.max(0, 10 - total));
+	} finally {
+		await o.eval((app, plugin) => { plugin.settings.applyMonsterRollDamage = false; });
+	}
+});
+
 test('legendary: Bloodied and Last Stand prompts, acts after each hero', async (o) => {
 	await resetEncounter(o, { party: PARTY });
 	await o.eval((app, plugin) => {

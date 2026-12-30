@@ -67,6 +67,11 @@ export function nimbleSettingsSections(plugin: EmberVaultPlugin): SettingsSectio
 				desc: 'Done on a hero turns the card to the legendary monster. Off: tap it when you want it.',
 				render: toggle(() => s.legendaryBeat, v => { s.legendaryBeat = v; }, () => nimble().encounters.trigger('changed')),
 			},
+			{
+				name: 'Apply monster roll damage to a hero',
+				desc: 'After rolling a monster attack in the tracker, pick a hero to take the damage.',
+				render: toggle(() => s.applyMonsterRollDamage, v => { s.applyMonsterRollDamage = v; }),
+			},
 		] },
 		{ heading: 'Nimble character sheets', rows: [
 			{

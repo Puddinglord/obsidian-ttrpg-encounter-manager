@@ -75,6 +75,8 @@ Tap a combatant's HP, or **Damage** or **Heal** on the card. The keypad opens be
 
 A hero's damage keypad has two quiet chips, for when the player says so: **Defend** takes their Defense off the hit (not a crit's), and **Interpose** has a friend take it instead (pick who). Each costs whoever did it an action, and goes in the combat log. You can use both: Defend then uses the friend's Defense.
 
+Turn on **Apply monster roll damage to a hero** in **Encounter settings…** (or Settings → Nimble encounters) to pick a hero right after rolling a monster attack in the tracker, with **Defend** and **Interpose** toggles built in. The dice in a monster's Bloodied or Last Stand text do the same.
+
 ## Quick look
 
 ![The Alchemist's quick look from the tracker: her HP and turn, then her stat block](images/boss.png)

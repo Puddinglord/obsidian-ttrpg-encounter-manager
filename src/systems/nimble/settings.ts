@@ -27,6 +27,8 @@ declare module '../../core/settings' {
 		minionOverkill: boolean;
 		/** Done on a hero turns the tracker's card to a legendary monster, which acts after each hero. */
 		legendaryBeat: boolean;
+		/** Offer to apply a monster's rolled attack damage to a hero in the encounter. */
+		applyMonsterRollDamage: boolean;
 		/** Character sheets: ask for advantage, modifiers and dice to spend before every roll. */
 		rollDialog: boolean;
 		/** Offer the expansion-draft classes (and their spells) on character sheets and in Omnisearch. */
@@ -50,6 +52,7 @@ export const NIMBLE_DEFAULTS = {
 	autoArmor: true,
 	minionOverkill: true,
 	legendaryBeat: true,
+	applyMonsterRollDamage: false,
 	rollDialog: true,
 	compendiumDrafts: true,
 	compendiumArt: {} as Record<string, string>,

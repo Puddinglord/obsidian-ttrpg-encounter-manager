@@ -5,6 +5,7 @@
 
 import type EmberVaultPlugin from '../../main';
 import type { DiceKind } from './dice-attack';
+import type { RollLogEntry } from './types';
 
 /** Roll an expression, labelled with what it's for, the game's way for `kind` ('attack' follows the game's attack rules). */
 export type DiceRoller = (expression: string, label: string, kind?: DiceKind) => void;
@@ -31,11 +32,13 @@ export function diceRoller(plugin: Roller): DiceRoller | undefined {
 	return (expression, label, kind = 'effect') => { plugin.rollDice(expression, label, kind); };
 }
 
-/** `diceRoller` as a span wirer; `after` runs after each roll (the tracker's prompts). Undefined when the setting is off. */
-export function diceHandler(plugin: Roller, after?: () => void): DiceHandler | undefined {
-	const roll = diceRoller(plugin);
-	if (!roll) return undefined;
-	return (el, expression, label, kind) => wireDice(el, expression, () => { roll(expression, label, kind); after?.(); });
+/** `diceRoller` as a span wirer; `after` runs with each roll, `landed` once its dice have landed. Undefined when the setting is off. */
+export function diceHandler(plugin: Roller, after?: () => void, landed?: (entry: RollLogEntry, el: HTMLElement) => void): DiceHandler | undefined {
+	if (!plugin.settings.clickableDice) return undefined;
+	return (el, expression, label, kind) => wireDice(el, expression, () => {
+		plugin.rollDice(expression, label, kind, undefined, landed ? (entry) => landed(entry, el) : undefined);
+		after?.();
+	});
 }
 
 /** What a roll is called in the roll log and its notice, in every game: "Thorga: STR save", "Goblin: Spear". */

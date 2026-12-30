@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyHpInput, crossedThreshold, EncounterStore, nextLabel, shownLabel } from '../src/systems/nimble/encounters';
+import { applyHpInput, crossedThreshold, eligibleHeroTargets, EncounterStore, nextLabel, shownLabel } from '../src/systems/nimble/encounters';
+import { rollsDamage } from '../src/systems/nimble/tracker-view';
 import { DEFAULT_SETTINGS, NimbleStatblocksSettings } from '../src/systems/nimble/types';
 
 const goblin = { name: 'Goblin', hp: 12, armor: 'none' as const, movement: '6' };
@@ -173,5 +174,62 @@ describe('resume and restore', () => {
 		expect(s.active!.creatures[0].currentHp).toBe(8);
 		snap.creatures[0].currentHp = 1;
 		expect(s.active!.creatures[0].currentHp).toBe(8);
+	});
+});
+
+describe('monster roll hero damage helpers', () => {
+	it('defaults applyMonsterRollDamage to false', () => {
+		expect(DEFAULT_SETTINGS.applyMonsterRollDamage).toBe(false);
+	});
+
+	it('eligibleHeroTargets includes living and Dying heroes and excludes monsters and dead heroes', () => {
+		const { store: s } = store();
+		s.add(goblin, 'Goblin.md', 1);
+		const living = s.addHero({ id: 'h1', name: 'Thorga', level: 1, maxHp: 24, defense: 4 })!;
+		const dying = s.addHero({ id: 'h2', name: 'Lyra', level: 1, maxHp: 18, defense: 2 })!;
+		const dead = s.addHero({ id: 'h3', name: 'Bram', level: 1, maxHp: 20, defense: 3 })!;
+		const enc = s.active!;
+		dying.currentHp = 0;
+		dying.wounds = 2;
+		dead.currentHp = 0;
+		dead.wounds = 6;
+		expect(eligibleHeroTargets(enc.creatures).map(h => h.id)).toEqual([living.id, dying.id]);
+	});
+
+	it('heroHit handles interpose: true, defend, and crit bypass', () => {
+		const { store: s } = store();
+		const hero = s.addHero({ id: 'h1', name: 'Thorga', level: 1, maxHp: 24, defense: 4 })!;
+		const enc = s.active!;
+
+		// Interpose + Defend: spends 2 actions, reduces damage by Defense
+		const r1 = s.heroHit(enc.id, hero.id, { kind: 'damage', amount: 10, crit: false }, { defend: true, interpose: true });
+		expect(hero.currentHp).toBe(18);
+		expect(hero.actions).toBe(1);
+		expect(r1.breakdown).toBe('10 − 4 Defense = 6');
+		expect(enc.log?.some(l => l.text === 'Thorga interposes')).toBe(true);
+
+		// Crit: Defend does not reduce damage
+		s.heroHit(enc.id, hero.id, { kind: 'damage', amount: 10, crit: true }, { defend: true });
+		expect(hero.currentHp).toBe(8);
+		expect(hero.actions).toBe(0);
+	});
+
+	it('rollsDamage skips distances, ally counts, minion sizes, and table rolls', () => {
+		const check = (before: string, dice: string, after: string) => {
+			const el = document.body.createDiv();
+			el.appendText(before);
+			const span = el.createSpan({ text: dice });
+			el.appendText(after);
+			return rollsDamage(span);
+		};
+		expect(check('**Claws.** ', '2d8+9', ' damage')).toBe(true);
+		expect(check('Move a target ', '1d10', ' spaces.')).toBe(false);
+		expect(check('Move ', '1d4', ' undead allies')).toBe(false);
+		expect(check('Summon 3 spider minions (size:', 'd8', ')')).toBe(false);
+		expect(check('Roll ', '1d6', ' (or choose) twice')).toBe(false);
+		// A Bloodied or Last Stand prompt's dice.
+		expect(check('Immolate! (Reach 12, AoE) ', '2d12', ' to all enemies.')).toBe(true);
+		expect(check('Both roll ', '3d6', ' instead.')).toBe(true);
+		expect(check('Immediately use Warping Ray and spawn ', '1d6', ' Eye Sprouts.')).toBe(false);
 	});
 });
