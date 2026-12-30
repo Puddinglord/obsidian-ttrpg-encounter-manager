@@ -892,6 +892,7 @@ export class EncounterTrackerView extends TrackerView {
 	/** After a monster attack rolls, offer to deal that damage to a hero in this encounter. */
 	private offerHeroDamage(enc: Encounter, anchor: HTMLElement, entry: Pick<RollLogEntry, 'total' | 'expression' | 'outcome'>): void {
 		if (!this.plugin.settings.applyMonsterRollDamage || entry.outcome === 'miss' || entry.total <= 0) return;
+		if (!this.root.isConnected) return;
 		const live = this.store.find(enc.id);
 		if (!live) return;
 		const heroes = eligibleHeroTargets(live.creatures);
