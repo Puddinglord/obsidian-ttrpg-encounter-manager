@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyHpInput, crossedThreshold, eligibleHeroTargets, EncounterStore, nextLabel, shownLabel } from '../src/systems/nimble/encounters';
+import { rollsDamage } from '../src/systems/nimble/tracker-view';
 import { DEFAULT_SETTINGS, NimbleStatblocksSettings } from '../src/systems/nimble/types';
 
 const goblin = { name: 'Goblin', hp: 12, armor: 'none' as const, movement: '6' };
@@ -211,5 +212,20 @@ describe('monster roll hero damage helpers', () => {
 		s.heroHit(enc.id, hero.id, { kind: 'damage', amount: 10, crit: true }, { defend: true });
 		expect(hero.currentHp).toBe(8);
 		expect(hero.actions).toBe(0);
+	});
+
+	it('rollsDamage skips distances, ally counts, minion sizes, and table rolls', () => {
+		const check = (before: string, dice: string, after: string) => {
+			const el = document.body.createDiv();
+			el.appendText(before);
+			const span = el.createSpan({ text: dice });
+			el.appendText(after);
+			return rollsDamage(span);
+		};
+		expect(check('**Claws.** ', '2d8+9', ' damage')).toBe(true);
+		expect(check('Move a target ', '1d10', ' spaces.')).toBe(false);
+		expect(check('Move ', '1d4', ' undead allies')).toBe(false);
+		expect(check('Summon 3 spider minions (size:', 'd8', ')')).toBe(false);
+		expect(check('Roll ', '1d6', ' (or choose) twice')).toBe(false);
 	});
 });

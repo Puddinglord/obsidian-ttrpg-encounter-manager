@@ -32,11 +32,12 @@ export function diceRoller(plugin: Roller): DiceRoller | undefined {
 	return (expression, label, kind = 'effect') => { plugin.rollDice(expression, label, kind); };
 }
 
-/** `diceRoller` as a span wirer; `after` runs after each roll lands (the tracker's prompts). Undefined when the setting is off. */
-export function diceHandler(plugin: Roller, after?: (entry: RollLogEntry, el: HTMLElement) => void): DiceHandler | undefined {
+/** `diceRoller` as a span wirer; `after` runs with each roll, `landed` once its dice have landed. Undefined when the setting is off. */
+export function diceHandler(plugin: Roller, after?: () => void, landed?: (entry: RollLogEntry, el: HTMLElement) => void): DiceHandler | undefined {
 	if (!plugin.settings.clickableDice) return undefined;
 	return (el, expression, label, kind) => wireDice(el, expression, () => {
-		plugin.rollDice(expression, label, kind, undefined, after ? (entry) => after(entry, el) : undefined);
+		plugin.rollDice(expression, label, kind, undefined, landed ? (entry) => landed(entry, el) : undefined);
+		after?.();
 	});
 }
 

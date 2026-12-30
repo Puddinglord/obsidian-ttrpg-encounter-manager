@@ -48,6 +48,13 @@ export function hpClass(current: number, max: number): string {
 	return 'hp-dead';
 }
 
+/** False for dice that aren't damage: a distance ("1d10 spaces"), a head count, a minion's size, a table to roll on. */
+export function rollsDamage(dice: HTMLElement): boolean {
+	const before = dice.previousSibling?.textContent ?? '';
+	const after = dice.nextSibling?.textContent ?? '';
+	return !/(?:\(size:|\bRoll)\s*$/i.test(before) && !/^\s*(?:spaces?|\w+ allies)\b/i.test(after);
+}
+
 interface Prompt {
 	id: string;
 	kind: 'bloodied' | 'laststand' | 'info';
@@ -590,9 +597,8 @@ export class EncounterTrackerView extends TrackerView {
 			const mark = () => { if (role === 'legendary') this.store.useBeatAction(enc.id, c.id, name); };
 			// The action's name in the book's face: bold already ("**Bite.** 2d6"), or the words before its dice.
 			const raw = !/^\s*\*\*/.test(atk.raw) && name && atk.raw.startsWith(name) ? `**${name}**${atk.raw.slice(name.length)}` : atk.raw;
-			this.rich(row, raw, who, 'attack', (entry, span) => {
-				if (role === 'legendary') mark();
-				this.offerHeroDamage(enc, span, entry);
+			this.rich(row, raw, who, 'attack', role === 'legendary' ? mark : undefined, (entry, span) => {
+				if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry);
 			});
 			if (used) row.createSpan({ cls: 'nimble-card-act-note', text: 'used last' });
 			if (role === 'legendary') {
@@ -870,7 +876,9 @@ export class EncounterTrackerView extends TrackerView {
 			if (p.text) this.rich(main.createDiv({ cls: 'prompt-text' }), p.text, name);
 			if (p.lines?.length) {
 				const ul = main.createEl('ul', { cls: 'prompt-lines' });
-				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', (entry, span) => this.offerHeroDamage(enc, span, entry));
+				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, (entry, span) => {
+					if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry);
+				});
 			}
 			if (p.action) {
 				const b = main.createEl('button', { cls: 'mod-cta prompt-action', text: p.action.label });
@@ -880,8 +888,8 @@ export class EncounterTrackerView extends TrackerView {
 	}
 
 	/** Rules text with clickable dice and condition names. */
-	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: (entry: RollLogEntry, span: HTMLElement) => void): void {
-		const dice = diceHandler(this.plugin, onRoll);
+	private rich(el: HTMLElement, text: string, label: string, kind: 'attack' | 'effect' = 'effect', onRoll?: () => void, onLanded?: (entry: RollLogEntry, span: HTMLElement) => void): void {
+		const dice = diceHandler(this.plugin, onRoll, onLanded);
 		appendRichText(el, text, {
 			onDice: dice && ((span, expr) => dice(span, expr, label, kind)),
 			keywords: nimble().conditionKeywords(),
@@ -897,6 +905,9 @@ export class EncounterTrackerView extends TrackerView {
 		if (!live) return;
 		const heroes = eligibleHeroTargets(live.creatures);
 		if (!heroes.length) return;
+		// The dice took a moment to land: leave a keypad or picker opened since alone.
+		const open = this.root.ownerDocument.querySelector<HTMLElement>('.ev-popover');
+		if (open && !open.hasClass('nimble-roll-damage')) return;
 		const targetAnchor = anchor.isConnected ? anchor : (this.root.querySelector<HTMLElement>('.ev-card') ?? this.root);
 		const crit = entry.outcome === 'crit';
 		let defend = false;
@@ -911,10 +922,13 @@ export class EncounterTrackerView extends TrackerView {
 
 			const reacts = el.createDiv({ cls: 'nimble-rd-reacts' });
 			const dmgChips: Array<{ hero: EncounterCreature; out: HTMLElement }> = [];
+			// A hit on a Dying hero costs Wounds, not HP.
+			const hitText = (h: EncounterCreature, dealt: number) =>
+				h.currentHp <= 0 && dealt > (h.tempHp ?? 0) ? `+${crit ? 3 : 2} Wounds` : `−${dealt}`;
 			const updatePreview = () => {
 				for (const item of dmgChips) {
 					const dealt = defend ? defendedDamage(entry.total, item.hero.defense, crit) : entry.total;
-					item.out.setText(`−${dealt}`);
+					item.out.setText(hitText(item.hero, dealt));
 				}
 			};
 			const makeToggle = (text: string, sub: string, disabled: boolean, onToggle: (on: boolean) => void) => {
@@ -930,26 +944,36 @@ export class EncounterTrackerView extends TrackerView {
 					btn.setAttr('aria-pressed', String(on));
 					onToggle(on);
 				};
+				return btn;
 			};
-			makeToggle('Defend', crit ? 'crit' : '−Def · 1 act', crit, (on) => { defend = on; updatePreview(); });
-			makeToggle('Interpose', '1 act', false, (on) => { interpose = on; });
+			const defendBtn = makeToggle('Defend', crit ? 'crit' : '−Def · 1 act', crit, (on) => { defend = on; updatePreview(); });
+			const interposeBtn = makeToggle('Interpose', '1 act', false, (on) => { interpose = on; ask.setText(on ? 'Who steps in?' : 'Who was hit?'); });
 
+			const ask = el.createDiv({ cls: 'nimble-rd-expr', text: 'Who was hit?' });
 			const list = el.createDiv({ cls: 'nimble-rd-list', attr: { role: 'list', 'aria-label': 'Apply damage to hero' } });
+			const metaText = (c: EncounterCreature) => [
+				isDown(c) ? 'Dead' : c.currentHp <= 0 ? 'Dying' : `HP ${c.currentHp}/${c.maxHp}`,
+				...(c.tempHp ? [`+${c.tempHp} temp`] : []),
+				...(c.defense !== undefined ? [`Def ${c.defense}`] : []),
+			].join(' · ');
 			for (const h of heroes) {
 				const row = list.createEl('button', { cls: 'nimble-rd-hero', attr: { role: 'listitem' } });
 				const left = row.createDiv({ cls: 'nimble-rd-hero-main' });
 				left.createSpan({ cls: 'nimble-rd-hero-name', text: shownLabel(h, live.creatures) });
-				const metaParts = [
-					h.currentHp <= 0 ? 'Dying' : `HP ${h.currentHp}/${h.maxHp}`,
-					...(h.tempHp ? [`+${h.tempHp} temp`] : []),
-					...(h.defense !== undefined ? [`Def ${h.defense}`] : []),
-				];
-				left.createSpan({ cls: 'nimble-rd-hero-meta', text: metaParts.join(' · ') });
-				const out = row.createSpan({ cls: 'nimble-rd-hero-dmg', text: `−${entry.total}` });
-				dmgChips.push({ hero: h, out });
+				const meta = left.createSpan({ cls: 'nimble-rd-hero-meta', text: metaText(h) });
+				const out = row.createSpan({ cls: 'nimble-rd-hero-dmg', text: hitText(h, entry.total) });
+				const chip = { hero: h, out };
+				dmgChips.push(chip);
 				row.onclick = () => {
-					close();
 					this.applyCmd(live, h, { kind: 'damage', amount: entry.total, crit }, { defend, interpose });
+					// Stay open: the attack may hit someone else too. A click anywhere else closes the list.
+					dmgChips.splice(dmgChips.indexOf(chip), 1);
+					if (!dmgChips.length) { close(); return; }
+					row.disabled = true;
+					out.setText('Hit');
+					meta.setText(metaText(this.store.creature(live.id, h.id) ?? h));
+					// Defend and Interpose were this hero's choice, not the next one's.
+					for (const btn of [defendBtn, interposeBtn]) if (btn.hasClass('is-active')) btn.click();
 				};
 			}
 		}, { cls: 'ev-sys-nimble nimble-roll-damage', width: 292, placement: 'side', sideOf: this.root });

@@ -78,6 +78,15 @@ describe('the Clickable dice setting', () => {
 		el.click();
 		expect(seen).toEqual([1]);
 	});
+
+	it('passes landed entry and element to `landed` callback', () => {
+		const { plugin } = fakePlugin(true);
+		const got: Array<{ expr: string; el: HTMLElement }> = [];
+		const el = document.body.createSpan();
+		diceHandler(plugin, undefined, (entry, span) => got.push({ expr: entry.expression, el: span }))!(el, '2d6', 'Goblin: Claws', 'attack');
+		el.click();
+		expect(got).toEqual([{ expr: '2d6', el }]);
+	});
 });
 
 describe("5e's stat block", () => {
