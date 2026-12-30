@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-30
+
 ### Added
 
 - **Nimble encounters**: optional **Apply monster roll damage to a hero** setting lets you pick a hero in the tracker right after rolling a monster attack, with **Defend** and **Interpose** toggles. See the [tracker guide](docs/tracker.md).
