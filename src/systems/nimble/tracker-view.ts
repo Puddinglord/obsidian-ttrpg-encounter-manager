@@ -48,11 +48,12 @@ export function hpClass(current: number, max: number): string {
 	return 'hp-dead';
 }
 
-/** False for dice that aren't damage: a distance ("1d10 spaces"), a head count, a minion's size, a table to roll on. */
+/** False for dice that aren't damage: a distance ("1d10 spaces"), a head count, a minion's size, a table to roll on ("roll 3d6 instead" is its attacks). */
 export function rollsDamage(dice: HTMLElement): boolean {
 	const before = dice.previousSibling?.textContent ?? '';
 	const after = dice.nextSibling?.textContent ?? '';
-	return !/(?:\(size:|\bRoll)\s*$/i.test(before) && !/^\s*(?:spaces?|\w+ allies)\b/i.test(after);
+	if (/\broll\s*$/i.test(before)) return /^\s*instead\b/i.test(after);
+	return !/(?:\(size:|\b(?:spawn|summon))\s*$/i.test(before) && !/^\s*(?:spaces?|\w+ allies)\b/i.test(after);
 }
 
 interface Prompt {
@@ -873,12 +874,11 @@ export class EncounterTrackerView extends TrackerView {
 			x.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 			const creature = p.creatureId ? enc.creatures.find(c => c.id === p.creatureId) : undefined;
 			const name = (creature ? this.nm(enc, creature) : '') || p.monsterName || '';
-			if (p.text) this.rich(main.createDiv({ cls: 'prompt-text' }), p.text, name);
+			const landed = (entry: RollLogEntry, span: HTMLElement) => { if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry); };
+			if (p.text) this.rich(main.createDiv({ cls: 'prompt-text' }), p.text, name, 'effect', undefined, landed);
 			if (p.lines?.length) {
 				const ul = main.createEl('ul', { cls: 'prompt-lines' });
-				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, (entry, span) => {
-					if (rollsDamage(span)) this.offerHeroDamage(enc, span, entry);
-				});
+				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, landed);
 			}
 			if (p.action) {
 				const b = main.createEl('button', { cls: 'mod-cta prompt-action', text: p.action.label });

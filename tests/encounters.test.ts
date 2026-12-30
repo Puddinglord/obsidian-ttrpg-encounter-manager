@@ -227,5 +227,9 @@ describe('monster roll hero damage helpers', () => {
 		expect(check('Move ', '1d4', ' undead allies')).toBe(false);
 		expect(check('Summon 3 spider minions (size:', 'd8', ')')).toBe(false);
 		expect(check('Roll ', '1d6', ' (or choose) twice')).toBe(false);
+		// A Bloodied or Last Stand prompt's dice.
+		expect(check('Immolate! (Reach 12, AoE) ', '2d12', ' to all enemies.')).toBe(true);
+		expect(check('Both roll ', '3d6', ' instead.')).toBe(true);
+		expect(check('Immediately use Warping Ray and spawn ', '1d6', ' Eye Sprouts.')).toBe(false);
 	});
 });
