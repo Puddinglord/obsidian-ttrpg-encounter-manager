@@ -225,7 +225,7 @@ Every pill, chip and small icon+label button is centred by one shared rule in `s
 
 Every PR merged into `main` is released by `.github/workflows/auto-release.yml` (details in RELEASING.md). Don't bump versions in a PR yourself.
 
-- Default is a patch release. When the user says a change is a minor or major release, add the `release: minor` or `release: major` label to the PR (`gh pr edit <n> --add-label "release: minor"`). For `release: skip`, only when they say not to release.
+- The PR's release label sets the version. Add `release: patch` unless the user says it's a minor or major release; then add `release: minor` or `release: major` (`gh pr edit <n> --add-label "release: minor"`). For `release: skip`, only when they say not to release.
 - Run `npm test && npm run test:e2e` before merging; `release.yml` lints, tests, builds and attaches `main.js`, `manifest.json`, `styles.css`.
 - Before merging anything that touches what's saved (settings, a fence, a note property, a fight), run `node e2e/upgrade.mjs`: it uses the latest release on its own sample vault (a party, a fight in progress, rolls, a setting, a hero's HP), opens that vault with this build, and fails if a saved setting changed, the fight didn't come back, a note draws a new error, or opening the vault rewrote a note. `node e2e/upgrade.mjs 1.6.1` picks the release. `launchObsidian({ pluginFrom })` is how it installs the release.
 - Every PR adds its changes to `CHANGELOG.md` under `## [Unreleased]` (Added / Changed / Fixed), written plainly in the user's voice; the release workflow turns that section into the tag message and the release notes (`scripts/changelog.mjs`).
