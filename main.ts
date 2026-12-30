@@ -514,7 +514,7 @@ export default class EmberVaultPlugin extends Plugin {
 
 
 
-	rollDice(expression: string, label: string, kind: DiceKind = 'effect', forced?: number[]): RollLogEntry | null {
+	rollDice(expression: string, label: string, kind: DiceKind = 'effect', forced?: number[], onLanded?: (entry: RollLogEntry) => void): RollLogEntry | null {
 		const dice = parseDice(expression);
 		if (!dice) {
 			new Notice(`Can't roll "${expression}"`);
@@ -527,7 +527,12 @@ export default class EmberVaultPlugin extends Plugin {
 		const result = nimble ? rollExplodingAttack(dice, rng) : rollPlain(dice, rng);
 		// The roll is decided here; 3D dice just show it, and the notice waits for them to land.
 		const landed = this.show3dDice(dice.sides, dice.count, result.rolls, nimble, result.outcome);
-		return this.logRoll({ label: label || result.expression, expression: result.expression, total: result.total, detail: result.detail, outcome: result.outcome }, landed);
+		const entry = this.logRoll({ label: label || result.expression, expression: result.expression, total: result.total, detail: result.detail, outcome: result.outcome }, landed);
+		if (onLanded) {
+			if (landed) void landed.then(() => onLanded(entry));
+			else onLanded(entry);
+		}
+		return entry;
 	}
 
 	/** Timings and results of the last 3D roll (for tuning and tests). */

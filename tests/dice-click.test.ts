@@ -10,7 +10,11 @@ function fakePlugin(clickableDice: boolean) {
 	const rolls: Rolled[] = [];
 	const plugin = {
 		settings: { clickableDice },
-		rollDice: (expression: string, label: string, kind?: string) => { rolls.push([expression, label, kind]); return null; },
+		rollDice: (expression: string, label: string, kind?: string, _forced?: number[], onLanded?: (entry: { id: string; time: number; label: string; expression: string; total: number; detail: string }) => void) => {
+			rolls.push([expression, label, kind]);
+			onLanded?.({ id: '1', time: 0, label, expression, total: 1, detail: '' });
+			return null;
+		},
 	} as never;
 	return { plugin, rolls };
 }
