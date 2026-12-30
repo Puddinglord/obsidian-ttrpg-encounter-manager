@@ -23,4 +23,4 @@ For something people will notice:
 - [ ] A line in `CHANGELOG.md` under `## [Unreleased]`
 - [ ] For a new feature, its page in `docs/` and a tile in `site/index.html`
 
-<!-- Maintainer: `docs: skip` or `site: skip` when one isn't needed; `release: minor`, `major` or `skip` if it isn't a patch. -->
+<!-- Maintainer: `docs: skip` or `site: skip` when one isn't needed; `release: patch`, `minor`, `major` or `skip` sets the version (no label is a patch). -->

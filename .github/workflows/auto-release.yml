@@ -3,8 +3,9 @@ name: Auto release
 # Every PR merged into main ships a release. The PR's labels pick the bump:
 #   release: major   1.2.3 -> 2.0.0
 #   release: minor   1.2.3 -> 1.3.0
-#   (no label)       1.2.3 -> 1.2.4
+#   release: patch   1.2.3 -> 1.2.4 (no release label does the same)
 #   release: skip    no release
+# With more than one, skip wins, then the biggest bump.
 # If the PR already set a new version in manifest.json that has no tag yet, that version ships as is.
 #
 # This bumps package.json, manifest.json and versions.json, moves CHANGELOG.md's "## [Unreleased]"
@@ -17,6 +18,8 @@ name: Auto release
 # token, so a contributor's PR would merge and never release, and GitHub blocks pull_request_target in public
 # repositories. The first job finds the PR behind the push. The release commit is pushed with the workflow token,
 # which doesn't start another run.
+# The repository's Actions policy (Settings -> Actions -> Policies) lists the events allowed to start this file. Change
+# the trigger here and the policy has to change with it, or every run fails to start. See RELEASING.md.
 on:
   push:
     branches: [main]

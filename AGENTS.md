@@ -76,6 +76,6 @@ The e2e Obsidians run hidden; don't run them in the foreground (the maintainer w
 ## Working conventions
 
 - **Branching and PRs:** one PR per spec, one commit per stage or phase. Don't push or open a PR without being asked.
-- **Releases:** merged PRs release automatically. A patch release unless told `release: minor` or `release: major`. New user-facing work goes under `## [Unreleased]` in CHANGELOG.md.
+- **Releases:** merged PRs release automatically. The PR's label sets the version: `release: patch`, `release: minor`, `release: major` or `release: skip`. No label is a patch. New user-facing work goes under `## [Unreleased]` in CHANGELOG.md.
 - **Writing style:** user-facing text (docs, settings, notices) is plain and short. No AI-sounding filler, no help text that repeats the label.
 - **Commit messages:** an emoji, a title saying what changed for users, then the why.
