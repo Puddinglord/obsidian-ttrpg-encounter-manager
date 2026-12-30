@@ -4,7 +4,7 @@
 
 ## d44, d66 and d88
 
-`d44`, `d66` and `d88` roll two dice of that size: the first is the tens and the second the ones, so a 3 and a 2 on a d44 make 32. A modifier adds to that (`d44+4`). They never miss or crit. With advantage, an extra die is rolled and the lowest dropped, and the two left, in order, make the number. The 3D dice throw each die. Written with a count, like `2d66`, it isn't a roll.
+`d44`, `d66` and `d88` roll two dice of that size: the first is the tens and the second the ones, so a 3 and a 2 on a d44 make 32. A modifier adds to that (`d44+4`). They never miss or crit. With advantage, an extra die is rolled and the lowest dropped, and the two left, in order, make the number. The 3D dice throw each die. `1d66` is the same roll as `d66`; with a higher count, like `2d66`, it isn't a roll.
 
 ## The roll's result
 

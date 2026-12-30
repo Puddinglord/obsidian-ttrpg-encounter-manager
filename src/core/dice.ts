@@ -28,8 +28,8 @@ export function parseDice(expr: string): DiceExpression | null {
 	if (!m) return null;
 	const digit = DIGIT_DIE.exec(m[2]);
 	if (digit) {
-		// d44, d66, d88: never with a count; a modifier adds to the number.
-		if (m[1]) return null;
+		// d44, d66, d88: a count of 1 is the same die, more isn't a roll; a modifier adds to the number.
+		if (m[1] && Number(m[1]) !== 1) return null;
 		let modifier = 0;
 		for (const part of m[3].match(/[+-]\d+/g) || []) modifier += parseInt(part, 10);
 		return { count: 1, sides: parseInt(m[2], 10), modifier, digit: Number(digit[1]) };

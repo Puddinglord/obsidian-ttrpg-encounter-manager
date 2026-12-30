@@ -79,8 +79,8 @@ const DICE_RULE: Rule = {
 	re: DICE_RE,
 	lead: true,
 	build: (m, parent, opts) => {
-		// d44, d66, d88 never take a count: "2d66" isn't a roll.
-		if (m[1] && DIGIT_DIE.test(m[2])) { parent.appendChild(parent.ownerDocument.createTextNode(m[0])); return; }
+		// d44, d66, d88 take no count but 1: "2d66" isn't a roll.
+		if (m[1] && Number(m[1]) !== 1 && DIGIT_DIE.test(m[2])) { parent.appendChild(parent.ownerDocument.createTextNode(m[0])); return; }
 		const expression = m[0].replace(/\s+/g, '').replace('−', '-');
 		const span = parent.createSpan({ cls: 'ev-dice-roll', text: m[0], attr: { 'data-dice': expression } });
 		opts.onDice?.(span, expression);

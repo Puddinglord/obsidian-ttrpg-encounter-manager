@@ -76,9 +76,13 @@ describe('d44, d66, d88', () => {
 		}
 	});
 
-	it('a count is not a digit die', () => {
+	it('a count of 1 is the same digit die', () => {
+		expect(parseDice('1d66')).toEqual(parseDice('d66'));
+		expect(parseDice('1d44+4')).toEqual(parseDice('d44+4'));
+	});
+
+	it('a larger count is not a digit die', () => {
 		expect(parseDice('2d66')).toBeNull();
-		expect(parseDice('1d66')).toBeNull();
 	});
 
 	it('d44+4 adds the modifier to the number', () => {
