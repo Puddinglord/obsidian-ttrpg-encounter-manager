@@ -6,6 +6,8 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-31
+
 ### Fixed
 
 - d44, d66 and d88 roll one die for the tens and one for the ones (3 and 2 make 32), as Nimble's rules say. They used to roll a single number from 1 to 44, 66 or 88, so a d44 could come up 7. They never miss or crit, advantage rolls an extra die and drops the lowest, and the 3D dice throw one die per digit. See the [dice guide](docs/dice.md#d44-d66-and-d88).
