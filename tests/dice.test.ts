@@ -43,6 +43,77 @@ describe('rollPlain', () => {
 	});
 });
 
+describe('d44, d66, d88', () => {
+	it('d44 rolls a d4 for the tens and a d4 for the ones', () => {
+		const r = rollPlain(parseDice('d44')!, faces(4, 1, 3));
+		expect(r.total).toBe(13);
+	});
+
+	it('d66 rolls a d6 for the tens and a d6 for the ones', () => {
+		const r = rollPlain(parseDice('d66')!, faces(6, 6, 2));
+		expect(r.total).toBe(62);
+	});
+
+	it('d88 rolls a d8 for the tens and a d8 for the ones', () => {
+		const r = rollPlain(parseDice('d88')!, faces(8, 8, 2));
+		expect(r.total).toBe(82);
+	});
+
+	it('shows each die, then the result', () => {
+		const r = rollPlain(parseDice('d44')!, faces(4, 1, 3));
+		expect(r.rolls).toEqual([1, 3]);
+		expect(r.detail).toBe('[1, 3] → 13');
+	});
+
+	it('every digit of a d44 is 1 to 4', () => {
+		for (let i = 0; i < 500; i++) {
+			const digits = String(rollPlain(parseDice('d44')!).total).split('').map(Number);
+			expect(digits).toHaveLength(2);
+			for (const d of digits) {
+				expect(d).toBeGreaterThanOrEqual(1);
+				expect(d).toBeLessThanOrEqual(4);
+			}
+		}
+	});
+
+	it('a count of 1 is the same digit die', () => {
+		expect(parseDice('1d66')).toEqual(parseDice('d66'));
+		expect(parseDice('1d44+4')).toEqual(parseDice('d44+4'));
+	});
+
+	it('a larger count is not a digit die', () => {
+		expect(parseDice('2d66')).toBeNull();
+	});
+
+	it('d44+4 adds the modifier to the number', () => {
+		const r = rollPlain(parseDice('d44+4')!, faces(4, 3, 2));
+		expect(r.rolls).toEqual([3, 2]);
+		expect(r.total).toBe(36);
+		expect(r.detail).toBe('[3, 2] → 32 + 4');
+	});
+
+	it('other dice roll as before', () => {
+		expect(parseDice('d22')).toEqual({ count: 1, sides: 22, modifier: 0 });
+		expect(parseDice('d100')).toEqual({ count: 1, sides: 100, modifier: 0 });
+		expect(parseDice('d12')).toEqual({ count: 1, sides: 12, modifier: 0 });
+		expect(parseDice('d666')).toEqual({ count: 1, sides: 666, modifier: 0 });
+	});
+});
+
+import { rollExplodingAttack } from '../src/core/dice-attack';
+
+describe('rollExplodingAttack with a digit die', () => {
+	it('never misses on a 1 or crits on a max', () => {
+		const low = rollExplodingAttack(parseDice('d44')!, faces(4, 1, 3));
+		expect(low.total).toBe(13);
+		expect(low.outcome).toBeUndefined();
+		const high = rollExplodingAttack(parseDice('d66')!, faces(6, 6, 6));
+		expect(high.total).toBe(66);
+		expect(high.rolls).toEqual([6, 6]);
+		expect(high.outcome).toBeUndefined();
+	});
+});
+
 import { rollNimbleAttack } from '../src/systems/nimble/attack-roll';
 
 describe('rollNimbleAttack', () => {

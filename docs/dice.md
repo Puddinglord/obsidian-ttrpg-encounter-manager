@@ -2,6 +2,10 @@
 
 - **Interactive text:** dice are clickable, and attack lines follow Nimble rules (a 1 on the first die misses, its max crits and explodes). Condition names such as Grappled or Prone show their rules when clicked.
 
+## d44, d66 and d88
+
+`d44`, `d66` and `d88` roll two dice of that size: the first is the tens and the second the ones, so a 3 and a 2 on a d44 make 32. A modifier adds to that (`d44+4`). They never miss or crit. With advantage, an extra die is rolled and the lowest dropped, and the two left, in order, make the number. The 3D dice throw each die. `1d66` is the same roll as `d66`; with a higher count, like `2d66`, it isn't a roll.
+
 ## The roll's result
 
 ![Three results in the corner: a STR save of 17, a Battleaxe crit of 16 with its CRIT tag, and a miss](images/guide-roll-toast.png)

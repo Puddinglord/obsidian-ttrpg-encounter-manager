@@ -2,7 +2,7 @@
 // contract's `attackRolls`): the primary die misses on a 1 and explodes on its
 // max. Pure: no Obsidian imports.
 
-import { DiceExpression, DiceResult, formatDice, rollDie, Rng } from './dice';
+import { DiceExpression, DiceResult, formatDice, rollDie, rollPlain, Rng } from './dice';
 
 const MAX_EXPLOSIONS = 20;
 
@@ -13,6 +13,8 @@ const MAX_EXPLOSIONS = 20;
  * Otherwise it's the plain sum. The modifier only applies on a hit.
  */
 export function rollExplodingAttack(d: DiceExpression, rng: Rng = Math.random): DiceResult {
+	// A digit die (d44, d66, d88) never misses or crits.
+	if (d.digit) return rollPlain(d, rng);
 	const rolls = Array.from({ length: d.count }, () => rollDie(d.sides, rng));
 	const expression = formatDice(d);
 	const primary = rolls[0];

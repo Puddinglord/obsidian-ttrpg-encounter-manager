@@ -175,7 +175,11 @@ export class RollDialog extends Modal {
 	/** "2d10 keep 1 + 3 + 2d6" for the header. */
 	private preview(): string {
 		const d = this.r.dice;
-		const base = `${d.count + Math.abs(this.edge)}d${d.sides}${this.edge ? ` keep ${d.count} ${this.edge > 0 ? 'high' : 'low'}` : ''}`;
+		// A digit die (d44) is thrown as one die per digit, and advantage adds to those.
+		const digits = d.digit ? String(d.sides).length : 0;
+		const count = digits || d.count;
+		const base = digits && !this.edge ? `d${d.sides}`
+			: `${count + Math.abs(this.edge)}d${d.digit ?? d.sides}${this.edge ? ` keep ${count} ${this.edge > 0 ? 'high' : 'low'}` : ''}`;
 		const mod = d.modifier + this.bonus;
 		const extras = (this.r.spendables ?? []).map(sp => ({ sp, n: this.use.get(sp.key) ?? 0 })).filter(x => x.n).map(x => {
 			const f = (x.sp.faces ?? []).slice(0, x.n);
