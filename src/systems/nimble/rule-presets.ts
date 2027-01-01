@@ -16,13 +16,14 @@ const r = (
 	name: string,
 	when: CreatureRule['when'],
 	effects: CreatureRule['effects'],
-	opts: { description?: string; lasts?: CreatureRule['lasts']; reminderOnly?: boolean } = {},
+	opts: { description?: string; match?: CreatureRule['match']; lasts?: CreatureRule['lasts']; reminderOnly?: boolean } = {},
 ): RulePreset => ({
 	rule: {
 		id: `preset:${id}`,
 		name,
 		...(opts.description ? { description: opts.description } : {}),
 		when,
+		...(opts.match ? { match: opts.match } : {}),
 		effects,
 		...(opts.lasts ? { lasts: opts.lasts } : {}),
 	},
@@ -45,21 +46,54 @@ export const NIMBLE_RULE_PRESETS: readonly RulePreset[] = [
 	], {
 		description: 'Gain 10 temp HP while you have not moved since your last turn. Any forced movement removes this temp HP.',
 	}),
+	r('armor-strip', 'Armor Stripping', 'hit', [{ kind: 'armor', text: 'step-down' }], {
+		description: 'First attack removes Heavy armor; second removes Medium armor.',
+		lasts: { kind: 'uses', n: 2 },
+	}),
+	r('even-attacks', 'Even Attacks Only', 'hit', [{ kind: 'damage-mod', text: 'zero' }], {
+		description: 'Only even-numbered attacks cause damage.',
+		match: { parity: 'odd', parityOf: 'hit' },
+	}),
+	r('damage-threshold', 'Damage Threshold', 'hit', [
+		{ kind: 'crit-mod', text: 'force' },
+		{ kind: 'reminder', text: 'Breaks a tentacle (or counts as a crit).' },
+	], {
+		description: 'An attack dealing 5+ damage breaks a tentacle or counts as a crit.',
+		match: { minDamage: 5 },
+	}),
+	r('reflect', 'Reflect Damage', 'hit', [{ kind: 'reflect', amount: 5 }], {
+		description: 'Reflects damage back to the hero who attacked.',
+	}),
+	r('specific-damage', 'Specific Weapon / Type', 'hit', [{ kind: 'damage-mod', text: 'zero' }], {
+		description: 'Only takes damage from a specific weapon or damage type (edit the filter).',
+		match: { damageType: 'fire', notMatch: true },
+	}),
+	r('barrier', 'Barrier', 'hit', [
+		{ kind: 'damage-mod', text: 'zero' },
+		{ kind: 'reminder', text: 'Next attack against this creature this round has advantage.' },
+	], {
+		description: 'Ignore the first attack each round. The next attack this round has advantage.',
+		match: { hitNumber: 1, perRound: true },
+	}),
+	r('resonant-carapace', 'Resonant Carapace', 'hit', [{ kind: 'adapt-resist' }], {
+		description: 'After taking damage, gain resistance to that type until damaged by a different type.',
+	}),
+	r('layered-defense', 'Layered Defense', 'hit', [{ kind: 'damage-mod', text: 'layered' }], {
+		description: '1st hit removes outer layer; 2nd deals half; further hits deal double. A crit removes all layers.',
+	}),
+	r('phased', 'Phased', 'hit', [{ kind: 'damage-mod', text: 'phased' }], {
+		description: 'Even Primary Die deals no damage; odd deals double damage.',
+	}),
+	r('rule-of-three', 'Rule of Three', 'hit', [{ kind: 'crit-mod', text: 'only-on-die', amount: 3 }], {
+		description: 'Attacks only crit when the Primary Die rolls exactly 3.',
+	}),
+	r('impenetrable', 'Impenetrable', 'hit', [{ kind: 'crit-mod', text: 'ignore' }], {
+		description: 'Ignore crits.',
+	}),
 
 	// Reminder presets (waiting on later changes or linking)
-	r('armor-strip', 'Armor Stripping', 'manual', [{ kind: 'reminder', text: 'First attack removes Heavy armor; second removes Medium armor.' }], { reminderOnly: true }),
 	r('summon', 'Summon Creature', 'manual', [{ kind: 'reminder', text: 'Summon a creature and add it to the encounter.' }], { reminderOnly: true }),
-	r('even-attacks', 'Even Attacks Only', 'manual', [{ kind: 'reminder', text: 'Only even-numbered attacks cause damage.' }], { reminderOnly: true }),
-	r('damage-threshold', 'Damage Threshold', 'manual', [{ kind: 'reminder', text: 'An attack dealing 5+ damage breaks a tentacle or counts as a crit.' }], { reminderOnly: true }),
-	r('reflect', 'Reflect Damage', 'manual', [{ kind: 'reminder', text: 'Reflects damage back to the hero who attacked.' }], { reminderOnly: true }),
 	r('acts-first', 'Acts Before Heroes', 'fight-start', [{ kind: 'reminder', text: 'Acts before the heroes at the start of the round.' }], { reminderOnly: true }),
-	r('specific-damage', 'Specific Weapon / Type', 'manual', [{ kind: 'reminder', text: 'Only takes damage from a specific weapon or damage type.' }], { reminderOnly: true }),
-	r('barrier', 'Barrier', 'round-start', [{ kind: 'reminder', text: 'Ignore the first attack each round. The next attack this round has advantage.' }], { reminderOnly: true }),
-	r('resonant-carapace', 'Resonant Carapace', 'manual', [{ kind: 'reminder', text: 'After taking damage, gain resistance to that type until damaged by a different type.' }], { reminderOnly: true }),
-	r('layered-defense', 'Layered Defense', 'manual', [{ kind: 'reminder', text: '1st hit removes outer layer; 2nd deals half; further hits deal double. A crit removes all layers.' }], { reminderOnly: true }),
-	r('phased', 'Phased', 'manual', [{ kind: 'reminder', text: 'Even Primary Die deals no damage; odd deals double damage.' }], { reminderOnly: true }),
 	r('soul-anchor', 'Soul Anchor', 'zero-hp', [{ kind: 'reminder', text: 'On death, reappear adjacent to your anchor with half HP. Destroying the anchor first prevents this and transfers its damage to you.' }], { reminderOnly: true }),
 	r('shared-fate', 'Shared Fate', 'fight-start', [{ kind: 'reminder', text: 'Link to one ally. Each takes half the damage dealt to either. Moving > Reach 4 apart ends the link and deals 10 damage to both.' }], { reminderOnly: true }),
-	r('rule-of-three', 'Rule of Three', 'manual', [{ kind: 'reminder', text: 'Attacks only crit when the Primary Die rolls exactly 3.' }], { reminderOnly: true }),
-	r('impenetrable', 'Impenetrable', 'manual', [{ kind: 'reminder', text: 'Ignore crits.' }], { reminderOnly: true }),
 ];

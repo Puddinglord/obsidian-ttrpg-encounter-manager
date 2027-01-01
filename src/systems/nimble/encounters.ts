@@ -3,15 +3,15 @@
 
 import { Events } from 'obsidian';
 import {
-	ArmorType, CreatureRule, Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, RuleWhen, Side, uid,
+	ArmorType, CreatureRule, Encounter, EncounterCreature, EncounterPhase, HitDetails, NimbleMonster, NimbleStatblocksSettings, PartyMember, RuleWhen, Side, uid,
 } from './types';
 import {
 	DamageMod, HpCommand, heroDamage, lastStandEffect, minionDie, minionKills, monsterDamage, monsterRole, parseHpCommand, scaledHp,
 	shiftMonster,
 } from './rules';
 import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
-import { applied as markRuleApplied, dueRules, expiredRules, saveEnds } from '../../core/tracker/rules';
-import { applyNimbleRuleEffects, undoNimbleRule } from './rule-effects';
+import { applied as markRuleApplied, dueHitRules, dueRules, expiredRules, saveEnds } from '../../core/tracker/rules';
+import { applyNimbleRuleEffects, commitHitRuleState, evaluateHitModifiers, hasPostHitEffects, scaleHitDamage, undoNimbleRule } from './rule-effects';
 import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
@@ -191,6 +191,10 @@ export interface RulePromptEvent {
 	creatureId: string;
 	ruleId: string;
 	reason: 'trigger' | 'save-ends';
+	/** Hero who made the triggering hit (pre-selected in reflect / hero-condition prompts). */
+	attackerId?: string;
+	/** Raw damage of the triggering hit (default for reflect when amount is omitted). */
+	hitAmount?: number;
 }
 
 export interface EncounterTemplate {
@@ -480,7 +484,7 @@ export class EncounterStore extends Events {
 	}
 
 	/** Apply a typed command ("12", "12!", "+5", "=20", "t5") with Nimble rules for this combatant. */
-	applyHp(encId: string, creatureId: string, cmd: HpCommand): HpResult {
+	applyHp(encId: string, creatureId: string, cmd: HpCommand, hit?: HitDetails): HpResult {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
 		if (!enc || !c) return { crossed: null, events: [] };
@@ -526,14 +530,31 @@ export class EncounterStore extends Events {
 			}
 		} else {
 			if (cmd.kind === 'damage') {
-				const r = monsterHit(c, cmd.amount, !!cmd.crit, { autoArmor: this.s.autoArmor, mod: cmd.type });
-				const amount = r.taken;
-				if (c.tempHp) c.tempHp -= r.absorbed;
-				c.currentHp = r.hp;
-				breakdown = r.breakdown !== String(r.applied) ? r.breakdown : undefined;
-				events.push(`${shownLabel(c, enc.creatures)} takes ${amount}${cmd.crit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
+				const round = enc.round ?? 1;
+				const effectiveHit: HitDetails | undefined = this.s.creatureRules ? { ...hit, amount: cmd.amount, crit: !!cmd.crit } : undefined;
+				const mods = effectiveHit ? evaluateHitModifiers(c, effectiveHit, round, cmd.type) : null;
+				const effectiveCrit = mods ? mods.crit : !!cmd.crit;
+				const r = monsterHit(c, cmd.amount, effectiveCrit, { autoArmor: this.s.autoArmor, mod: mods ? mods.mod : cmd.type });
+				const finalApplied = mods ? scaleHitDamage(r.applied, mods.mult) : r.applied;
+				const absorbed = Math.min(c.tempHp ?? 0, finalApplied);
+				const amount = finalApplied - absorbed;
+				if (c.tempHp) c.tempHp -= absorbed;
+				c.currentHp = Math.max(0, c.currentHp - amount);
+				const note = mods?.notes.length ? ` (${mods.notes.join(', ')})` : '';
+				const rawBreakdown = r.breakdown !== String(r.applied) || note || mods?.mult !== undefined
+					? `${r.breakdown}${note}${mods?.mult !== undefined ? ` → ${finalApplied}` : ''}`
+					: undefined;
+				breakdown = rawBreakdown;
+				events.push(`${shownLabel(c, enc.creatures)} takes ${amount}${effectiveCrit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
 				if (c.currentHp === 0 && before > 0 && !(monsterRole(c.monster) === 'legendary' && c.monster.lastStand && !c.lastStand)) {
 					events.push(`${shownLabel(c, enc.creatures)} is defeated`);
+				}
+				if (effectiveHit && mods) {
+					commitHitRuleState(c, effectiveHit, round, effectiveCrit);
+					const due = dueHitRules(c.rules, { ...effectiveHit, crit: effectiveCrit }, c.hitsTotal ?? 1, c.hitsInRound ?? 1).filter(hasPostHitEffects);
+					for (const rule of due) {
+						this.pendingRules.push({ creatureId: c.id, ruleId: rule.id, reason: 'trigger', attackerId: effectiveHit.attackerId, hitAmount: cmd.amount });
+					}
 				}
 			} else if (cmd.kind === 'heal') {
 				c.currentHp = Math.min(c.maxHp, c.currentHp + cmd.amount);
@@ -772,7 +793,7 @@ export class EncounterStore extends Events {
 	// Creature rules (opt-in via settings.creatureRules)
 
 	/** Apply a fired rule's effects, record its use/duration, and remove it if spent. */
-	applyRule(encId: string, creatureId: string, ruleId: string, opts: { amounts?: Record<number, number>; heroId?: string } = {}): string | null {
+	applyRule(encId: string, creatureId: string, ruleId: string, opts: { amounts?: Record<number, number>; heroId?: string; hitAmount?: number } = {}): string | null {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
 		const rule = c?.rules?.find(r => r.id === ruleId);
@@ -783,6 +804,7 @@ export class EncounterStore extends Events {
 			amounts: opts.amounts,
 			hero,
 			heroLabel: hero ? shownLabel(hero, enc.creatures) : undefined,
+			hitAmount: opts.hitAmount,
 		});
 		const spent = markRuleApplied(rule);
 		if (spent) c.rules = c.rules?.filter(r => r.id !== ruleId);
@@ -790,6 +812,16 @@ export class EncounterStore extends Events {
 		this.log(enc, msg, false);
 		this.commit();
 		return msg;
+	}
+
+	/** Fire all `forced-move` rules on a creature (when the GM marks forced movement). */
+	triggerForcedMove(encId: string, creatureId: string): void {
+		if (!this.s.creatureRules) return;
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c) return;
+		this.queueRules(enc, c, 'forced-move');
+		this.flushRules(enc);
 	}
 
 	/** Fire a manual rule (or any rule on demand) to prompt the GM. */

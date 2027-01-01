@@ -238,4 +238,18 @@
 .nimble-rules-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nimble-rule-add { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .nimble-rule-modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.nimble-rule-match { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--ev-line-strong); }
+.nimble-rule-check { display: inline-flex; align-items: center; gap: 4px; font: 600 11.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+
+/* HP pad: hit details & active rule modifier chips (shown only when creatureRules is on) */
+.ev-hp-pad .hp-pad-extra { display: grid; gap: 6px; margin-top: 6px; }
+.ev-hp-pad .hp-pad-extra.is-off { display: none; }
+.ev-hp-pad .hp-pad-rule-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ev-hp-pad .hp-pad-rule-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; font: 600 11.5px/1 var(--ev-font-ui); background: var(--ev-accent-soft, var(--ev-surface)); color: var(--ev-text); border: 1px solid var(--ev-line-strong); cursor: pointer; }
+.ev-hp-pad .hp-pad-rule-chip.is-overridden { opacity: 0.55; text-decoration: line-through; }
+.ev-hp-pad .hp-pad-hit-toggle { justify-self: start; padding: 2px 4px; border: 0; background: transparent; color: var(--ev-text-2); font: 600 11.5px/16px var(--ev-font-ui); cursor: pointer; }
+.ev-hp-pad .hp-pad-hit-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.ev-hp-pad .hp-pad-hit-fields.is-hidden { display: none; }
+.ev-hp-pad .hp-pad-hit-input { height: 26px; padding: 0 6px; font-size: 12px; min-width: 0; }
+
 

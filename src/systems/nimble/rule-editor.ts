@@ -33,6 +33,10 @@ function defaultEffect(kind: string): RuleEffect {
 	if (kind === 'armor') return { kind, text: 'medium' };
 	if (kind === 'hp' || kind === 'regen') return { kind, amount: 5 };
 	if (kind === 'temp-hp') return { kind, amount: 10 };
+	if (kind === 'damage-mod') return { kind, text: 'zero' };
+	if (kind === 'crit-mod') return { kind, text: 'ignore' };
+	if (kind === 'reflect') return { kind, amount: 5 };
+	if (kind === 'adapt-resist') return { kind };
 	if (kind === 'condition' || kind === 'remove-condition') return { kind, text: 'Slowed', target: 'self' };
 	return { kind, text: '' };
 }
@@ -102,7 +106,71 @@ export function renderRuleForm(
 		const o = whenSel.createEl('option', { value: k, text: RULE_WHEN_LABELS[k] });
 		if (rule.when === k) o.selected = true;
 	}
-	whenSel.onchange = () => { rule.when = whenSel.value as RuleWhen; refreshSummary(); };
+	const matchBox = card.createDiv({ cls: 'nimble-rule-match' });
+	const drawMatch = () => {
+		matchBox.empty();
+		if (rule.when !== 'hit' && rule.when !== 'crit') { matchBox.hide(); return; }
+		matchBox.show();
+		const m = rule.match ?? {};
+		const setMatch = (patch: Partial<NonNullable<CreatureRule['match']>>) => {
+			const next = { ...(rule.match ?? {}), ...patch };
+			for (const k of Object.keys(next) as (keyof typeof next)[]) {
+				if (next[k] === undefined || next[k] === '' || next[k] === false) delete next[k];
+			}
+			rule.match = Object.keys(next).length ? next : undefined;
+			refreshSummary();
+		};
+		const hitN = matchBox.createEl('input', { type: 'number', cls: 'nimble-rule-num', value: m.hitNumber !== undefined ? String(m.hitNumber) : '', attr: { min: '1', placeholder: 'Hit #', 'aria-label': 'Hit number' } });
+		hitN.oninput = () => setMatch({ hitNumber: hitN.value ? Math.max(1, Number(hitN.value)) : undefined });
+
+		const perRdLbl = matchBox.createEl('label', { cls: 'nimble-rule-check' });
+		const perRd = perRdLbl.createEl('input', { type: 'checkbox' });
+		perRd.checked = !!m.perRound;
+		perRdLbl.createSpan({ text: 'Per rd' });
+		perRd.onchange = () => setMatch({ perRound: perRd.checked || undefined });
+
+		const paritySel = matchBox.createEl('select', { attr: { 'aria-label': 'Parity' } });
+		for (const [val, lbl] of [['', 'Any parity'], ['even', 'Even'], ['odd', 'Odd']] as const) {
+			const o = paritySel.createEl('option', { value: val, text: lbl });
+			if ((m.parity ?? '') === val) o.selected = true;
+		}
+		paritySel.onchange = () => setMatch({ parity: (paritySel.value || undefined) as 'even' | 'odd' | undefined });
+
+		const parityOfSel = matchBox.createEl('select', { attr: { 'aria-label': 'Parity of' } });
+		for (const [val, lbl] of [['hit', 'of hit #'], ['die', 'of Primary Die']] as const) {
+			const o = parityOfSel.createEl('option', { value: val, text: lbl });
+			if ((m.parityOf ?? 'hit') === val) o.selected = true;
+		}
+		parityOfSel.onchange = () => setMatch({ parityOf: parityOfSel.value === 'die' ? 'die' : undefined });
+
+		const minDmg = matchBox.createEl('input', { type: 'number', cls: 'nimble-rule-num', value: m.minDamage !== undefined ? String(m.minDamage) : '', attr: { min: '0', placeholder: 'Min dmg', 'aria-label': 'Minimum damage' } });
+		minDmg.oninput = () => setMatch({ minDamage: minDmg.value ? Math.max(0, Number(minDmg.value)) : undefined });
+
+		const exactDmg = matchBox.createEl('input', { type: 'number', cls: 'nimble-rule-num', value: m.exactDamage !== undefined ? String(m.exactDamage) : '', attr: { min: '0', placeholder: 'Exact dmg', 'aria-label': 'Exact damage' } });
+		exactDmg.oninput = () => setMatch({ exactDamage: exactDmg.value ? Math.max(0, Number(exactDmg.value)) : undefined });
+
+		const dieInp = matchBox.createEl('input', { type: 'number', cls: 'nimble-rule-num', value: m.primaryDie !== undefined ? String(m.primaryDie) : '', attr: { min: '1', max: '20', placeholder: 'Die =', 'aria-label': 'Primary Die' } });
+		dieInp.oninput = () => setMatch({ primaryDie: dieInp.value ? Math.max(1, Number(dieInp.value)) : undefined });
+
+		const dmgType = matchBox.createEl('input', { type: 'text', cls: 'nimble-rule-short', value: m.damageType ?? '', attr: { placeholder: 'Damage type', 'aria-label': 'Damage type' } });
+		dmgType.oninput = () => setMatch({ damageType: dmgType.value.trim() || undefined });
+
+		const weap = matchBox.createEl('input', { type: 'text', cls: 'nimble-rule-short', value: m.weapon ?? '', attr: { placeholder: 'Weapon', 'aria-label': 'Weapon' } });
+		weap.oninput = () => setMatch({ weapon: weap.value.trim() || undefined });
+
+		const notLbl = matchBox.createEl('label', { cls: 'nimble-rule-check' });
+		const notCb = notLbl.createEl('input', { type: 'checkbox' });
+		notCb.checked = !!m.notMatch;
+		notLbl.createSpan({ text: 'Except' });
+		notCb.onchange = () => setMatch({ notMatch: notCb.checked || undefined });
+	};
+	drawMatch();
+	whenSel.onchange = () => {
+		rule.when = whenSel.value as RuleWhen;
+		if (rule.when !== 'hit' && rule.when !== 'crit') delete rule.match;
+		drawMatch();
+		refreshSummary();
+	};
 
 	const lastsWrap = meta.createDiv({ cls: 'nimble-rule-field' });
 	lastsWrap.createEl('label', { text: 'Lasts' });
@@ -181,11 +249,39 @@ export function renderRuleForm(
 			const fields = def?.fields ?? ['text'];
 			if (fields.includes('armor')) {
 				const sel = row.createEl('select', { attr: { 'aria-label': 'Armor' } });
-				for (const [val, lbl] of [['none', 'No armor'], ['medium', 'Medium armor'], ['heavy', 'Heavy armor']] as const) {
+				for (const [val, lbl] of [['none', 'No armor'], ['medium', 'Medium armor'], ['heavy', 'Heavy armor'], ['step-down', 'Strip 1 tier']] as const) {
 					const o = sel.createEl('option', { value: val, text: lbl });
 					if ((eff.text ?? 'none').toLowerCase() === val) o.selected = true;
 				}
 				sel.onchange = () => { eff.text = sel.value; refreshSummary(); };
+			}
+			if (fields.includes('damage-mod')) {
+				const sel = row.createEl('select', { attr: { 'aria-label': 'Damage modifier' } });
+				for (const [val, lbl] of [
+					['zero', 'Ignore damage (0)'],
+					['half', 'Half damage (½)'],
+					['double', 'Double damage (×2)'],
+					['resisted', 'Resisted (−10)'],
+					['vulnerable', 'Vulnerable (+10)'],
+					['phased', 'Phased (even 0, odd ×2)'],
+					['layered', 'Layered Defense (0 → ½ → ×2)'],
+				] as const) {
+					const o = sel.createEl('option', { value: val, text: lbl });
+					if ((eff.text ?? 'zero') === val) o.selected = true;
+				}
+				sel.onchange = () => { eff.text = sel.value; refreshSummary(); };
+			}
+			if (fields.includes('crit-mod')) {
+				const sel = row.createEl('select', { attr: { 'aria-label': 'Crit modifier' } });
+				for (const [val, lbl] of [
+					['ignore', 'Ignore crits'],
+					['only-on-die', 'Only crit on Primary Die ='],
+					['force', 'Treat hit as crit'],
+				] as const) {
+					const o = sel.createEl('option', { value: val, text: lbl });
+					if ((eff.text ?? 'ignore') === val) o.selected = true;
+				}
+				sel.onchange = () => { eff.text = sel.value; drawEffects(); refreshSummary(); };
 			}
 			if (fields.includes('condition')) {
 				const inp = row.createEl('input', {
@@ -208,12 +304,13 @@ export function renderRuleForm(
 				}
 				sel.onchange = () => { eff.target = sel.value as 'self' | 'hero'; refreshSummary(); };
 			}
-			if (fields.includes('amount')) {
+			if (fields.includes('amount') && (eff.kind !== 'crit-mod' || eff.text === 'only-on-die')) {
+				const ph = eff.kind === 'condition' ? 'Rounds' : eff.kind === 'crit-mod' ? 'Die (3)' : eff.kind === 'reflect' ? 'Dmg (0=hit)' : 'Amount';
 				const inp = row.createEl('input', {
 					type: 'number',
 					cls: 'nimble-rule-num',
 					value: eff.amount !== undefined ? String(eff.amount) : '',
-					attr: { placeholder: eff.kind === 'condition' ? 'Rounds' : 'Amount', 'aria-label': eff.kind === 'condition' ? 'Rounds' : 'Amount' },
+					attr: { placeholder: ph, 'aria-label': ph },
 				});
 				inp.oninput = () => { eff.amount = inp.value === '' ? undefined : Number(inp.value); refreshSummary(); };
 			}
