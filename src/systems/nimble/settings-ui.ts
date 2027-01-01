@@ -72,6 +72,11 @@ export function nimbleSettingsSections(plugin: EmberVaultPlugin): SettingsSectio
 				desc: 'After rolling a monster attack in the tracker, pick a hero to take the damage.',
 				render: toggle(() => s.applyMonsterRollDamage, v => { s.applyMonsterRollDamage = v; }),
 			},
+			{
+				name: 'Creature rules',
+				desc: 'Custom trigger/effect rules on monsters and tracker prompts. Saved rules stay in your notes while this is off.',
+				render: toggle(() => s.creatureRules, v => { s.creatureRules = v; }, () => nimble().encounters.trigger('changed')),
+			},
 		] },
 		{ heading: 'Nimble character sheets', rows: [
 			{

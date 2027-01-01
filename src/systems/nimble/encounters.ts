@@ -3,13 +3,15 @@
 
 import { Events } from 'obsidian';
 import {
-	Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, Side, uid,
+	ArmorType, CreatureRule, Encounter, EncounterCreature, EncounterPhase, HitDetails, NimbleMonster, NimbleStatblocksSettings, PartyMember, RuleWhen, Side, uid,
 } from './types';
 import {
 	DamageMod, HpCommand, heroDamage, lastStandEffect, minionDie, minionKills, monsterDamage, monsterRole, parseHpCommand, scaledHp,
 	shiftMonster,
 } from './rules';
 import { EffectBearer, EffectPrompt, retime, TurnEventResult, undoTurnEvent } from '../../core/tracker/effects';
+import { applied as markRuleApplied, dueHitRules, dueRules, expiredRules, saveEnds } from '../../core/tracker/rules';
+import { applyNimbleRuleEffects, commitHitRuleState, evaluateHitModifiers, hasPostHitEffects, scaleHitDamage, undoNimbleRule } from './rule-effects';
 import { gainTempHp } from '../../core/tracker/hp';
 import { dropCondition, findCondition, patchCondition, putCondition, runTurnBoundary } from '../../core/tracker/conditions';
 import type { ConditionTiming, TurnBoundary } from '../../core/types';
@@ -68,6 +70,29 @@ export function monsterHit(c: Pick<EncounterCreature, 'monster' | 'currentHp' | 
 	return { applied: r.applied, absorbed, taken, hp: Math.max(0, c.currentHp - taken), breakdown: r.breakdown };
 }
 
+/**
+ * Full monster hit calculation including creature-rule modifiers (armor, Vulnerable/Resisted,
+ * rule multipliers, temp HP, and breakdown). Shared by EncounterStore.applyHp and the HP pad.
+ */
+export function resolveMonsterHit(
+	c: EncounterCreature,
+	amount: number,
+	crit: boolean,
+	opts: { autoArmor: boolean; mod?: DamageMod; hit?: HitDetails; round?: number },
+) {
+	const mods = opts.hit ? evaluateHitModifiers(c, opts.hit, opts.round ?? 1, opts.mod) : null;
+	const effectiveCrit = mods ? mods.crit : crit;
+	const r = monsterHit(c, amount, effectiveCrit, { autoArmor: opts.autoArmor, mod: mods ? mods.mod : opts.mod });
+	const applied = mods ? scaleHitDamage(r.applied, mods.mult) : r.applied;
+	const absorbed = Math.min(c.tempHp ?? 0, applied);
+	const taken = applied - absorbed;
+	const hp = Math.max(0, c.currentHp - taken);
+	const note = mods?.notes.length ? ` (${mods.notes.join(', ')})` : '';
+	const preview = `${r.breakdown}${note}${mods?.mult !== undefined ? ` → ${applied}` : ''}`;
+	const breakdown = r.breakdown !== String(r.applied) || note || mods?.mult !== undefined ? preview : undefined;
+	return { crit: effectiveCrit, applied, absorbed, taken, hp, preview, breakdown, mods };
+}
+
 /** True when loading something else over this encounter would lose a fight: it has started, was ended mid-way, or someone is hurt. */
 export interface FightGroup { monster: NimbleMonster; count: number }
 
@@ -97,6 +122,7 @@ export function sameFight(a: Encounter, b: Encounter): boolean {
 
 export const isMinionGroup = (c: EncounterCreature) => c.count !== undefined;
 export const isHero = (c: EncounterCreature) => c.side === 'hero';
+export const isTrapCreature = (c: EncounterCreature) => !isHero(c) && monsterRole(c.monster) === 'trap';
 
 /**
  * A creature's name as it's shown. Monsters are saved numbered ("Goblin-1", nextLabel), but the number only
@@ -113,11 +139,27 @@ export function shownLabel(c: EncounterCreature, creatures: readonly EncounterCr
 export const awaitingLastStand = (c: EncounterCreature) =>
 	!isHero(c) && !isMinionGroup(c) && c.currentHp <= 0 && !!c.monster.lastStand && !c.lastStand && monsterRole(c.monster) === 'legendary';
 export const isDown = (c: EncounterCreature) =>
-	isMinionGroup(c) ? (c.alive ?? 0) <= 0 : isHero(c) ? (c.wounds ?? 0) >= (c.maxWounds ?? 6) : c.currentHp <= 0 && !awaitingLastStand(c);
+	isMinionGroup(c) ? (c.alive ?? 0) <= 0
+		: isHero(c) ? (c.wounds ?? 0) >= (c.maxWounds ?? 6)
+			: isTrapCreature(c) ? (c.maxHp > 0 && c.currentHp <= 0)
+				: c.currentHp <= 0 && !awaitingLastStand(c);
 
 /** Heroes in the encounter who can still take damage (living or Dying, not dead). */
 export function eligibleHeroTargets(creatures: readonly EncounterCreature[]): EncounterCreature[] {
 	return creatures.filter(c => isHero(c) && !isDown(c));
+}
+
+/** True when a living monster has an active `act-first` rule (acts before heroes at round start). */
+export function hasActFirst(c: EncounterCreature): boolean {
+	return !isHero(c) && !isTrapCreature(c) && !isDown(c) && !!c.rules?.some(r =>
+		r.effects.some(e => e.kind === 'act-first')
+		&& (r.when === 'fight-start' || r.when === 'round-start' || !!r.state?.applied),
+	);
+}
+
+/** The next living monster with `act-first` that hasn't acted this round. */
+export function nextActFirst(enc: Encounter, skipId?: string): EncounterCreature | undefined {
+	return enc.creatures.find(c => c.id !== skipId && hasActFirst(c) && !c.done);
 }
 
 /** Whoever is on the card now (Encounter.acting), if they're still in the encounter. */
@@ -131,8 +173,8 @@ export function legendaryUp(enc: Encounter): EncounterCreature | undefined {
 }
 
 /** The monsters' side's next: the first monster still to act, in the list's order (a legendary has no turn of its own there). */
-export function nextMonster(enc: Encounter, except?: string): EncounterCreature | undefined {
-	return enc.creatures.find(c => !isHero(c) && !c.done && !isDown(c) && c.id !== except && monsterRole(c.monster) !== 'legendary');
+export function nextMonster(enc: Encounter, except?: string, skipTraps = true): EncounterCreature | undefined {
+	return enc.creatures.find(c => !isHero(c) && (!skipTraps || !isTrapCreature(c)) && !c.done && !isDown(c) && c.id !== except && monsterRole(c.monster) !== 'legendary');
 }
 
 /** Heroes who haven't gone this round (and can). */
@@ -164,7 +206,16 @@ export function defendedDamage(amount: number, armor: number | undefined, crit: 
 /** One step of the turn flow, kept in memory so Back can undo it. */
 interface FlowStep {
 	encId: string;
-	prev: { round?: number; phase?: EncounterPhase; acting?: string; beat?: { after: string }; done: Record<string, boolean>; actions: Record<string, number | undefined> };
+	prev: {
+		round?: number;
+		phase?: EncounterPhase;
+		acting?: string;
+		beat?: { after: string };
+		done: Record<string, boolean>;
+		actions: Record<string, number | undefined>;
+		rules: Record<string, CreatureRule[] | undefined>;
+		armor: Record<string, { armor: ArmorType; defense?: number }>;
+	};
 	results: TurnEventResult[];
 }
 
@@ -173,6 +224,17 @@ export interface HpResult {
 	/** Working shown to the GM: "15 − 10 (Medium armor) = 5". */
 	breakdown?: string;
 	events: string[];
+}
+
+/** A creature rule that is due to prompt the GM. */
+export interface RulePromptEvent {
+	creatureId: string;
+	ruleId: string;
+	reason: 'trigger' | 'save-ends';
+	/** Hero who made the triggering hit (pre-selected in reflect / hero-condition prompts). */
+	attackerId?: string;
+	/** Raw damage of the triggering hit (default for reflect when amount is omitted). */
+	hitAmount?: number;
 }
 
 export interface EncounterTemplate {
@@ -293,6 +355,10 @@ export class EncounterStore extends Events {
 
 	private newMonster(enc: Encounter, monster: NimbleMonster, sourceFile?: string): EncounterCreature {
 		const hp = scaledHp(monster, this.partySize(enc));
+		const rules = monster.rules?.length
+			? (JSON.parse(JSON.stringify(monster.rules)) as CreatureRule[]).map(({ state: _s, ...r }) => r)
+			: undefined;
+		const isTrap = monsterRole(monster) === 'trap';
 		return {
 			id: uid(),
 			side: 'monster',
@@ -302,39 +368,42 @@ export class EncounterStore extends Events {
 			maxHp: hp,
 			sourceFile,
 			conditions: [],
+			...(rules ? { rules } : {}),
+			...(isTrap && monster.trapTimer && monster.trapTimer > 0 ? { trapTimerLeft: monster.trapTimer } : {}),
 		};
 	}
 
-	/** Adds `count` of a monster to an encounter (the active one by default). Minions join one group. */
-	add(monster: NimbleMonster, sourceFile?: string, count = 1, encId?: string): EncounterCreature[] {
-		const enc = encId ? this.find(encId) : this.ensureActive();
-		if (!enc || count <= 0) return [];
-		const added: EncounterCreature[] = [];
+	/** Insert `count` of `monster` at `pos` (minions join an existing group or create one at `pos`). */
+	private insertMonsters(enc: Encounter, monster: NimbleMonster, sourceFile: string | undefined, count: number, pos = enc.creatures.length): EncounterCreature[] {
+		if (!Number.isFinite(count) || count <= 0) return [];
 		if (monsterRole(monster) === 'minion') {
 			let group = enc.creatures.find(c => isMinionGroup(c) && c.monster.name === monster.name);
 			if (group) {
 				group.count = (group.count ?? 0) + count;
 				group.alive = (group.alive ?? 0) + count;
 			} else {
-				group = {
-					...this.newMonster(enc, monster, sourceFile),
-					label: monster.name,
-					count,
-					alive: count,
-				};
-				enc.creatures.push(group);
+				group = { ...this.newMonster(enc, monster, sourceFile), label: monster.name, count, alive: count };
+				enc.creatures.splice(pos, 0, group);
 			}
 			group.currentHp = group.alive!;
 			group.maxHp = group.count!;
+			return [group];
+		}
+		const added: EncounterCreature[] = [];
+		for (let i = 0; i < count; i++) added.push(this.newMonster(enc, monster, sourceFile));
+		enc.creatures.splice(pos, 0, ...added);
+		return added;
+	}
+
+	/** Adds `count` of a monster to an encounter (the active one by default). Minions join one group. */
+	add(monster: NimbleMonster, sourceFile?: string, count = 1, encId?: string): EncounterCreature[] {
+		const enc = encId ? this.find(encId) : this.ensureActive();
+		if (!enc || !Number.isFinite(count) || count <= 0) return [];
+		const added = this.insertMonsters(enc, monster, sourceFile, count);
+		if (monsterRole(monster) === 'minion') {
 			this.log(enc, `${count} × ${monster.name} join${count === 1 ? 's' : ''} the fight`, false);
-			added.push(group);
-		} else {
-			for (let i = 0; i < count; i++) {
-				const c = this.newMonster(enc, monster, sourceFile);
-				enc.creatures.push(c);
-				added.push(c);
-			}
-			if (enc.phase && enc.phase !== 'setup') this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
+		} else if (enc.phase && enc.phase !== 'setup') {
+			this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
 		}
 		this.commit();
 		return added;
@@ -458,7 +527,7 @@ export class EncounterStore extends Events {
 	}
 
 	/** Apply a typed command ("12", "12!", "+5", "=20", "t5") with Nimble rules for this combatant. */
-	applyHp(encId: string, creatureId: string, cmd: HpCommand): HpResult {
+	applyHp(encId: string, creatureId: string, cmd: HpCommand, hit?: HitDetails): HpResult {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
 		if (!enc || !c) return { crossed: null, events: [] };
@@ -504,14 +573,22 @@ export class EncounterStore extends Events {
 			}
 		} else {
 			if (cmd.kind === 'damage') {
-				const r = monsterHit(c, cmd.amount, !!cmd.crit, { autoArmor: this.s.autoArmor, mod: cmd.type });
-				const amount = r.taken;
-				if (c.tempHp) c.tempHp -= r.absorbed;
-				c.currentHp = r.hp;
-				breakdown = r.breakdown !== String(r.applied) ? r.breakdown : undefined;
-				events.push(`${shownLabel(c, enc.creatures)} takes ${amount}${cmd.crit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
+				const round = enc.round ?? 1;
+				const effectiveHit: HitDetails | undefined = this.s.creatureRules ? { ...hit, amount: cmd.amount, crit: !!cmd.crit } : undefined;
+				const res = resolveMonsterHit(c, cmd.amount, !!cmd.crit, { autoArmor: this.s.autoArmor, mod: cmd.type, hit: effectiveHit, round });
+				if (c.tempHp) c.tempHp -= res.absorbed;
+				c.currentHp = res.hp;
+				breakdown = res.breakdown;
+				events.push(`${shownLabel(c, enc.creatures)} takes ${res.taken}${res.crit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
 				if (c.currentHp === 0 && before > 0 && !(monsterRole(c.monster) === 'legendary' && c.monster.lastStand && !c.lastStand)) {
 					events.push(`${shownLabel(c, enc.creatures)} is defeated`);
+				}
+				if (effectiveHit && res.mods) {
+					commitHitRuleState(c, effectiveHit, round, res.crit);
+					const due = dueHitRules(c.rules, { ...effectiveHit, crit: res.crit }, c.hitsTotal ?? 1, c.hitsInRound ?? 1).filter(hasPostHitEffects);
+					for (const rule of due) {
+						this.pendingRules.push({ creatureId: c.id, ruleId: rule.id, reason: 'trigger', attackerId: effectiveHit.attackerId, hitAmount: cmd.amount });
+					}
 				}
 			} else if (cmd.kind === 'heal') {
 				c.currentHp = Math.min(c.maxHp, c.currentHp + cmd.amount);
@@ -525,9 +602,16 @@ export class EncounterStore extends Events {
 
 		for (const e of events) this.log(enc, e, false);
 		const crossed = isMinionGroup(c) || isHero(c) ? null : crossedThreshold(before, c.currentHp, c.maxHp);
-		if (crossed === 'bloodied') this.log(enc, `${shownLabel(c, enc.creatures)} is Bloodied`, false);
-		if (crossed === 'last-stand' && c.monster.lastStand && !c.lastStand) this.log(enc, `${shownLabel(c, enc.creatures)} reaches 0 HP: Last Stand`, false);
+		if (crossed === 'bloodied') {
+			this.log(enc, `${shownLabel(c, enc.creatures)} is Bloodied`, false);
+			this.queueRules(enc, c, 'bloodied');
+		}
+		if (crossed === 'last-stand') {
+			if (c.monster.lastStand && !c.lastStand) this.log(enc, `${shownLabel(c, enc.creatures)} reaches 0 HP: Last Stand`, false);
+			this.queueRules(enc, c, 'zero-hp');
+		}
 		this.commit();
+		this.flushRules(enc);
 		return { crossed, breakdown, events };
 	}
 
@@ -678,15 +762,68 @@ export class EncounterStore extends Events {
 		}
 		this.pendingEffects.push(...r.prompts);
 		this.recording?.push(r);
+		const actor = enc.creatures.find(c => c.id === creatureId);
+		if (actor && !isHero(actor) && !isTrapCreature(actor) && !isDown(actor)) {
+			if (when === 'start') {
+				this.queueRules(enc, actor, 'turn-start');
+			} else {
+				this.expireCreatureRules(enc, actor, 'turn-end');
+				if (this.s.creatureRules) {
+					for (const rule of saveEnds(actor.rules)) {
+						// Condition effects already carry their own save-ends prompt on the target.
+						if (rule.effects.some(e => e.kind === 'condition') && !rule.state?.undo) continue;
+						this.pendingRules.push({ creatureId: actor.id, ruleId: rule.id, reason: 'save-ends' });
+					}
+				}
+				this.queueRules(enc, actor, 'turn-end');
+			}
+		}
 		return r;
 	}
 
-	/** The start of a side's turn: every creature on it that's still up. */
+	/** The start of a side's turn: every creature on it that's still up and hasn't already acted. */
 	private sideStarts(enc: Encounter, side: 'heroes' | 'monsters'): void {
-		for (const c of enc.creatures) if ((side === 'heroes') === isHero(c) && !isDown(c)) this.boundary(enc, c.id, 'start');
+		for (const c of enc.creatures) {
+			if (side === 'monsters' && this.s.creatureRules && isTrapCreature(c)) continue;
+			if ((side === 'heroes') === isHero(c) && !isDown(c) && !c.done) this.boundary(enc, c.id, 'start');
+		}
 	}
 
 	private pendingEffects: EffectPrompt[] = [];
+	private pendingRules: RulePromptEvent[] = [];
+	private pendingTraps: string[] = [];
+
+	private queueRules(enc: Encounter, c: EncounterCreature, when: RuleWhen): void {
+		if (!this.s.creatureRules || !c.rules?.length) return;
+		for (const r of dueRules(c.rules, when, enc.round ?? 1)) {
+			if (r.effects.length && r.effects.every(e => e.kind === 'act-first')) {
+				if (!r.state?.applied) markRuleApplied(r);
+				continue;
+			}
+			this.pendingRules.push({ creatureId: c.id, ruleId: r.id, reason: 'trigger' });
+		}
+	}
+
+	private expireCreatureRules(enc: Encounter, c: EncounterCreature, at: 'round-start' | 'turn-end'): void {
+		if (!this.s.creatureRules || !c.rules?.length) return;
+		const gone = expiredRules(c.rules, at);
+		if (!gone.length) return;
+		const goneIds = new Set(gone.map(r => r.id));
+		for (const r of gone) {
+			const undid = undoNimbleRule(c, r);
+			this.log(enc, `${shownLabel(c, enc.creatures)}: ${r.name} ended${undid ? ` (${undid})` : ''}`, false);
+		}
+		c.rules = c.rules.filter(r => !goneIds.has(r.id));
+	}
+
+	private flushRules(enc: Encounter): void {
+		const events = this.pendingRules;
+		this.pendingRules = [];
+		if (events.length && this.s.creatureRules) this.trigger('rules', enc.id, events);
+		const traps = this.pendingTraps;
+		this.pendingTraps = [];
+		if (traps.length && this.s.creatureRules) this.trigger('trap-ready', enc.id, traps);
+	}
 
 	/** Save, then hand what conditions ask to whoever listens ('effects': the encounter's id and the prompts). */
 	private commitTurn(enc: Encounter): void {
@@ -694,6 +831,198 @@ export class EncounterStore extends Events {
 		this.pendingEffects = [];
 		this.commit();
 		if (prompts.length) this.trigger('effects', enc.id, prompts);
+		this.flushRules(enc);
+	}
+
+	// ------------------------------------------------------------------------
+	// Creature rules (opt-in via settings.creatureRules)
+
+	/** Insert summoned creatures immediately after `afterId` (minions join or create their group). */
+	private summonAfter(enc: Encounter, afterId: string, monster: NimbleMonster, sourceFile: string | undefined, count: number): void {
+		const idx = enc.creatures.findIndex(x => x.id === afterId);
+		this.insertMonsters(enc, monster, sourceFile, count, idx >= 0 ? idx + 1 : enc.creatures.length);
+	}
+
+	/** Apply a fired rule's effects, record its use/duration, and remove it if spent. */
+	applyRule(
+		encId: string,
+		creatureId: string,
+		ruleId: string,
+		opts: {
+			amounts?: Record<number, number>;
+			heroId?: string;
+			hitAmount?: number;
+			resolveMonster?: (name: string) => { monster: NimbleMonster; sourceFile?: string } | undefined;
+		} = {},
+	): string | null {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		const rule = c?.rules?.find(r => r.id === ruleId);
+		if (!enc || !c || !rule) return null;
+		const hero = opts.heroId ? enc.creatures.find(x => x.id === opts.heroId) : undefined;
+		if (rule.effects.length > 0 && rule.effects.every(e => e.target === 'hero' || e.kind === 'reflect') && !hero) return null;
+		const changes = applyNimbleRuleEffects(c, rule, {
+			amounts: opts.amounts,
+			hero,
+			heroLabel: hero ? shownLabel(hero, enc.creatures) : undefined,
+			hitAmount: opts.hitAmount,
+		});
+		this.runSummons(enc, c, rule, opts.amounts, opts.resolveMonster, changes);
+		const spent = markRuleApplied(rule);
+		if (spent) c.rules = c.rules?.filter(r => r.id !== ruleId);
+		const msg = `${shownLabel(c, enc.creatures)} — ${rule.name}${changes.length ? `: ${changes.join(', ')}` : ''}${spent ? ' (spent)' : ''}`;
+		this.log(enc, msg, false);
+		this.commit();
+		return msg;
+	}
+
+	private runSummons(
+		enc: Encounter,
+		c: EncounterCreature,
+		rule: CreatureRule,
+		amounts: Record<number, number> | undefined,
+		resolveMonster: ((name: string) => { monster: NimbleMonster; sourceFile?: string } | undefined) | undefined,
+		changes: string[],
+	): void {
+		for (const [i, eff] of rule.effects.entries()) {
+			if (eff.kind !== 'summon') continue;
+			const name = eff.text?.trim();
+			if (!name) continue;
+			const n = amounts?.[i] !== undefined
+				? Math.max(0, Math.round(amounts[i]))
+				: Math.max(1, eff.amount ?? 1) * (eff.perHero ? this.partySize(enc) : 1);
+			if (!Number.isFinite(n) || n <= 0) continue;
+			const found = resolveMonster?.(name);
+			const monster: NimbleMonster = found?.monster ?? { name, hp: 10, armor: 'none', movement: '6' };
+			this.summonAfter(enc, c.id, monster, found?.sourceFile, n);
+			changes.push(`summoned ${n} × ${monster.name}`);
+		}
+	}
+
+	/** Trigger an armed trap: apply optional damage and any trap rules to the picked hero, then spend or re-arm it. */
+	triggerTrap(
+		encId: string,
+		creatureId: string,
+		opts: {
+			heroId?: string;
+			damage?: number;
+			resolveMonster?: (name: string) => { monster: NimbleMonster; sourceFile?: string } | undefined;
+		} = {},
+	): string | null {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c || !isTrapCreature(c) || c.trapSpent || c.trapDisarmed || isDown(c)) return null;
+		const hero = opts.heroId ? enc.creatures.find(x => x.id === opts.heroId) : undefined;
+		const heroLabel = hero ? shownLabel(hero, enc.creatures) : undefined;
+		const changes: string[] = [];
+		if (hero && opts.damage && opts.damage > 0) {
+			this.applyHp(encId, hero.id, { kind: 'damage', amount: opts.damage });
+			changes.push(`${opts.damage} damage to ${heroLabel}`);
+		}
+		for (const rule of [...(c.rules ?? [])]) {
+			const rChanges = applyNimbleRuleEffects(c, rule, { hero, heroLabel });
+			this.runSummons(enc, c, rule, undefined, opts.resolveMonster, rChanges);
+			changes.push(...rChanges);
+			if (markRuleApplied(rule)) c.rules = c.rules?.filter(r => r.id !== rule.id);
+		}
+		if (c.monster.trapReset === 'rearm') {
+			c.trapSpent = false;
+			c.trapDisarmed = false;
+			if (c.monster.trapTimer && c.monster.trapTimer > 0) c.trapTimerLeft = c.monster.trapTimer;
+		} else {
+			c.trapSpent = true;
+			delete c.trapTimerLeft;
+		}
+		const msg = `${shownLabel(c, enc.creatures)} triggered${heroLabel ? ` on ${heroLabel}` : ''}${changes.length ? `: ${changes.join(', ')}` : ''}`;
+		this.log(enc, msg, false);
+		this.commit();
+		return msg;
+	}
+
+	/** Re-arm a spent or disarmed trap and restore its round timer (if any). */
+	rearmTrap(encId: string, creatureId: string): void {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c || !isTrapCreature(c)) return;
+		c.trapSpent = false;
+		c.trapDisarmed = false;
+		if (c.monster.trapTimer && c.monster.trapTimer > 0) c.trapTimerLeft = c.monster.trapTimer;
+		this.log(enc, `${shownLabel(c, enc.creatures)} re-armed`, false);
+		this.commit();
+	}
+
+	/** Disarm an armed trap. */
+	disarmTrap(encId: string, creatureId: string): void {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c || !isTrapCreature(c)) return;
+		c.trapDisarmed = true;
+		c.trapSpent = true;
+		delete c.trapTimerLeft;
+		this.log(enc, `${shownLabel(c, enc.creatures)} disarmed`, false);
+		this.commit();
+	}
+
+	/** Fire all `forced-move` rules on a creature (when the GM marks forced movement). */
+	triggerForcedMove(encId: string, creatureId: string): void {
+		if (!this.s.creatureRules) return;
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c) return;
+		this.queueRules(enc, c, 'forced-move');
+		this.flushRules(enc);
+	}
+
+	/** Fire a manual rule (or any rule on demand) to prompt the GM. */
+	fireRule(encId: string, creatureId: string, ruleId: string): void {
+		if (!this.s.creatureRules) return;
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c?.rules?.some(r => r.id === ruleId)) return;
+		this.trigger('rules', enc.id, [{ creatureId, ruleId, reason: 'trigger' } satisfies RulePromptEvent]);
+	}
+
+	/** End an active rule (save passed or removed), restoring any temporary armor change. */
+	endRule(encId: string, creatureId: string, ruleId: string): void {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		const rule = c?.rules?.find(r => r.id === ruleId);
+		if (!enc || !c || !rule) return;
+		const undid = undoNimbleRule(c, rule);
+		c.rules = c.rules?.filter(r => r.id !== ruleId);
+		this.log(enc, `${shownLabel(c, enc.creatures)}: ${rule.name} ended${undid ? ` (${undid})` : ''}`, false);
+		this.commit();
+	}
+
+	addCreatureRule(encId: string, creatureId: string, rule: CreatureRule): void {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c) return;
+		const copy = JSON.parse(JSON.stringify(rule)) as CreatureRule;
+		delete copy.state;
+		c.rules = [...(c.rules ?? []), copy];
+		this.commit();
+	}
+
+	updateCreatureRule(encId: string, creatureId: string, rule: CreatureRule): void {
+		const enc = this.find(encId);
+		const c = enc?.creatures.find(x => x.id === creatureId);
+		if (!enc || !c?.rules) return;
+		const i = c.rules.findIndex(r => r.id === rule.id);
+		if (i < 0) return;
+		const cur = c.rules[i];
+		const nextRule = JSON.parse(JSON.stringify(rule)) as CreatureRule;
+		if (cur.state) {
+			const state = { ...cur.state };
+			if (cur.lasts?.kind !== nextRule.lasts?.kind || cur.lasts?.n !== nextRule.lasts?.n) delete state.left;
+			if (Object.keys(state).length) nextRule.state = state;
+		}
+		c.rules[i] = nextRule;
+		this.commit();
+	}
+
+	removeCreatureRule(encId: string, creatureId: string, ruleId: string): void {
+		this.endRule(encId, creatureId, ruleId);
 	}
 
 	/** Compatibility helper: on/off with no duration. */
@@ -719,6 +1048,8 @@ export class EncounterStore extends Events {
 			round: enc.round, phase: enc.phase, acting: enc.acting, beat: enc.beat ? { ...enc.beat } : undefined,
 			done: Object.fromEntries(enc.creatures.map(c => [c.id, !!c.done])),
 			actions: Object.fromEntries(enc.creatures.map(c => [c.id, c.actions])),
+			rules: Object.fromEntries(enc.creatures.map(c => [c.id, c.rules ? JSON.parse(JSON.stringify(c.rules)) as CreatureRule[] : undefined])),
+			armor: Object.fromEntries(enc.creatures.map(c => [c.id, { armor: c.monster.armor, defense: c.monster.defense }])),
 		};
 		const outer = this.recording;
 		const results: TurnEventResult[] = [];
@@ -755,6 +1086,15 @@ export class EncounterStore extends Events {
 		for (const c of enc.creatures) {
 			if (c.id in st.prev.done) c.done = st.prev.done[c.id];
 			if (c.id in st.prev.actions) c.actions = st.prev.actions[c.id];
+			if (c.id in st.prev.rules) {
+				if (st.prev.rules[c.id]) c.rules = st.prev.rules[c.id];
+				else delete c.rules;
+			}
+			if (c.id in st.prev.armor) {
+				c.monster.armor = st.prev.armor[c.id].armor;
+				if (st.prev.armor[c.id].defense !== undefined) c.monster.defense = st.prev.armor[c.id].defense;
+				else delete c.monster.defense;
+			}
 		}
 		const bearers: EffectBearer[] = enc.creatures.map(c => ({ id: c.id, conditions: c.conditions }));
 		for (const r of [...st.results].reverse()) undoTurnEvent(bearers, r);
@@ -810,13 +1150,20 @@ export class EncounterStore extends Events {
 						enc.beat = { after: cur.id };
 						return;
 					}
+				} else if (cur && !isHero(cur) && this.s.creatureRules) {
+					const nextFirst = nextActFirst(enc);
+					if (nextFirst) {
+						enc.acting = nextFirst.id;
+						this.boundary(enc, nextFirst.id, 'start');
+						return;
+					}
 				}
 				delete enc.acting;
 				// Nobody was on the card: the GM is moving on to the monsters, heroes left or not.
 				if (!cur || !heroesToAct(enc).length) this.monstersStart(enc);
 				return;
 			}
-			const nxt = nextMonster(enc);
+			const nxt = nextMonster(enc, undefined, !!this.s.creatureRules);
 			if (nxt) enc.acting = nxt.id;
 			else {
 				const expired = this.newRound(enc);
@@ -862,7 +1209,7 @@ export class EncounterStore extends Events {
 		delete enc.beat;
 		this.log(enc, `Round ${enc.round ?? 1}: monsters' turn`, false);
 		this.sideStarts(enc, 'monsters');
-		const first = nextMonster(enc);
+		const first = nextMonster(enc, undefined, !!this.s.creatureRules);
 		if (first) enc.acting = first.id; else delete enc.acting;
 	}
 
@@ -882,7 +1229,30 @@ export class EncounterStore extends Events {
 		enc.phase = 'heroes';
 		delete enc.acting;
 		delete enc.beat;
-		this.log(enc, `Round ${enc.round} begins${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
+		for (const c of enc.creatures) {
+			if (isTrapCreature(c)) {
+				if (this.s.creatureRules && !c.trapSpent && !c.trapDisarmed && !isDown(c) && c.trapTimerLeft !== undefined && c.trapTimerLeft > 0) {
+					c.trapTimerLeft -= 1;
+					if (c.trapTimerLeft === 0) {
+						this.log(enc, `Trap ready: ${shownLabel(c, enc.creatures)}`, false);
+						this.pendingTraps.push(c.id);
+					}
+				}
+				continue;
+			}
+			if (!isHero(c) && !isDown(c)) {
+				this.expireCreatureRules(enc, c, 'round-start');
+				this.queueRules(enc, c, 'round-start');
+			}
+		}
+		const first = this.s.creatureRules ? nextActFirst(enc) : undefined;
+		if (first) {
+			enc.acting = first.id;
+			this.log(enc, `Round ${enc.round} begins: ${shownLabel(first, enc.creatures)} acts before the heroes${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
+			this.boundary(enc, first.id, 'start');
+		} else {
+			this.log(enc, `Round ${enc.round} begins${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
+		}
 		this.sideStarts(enc, 'heroes');
 		return expiredAll;
 	}
@@ -903,7 +1273,7 @@ export class EncounterStore extends Events {
 				this.log(enc, `Round ${enc.round ?? 1}: monsters' turn`, false);
 				this.sideStarts(enc, phase);
 				const cur = actingCreature(enc);
-				if (!cur || isHero(cur) || cur.done) { const first = nextMonster(enc); if (first) enc.acting = first.id; else delete enc.acting; }
+				if (!cur || isHero(cur) || cur.done) { const first = nextMonster(enc, undefined, !!this.s.creatureRules); if (first) enc.acting = first.id; else delete enc.acting; }
 			}
 		});
 		this.commitTurn(enc);
@@ -919,7 +1289,7 @@ export class EncounterStore extends Events {
 		delete enc.paused;
 		delete enc.acting;
 		delete enc.beat;
-		if (enc.phase === 'monsters') { const first = nextMonster(enc); if (first) enc.acting = first.id; }
+		if (enc.phase === 'monsters') { const first = nextMonster(enc, undefined, !!this.s.creatureRules); if (first) enc.acting = first.id; }
 		this.log(enc, `Combat resumes. Round ${enc.round}: ${enc.phase === 'heroes' ? 'heroes\'' : 'monsters\''} turn`, false);
 		this.commit();
 		return true;
@@ -960,7 +1330,20 @@ export class EncounterStore extends Events {
 		enc.round = 1;
 		for (const c of enc.creatures) c.done = false;
 		enc.phase = 'heroes';
-		this.log(enc, 'Combat starts. Round 1: heroes\' turn', false);
+		const first = this.s.creatureRules ? nextActFirst(enc) : undefined;
+		if (first) {
+			enc.acting = first.id;
+			this.log(enc, `Combat starts. Round 1: ${shownLabel(first, enc.creatures)} acts before the heroes`, false);
+		} else {
+			this.log(enc, 'Combat starts. Round 1: heroes\' turn', false);
+		}
+		for (const c of enc.creatures) {
+			if (!isHero(c) && !isTrapCreature(c) && !isDown(c)) {
+				this.queueRules(enc, c, 'fight-start');
+				this.queueRules(enc, c, 'round-start');
+			}
+		}
+		if (first) this.boundary(enc, first.id, 'start');
 		this.sideStarts(enc, 'heroes');
 		this.commitTurn(enc);
 	}
@@ -995,7 +1378,7 @@ export class EncounterStore extends Events {
 			// Once every hero has gone, it's the monsters' turn.
 			const heroes = enc.creatures.filter(isHero).filter(h => !isDown(h));
 			if (enc.phase === 'heroes' && heroes.length && heroes.every(h => h.done)) this.monstersStart(enc);
-			else if (enc.phase === 'monsters' && !enc.acting) { const nxt = nextMonster(enc); if (nxt) enc.acting = nxt.id; }
+			else if (enc.phase === 'monsters' && !enc.acting) { const nxt = nextMonster(enc, undefined, !!this.s.creatureRules); if (nxt) enc.acting = nxt.id; }
 		});
 		this.commitTurn(enc);
 		return expired;

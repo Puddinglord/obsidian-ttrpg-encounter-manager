@@ -176,7 +176,7 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 		title.createDiv({ cls: 'monster-kicker', text: [lead, size, m.type ?? '', m.tactic ?? '', cr].filter(Boolean).join(' · ') });
 	} else {
 		title.createDiv({ cls: 'monster-name', text: m.name });
-		const lead = [lvl ? `Lvl ${lvl}` : '', role === 'minion' ? 'Minion' : ''].filter(Boolean).join(' ');
+		const lead = [lvl ? `Lvl ${lvl}` : '', role === 'minion' ? 'Minion' : role === 'trap' ? 'Trap' : ''].filter(Boolean).join(' ');
 		const kick = [lead, [size, m.type ?? ''].filter(Boolean).join(' '), m.tactic ?? '', cr].filter(Boolean).join(', ');
 		if (kick) title.createDiv({ cls: 'monster-kicker', text: kick });
 	}
@@ -186,7 +186,7 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 	// too, so the GM never has to remember the defaults, unless the setting leaves them out (hideDefaults).
 	// HP, armor and speed make the first row (--nb-stat-cols counts them); saves get a row of their own.
 	const badges = top.createDiv({ cls: 'monster-badges' });
-	if (role !== 'minion') {
+	if (role !== 'minion' && (role !== 'trap' || m.hp > 0 || !!m.hpPerHero)) {
 		const hp = badges.createSpan({ cls: 'stat-badge hp-badge' });
 		heartGlyph(hp, 16);
 		if (m.hpPerHero) {
@@ -198,9 +198,9 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 			hp.createSpan({ cls: 'badge-value', text: String(m.hp) });
 		}
 	}
-	if (armorReduction(m.armor, m.defense) > 0 || !opts.hideDefaults) armorGlyph(badges, m.armor, 'armor-badge', m.defense);
+	if (armorReduction(m.armor, m.defense) > 0 || (!opts.hideDefaults && role !== 'trap')) armorGlyph(badges, m.armor, 'armor-badge', m.defense);
 	const speed = parseMovement(m.movement).display;
-	if (speed || !opts.hideDefaults) {
+	if ((speed && (role !== 'trap' || (m.movement && m.movement !== '6'))) || (!opts.hideDefaults && role !== 'trap')) {
 		// A long speed ("8, fly 12, swim 6", not "6, burrow 10") takes its own row when the block is narrow.
 		const sp = badges.createSpan({ cls: `stat-badge move-badge${(speed?.length ?? 0) > 12 ? ' is-long' : ''}`, attr: { 'aria-label': `Speed ${m.movement?.trim() || '6'}` } });
 		setIcon(sp.createSpan({ cls: 'badge-icon' }), evIcon('footprints'));
@@ -222,6 +222,10 @@ function header(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void
 
 function defenses(block: HTMLElement, m: NimbleMonster, opts: RenderOptions): void {
 	const rows: [string, string | undefined, boolean][] = [
+		['Trigger', m.trapTrigger, false],
+		['Reset', m.trapReset === 'rearm' ? 'Re-arms' : m.trapReset === 'once' ? 'One-shot' : undefined, false],
+		['Timer', m.trapTimer ? `${m.trapTimer} round${m.trapTimer === 1 ? '' : 's'}` : undefined, false],
+		['Disarm', m.trapDisarm, false],
 		['Resistant', m.resistances?.join(', '), true],
 		['Vulnerable', m.vulnerabilities?.join(', '), true],
 		['Immune', m.immunities?.join(', '), true],

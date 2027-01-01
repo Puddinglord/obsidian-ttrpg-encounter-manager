@@ -3,7 +3,7 @@
 // follows the level; a typed one is kept and the level check says how far it
 // is from expected. Pure, so it's unit-tested.
 
-import { ArmorType, NimbleMonster } from './types';
+import { ArmorType, CreatureRule, NimbleMonster, normalizeRules, TrapReset } from './types';
 import { toStatblockSource } from './parser';
 import { lastStandEffect, levelValue, monsterRole, monsterSaves } from './rules';
 import {
@@ -11,7 +11,7 @@ import {
 	minionDie, parseDiceParts, relevelRegular, relevelSolo, scaleAttack, snapLevel, stepLevel, suggestDice, ARMOR_FROM, LEGENDARY_ARMOR_FROM,
 } from './builder-math';
 
-export type BuildRole = 'regular' | 'solo' | 'minion';
+export type BuildRole = 'regular' | 'solo' | 'minion' | 'trap';
 export type SaveStat = 'STR' | 'DEX' | 'INT' | 'WIL';
 export const SAVE_STATS: SaveStat[] = ['STR', 'DEX', 'INT', 'WIL'];
 export type MoveMode = 'fly' | 'climb' | 'burrow' | 'swim';
@@ -52,6 +52,11 @@ export interface MonsterDraft {
 	abilities: { name: string; text: string; legendary?: boolean }[];
 	bloodied?: string;
 	lastStand?: string;
+	rules?: CreatureRule[];
+	trapTrigger?: string;
+	trapReset?: TrapReset;
+	trapTimer?: number;
+	trapDisarm?: string;
 	description?: string;
 	easier?: string;
 	harder?: string;
@@ -138,6 +143,7 @@ export function expected(d: MonsterDraft): Expected {
 /** The HP the stat block will have: typed, re-levelled from a template, or expected. Solos: per hero. */
 export function effectiveHp(d: MonsterDraft): number {
 	if (d.role === 'minion') return 1;
+	if (d.role === 'trap') return d.hp ?? 0;
 	if (d.hp !== undefined) return d.hp;
 	const t = d.template;
 	if (t) {
@@ -194,7 +200,7 @@ export function withDice(body: string, dice: string): string {
 	return re.test(body) ? body.replace(re, dice) : `${dice}. ${body}`.trim();
 }
 
-const NAMES: Record<BuildRole, string[]> = { regular: ['Strike', 'Rend', 'Bash'], solo: ['Lunge', 'Crush', 'Sweep', 'Roar'], minion: ['Stab'] };
+const NAMES: Record<BuildRole, string[]> = { regular: ['Strike', 'Rend', 'Bash'], solo: ['Lunge', 'Crush', 'Sweep', 'Roar'], minion: ['Stab'], trap: ['Trigger', 'Strike'] };
 
 export function attackName(d: MonsterDraft, a: AttackDraft, i: number): string {
 	const n = a.name.trim() || NAMES[d.role][i % NAMES[d.role].length];
@@ -268,6 +274,11 @@ export function toMonster(d: MonsterDraft): NimbleMonster {
 		abilities: d.abilities.filter(a => a.name.trim() || a.text.trim()).map(a => ({ name: a.name.trim() || 'Ability', description: a.text.trim(), ...(a.legendary ? { isLegendary: true } : {}) })),
 		bloodied: d.role === 'solo' ? (d.bloodied?.trim() || suggestedBloodied(d)) : d.bloodied?.trim() || undefined,
 		lastStand: d.role === 'solo' ? (d.lastStand?.trim() || suggestedLastStand(d)) : undefined,
+		rules: d.rules?.length ? d.rules.map(({ state: _s, ...r }) => r) : undefined,
+		trapTrigger: d.role === 'trap' ? d.trapTrigger?.trim() || undefined : undefined,
+		trapReset: d.role === 'trap' ? d.trapReset : undefined,
+		trapTimer: d.role === 'trap' && d.trapTimer && d.trapTimer > 0 ? d.trapTimer : undefined,
+		trapDisarm: d.role === 'trap' ? d.trapDisarm?.trim() || undefined : undefined,
 		description: d.description?.trim() || undefined,
 		group: d.group?.trim() || undefined,
 		habitat: d.habitat?.trim() || undefined,
@@ -298,7 +309,7 @@ export interface LevelCheck {
 }
 
 export function levelCheck(d: MonsterDraft): LevelCheck | null {
-	if (d.role === 'minion') return null;
+	if (d.role === 'minion' || d.role === 'trap') return null;
 	const e = expected(d);
 	const hp = effectiveHp(d);
 	const avgs = d.attacks.map(a => diceAverage(attackBody(d, a)) ?? 0);
@@ -351,7 +362,8 @@ export function autoLevel(d: MonsterDraft): number {
  * control for ride along and Save doesn't drop them.
  */
 export function draftFromMonster(m: NimbleMonster, party: Party, copyName = true, editing = false): MonsterDraft {
-	const role: BuildRole = monsterRole(m) === 'legendary' ? 'solo' : monsterRole(m) === 'minion' ? 'minion' : 'regular';
+	const mr = monsterRole(m);
+	const role: BuildRole = mr === 'legendary' ? 'solo' : mr === 'minion' ? 'minion' : mr === 'trap' ? 'trap' : 'regular';
 	const lvl = levelValue(m.level);
 	const level = lvl === null ? Math.max(1, Math.round(party.level || 1)) : role === 'solo' ? Math.max(1, Math.round(lvl)) : snapLevel(lvl);
 	const d = newMonsterDraft(party, role);
@@ -374,6 +386,7 @@ export function draftFromMonster(m: NimbleMonster, party: Party, copyName = true
 		...d,
 		name: copyName ? m.name : '',
 		level,
+		hp: role === 'trap' && m.hp > 0 ? m.hp : undefined,
 		size: m.size ?? 'Medium',
 		type: m.type ?? '',
 		armor: m.armor ?? 'none',
@@ -391,6 +404,11 @@ export function draftFromMonster(m: NimbleMonster, party: Party, copyName = true
 		abilities: (m.abilities ?? []).map(a => ({ name: a.name, text: a.description, ...(a.isLegendary ? { legendary: true } : {}) })),
 		bloodied: m.bloodied,
 		lastStand: m.lastStand,
+		rules: m.rules?.length ? normalizeRules(m.rules).map(({ state: _s, ...r }) => r) : undefined,
+		trapTrigger: m.trapTrigger,
+		trapReset: m.trapReset,
+		trapTimer: m.trapTimer,
+		trapDisarm: m.trapDisarm,
 		description: m.description,
 		easier: m.tactics?.easier,
 		harder: m.tactics?.harder,
@@ -468,7 +486,7 @@ export function reviewNotes(d: MonsterDraft): ReviewNote[] {
 			...(to !== d.level ? [{ label: `Make it level ${levelLabel(to)}`, fix: { kind: 'level', to } as ReviewFix }] : []),
 			{ label: `Use level ${lv} numbers`, fix: { kind: 'book-numbers' } });
 	}
-	if (d.role !== 'minion') {
+	if (d.role !== 'minion' && d.role !== 'trap') {
 		d.attacks.forEach((a, i) => {
 			const have = diceAverage(attackBody(d, a));
 			const want = attackTarget(d, a);
@@ -493,8 +511,8 @@ export function reviewNotes(d: MonsterDraft): ReviewNote[] {
 		const ls = toMonster(d).lastStand;
 		if (ls && !lastStandEffect(ls, d.partySize)) add('tip', 'The tracker can\'t apply this Last Stand. Say "regains N HP per hero" or "N more damage and it dies".', { label: 'Use the suggested one', fix: { kind: 'last-stand' } });
 	}
-	if (!d.easier?.trim() && !d.harder?.trim() && d.role !== 'minion') add('tip', 'No Easier or Harder tactics: they help tune the fight at the table.', { label: 'Add tactics', fix: { kind: 'go', step: 'story', field: 'Easier' } });
-	if (!notes.some(n => n.tone === 'warn')) notes.unshift({ tone: 'ok', text: d.role === 'minion' ? 'Ready to run.' : `Ready to run as a level ${levelLabel(d.level)} ${d.role === 'solo' ? 'solo' : 'monster'}.`, fixes: [] });
+	if (!d.easier?.trim() && !d.harder?.trim() && d.role !== 'minion' && d.role !== 'trap') add('tip', 'No Easier or Harder tactics: they help tune the fight at the table.', { label: 'Add tactics', fix: { kind: 'go', step: 'story', field: 'Easier' } });
+	if (!notes.some(n => n.tone === 'warn')) notes.unshift({ tone: 'ok', text: d.role === 'minion' ? 'Ready to run.' : d.role === 'trap' ? 'Ready to run as a trap.' : `Ready to run as a level ${levelLabel(d.level)} ${d.role === 'solo' ? 'solo' : 'monster'}.`, fixes: [] });
 	return notes;
 }
 
@@ -519,5 +537,6 @@ export function applyFix(d: MonsterDraft, fix: ReviewFix): MonsterDraft {
 export function toughnessLine(d: MonsterDraft): string {
 	if (d.role === 'minion') return `Minion, d${d.minionDie ?? minionDie(d.partyLevel)} · Armor: ${d.armor === 'none' ? 'None' : d.armor === 'medium' ? 'Medium' : 'Heavy'}`;
 	const hp = effectiveHp(d);
+	if (d.role === 'trap') return `${hp > 0 ? `${hp} HP` : 'Indestructible'} · ${d.trapReset === 'rearm' ? 'Re-arms' : 'One-shot'}${d.trapTimer ? ` · ${d.trapTimer}r timer` : ''}`;
 	return `${d.role === 'solo' ? `${hp} HP per hero (${hp * d.partySize} for ${d.partySize})` : `${hp} HP`} · Armor: ${d.armor === 'none' ? 'None' : d.armor === 'medium' ? 'Medium' : 'Heavy'}`;
 }

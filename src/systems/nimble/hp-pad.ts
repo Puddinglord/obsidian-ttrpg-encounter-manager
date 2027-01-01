@@ -7,10 +7,13 @@
 // as always: 12, 12!, +5, =20, t5, 12v, 12r, then Enter.
 
 import { DamageMod, HpCommand, monsterRole } from './rules';
-import { EncounterCreature } from './types';
-import { defendedDamage, HeroReaction, isHero, isMinionGroup, monsterHit } from './encounters';
+import { EncounterCreature, HitDetails } from './types';
+import { defendedDamage, HeroReaction, isHero, isMinionGroup, resolveMonsterHit } from './encounters';
+import { evaluateHitModifiers } from './rule-effects';
 import { closePopover } from '../../core/popover';
 import { HpPadModeInfo, HpPadPicks, HpPadQuick, openHpPad } from '../../core/tracker/hp-pad';
+
+const COMMON_DAMAGE_TYPES = ['Fire', 'Cold', 'Lightning', 'Necrotic', 'Radiant', 'Poison', 'Psychic', 'Acid', 'Bludgeoning', 'Piercing', 'Slashing'];
 
 export type { HeroReaction } from './encounters';
 
@@ -28,8 +31,8 @@ export function openHpCalculator(
 	anchor: HTMLElement,
 	c: EncounterCreature,
 	autoArmor: boolean,
-	apply: (cmd: HpCommand, react: HeroReaction) => void,
-	opts: { start?: 'damage' | 'heal'; friends?: EncounterCreature[]; label?: string } = {},
+	apply: (cmd: HpCommand, react: HeroReaction, hit?: HitDetails) => void,
+	opts: { start?: 'damage' | 'heal'; friends?: EncounterCreature[]; heroes?: EncounterCreature[]; label?: string; creatureRules?: boolean; round?: number } = {},
 ): void {
 	// The name as the tracker shows it (a lone monster without its number).
 	const name = opts.label ?? c.label;
@@ -53,6 +56,20 @@ export function openHpCalculator(
 		...(friends.length ? [{ id: 'interpose', text: 'Interpose', sub: 'a friend takes it', choices: friends.map(f => ({ id: f.id, text: f.label })) }] : []),
 	] : [];
 
+	const showHitDetails = !!opts.creatureRules && !minions && !hero;
+	const round = opts.round ?? 1;
+	const hitState: { damageType?: string; weapon?: string; primaryDie?: number; attackerId?: string; overridden: Set<string> } = { overridden: new Set() };
+	const makeHit = (v: number, crit: boolean): HitDetails => ({
+		amount: v,
+		crit,
+		...(hitState.damageType ? { damageType: hitState.damageType } : {}),
+		...(hitState.weapon ? { weapon: hitState.weapon } : {}),
+		...(hitState.primaryDie !== undefined ? { primaryDie: hitState.primaryDie } : {}),
+		...(hitState.attackerId ? { attackerId: hitState.attackerId } : {}),
+		...(hitState.overridden.size ? { overriddenRuleIds: [...hitState.overridden] } : {}),
+	});
+	const hitCtx = (v: number, crit: boolean) => showHitDetails ? { hit: makeHit(v, crit), round } : undefined;
+
 	openHpPad(anchor, {
 		id: c.id,
 		label: name,
@@ -66,6 +83,67 @@ export function openHpCalculator(
 		crit: !minions,
 		mods: !minions && !hero ? { vulnerable: 'Vulnerable +10', resisted: 'Resisted −10' } : null,
 		quick: quick.length ? { label: `If ${name} says so at the table`, items: quick } : null,
+		renderExtra: showHitDetails ? (host, onChange) => {
+			const hasHitRule = (c.rules ?? []).some(r => r.when === 'hit' || r.when === 'crit');
+			let open = hasHitRule;
+			const chipsRow = host.createDiv({ cls: 'hp-pad-rule-chips' });
+			const toggleBtn = host.createEl('button', { cls: 'hp-pad-hit-toggle', attr: { type: 'button', 'aria-expanded': String(open) } });
+			const fields = host.createDiv({ cls: 'hp-pad-hit-fields' });
+			const syncOpen = () => {
+				toggleBtn.setText(open ? 'Hit details ▾' : 'Hit details ▸');
+				toggleBtn.setAttr('aria-expanded', String(open));
+				fields.toggleClass('is-hidden', !open);
+			};
+			toggleBtn.onclick = () => { open = !open; syncOpen(); };
+			syncOpen();
+
+			const listId = `ev-dmg-types-${c.id}`;
+			const dl = fields.createEl('datalist', { attr: { id: listId } });
+			for (const t of COMMON_DAMAGE_TYPES) dl.createEl('option', { value: t });
+
+			const typeInp = fields.createEl('input', { type: 'text', cls: 'hp-pad-hit-input', placeholder: 'Damage type', attr: { list: listId, 'aria-label': 'Damage type' } });
+			typeInp.oninput = () => { hitState.damageType = typeInp.value.trim() || undefined; onChange(); };
+
+			const weapInp = fields.createEl('input', { type: 'text', cls: 'hp-pad-hit-input', placeholder: 'Weapon', attr: { 'aria-label': 'Weapon' } });
+			weapInp.oninput = () => { hitState.weapon = weapInp.value.trim() || undefined; onChange(); };
+
+			const dieInp = fields.createEl('input', { type: 'number', cls: 'hp-pad-hit-input is-die', placeholder: 'Die', attr: { 'aria-label': 'Primary Die', min: '1', max: '20' } });
+			dieInp.oninput = () => {
+				const n = Number(dieInp.value);
+				hitState.primaryDie = dieInp.value.trim() && Number.isFinite(n) ? n : undefined;
+				onChange();
+			};
+
+			const heroes = opts.heroes ?? [];
+			if (heroes.length) {
+				const atkSel = fields.createEl('select', { cls: 'hp-pad-hit-input', attr: { 'aria-label': 'Attacked by' } });
+				atkSel.createEl('option', { value: '', text: 'Attacked by…' });
+				for (const h of heroes) atkSel.createEl('option', { value: h.id, text: h.label });
+				atkSel.onchange = () => { hitState.attackerId = atkSel.value || undefined; onChange(); };
+			}
+
+			return {
+				update: (mode, v, crit, mod) => {
+					chipsRow.empty();
+					if (mode !== 'damage') { chipsRow.hide(); return; }
+					const res = evaluateHitModifiers(c, makeHit(v, crit), round, mod);
+					if (!res.chips.length) { chipsRow.hide(); return; }
+					chipsRow.show();
+					for (const ch of res.chips) {
+						const b = chipsRow.createEl('button', {
+							cls: `hp-pad-rule-chip${ch.overridden ? ' is-overridden' : ' is-active'}`,
+							text: `${ch.name}: ${ch.label}`,
+							attr: { type: 'button', 'aria-pressed': String(!ch.overridden), title: ch.overridden ? 'Click to re-enable rule for this hit' : 'Click to override rule for this hit' },
+						});
+						b.onclick = () => {
+							if (hitState.overridden.has(ch.ruleId)) hitState.overridden.delete(ch.ruleId);
+							else hitState.overridden.add(ch.ruleId);
+							onChange();
+						};
+					}
+				},
+			};
+		} : undefined,
 		command: (mode, v, crit, mod) => {
 			if (mode === 'damage') return minions ? { kind: 'damage', amount: Math.max(1, v), crit: false } : v > 0 ? { kind: 'damage', amount: v, crit, type: mod } : null;
 			if (mode === 'heal') return v > 0 || minions ? { kind: 'heal', amount: Math.max(1, v) } : null;
@@ -73,11 +151,11 @@ export function openHpCalculator(
 			if (mode === 'temp') return v > 0 ? { kind: 'temp', amount: v } : null;
 			return null;
 		},
-		preview: (mode, v, crit, mod, picks) => previewText(c, mode, v, crit, mod, autoArmor, reactionOf(picks), friends),
+		preview: (mode, v, crit, mod, picks) => previewText(c, mode, v, crit, mod, autoArmor, reactionOf(picks), friends, hitCtx(v, crit)),
 		// Minions: any hit drops one, so what's typed is what the button says.
-		dealt: minions ? undefined : (v, crit, mod, picks) => dealtDamage(c, v, crit, mod, autoArmor, reactionOf(picks), friends),
+		dealt: minions ? undefined : (v, crit, mod, picks) => dealtDamage(c, v, crit, mod, autoArmor, reactionOf(picks), friends, hitCtx(v, crit)),
 		sideOf: anchor.closest<HTMLElement>('.nimble-encounter-tracker'),
-		apply: (cmd, picks) => apply(cmd, reactionOf(picks)),
+		apply: (cmd, picks) => apply(cmd, reactionOf(picks), showHitDetails && cmd.kind === 'damage' ? makeHit(cmd.amount, !!cmd.crit) : undefined),
 	});
 }
 
@@ -86,15 +164,34 @@ export function openHpCalculator(
  * Vulnerable (+10) or Resisted (−10), the same sum the preview shows; a hero's after Defend (their Defense, or the
  * friend's who Interposes; a crit ignores it).
  */
-export function dealtDamage(c: EncounterCreature, v: number, crit: boolean, mod: DamageMod | undefined, autoArmor: boolean, react: HeroReaction = {}, friends: EncounterCreature[] = []): number {
+export function dealtDamage(
+	c: EncounterCreature,
+	v: number,
+	crit: boolean,
+	mod: DamageMod | undefined,
+	autoArmor: boolean,
+	react: HeroReaction = {},
+	friends: EncounterCreature[] = [],
+	hitCtx?: { hit: HitDetails; round: number },
+): number {
 	if (isHero(c)) {
 		const friend = react.interpose ? friends.find(f => f.id === react.interpose) : undefined;
 		return react.defend ? defendedDamage(v, (friend ?? c).defense, crit) : v;
 	}
-	return monsterHit(c, v, crit, { autoArmor, mod }).applied;
+	return resolveMonsterHit(c, v, crit, { autoArmor, mod, hit: hitCtx?.hit, round: hitCtx?.round }).applied;
 }
 
-export function previewText(c: EncounterCreature, mode: Mode, v: number, crit: boolean, mod: DamageMod | undefined, autoArmor: boolean, react: HeroReaction = {}, friends: EncounterCreature[] = []): string {
+export function previewText(
+	c: EncounterCreature,
+	mode: Mode,
+	v: number,
+	crit: boolean,
+	mod: DamageMod | undefined,
+	autoArmor: boolean,
+	react: HeroReaction = {},
+	friends: EncounterCreature[] = [],
+	hitCtx?: { hit: HitDetails; round: number },
+): string {
 	if (isMinionGroup(c)) {
 		const alive = c.alive ?? 0;
 		if (mode === 'damage') return `Drops at least 1 of ${alive}`;
@@ -116,8 +213,8 @@ export function previewText(c: EncounterCreature, mode: Mode, v: number, crit: b
 		return `${who}${defend}${left <= 0 ? `drops ${t.label} to 0: Dying, +1 Wound` : `→ ${Math.min(left, t.currentHp)}/${t.maxHp}`}`;
 	}
 	// The store's own maths (armor, then temp HP), so the preview is what Apply does.
-	const r = monsterHit(c, v, crit, { autoArmor, mod });
-	let text = `${r.breakdown}${r.absorbed ? ` − ${r.absorbed} temp` : ''} → ${r.hp}/${c.maxHp}`;
+	const r = resolveMonsterHit(c, v, crit, { autoArmor, mod, hit: hitCtx?.hit, round: hitCtx?.round });
+	let text = `${r.preview}${r.absorbed ? ` − ${r.absorbed} temp` : ''} → ${r.hp}/${c.maxHp}`;
 	if (monsterRole(c.monster) === 'legendary' && r.hp <= c.maxHp / 2 && c.currentHp > c.maxHp / 2) text += ' · Bloodied';
 	return text;
 }
