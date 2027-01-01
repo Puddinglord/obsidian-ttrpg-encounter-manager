@@ -315,5 +315,22 @@ describe('EncounterStore rule wiring and opt-in gate', () => {
 		});
 		expect(store.creature(enc.id, c.id)!.rules?.find(r => r.id === 'r-dur')?.state?.left).toBeUndefined();
 	});
+
+	it('does not spend a hero-only rule when no hero is targeted', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Solo');
+		const [c] = store.add({
+			name: 'Hexer', armor: 'none', hp: 20, movement: '6',
+			rules: [
+				{ id: 'r-hex', name: 'Hex', when: 'manual', effects: [{ kind: 'condition', text: 'Dazed', target: 'hero' }], lasts: { kind: 'uses', n: 1 } },
+			],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+		expect(store.applyRule(enc.id, c.id, 'r-hex')).toBeNull();
+		const rule = store.creature(enc.id, c.id)!.rules?.find(r => r.id === 'r-hex');
+		expect(rule).toBeDefined();
+		expect(rule?.state?.applied).toBeUndefined();
+		expect(rule?.state?.left).toBeUndefined();
+	});
 });
 
