@@ -14,7 +14,7 @@ export interface RuleEffectDef {
 	kind: string;
 	label: string;
 	/** Inputs the form shows for this effect. */
-	fields: readonly ('amount' | 'armor' | 'condition' | 'target' | 'text' | 'damage-mod' | 'crit-mod')[];
+	fields: readonly ('amount' | 'armor' | 'condition' | 'target' | 'text' | 'damage-mod' | 'crit-mod' | 'monster' | 'per-hero')[];
 	describe(effect: RuleEffect): string;
 }
 

@@ -200,6 +200,7 @@ export const KINDS_NIMBLE: KindSpec[] = [
 						of: {
 							kind: text(undefined, true), amount: int(), text: text(),
 							target: { type: 'string', enum: ['self', 'hero'] },
+							perHero: { type: 'boolean' },
 						},
 					},
 					lasts: {

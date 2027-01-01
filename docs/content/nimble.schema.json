@@ -392,6 +392,9 @@
 															"self",
 															"hero"
 														]
+													},
+													"perHero": {
+														"type": "boolean"
 													}
 												},
 												"required": [

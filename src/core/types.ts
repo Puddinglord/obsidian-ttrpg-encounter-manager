@@ -126,12 +126,14 @@ export interface HitDetails {
 /** One thing a rule does. The game says what each `kind` means; unknown kinds read as a reminder. */
 export interface RuleEffect {
 	kind: string;
-	/** HP and temp HP: a number (negative loses HP). A condition: its rounds. */
+	/** HP and temp HP: a number (negative loses HP). A condition: its rounds. Summon: count. */
 	amount?: number;
-	/** Armor, condition or reminder: the armor type, the condition's name, the text. */
+	/** Armor, condition, summon or reminder: the armor type, condition/monster name, or text. */
 	text?: string;
 	/** A condition: on the creature itself, or on a hero the GM picks. */
 	target?: 'self' | 'hero';
+	/** Summon: multiply `amount` by the party size. */
+	perHero?: boolean;
 }
 
 export const RULE_LASTS = ['removed', 'rounds', 'next-turn', 'round', 'uses', 'save', 'permanent'] as const;
@@ -197,6 +199,7 @@ export function normalizeRules(list: unknown): CreatureRule[] {
 					...(num(e.amount) !== undefined ? { amount: num(e.amount) } : {}),
 					...(typeof e.text === 'string' ? { text: e.text } : {}),
 					...(e.target === 'self' || e.target === 'hero' ? { target: e.target } : {}),
+					...(e.perHero === true ? { perHero: true } : {}),
 				})),
 			...(lasts ? { lasts } : {}),
 			...(state ? { state } : {}),

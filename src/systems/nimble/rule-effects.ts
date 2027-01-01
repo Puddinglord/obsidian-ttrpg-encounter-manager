@@ -116,6 +116,22 @@ export const NIMBLE_RULE_EFFECTS: readonly RuleEffectDef[] = [
 		describe: (e) => `remove ${e.text?.trim() || 'Condition'}${e.target === 'hero' ? ' from a hero' : ''}`,
 	},
 	{
+		kind: 'summon',
+		label: 'Summon creature',
+		fields: ['monster', 'amount', 'per-hero'],
+		describe: (e) => {
+			const n = Math.max(1, e.amount ?? 1);
+			const name = e.text?.trim() || 'creature';
+			return `summon ${n} × ${name}${e.perHero ? ' per hero' : ''}`;
+		},
+	},
+	{
+		kind: 'act-first',
+		label: 'Act before heroes',
+		fields: [],
+		describe: () => 'acts before the heroes each round',
+	},
+	{
 		kind: 'reminder',
 		label: 'Show reminder',
 		fields: ['text'],

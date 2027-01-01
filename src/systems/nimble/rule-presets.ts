@@ -90,10 +90,15 @@ export const NIMBLE_RULE_PRESETS: readonly RulePreset[] = [
 	r('impenetrable', 'Impenetrable', 'hit', [{ kind: 'crit-mod', text: 'ignore' }], {
 		description: 'Ignore crits.',
 	}),
+	r('summon', 'Summon Creature', 'manual', [{ kind: 'summon', text: 'Goblin', amount: 1 }], {
+		description: 'Summon a creature and add it to the encounter right after this monster.',
+	}),
+	r('acts-first', 'Acts Before Heroes', 'fight-start', [{ kind: 'act-first' }], {
+		description: 'Acts before the heroes at the start of each round.',
+		lasts: { kind: 'permanent' },
+	}),
 
-	// Reminder presets (waiting on later changes or linking)
-	r('summon', 'Summon Creature', 'manual', [{ kind: 'reminder', text: 'Summon a creature and add it to the encounter.' }], { reminderOnly: true }),
-	r('acts-first', 'Acts Before Heroes', 'fight-start', [{ kind: 'reminder', text: 'Acts before the heroes at the start of the round.' }], { reminderOnly: true }),
+	// Reminder presets (linking)
 	r('soul-anchor', 'Soul Anchor', 'zero-hp', [{ kind: 'reminder', text: 'On death, reappear adjacent to your anchor with half HP. Destroying the anchor first prevents this and transfers its damage to you.' }], { reminderOnly: true }),
 	r('shared-fate', 'Shared Fate', 'fight-start', [{ kind: 'reminder', text: 'Link to one ally. Each takes half the damage dealt to either. Moving > Reach 4 apart ends the link and deals 10 damage to both.' }], { reminderOnly: true }),
 ];
