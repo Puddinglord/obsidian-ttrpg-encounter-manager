@@ -284,6 +284,7 @@ export function commitHitRuleState(creature: EncounterCreature, hit: HitDetails,
 	const overridden = new Set(hit.overriddenRuleIds ?? []);
 	for (const rule of creature.rules ?? []) {
 		if (overridden.has(rule.id)) continue;
+		if (!matchHit(rule, { ...hit, crit: effectiveCrit }, total, inRound)) continue;
 		for (const eff of rule.effects) {
 			if (eff.kind === 'damage-mod' && eff.text === 'layered') {
 				const layers = rule.state?.layers ?? 2;
@@ -316,8 +317,9 @@ export function applyNimbleRuleEffects(creature: EncounterCreature, rule: Creatu
 	const tempDuration = rule.lasts?.kind !== 'permanent' && rule.lasts?.kind !== 'uses';
 
 	for (const [i, eff] of rule.effects.entries()) {
-		const amount = opts.amounts && i in opts.amounts ? opts.amounts[i] : eff.amount;
-		changes.push(...applyOne(creature, rule, eff, amount, tempDuration, opts));
+		const hasOverride = !!(opts.amounts && i in opts.amounts);
+		const amount = hasOverride ? opts.amounts![i] : eff.amount;
+		changes.push(...applyOne(creature, rule, eff, amount, hasOverride, tempDuration, opts));
 	}
 	return changes;
 }
@@ -327,6 +329,7 @@ function applyOne(
 	rule: CreatureRule,
 	eff: RuleEffect,
 	amount: number | undefined,
+	hasOverride: boolean,
 	tempDuration: boolean | undefined,
 	opts: ApplyRuleOptions,
 ): string[] {
@@ -340,11 +343,12 @@ function applyOne(
 			if (creature.monster.defense !== undefined) {
 				creature.monster.defense = next === 'heavy' ? 20 : next === 'medium' ? 10 : 0;
 			}
-			return [next === 'none' ? 'loses armor' : `gains ${ARMOR_LABEL[next]}`];
+			return [next === 'none' ? 'loses armor' : eff.text === 'step-down' ? `armor stripped to ${ARMOR_LABEL[next]}` : `gains ${ARMOR_LABEL[next]}`];
 		}
 		case 'reflect': {
 			const target = opts.hero;
-			const raw = Math.max(0, Math.round(amount ?? opts.hitAmount ?? 0));
+			const resolved = hasOverride ? (amount ?? 0) : (amount && amount > 0 ? amount : (opts.hitAmount ?? 0));
+			const raw = Math.max(0, Math.round(resolved));
 			if (!target || !raw) return [];
 			let left = raw;
 			if (target.tempHp) {

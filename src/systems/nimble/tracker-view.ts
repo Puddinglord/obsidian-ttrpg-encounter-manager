@@ -969,7 +969,8 @@ export class EncounterTrackerView extends TrackerView {
 		const amounts: Record<number, number> = {};
 		const edits = main.createDiv({ cls: 'prompt-rule-edits' });
 		for (const [i, eff] of rule.effects.entries()) {
-			const val = eff.kind === 'reflect' ? (eff.amount ?? p.hitAmount) : eff.amount;
+			if (eff.kind === 'damage-mod' || eff.kind === 'crit-mod' || eff.kind === 'adapt-resist') continue;
+			const val = eff.kind === 'reflect' ? (eff.amount && eff.amount > 0 ? eff.amount : p.hitAmount) : eff.amount;
 			if (val === undefined) continue;
 			amounts[i] = val;
 			const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });

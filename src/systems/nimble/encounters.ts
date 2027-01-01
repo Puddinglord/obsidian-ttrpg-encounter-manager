@@ -70,6 +70,29 @@ export function monsterHit(c: Pick<EncounterCreature, 'monster' | 'currentHp' | 
 	return { applied: r.applied, absorbed, taken, hp: Math.max(0, c.currentHp - taken), breakdown: r.breakdown };
 }
 
+/**
+ * Full monster hit calculation including creature-rule modifiers (armor, Vulnerable/Resisted,
+ * rule multipliers, temp HP, and breakdown). Shared by EncounterStore.applyHp and the HP pad.
+ */
+export function resolveMonsterHit(
+	c: EncounterCreature,
+	amount: number,
+	crit: boolean,
+	opts: { autoArmor: boolean; mod?: DamageMod; hit?: HitDetails; round?: number },
+) {
+	const mods = opts.hit ? evaluateHitModifiers(c, opts.hit, opts.round ?? 1, opts.mod) : null;
+	const effectiveCrit = mods ? mods.crit : crit;
+	const r = monsterHit(c, amount, effectiveCrit, { autoArmor: opts.autoArmor, mod: mods ? mods.mod : opts.mod });
+	const applied = mods ? scaleHitDamage(r.applied, mods.mult) : r.applied;
+	const absorbed = Math.min(c.tempHp ?? 0, applied);
+	const taken = applied - absorbed;
+	const hp = Math.max(0, c.currentHp - taken);
+	const note = mods?.notes.length ? ` (${mods.notes.join(', ')})` : '';
+	const preview = `${r.breakdown}${note}${mods?.mult !== undefined ? ` → ${applied}` : ''}`;
+	const breakdown = r.breakdown !== String(r.applied) || note || mods?.mult !== undefined ? preview : undefined;
+	return { crit: effectiveCrit, applied, absorbed, taken, hp, preview, breakdown, mods };
+}
+
 /** True when loading something else over this encounter would lose a fight: it has started, was ended mid-way, or someone is hurt. */
 export interface FightGroup { monster: NimbleMonster; count: number }
 
@@ -532,26 +555,17 @@ export class EncounterStore extends Events {
 			if (cmd.kind === 'damage') {
 				const round = enc.round ?? 1;
 				const effectiveHit: HitDetails | undefined = this.s.creatureRules ? { ...hit, amount: cmd.amount, crit: !!cmd.crit } : undefined;
-				const mods = effectiveHit ? evaluateHitModifiers(c, effectiveHit, round, cmd.type) : null;
-				const effectiveCrit = mods ? mods.crit : !!cmd.crit;
-				const r = monsterHit(c, cmd.amount, effectiveCrit, { autoArmor: this.s.autoArmor, mod: mods ? mods.mod : cmd.type });
-				const finalApplied = mods ? scaleHitDamage(r.applied, mods.mult) : r.applied;
-				const absorbed = Math.min(c.tempHp ?? 0, finalApplied);
-				const amount = finalApplied - absorbed;
-				if (c.tempHp) c.tempHp -= absorbed;
-				c.currentHp = Math.max(0, c.currentHp - amount);
-				const note = mods?.notes.length ? ` (${mods.notes.join(', ')})` : '';
-				const rawBreakdown = r.breakdown !== String(r.applied) || note || mods?.mult !== undefined
-					? `${r.breakdown}${note}${mods?.mult !== undefined ? ` → ${finalApplied}` : ''}`
-					: undefined;
-				breakdown = rawBreakdown;
-				events.push(`${shownLabel(c, enc.creatures)} takes ${amount}${effectiveCrit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
+				const res = resolveMonsterHit(c, cmd.amount, !!cmd.crit, { autoArmor: this.s.autoArmor, mod: cmd.type, hit: effectiveHit, round });
+				if (c.tempHp) c.tempHp -= res.absorbed;
+				c.currentHp = res.hp;
+				breakdown = res.breakdown;
+				events.push(`${shownLabel(c, enc.creatures)} takes ${res.taken}${res.crit ? ' (crit)' : ''}${breakdown ? ` [${breakdown}]` : ''} → ${c.currentHp}/${c.maxHp}`);
 				if (c.currentHp === 0 && before > 0 && !(monsterRole(c.monster) === 'legendary' && c.monster.lastStand && !c.lastStand)) {
 					events.push(`${shownLabel(c, enc.creatures)} is defeated`);
 				}
-				if (effectiveHit && mods) {
-					commitHitRuleState(c, effectiveHit, round, effectiveCrit);
-					const due = dueHitRules(c.rules, { ...effectiveHit, crit: effectiveCrit }, c.hitsTotal ?? 1, c.hitsInRound ?? 1).filter(hasPostHitEffects);
+				if (effectiveHit && res.mods) {
+					commitHitRuleState(c, effectiveHit, round, res.crit);
+					const due = dueHitRules(c.rules, { ...effectiveHit, crit: res.crit }, c.hitsTotal ?? 1, c.hitsInRound ?? 1).filter(hasPostHitEffects);
 					for (const rule of due) {
 						this.pendingRules.push({ creatureId: c.id, ruleId: rule.id, reason: 'trigger', attackerId: effectiveHit.attackerId, hitAmount: cmd.amount });
 					}

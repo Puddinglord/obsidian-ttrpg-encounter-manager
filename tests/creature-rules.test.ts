@@ -453,9 +453,42 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(15);
 
 		// Second hit strips Medium -> None and spends Armor Stripping
-		store.applyRule(enc.id, m.id, 'preset:armor-strip');
+		const stripMsg = store.applyRule(enc.id, m.id, 'preset:armor-strip');
+		expect(stripMsg).toContain('loses armor');
 		expect(store.creature(enc.id, m.id)!.monster.armor).toBe('none');
 		expect(store.creature(enc.id, m.id)!.rules?.some(r => r.id === 'preset:armor-strip')).toBe(false);
+	});
+
+	it('reflect with amount 0 reflects full hitAmount, step-down logs stripped, and commitHitRuleState respects match', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Mirror');
+		const hero = store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id)!;
+		const [m] = store.add({
+			name: 'Mirror Knight', armor: 'heavy', hp: 50, movement: '6',
+			rules: [
+				{ id: 'r-ref0', name: 'Mirror', when: 'hit', effects: [{ kind: 'reflect', amount: 0 }] },
+				{ id: 'r-strip', name: 'Crack', when: 'hit', effects: [{ kind: 'armor', text: 'step-down' }] },
+				{ id: 'r-fire-layer', name: 'Ice Shell', when: 'hit', match: { damageType: 'Fire' }, effects: [{ kind: 'damage-mod', text: 'layered' }] },
+			],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		// Reflect with amount: 0 uses hitAmount (7); explicit override 0 reflects nothing
+		store.applyRule(enc.id, m.id, 'r-ref0', { heroId: hero.id, hitAmount: 7 });
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(13);
+		store.applyRule(enc.id, m.id, 'r-ref0', { heroId: hero.id, hitAmount: 7, amounts: { 0: 0 } });
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(13);
+
+		// Step-down from Heavy -> Medium logs "armor stripped to Medium armor"
+		const msg = store.applyRule(enc.id, m.id, 'r-strip');
+		expect(msg).toContain('armor stripped to Medium armor');
+
+		// Non-matching Cold hit must NOT strip a layer from the Fire-only layered rule
+		store.applyHp(enc.id, m.id, { kind: 'damage', amount: 10 }, { amount: 10, damageType: 'Cold' });
+		expect(store.creature(enc.id, m.id)!.rules?.find(r => r.id === 'r-fire-layer')?.state?.layers).toBeUndefined();
+		// Matching Fire hit strips 1 layer (2 -> 1)
+		store.applyHp(enc.id, m.id, { kind: 'damage', amount: 10 }, { amount: 10, damageType: 'Fire' });
+		expect(store.creature(enc.id, m.id)!.rules?.find(r => r.id === 'r-fire-layer')?.state?.layers).toBe(1);
 	});
 });
 

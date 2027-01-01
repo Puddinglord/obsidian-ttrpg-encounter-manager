@@ -8,8 +8,8 @@
 
 import { DamageMod, HpCommand, monsterRole } from './rules';
 import { EncounterCreature, HitDetails } from './types';
-import { defendedDamage, HeroReaction, isHero, isMinionGroup, monsterHit } from './encounters';
-import { evaluateHitModifiers, scaleHitDamage } from './rule-effects';
+import { defendedDamage, HeroReaction, isHero, isMinionGroup, resolveMonsterHit } from './encounters';
+import { evaluateHitModifiers } from './rule-effects';
 import { closePopover } from '../../core/popover';
 import { HpPadModeInfo, HpPadPicks, HpPadQuick, openHpPad } from '../../core/tracker/hp-pad';
 
@@ -178,12 +178,7 @@ export function dealtDamage(
 		const friend = react.interpose ? friends.find(f => f.id === react.interpose) : undefined;
 		return react.defend ? defendedDamage(v, (friend ?? c).defense, crit) : v;
 	}
-	if (hitCtx) {
-		const mods = evaluateHitModifiers(c, hitCtx.hit, hitCtx.round, mod);
-		const base = monsterHit(c, v, mods.crit, { autoArmor, mod: mods.mod }).applied;
-		return scaleHitDamage(base, mods.mult);
-	}
-	return monsterHit(c, v, crit, { autoArmor, mod }).applied;
+	return resolveMonsterHit(c, v, crit, { autoArmor, mod, hit: hitCtx?.hit, round: hitCtx?.round }).applied;
 }
 
 export function previewText(
@@ -218,19 +213,8 @@ export function previewText(
 		return `${who}${defend}${left <= 0 ? `drops ${t.label} to 0: Dying, +1 Wound` : `→ ${Math.min(left, t.currentHp)}/${t.maxHp}`}`;
 	}
 	// The store's own maths (armor, then temp HP), so the preview is what Apply does.
-	if (hitCtx) {
-		const mods = evaluateHitModifiers(c, hitCtx.hit, hitCtx.round, mod);
-		const r = monsterHit(c, v, mods.crit, { autoArmor, mod: mods.mod });
-		const final = scaleHitDamage(r.applied, mods.mult);
-		const absorbed = Math.min(c.tempHp ?? 0, final);
-		const hp = Math.max(0, c.currentHp - (final - absorbed));
-		const note = mods.notes.length ? ` (${mods.notes.join(', ')})` : '';
-		let text = `${r.breakdown}${note}${mods.mult !== undefined ? ` → ${final}` : ''}${absorbed ? ` − ${absorbed} temp` : ''} → ${hp}/${c.maxHp}`;
-		if (monsterRole(c.monster) === 'legendary' && hp <= c.maxHp / 2 && c.currentHp > c.maxHp / 2) text += ' · Bloodied';
-		return text;
-	}
-	const r = monsterHit(c, v, crit, { autoArmor, mod });
-	let text = `${r.breakdown}${r.absorbed ? ` − ${r.absorbed} temp` : ''} → ${r.hp}/${c.maxHp}`;
+	const r = resolveMonsterHit(c, v, crit, { autoArmor, mod, hit: hitCtx?.hit, round: hitCtx?.round });
+	let text = `${r.preview}${r.absorbed ? ` − ${r.absorbed} temp` : ''} → ${r.hp}/${c.maxHp}`;
 	if (monsterRole(c.monster) === 'legendary' && r.hp <= c.maxHp / 2 && c.currentHp > c.maxHp / 2) text += ' · Bloodied';
 	return text;
 }
