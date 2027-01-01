@@ -27,7 +27,7 @@ const cross = <T>(axes: Record<string, unknown[]>): T[] =>
 
 interface MonsterCombo { role: BuildRole; level: number; armor: ArmorType; attacks: 'one' | 'two' | 'twice'; extras: boolean; typed: boolean }
 
-const LEVELS_FOR: Record<BuildRole, number[]> = { regular: [0.25, 0.5, 1, 4, 10, 20], solo: [1, 5, 12, 20], minion: [2, 6, 12] };
+const LEVELS_FOR: Record<BuildRole, number[]> = { regular: [0.25, 0.5, 1, 4, 10, 20], solo: [1, 5, 12, 20], minion: [2, 6, 12], trap: [1, 4] };
 
 function monster(c: MonsterCombo): MonsterDraft {
 	const party = { level: c.role === 'minion' ? c.level : 4, size: 4 };

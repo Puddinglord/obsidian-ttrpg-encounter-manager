@@ -65,6 +65,7 @@ Turn on **Creature rules** in **Settings → Nimble encounters** (off by default
 - When a rule's trigger happens (Bloodied, 0 HP, start or end of its turn, start of a round, fight start, an incoming hit or crit, forced movement, or pressing **Fire** on a manual rule), a prompt appears under the card with editable numbers, **Apply** and **Skip**.
 - On a monster's Damage keypad, **Hit details** lets you enter damage type, weapon, Primary Die and attacker. Active damage or crit modifiers (Barrier, Resonant Carapace, Layered Defense, Phased, Rule of Three, Impenetrable) appear as toggleable chips on the keypad so you can override any rule for that hit.
 - **Summon** rules prompt with an editable count (fixed or per hero) and insert the bestiary or custom creature right after the summoner when applied. **Act before heroes** lets a living monster take its turn before the heroes at the start of each round.
+- **Traps** (`role: trap`, created in the monster builder with a trigger, one-shot or re-arming reset, optional round timer, disarm note and rules) appear in a dedicated **Traps** strip outside turn order. Click **Trigger** to pick a hero, enter optional damage and fire the trap's rules; click **Disarm** or **Re-arm** as the fight changes. Timed traps count down on each new round and prompt when ready.
 - Timed rules count down across rounds or uses and end automatically, restoring temporary armor changes.
 
 ## HP: the keypad

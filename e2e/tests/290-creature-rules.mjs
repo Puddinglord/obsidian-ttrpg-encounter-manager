@@ -180,3 +180,56 @@ test('rules: summon inserts creature after summoner and act-first starts before 
 		await plugin.saveSettings();
 	});
 });
+
+test('rules: traps strip triggers against a hero, marks spent, and re-arms', async (o) => {
+	await resetEncounter(o);
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = true;
+		await plugin.saveSettings();
+		const nb = plugin.runtime('nimble');
+		const enc = nb.encounters.ensureActive();
+		nb.encounters.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id);
+		nb.encounters.add({ name: 'Goblin', armor: 'none', hp: 15, movement: '6' }, undefined, 1, enc.id);
+		nb.encounters.add({
+			name: 'Dart Trap', role: 'trap', armor: 'none', hp: 0, movement: '6',
+			trapTrigger: 'Tripwire', trapReset: 'once', trapDisarm: 'DC 13 DEX',
+			rules: [{ id: 'tr1', name: 'Venom', when: 'manual', effects: [{ kind: 'condition', text: 'Poisoned', target: 'hero', amount: 2 }] }],
+		}, undefined, 1, enc.id);
+		nb.encounters.start(enc.id);
+	});
+	await o.page.waitForTimeout(200);
+
+	// Traps strip is visible with Dart Trap armed, and Dart Trap is not in the monster list
+	const trapRow = o.page.locator(`${T} .nimble-trap-row`);
+	assert.equal(await trapRow.count(), 1);
+	assert.match(await trapRow.textContent(), /Dart Trap/);
+	assert.match(await trapRow.textContent(), /Armed/);
+
+	// Open inline trigger bar, enter 5 damage, and click Fire
+	await trapRow.locator('button:has-text("Trigger")').click();
+	await o.page.waitForTimeout(100);
+	await o.page.locator(`${T} .nimble-trap-dmg`).fill('5');
+	await o.page.locator(`${T} .nimble-trap-fire`).click();
+	await o.page.waitForTimeout(150);
+
+	// Bram took 5 damage and gained Poisoned; Dart Trap is now Spent with Re-arm button
+	const res = await o.eval((_app, plugin) => {
+		const enc = plugin.runtime('nimble').encounters.active;
+		const hero = enc.creatures.find(c => c.side === 'hero');
+		const trap = enc.creatures.find(c => c.monster.role === 'trap');
+		return { hp: hero.currentHp, conds: hero.conditions.map(c => c.name), spent: !!trap.trapSpent };
+	});
+	assert.equal(res.hp, 15);
+	assert.ok(res.conds.includes('Poisoned'));
+	assert.equal(res.spent, true);
+
+	await trapRow.locator('button:has-text("Re-arm")').click();
+	await o.page.waitForTimeout(150);
+	assert.match(await trapRow.textContent(), /Armed/);
+
+	// Clean up setting
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = false;
+		await plugin.saveSettings();
+	});
+});

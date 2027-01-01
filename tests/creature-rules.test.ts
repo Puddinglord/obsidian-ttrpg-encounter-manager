@@ -6,7 +6,8 @@ import { parseStatblock, toStatblockSource } from '../src/systems/nimble/parser'
 import { NIMBLE_SETTINGS } from '../src/systems/nimble/settings';
 import { applyNimbleRuleEffects, evaluateHitModifiers, NIMBLE_RULE_EFFECTS, scaleHitDamage, undoNimbleRule } from '../src/systems/nimble/rule-effects';
 import { NIMBLE_RULE_PRESETS } from '../src/systems/nimble/rule-presets';
-import { EncounterStore, RulePromptEvent } from '../src/systems/nimble/encounters';
+import { EncounterStore, isDown, nextMonster, RulePromptEvent } from '../src/systems/nimble/encounters';
+import { draftFromMonster, newMonsterDraft, toMonster } from '../src/systems/nimble/entity-monster';
 import { DEFAULT_SETTINGS, EncounterCreature, NimbleMonster } from '../src/systems/nimble/types';
 
 const sampleRule: CreatureRule = {
@@ -654,6 +655,105 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		store.applyRule(enc.id, m.id, 'r-blood-fast');
 		store.nextRound(enc.id);
 		expect(store.find(enc.id)!.acting).toBe(m.id);
+	});
+
+	it('traps round-trip through statblocks and monster builder without changing non-traps', () => {
+		const raw = [
+			'name: Poison Dart Trap',
+			'role: trap',
+			'level: 2',
+			'trapTrigger: Stepping on the cracked tile',
+			'trapReset: rearm',
+			'trapTimer: 2',
+			'trapDisarm: DC 13 DEX to disarm',
+			'rules:',
+			`- ${JSON.stringify({ id: 't1', name: 'Venom', when: 'manual', effects: [{ kind: 'condition', text: 'Poisoned', target: 'hero', amount: 2 }] })}`,
+		].join('\n');
+		const parsed = parseStatblock(raw)!;
+		expect(parsed.role).toBe('trap');
+		expect(parsed.hp).toBe(0);
+		expect(parsed.trapTrigger).toBe('Stepping on the cracked tile');
+		expect(parsed.trapReset).toBe('rearm');
+		expect(parsed.trapTimer).toBe(2);
+		expect(parsed.trapDisarm).toBe('DC 13 DEX to disarm');
+		expect(parsed.rules).toHaveLength(1);
+
+		const serialized = toStatblockSource(parsed);
+		expect(serialized).toContain('role: trap');
+		expect(serialized).toContain('trapTrigger: Stepping on the cracked tile');
+		expect(serialized).toContain('trapReset: rearm');
+		expect(serialized).toContain('trapTimer: 2');
+		expect(serialized).toContain('trapDisarm: DC 13 DEX to disarm');
+		expect(serialized).not.toContain('hp: 0');
+
+		// Builder draft preserves trap fields
+		const d = newMonsterDraft({ level: 2, size: 4 }, 'trap');
+		d.name = 'Flame Jet';
+		d.trapTrigger = 'Door opens';
+		d.trapReset = 'once';
+		d.trapTimer = 3;
+		d.trapDisarm = 'DC 14 INT';
+		const built = toMonster(d);
+		expect(built.role).toBe('trap');
+		expect(built.hp).toBe(0);
+		const reloaded = draftFromMonster(built, { level: 2, size: 4 }, true, true);
+		expect(reloaded.role).toBe('trap');
+		expect(reloaded.trapTrigger).toBe('Door opens');
+		expect(reloaded.trapTimer).toBe(3);
+	});
+
+	it('traps stay out of turn order, trigger damage + rules on a hero, tick timers, and disarm/re-arm', () => {
+		const { store } = makeStore(true);
+		const readyEvents: string[][] = [];
+		store.on('trap-ready', (_encId: string, ids: string[]) => readyEvents.push(ids));
+		const enc = store.create('Corridor');
+		const hero = store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id)!;
+		const [goblin] = store.add({ name: 'Goblin', armor: 'none', hp: 15, movement: '6' }, undefined, 1, enc.id);
+		const [dart] = store.add({
+			name: 'Dart Trap', role: 'trap', armor: 'none', hp: 0, movement: '6',
+			trapTrigger: 'Tripwire', trapReset: 'once',
+			rules: [{ id: 'tr1', name: 'Poison', when: 'manual', effects: [{ kind: 'condition', text: 'Poisoned', target: 'hero', amount: 2 }] }],
+		}, undefined, 1, enc.id);
+		const [blade] = store.add({
+			name: 'Swinging Blade', role: 'trap', armor: 'none', hp: 0, movement: '6',
+			trapTrigger: 'Every 2 rounds', trapReset: 'rearm', trapTimer: 2,
+		}, undefined, 1, enc.id);
+
+		// 0-HP traps are armed (not down) and excluded from monster turn order
+		expect(isDown(dart)).toBe(false);
+		expect(blade.trapTimerLeft).toBe(2);
+		store.start(enc.id);
+		expect(nextMonster(store.find(enc.id)!)?.id).toBe(goblin.id);
+		store.setPhase(enc.id, 'monsters');
+		expect(store.find(enc.id)!.acting).toBe(goblin.id);
+		store.next(enc.id); // Goblin done -> Round 2 (traps skipped in turn order)
+		expect(store.find(enc.id)!.round).toBe(2);
+		expect(store.creature(enc.id, blade.id)!.trapTimerLeft).toBe(1);
+		expect(readyEvents).toEqual([]);
+
+		// Round 3 -> blade timer hits 0 and emits trap-ready
+		store.nextRound(enc.id);
+		expect(store.creature(enc.id, blade.id)!.trapTimerLeft).toBe(0);
+		expect(readyEvents).toEqual([[blade.id]]);
+
+		// Triggering re-arming blade resets timer to 2 and stays armed
+		store.triggerTrap(enc.id, blade.id, { heroId: hero.id, damage: 4 });
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(16);
+		expect(store.creature(enc.id, blade.id)!.trapSpent).toBe(false);
+		expect(store.creature(enc.id, blade.id)!.trapTimerLeft).toBe(2);
+
+		// Triggering one-shot dart deals damage, applies Poisoned condition to hero, and marks spent
+		store.triggerTrap(enc.id, dart.id, { heroId: hero.id, damage: 3 });
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(13);
+		expect(store.creature(enc.id, hero.id)!.conditions.some(c => c.name === 'Poisoned')).toBe(true);
+		expect(store.creature(enc.id, dart.id)!.trapSpent).toBe(true);
+
+		// Re-arm and disarm
+		store.rearmTrap(enc.id, dart.id);
+		expect(store.creature(enc.id, dart.id)!.trapSpent).toBe(false);
+		store.disarmTrap(enc.id, dart.id);
+		expect(store.creature(enc.id, dart.id)!.trapDisarmed).toBe(true);
+		expect(store.creature(enc.id, dart.id)!.trapSpent).toBe(true);
 	});
 });
 
