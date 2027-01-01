@@ -180,6 +180,21 @@ export const KINDS_NIMBLE: KindSpec[] = [
 				of: {
 					id: text(), name: text(undefined, true), description: text(),
 					when: { type: 'string', enum: [...RULE_WHEN], required: true },
+					match: {
+						type: 'object',
+						fields: {
+							hitNumber: int({ min: 1 }),
+							perRound: { type: 'boolean' },
+							parity: { type: 'string', enum: ['even', 'odd'] },
+							parityOf: { type: 'string', enum: ['hit', 'die'] },
+							minDamage: int({ min: 0 }),
+							exactDamage: int({ min: 0 }),
+							primaryDie: int({ min: 1 }),
+							damageType: text(),
+							weapon: text(),
+							notMatch: { type: 'boolean' },
+						},
+					},
 					effects: {
 						type: 'list',
 						of: {

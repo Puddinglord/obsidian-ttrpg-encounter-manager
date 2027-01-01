@@ -6,7 +6,7 @@ import { AppliedCondition, ConditionDef, CreatureRule } from '../../core/types';
 
 // The shared types live in core; re-exported so Nimble modules keep one import.
 export { handEnteredLeft, isSheetMember, mergeParty, normalizeConditions, normalizeRules, RULE_LASTS, RULE_WHEN, uid } from '../../core/types';
-export type { AppliedCondition, ConditionDef, CreatureRule, PartyMember, RollLogEntry, RuleEffect, RuleLasts, RuleWhen } from '../../core/types';
+export type { AppliedCondition, ConditionDef, CreatureRule, HitDetails, PartyMember, RollLogEntry, RuleEffect, RuleHitMatch, RuleLasts, RuleWhen } from '../../core/types';
 /** Nimble's name for a condition definition. */
 export type NimbleCondition = ConditionDef;
 
@@ -102,6 +102,10 @@ export interface EncounterCreature {
 	conditions: AppliedCondition[];
 	/** This creature's own copy of its monster's rules, plus any added mid-fight. */
 	rules?: CreatureRule[];
+	/** Runtime hit counters for hit-triggered rules (total in fight, and hits in `hitsRound`). */
+	hitsTotal?: number;
+	hitsRound?: number;
+	hitsInRound?: number;
 	/** Has taken its turn this round. */
 	done?: boolean;
 	/** Minion groups: how many there were and how many are still up. */

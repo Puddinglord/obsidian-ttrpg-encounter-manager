@@ -298,8 +298,70 @@
 												"turn-end",
 												"round-start",
 												"fight-start",
+												"hit",
+												"crit",
+												"forced-move",
 												"manual"
 											]
+										},
+										"match": {
+											"type": "object",
+											"properties": {
+												"hitNumber": {
+													"type": "integer",
+													"minimum": 1
+												},
+												"perRound": {
+													"type": "boolean"
+												},
+												"parity": {
+													"type": [
+														"string",
+														"number"
+													],
+													"enum": [
+														"even",
+														"odd"
+													]
+												},
+												"parityOf": {
+													"type": [
+														"string",
+														"number"
+													],
+													"enum": [
+														"hit",
+														"die"
+													]
+												},
+												"minDamage": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"exactDamage": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"primaryDie": {
+													"type": "integer",
+													"minimum": 1
+												},
+												"damageType": {
+													"type": [
+														"string",
+														"number"
+													]
+												},
+												"weapon": {
+													"type": [
+														"string",
+														"number"
+													]
+												},
+												"notMatch": {
+													"type": "boolean"
+												}
+											}
 										},
 										"effects": {
 											"type": "array",
