@@ -69,6 +69,7 @@ export const dnd5eSystem: GameSystem = {
 	// The builder's defaults under the new name, worded for the campaign's edition.
 	monsterStarter: (name, edition) => `\`\`\`5e\n${starterMonster5e(name, asEdition(edition ?? DEFAULT_EDITION))}\n\`\`\``,
 	conditions: (edition?: string): readonly ConditionDef[] => trackerConditionsFor(edition ?? DEFAULT_EDITION),
+	ruleEffects: [],
 	quickLook(plugin, target) {
 		return openNoteQuickLook(plugin.app, { ...target, system: 'dnd5e' });
 	},
