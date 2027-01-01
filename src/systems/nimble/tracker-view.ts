@@ -10,7 +10,7 @@ import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
 import { AppliedCondition, Encounter, EncounterCreature, HitDetails, MonsterIndexEntry } from './types';
 import {
-	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, RulePromptEvent, shownLabel,
+	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, hasActFirst, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextActFirst, nextMonster, RulePromptEvent, shownLabel,
 } from './encounters';
 import { describeRule } from '../../core/tracker/rules';
 import { NIMBLE_RULE_EFFECTS } from './rule-effects';
@@ -811,8 +811,13 @@ export class EncounterTrackerView extends TrackerView {
 				primary = { text: `Resume round ${enc.paused.round}`, icon: evIcon('play'), run: () => { this.prompts = []; this.store.resume(enc.id); } };
 				second = { text: 'New fight', icon: 'rotate-ccw', cls: 'tracker-new-fight', run: () => { this.prompts = []; this.store.start(enc.id); } };
 			} else {
+				const actFirst = this.plugin.settings.creatureRules ? enc.creatures.filter(hasActFirst) : [];
 				const heroes = enc.creatures.some(isHero);
-				primary = { text: heroes ? 'Heroes go first' : 'Start combat', icon: evIcon('play'), run: () => { this.prompts = []; this.store.start(enc.id); }, disabled: !enc.creatures.length };
+				const text = actFirst.length === 1
+					? `${shortName(this.nm(enc, actFirst[0]))} goes first`
+					: actFirst.length > 1 ? 'Monsters act first'
+					: heroes ? 'Heroes go first' : 'Start combat';
+				primary = { text, icon: evIcon('play'), run: () => { this.prompts = []; this.store.start(enc.id); }, disabled: !enc.creatures.length };
 			}
 			trackerFoot(container, { primary: { ...primary, cls: 'round-action' }, second });
 			this.primaryRun = primary.disabled ? null : primary.run;
@@ -824,7 +829,12 @@ export class EncounterTrackerView extends TrackerView {
 			const boss = this.plugin.settings.legendaryBeat !== false ? legendaryUp(enc) : undefined;
 			if (enc.beat && cur) primary = heroesToAct(enc).length ? { text: 'Back to heroes', icon: evIcon('arrow-right'), run: next } : { text: "Monsters' turn", icon: evIcon('next'), run: next };
 			else if (cur && isHero(cur)) primary = { text: boss && boss.id !== cur.id ? `Done · ${shortName(this.nm(enc, boss))} acts` : 'Done', icon: evIcon('check'), run: next };
-			else if (cur) primary = { text: 'Done', icon: evIcon('check'), run: next };
+			else if (cur) {
+				const nxtFirst = this.plugin.settings.creatureRules ? nextActFirst(enc, cur.id) : undefined;
+				primary = nxtFirst
+					? { text: `Next: ${this.nm(enc, nxtFirst)}`, icon: evIcon('next'), run: next }
+					: { text: heroesToAct(enc).length ? 'Done · Heroes go next' : 'Done', icon: evIcon('check'), run: next };
+			}
 			else primary = { text: "Monsters' turn", icon: evIcon('next'), run: next };
 		} else {
 			const nxt = nextMonster(enc, cur?.id);
@@ -969,12 +979,16 @@ export class EncounterTrackerView extends TrackerView {
 		const amounts: Record<number, number> = {};
 		const edits = main.createDiv({ cls: 'prompt-rule-edits' });
 		for (const [i, eff] of rule.effects.entries()) {
-			if (eff.kind === 'damage-mod' || eff.kind === 'crit-mod' || eff.kind === 'adapt-resist') continue;
-			const val = eff.kind === 'reflect' ? (eff.amount && eff.amount > 0 ? eff.amount : p.hitAmount) : eff.amount;
+			if (eff.kind === 'damage-mod' || eff.kind === 'crit-mod' || eff.kind === 'adapt-resist' || eff.kind === 'act-first') continue;
+			const val = eff.kind === 'reflect'
+				? (eff.amount && eff.amount > 0 ? eff.amount : p.hitAmount)
+				: eff.kind === 'summon'
+					? Math.max(1, eff.amount ?? 1) * (eff.perHero ? this.store.partySize(enc) : 1)
+					: eff.amount;
 			if (val === undefined) continue;
 			amounts[i] = val;
 			const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });
-			lbl.createSpan({ text: eff.kind === 'condition' ? 'Rounds' : eff.kind === 'temp-hp' ? 'Temp HP' : eff.kind === 'reflect' ? 'Reflect' : 'HP' });
+			lbl.createSpan({ text: eff.kind === 'condition' ? 'Rounds' : eff.kind === 'temp-hp' ? 'Temp HP' : eff.kind === 'reflect' ? 'Reflect' : eff.kind === 'summon' ? 'Count' : 'HP' });
 			const inp = lbl.createEl('input', { type: 'number', value: String(val), cls: 'prompt-rule-num' });
 			inp.oninput = () => { amounts[i] = Number(inp.value) || 0; };
 		}
@@ -999,7 +1013,15 @@ export class EncounterTrackerView extends TrackerView {
 		const row = main.createDiv({ cls: 'prompt-rule-actions' });
 		const applyBtn = row.createEl('button', { cls: 'mod-cta prompt-action', text: 'Apply' });
 		applyBtn.onclick = () => {
-			const msg = this.store.applyRule(enc.id, c.id, rule.id, { amounts, heroId, hitAmount: p.hitAmount });
+			const msg = this.store.applyRule(enc.id, c.id, rule.id, {
+				amounts,
+				heroId,
+				hitAmount: p.hitAmount,
+				resolveMonster: name => {
+					const e = nimble().index.get(name);
+					return e ? { monster: e.monster, sourceFile: e.filePath || undefined } : undefined;
+				},
+			});
 			if (msg) new Notice(msg);
 			this.prompts = this.prompts.filter(q => q !== p);
 			this.render();

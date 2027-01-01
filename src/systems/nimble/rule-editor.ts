@@ -11,6 +11,7 @@ import { describeRule, RULE_LASTS_LABELS, RULE_WHEN_LABELS } from '../../core/tr
 import { CreatureRule, RULE_LASTS, RULE_WHEN, RuleEffect, RuleLasts, RuleWhen, uid } from '../../core/types';
 import { NIMBLE_RULE_EFFECTS } from './rule-effects';
 import { NIMBLE_RULE_PRESETS } from './rule-presets';
+import { nimble } from './runtime';
 import { NIMBLE_CONDITIONS } from './types';
 
 function cloneRule(r: CreatureRule, freshId = false): CreatureRule {
@@ -38,6 +39,8 @@ function defaultEffect(kind: string): RuleEffect {
 	if (kind === 'reflect') return { kind, amount: 5 };
 	if (kind === 'adapt-resist') return { kind };
 	if (kind === 'condition' || kind === 'remove-condition') return { kind, text: 'Slowed', target: 'self' };
+	if (kind === 'summon') return { kind, text: 'Goblin', amount: 1 };
+	if (kind === 'act-first') return { kind };
 	return { kind, text: '' };
 }
 
@@ -304,8 +307,22 @@ export function renderRuleForm(
 				}
 				sel.onchange = () => { eff.target = sel.value as 'self' | 'hero'; refreshSummary(); };
 			}
+			if (fields.includes('monster')) {
+				const inp = row.createEl('input', {
+					type: 'text',
+					cls: 'nimble-rule-short',
+					value: eff.text ?? '',
+					attr: { placeholder: 'Monster name', 'aria-label': 'Monster name', list: 'nimble-rule-monsters' },
+				});
+				inp.oninput = () => { eff.text = inp.value; refreshSummary(); };
+				if (!effList.querySelector('#nimble-rule-monsters')) {
+					const dl = effList.createEl('datalist', { attr: { id: 'nimble-rule-monsters' } });
+					const names = [...new Set(nimble().index.all().map(m => m.name))].sort((a, b) => a.localeCompare(b));
+					for (const mn of names) dl.createEl('option', { value: mn });
+				}
+			}
 			if (fields.includes('amount') && (eff.kind !== 'crit-mod' || eff.text === 'only-on-die')) {
-				const ph = eff.kind === 'condition' ? 'Rounds' : eff.kind === 'crit-mod' ? 'Die (3)' : eff.kind === 'reflect' ? 'Dmg (0=hit)' : 'Amount';
+				const ph = eff.kind === 'condition' ? 'Rounds' : eff.kind === 'crit-mod' ? 'Die (3)' : eff.kind === 'reflect' ? 'Dmg (0=hit)' : eff.kind === 'summon' ? 'Count' : 'Amount';
 				const inp = row.createEl('input', {
 					type: 'number',
 					cls: 'nimble-rule-num',
@@ -313,6 +330,13 @@ export function renderRuleForm(
 					attr: { placeholder: ph, 'aria-label': ph },
 				});
 				inp.oninput = () => { eff.amount = inp.value === '' ? undefined : Number(inp.value); refreshSummary(); };
+			}
+			if (fields.includes('per-hero')) {
+				const lbl = row.createEl('label', { cls: 'nimble-rule-check' });
+				const cb = lbl.createEl('input', { type: 'checkbox' });
+				cb.checked = !!eff.perHero;
+				lbl.createSpan({ text: 'Per hero' });
+				cb.onchange = () => { eff.perHero = cb.checked || undefined; refreshSummary(); };
 			}
 			if (fields.includes('text')) {
 				const inp = row.createEl('input', {
