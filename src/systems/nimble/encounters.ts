@@ -813,7 +813,7 @@ export class EncounterStore extends Events {
 		const rule = c?.rules?.find(r => r.id === ruleId);
 		if (!enc || !c || !rule) return null;
 		const hero = opts.heroId ? enc.creatures.find(x => x.id === opts.heroId) : undefined;
-		if (rule.effects.length > 0 && rule.effects.every(e => e.target === 'hero') && !hero) return null;
+		if (rule.effects.length > 0 && rule.effects.every(e => e.target === 'hero' || e.kind === 'reflect') && !hero) return null;
 		const changes = applyNimbleRuleEffects(c, rule, {
 			amounts: opts.amounts,
 			hero,

@@ -4,7 +4,7 @@ import { CreatureRule, normalizeRules } from '../src/core/types';
 import { applied, dueHitRules, dueRules, expiredRules, matchHit, saveEnds } from '../src/core/tracker/rules';
 import { parseStatblock, toStatblockSource } from '../src/systems/nimble/parser';
 import { NIMBLE_SETTINGS } from '../src/systems/nimble/settings';
-import { applyNimbleRuleEffects, evaluateHitModifiers, NIMBLE_RULE_EFFECTS, undoNimbleRule } from '../src/systems/nimble/rule-effects';
+import { applyNimbleRuleEffects, evaluateHitModifiers, NIMBLE_RULE_EFFECTS, scaleHitDamage, undoNimbleRule } from '../src/systems/nimble/rule-effects';
 import { NIMBLE_RULE_PRESETS } from '../src/systems/nimble/rule-presets';
 import { EncounterStore, RulePromptEvent } from '../src/systems/nimble/encounters';
 import { DEFAULT_SETTINGS, EncounterCreature, NimbleMonster } from '../src/systems/nimble/types';
@@ -489,6 +489,44 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		// Matching Fire hit strips 1 layer (2 -> 1)
 		store.applyHp(enc.id, m.id, { kind: 'damage', amount: 10 }, { amount: 10, damageType: 'Fire' });
 		expect(store.creature(enc.id, m.id)!.rules?.find(r => r.id === 'r-fire-layer')?.state?.layers).toBe(1);
+	});
+
+	it('composes stacked damage multipliers instead of overwriting, and does not spend reflect without a hero', () => {
+		const c: EncounterCreature = {
+			id: 'm1', side: 'monster', label: 'Boss', currentHp: 40, maxHp: 40, conditions: [],
+			monster: { name: 'Boss', armor: 'none', hp: 40, movement: '6' },
+			rules: [
+				{ id: 'r-half', name: 'Ward', when: 'hit', effects: [{ kind: 'damage-mod', text: 'half' }] },
+				{ id: 'r-dbl', name: 'Exposed', when: 'hit', effects: [{ kind: 'damage-mod', text: 'double' }] },
+			],
+		};
+		const halfAndDouble = evaluateHitModifiers(c, { amount: 11 }, 1);
+		expect(halfAndDouble.mult).toBe(1);
+		expect(scaleHitDamage(11, halfAndDouble.mult)).toBe(11);
+
+		c.rules = [
+			{ id: 'r-h1', name: 'Ward 1', when: 'hit', effects: [{ kind: 'damage-mod', text: 'half' }] },
+			{ id: 'r-h2', name: 'Ward 2', when: 'hit', effects: [{ kind: 'damage-mod', text: 'half' }] },
+		];
+		const quarter = evaluateHitModifiers(c, { amount: 11 }, 1);
+		expect(quarter.mult).toBe(0.25);
+		expect(scaleHitDamage(11, quarter.mult)).toBe(2);
+
+		c.rules = [
+			{ id: 'r-z', name: 'Barrier', when: 'hit', effects: [{ kind: 'damage-mod', text: 'zero' }] },
+			{ id: 'r-d', name: 'Exposed', when: 'hit', effects: [{ kind: 'damage-mod', text: 'double' }] },
+		];
+		expect(evaluateHitModifiers(c, { amount: 10 }, 1).mult).toBe(0);
+
+		const { store } = makeStore(true);
+		const enc = store.create('ReflectSolo');
+		const [m] = store.add({
+			name: 'Thorns', armor: 'none', hp: 20, movement: '6',
+			rules: [{ id: 'r-ref', name: 'Thorns', when: 'hit', effects: [{ kind: 'reflect', amount: 4 }], lasts: { kind: 'uses', n: 1 } }],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+		expect(store.applyRule(enc.id, m.id, 'r-ref')).toBeNull();
+		expect(store.creature(enc.id, m.id)!.rules?.find(r => r.id === 'r-ref')?.state?.left).toBeUndefined();
 	});
 });
 

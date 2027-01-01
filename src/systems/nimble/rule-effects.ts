@@ -139,7 +139,7 @@ export interface HitModifierChip {
 export interface HitModifierResult {
 	chips: HitModifierChip[];
 	crit: boolean;
-	mult?: 0 | 0.5 | 2;
+	mult?: number;
 	mod?: DamageMod;
 	notes: string[];
 }
@@ -168,8 +168,11 @@ export function evaluateHitModifiers(
 	const chips: HitModifierChip[] = [];
 	const notes: string[] = [];
 	let crit = !!hit.crit;
-	let mult: 0 | 0.5 | 2 | undefined;
+	let mult: number | undefined;
 	let mod: DamageMod | undefined = baseMod;
+	const applyMult = (factor: number): void => {
+		mult = mult === undefined ? factor : mult * factor;
+	};
 
 	const addChip = (rule: CreatureRule, label: string): boolean => {
 		const isOverridden = overridden.has(rule.id);
@@ -219,11 +222,11 @@ export function evaluateHitModifiers(
 			if (eff.kind === 'damage-mod') {
 				const kind = eff.text ?? 'zero';
 				if (kind === 'zero') {
-					if (addChip(rule, '0 dmg')) { mult = 0; notes.push(`${rule.name}: 0`); }
+					if (addChip(rule, '0 dmg')) { applyMult(0); notes.push(`${rule.name}: 0`); }
 				} else if (kind === 'half') {
-					if (addChip(rule, '½ dmg')) { mult = mult === 0 ? 0 : 0.5; notes.push(`${rule.name}: ½`); }
+					if (addChip(rule, '½ dmg')) { applyMult(0.5); notes.push(`${rule.name}: ½`); }
 				} else if (kind === 'double') {
-					if (addChip(rule, '×2 dmg')) { mult = mult === 0 ? 0 : 2; notes.push(`${rule.name}: ×2`); }
+					if (addChip(rule, '×2 dmg')) { applyMult(2); notes.push(`${rule.name}: ×2`); }
 				} else if (kind === 'resisted') {
 					if (addChip(rule, '−10 resisted')) { mod = 'resisted'; notes.push(`${rule.name}: −10`); }
 				} else if (kind === 'vulnerable') {
@@ -232,9 +235,9 @@ export function evaluateHitModifiers(
 					if (hit.primaryDie !== undefined) {
 						const even = hit.primaryDie % 2 === 0;
 						if (even) {
-							if (addChip(rule, 'even die: 0 dmg')) { mult = 0; notes.push(`${rule.name}: even die → 0`); }
+							if (addChip(rule, 'even die: 0 dmg')) { applyMult(0); notes.push(`${rule.name}: even die → 0`); }
 						} else if (addChip(rule, 'odd die: ×2 dmg')) {
-							mult = mult === 0 ? 0 : 2;
+							applyMult(2);
 							notes.push(`${rule.name}: odd die → ×2`);
 						}
 					}
@@ -243,11 +246,11 @@ export function evaluateHitModifiers(
 					if (crit && layers > 0) {
 						if (addChip(rule, 'crit strips all layers')) notes.push(`${rule.name}: crit strips layers`);
 					} else if (layers >= 2) {
-						if (addChip(rule, 'outer layer: 0 dmg')) { mult = 0; notes.push(`${rule.name}: outer layer → 0`); }
+						if (addChip(rule, 'outer layer: 0 dmg')) { applyMult(0); notes.push(`${rule.name}: outer layer → 0`); }
 					} else if (layers === 1) {
-						if (addChip(rule, 'inner layer: ½ dmg')) { mult = mult === 0 ? 0 : 0.5; notes.push(`${rule.name}: ½`); }
+						if (addChip(rule, 'inner layer: ½ dmg')) { applyMult(0.5); notes.push(`${rule.name}: ½`); }
 					} else if (addChip(rule, 'no layers: ×2 dmg')) {
-						mult = mult === 0 ? 0 : 2;
+						applyMult(2);
 						notes.push(`${rule.name}: ×2`);
 					}
 				}
@@ -267,12 +270,11 @@ export function evaluateHitModifiers(
 	return { chips, crit, mult, mod, notes };
 }
 
-/** Scale damage by a rule multiplier (0, ½, or ×2). */
-export function scaleHitDamage(amount: number, mult: 0 | 0.5 | 2 | undefined): number {
+/** Scale damage by a rule multiplier (0, ½, ×2, or composed factors). */
+export function scaleHitDamage(amount: number, mult: number | undefined): number {
+	if (mult === undefined) return amount;
 	if (mult === 0) return 0;
-	if (mult === 0.5) return Math.floor(amount / 2);
-	if (mult === 2) return amount * 2;
-	return amount;
+	return Math.floor(amount * mult);
 }
 
 /** Update per-creature hit counters and adaptive/layered rule state after a hit lands. */
