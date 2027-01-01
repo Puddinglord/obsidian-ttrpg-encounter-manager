@@ -4,6 +4,10 @@ import { CreatureRule, normalizeRules } from '../src/core/types';
 import { applied, dueRules, expiredRules, saveEnds } from '../src/core/tracker/rules';
 import { parseStatblock, toStatblockSource } from '../src/systems/nimble/parser';
 import { NIMBLE_SETTINGS } from '../src/systems/nimble/settings';
+import { applyNimbleRuleEffects, NIMBLE_RULE_EFFECTS, undoNimbleRule } from '../src/systems/nimble/rule-effects';
+import { NIMBLE_RULE_PRESETS } from '../src/systems/nimble/rule-presets';
+import { EncounterStore, RulePromptEvent } from '../src/systems/nimble/encounters';
+import { DEFAULT_SETTINGS, EncounterCreature, NimbleMonster } from '../src/systems/nimble/types';
 
 const sampleRule: CreatureRule = {
 	id: 'r1',
@@ -130,3 +134,132 @@ describe('core rule engine', () => {
 		expect(saveEnds([save])).toEqual([save]);
 	});
 });
+
+describe('Nimble rule effects and presets', () => {
+	const makeCreature = (): EncounterCreature => ({
+		id: 'c1',
+		side: 'monster',
+		monster: { name: 'Ogre', armor: 'none', hp: 30, movement: '6' },
+		label: 'Ogre',
+		currentHp: 15,
+		maxHp: 30,
+		conditions: [],
+	});
+
+	it('applies armor, HP (clamped), temp HP, regen, conditions and undoes temporary armor', () => {
+		const c = makeCreature();
+		const hero: EncounterCreature = {
+			id: 'h1', side: 'hero', monster: { name: 'Ilse', armor: 'none', hp: 20, movement: '6' },
+			label: 'Ilse', currentHp: 20, maxHp: 20, conditions: [],
+		};
+		const armorRule: CreatureRule = { id: 'a1', name: 'Hard Shell', when: 'bloodied', effects: [{ kind: 'armor', text: 'medium' }], lasts: { kind: 'rounds', n: 2 } };
+		applyNimbleRuleEffects(c, armorRule);
+		expect(c.monster.armor).toBe('medium');
+		expect(undoNimbleRule(c, armorRule)).toContain('no armor');
+		expect(c.monster.armor).toBe('none');
+
+		const mixRule: CreatureRule = {
+			id: 'm1', name: 'Surge', when: 'turn-start',
+			effects: [
+				{ kind: 'regen', amount: 50 },
+				{ kind: 'temp-hp', amount: 10 },
+				{ kind: 'condition', text: 'Slowed', target: 'hero', amount: 2 },
+			],
+		};
+		applyNimbleRuleEffects(c, mixRule, { hero, heroLabel: 'Ilse' });
+		expect(c.currentHp).toBe(30); // clamped to maxHp
+		expect(c.tempHp).toBe(10);
+		expect(hero.conditions.find(x => x.name === 'Slowed')?.rounds).toBe(2);
+
+		applyNimbleRuleEffects(c, { id: 'rm', name: 'Clear', when: 'manual', effects: [{ kind: 'remove-condition', text: 'Slowed', target: 'hero' }] }, { hero, heroLabel: 'Ilse' });
+		expect(hero.conditions.find(x => x.name === 'Slowed')).toBeUndefined();
+	});
+
+	it('every shipped preset passes normalizeRules and describes cleanly', () => {
+		expect(NIMBLE_RULE_PRESETS.length).toBeGreaterThanOrEqual(17);
+		for (const p of NIMBLE_RULE_PRESETS) {
+			const [norm] = normalizeRules([p.rule]);
+			expect(norm.name).toBe(p.rule.name);
+			expect(norm.effects.length).toBeGreaterThan(0);
+		}
+		expect(NIMBLE_RULE_EFFECTS.length).toBeGreaterThanOrEqual(7);
+	});
+});
+
+describe('EncounterStore rule wiring and opt-in gate', () => {
+	function makeStore(creatureRules: boolean) {
+		const s = { ...DEFAULT_SETTINGS, encounters: [], activeEncounterId: null, creatureRules };
+		const store = new EncounterStore(() => s, async () => {});
+		const events: RulePromptEvent[] = [];
+		store.on('rules', (_encId: string, evs: RulePromptEvent[]) => events.push(...evs));
+		return { s, store, events };
+	}
+
+	const monster: NimbleMonster = {
+		name: 'Troll',
+		armor: 'none',
+		hp: 20,
+		movement: '6',
+		rules: [
+			{ id: 'r-start', name: 'Ambush', when: 'fight-start', effects: [{ kind: 'temp-hp', amount: 5 }] },
+			{ id: 'r-blood', name: 'Hide', when: 'bloodied', effects: [{ kind: 'armor', text: 'medium' }], lasts: { kind: 'rounds', n: 1 } },
+			{ id: 'r-regen', name: 'Regen', when: 'turn-start', effects: [{ kind: 'regen', amount: 4 }] },
+			{ id: 'r-zero', name: 'Final Spasm', when: 'zero-hp', effects: [{ kind: 'reminder', text: 'Explodes!' }] },
+		],
+	};
+
+	it('emits nothing while creatureRules is off and fires once turned on', () => {
+		const { s, store, events } = makeStore(false);
+		const enc = store.create('Cave');
+		const [c] = store.add(monster, undefined, 1, enc.id);
+		expect(c.rules).toHaveLength(4); // copied even while off so toggling on mid-fight works
+		store.start(enc.id);
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 12 });
+		expect(events).toEqual([]);
+
+		// Turn on mid-fight: crossing 0 HP now fires zero-hp rule
+		s.creatureRules = true;
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 10 });
+		expect(events).toEqual([{ creatureId: c.id, ruleId: 'r-zero', reason: 'trigger' }]);
+	});
+
+	it('fires fight-start, bloodied, turn-start, applies effects, and expires temporary armor on next round', () => {
+		const { store, events } = makeStore(true);
+		const enc = store.create('Lair');
+		const [c] = store.add(monster, undefined, 1, enc.id);
+
+		store.start(enc.id);
+		expect(events.some(e => e.ruleId === 'r-start')).toBe(true);
+		events.length = 0;
+
+		// Bloodied
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 10 });
+		expect(events).toEqual([{ creatureId: c.id, ruleId: 'r-blood', reason: 'trigger' }]);
+		store.applyRule(enc.id, c.id, 'r-blood');
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('medium');
+		events.length = 0;
+
+		// Monsters' turn starts -> turn-start fires
+		store.setPhase(enc.id, 'monsters');
+		expect(events.some(e => e.ruleId === 'r-regen')).toBe(true);
+		store.applyRule(enc.id, c.id, 'r-regen', { amounts: { 0: 6 } });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(16);
+
+		// Next round expires the 1-round armor rule and restores armor
+		store.nextRound(enc.id);
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('none');
+		expect(store.creature(enc.id, c.id)!.rules?.some(r => r.id === 'r-blood')).toBe(false);
+	});
+
+	it('supports mid-fight add/edit/remove without mutating the source monster', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Arena');
+		const [c] = store.add(monster, undefined, 1, enc.id);
+		store.addCreatureRule(enc.id, c.id, { id: 'mid-1', name: 'Mid Rule', when: 'manual', effects: [{ kind: 'reminder', text: 'Hi' }] });
+		expect(store.creature(enc.id, c.id)!.rules).toHaveLength(5);
+		expect(monster.rules).toHaveLength(4);
+		store.removeCreatureRule(enc.id, c.id, 'mid-1');
+		expect(store.creature(enc.id, c.id)!.rules).toHaveLength(4);
+	});
+});
+

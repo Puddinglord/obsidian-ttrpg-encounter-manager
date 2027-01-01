@@ -34,6 +34,7 @@ import { NPC_FIELDS_NIMBLE } from './npc';
 import { drawNpcNimble } from './npc-card';
 import { drawLocationNimble, LOCATION_FIELDS_NIMBLE } from './location-card';
 import { starterStatblock } from './parser';
+import { NIMBLE_RULE_EFFECTS } from './rule-effects';
 
 export const nimbleSystem: GameSystem = {
 	id: 'nimble',
@@ -46,6 +47,7 @@ export const nimbleSystem: GameSystem = {
 	},
 	// The book's, then those the active campaign's content packs add.
 	conditions: () => [...NIMBLE_CONDITIONS, ...(packContent()?.conditions ?? [])],
+	ruleEffects: NIMBLE_RULE_EFFECTS,
 	settings: NIMBLE_SETTINGS,
 	settingsSections: nimbleSettingsSections,
 	ruleTerms: () => nimble().terms(),
