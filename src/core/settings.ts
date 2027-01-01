@@ -6,11 +6,15 @@
 // object, so nothing users already have moves. Pure: no Obsidian imports.
 
 import { DEFAULT_DICE, DiceSettings, migrateDice } from './dice3d/styles';
-import type { ConditionDef, PartyMember, RollLogEntry } from './types';
+import { normalizeRules, type ConditionDef, type CreatureRule, type PartyMember, type RollLogEntry } from './types';
 
  
 export interface EmberVaultSettings {
 	customConditions: ConditionDef[];
+	/** Opt-in: custom rules on monsters (form, presets, tracker prompts). Off by default; saved rules stay in notes. */
+	creatureRules: boolean;
+	/** GM's reusable creature rule presets. */
+	customRulePresets: CreatureRule[];
 	mobileTapToPreview: boolean;
 	/** Phones and tablets: keep the screen on while combat is running. */
 	keepScreenOn: boolean;
@@ -145,6 +149,8 @@ export interface SettingsPart {
 
 export const CORE_DEFAULTS = {
 	customConditions: [] as ConditionDef[],
+	creatureRules: false,
+	customRulePresets: [] as CreatureRule[],
 	mobileTapToPreview: true,
 	keepScreenOn: true,
 	clickableDice: true,
@@ -186,6 +192,8 @@ export function migrateSettings(saved: unknown, parts: readonly SettingsPart[] =
 	const items = <T>(v: T[] | undefined): T[] => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 	const record = <T extends object>(v: T | undefined): T => (v && typeof v === 'object' && !Array.isArray(v) ? v : {} as T);
 	s.customConditions = items(s.customConditions).filter(c => typeof c.name === 'string');
+	s.creatureRules = data.creatureRules === true;
+	s.customRulePresets = normalizeRules(s.customRulePresets);
 	s.rollLog = items(s.rollLog);
 	s.party = items(s.party);
 	s.campaigns = record(s.campaigns);

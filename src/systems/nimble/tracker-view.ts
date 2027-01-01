@@ -8,10 +8,13 @@
 import { App, Menu, Modal, Notice, Setting, setIcon, setTooltip, WorkspaceLeaf } from 'obsidian';
 import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
-import { AppliedCondition, Encounter, EncounterCreature, MonsterIndexEntry } from './types';
+import { AppliedCondition, Encounter, EncounterCreature, HitDetails, MonsterIndexEntry } from './types';
 import {
-	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, shownLabel,
+	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, hasActFirst, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextActFirst, nextMonster, RulePromptEvent, shownLabel,
 } from './encounters';
+import { describeRule } from '../../core/tracker/rules';
+import { NIMBLE_RULE_EFFECTS } from './rule-effects';
+import { RuleEditModal } from './rule-editor';
 import { formatLevel, groupAttack, lastStandEffect, minionDie, monsterRole, parseHpCommand, pipStep } from './rules';
 import { appendRichText } from '../../core/markdown';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
@@ -58,13 +61,17 @@ export function rollsDamage(dice: HTMLElement): boolean {
 
 interface Prompt {
 	id: string;
-	kind: 'bloodied' | 'laststand' | 'info';
+	kind: 'bloodied' | 'laststand' | 'info' | 'rule';
 	title: string;
 	/** Rules text with clickable dice. */
 	text?: string;
 	/** Action lines (legendary choices) with clickable dice. */
 	lines?: string[];
 	creatureId?: string;
+	ruleId?: string;
+	ruleReason?: 'trigger' | 'save-ends';
+	attackerId?: string;
+	hitAmount?: number;
 	label?: string;
 	monsterName?: string;
 	action?: { label: string; run: () => void };
@@ -122,7 +129,11 @@ export class EncounterTrackerView extends TrackerView {
 	getIcon(): string { return 'swords'; }
 
 	protected watch(changed: () => void) {
-		return [nimble().encounters.on('changed', changed), this.plugin.events.on('roll-log-changed', () => this.renderRollLog())];
+		return [
+			nimble().encounters.on('changed', changed),
+			nimble().encounters.on('rules', (encId: string, events: RulePromptEvent[]) => this.onRulesDue(encId, events)),
+			this.plugin.events.on('roll-log-changed', () => this.renderRollLog()),
+		];
 	}
 
 	protected keys() {
@@ -561,6 +572,7 @@ export class EncounterTrackerView extends TrackerView {
 		const flash = this.flash.get(c.id);
 		if (flash) card.createDiv({ cls: 'creature-flash', text: flash });
 		this.renderConditions(card, enc, c);
+		if (!hero && this.plugin.settings.creatureRules) this.renderCreatureRules(card, enc, c);
 		if (c.note) card.createDiv({ cls: 'creature-note', text: c.note });
 
 		cardActions(card, {
@@ -799,8 +811,13 @@ export class EncounterTrackerView extends TrackerView {
 				primary = { text: `Resume round ${enc.paused.round}`, icon: evIcon('play'), run: () => { this.prompts = []; this.store.resume(enc.id); } };
 				second = { text: 'New fight', icon: 'rotate-ccw', cls: 'tracker-new-fight', run: () => { this.prompts = []; this.store.start(enc.id); } };
 			} else {
+				const actFirst = this.plugin.settings.creatureRules ? enc.creatures.filter(hasActFirst) : [];
 				const heroes = enc.creatures.some(isHero);
-				primary = { text: heroes ? 'Heroes go first' : 'Start combat', icon: evIcon('play'), run: () => { this.prompts = []; this.store.start(enc.id); }, disabled: !enc.creatures.length };
+				const text = actFirst.length === 1
+					? `${shortName(this.nm(enc, actFirst[0]))} goes first`
+					: actFirst.length > 1 ? 'Monsters act first'
+					: heroes ? 'Heroes go first' : 'Start combat';
+				primary = { text, icon: evIcon('play'), run: () => { this.prompts = []; this.store.start(enc.id); }, disabled: !enc.creatures.length };
 			}
 			trackerFoot(container, { primary: { ...primary, cls: 'round-action' }, second });
 			this.primaryRun = primary.disabled ? null : primary.run;
@@ -812,7 +829,12 @@ export class EncounterTrackerView extends TrackerView {
 			const boss = this.plugin.settings.legendaryBeat !== false ? legendaryUp(enc) : undefined;
 			if (enc.beat && cur) primary = heroesToAct(enc).length ? { text: 'Back to heroes', icon: evIcon('arrow-right'), run: next } : { text: "Monsters' turn", icon: evIcon('next'), run: next };
 			else if (cur && isHero(cur)) primary = { text: boss && boss.id !== cur.id ? `Done · ${shortName(this.nm(enc, boss))} acts` : 'Done', icon: evIcon('check'), run: next };
-			else if (cur) primary = { text: 'Done', icon: evIcon('check'), run: next };
+			else if (cur) {
+				const nxtFirst = this.plugin.settings.creatureRules ? nextActFirst(enc, cur.id) : undefined;
+				primary = nxtFirst
+					? { text: `Next: ${this.nm(enc, nxtFirst)}`, icon: evIcon('next'), run: next }
+					: { text: heroesToAct(enc).length ? 'Done · Heroes go next' : 'Done', icon: evIcon('check'), run: next };
+			}
 			else primary = { text: "Monsters' turn", icon: evIcon('next'), run: next };
 		} else {
 			const nxt = nextMonster(enc, cur?.id);
@@ -859,13 +881,68 @@ export class EncounterTrackerView extends TrackerView {
 
 	private scrollToPrompts = false;
 
+	private onRulesDue(encId: string, events: RulePromptEvent[]): void {
+		if (!this.plugin.settings.creatureRules) return;
+		const enc = this.store.active;
+		if (!enc || enc.id !== encId) return;
+		for (const ev of events) {
+			const c = enc.creatures.find(x => x.id === ev.creatureId);
+			const rule = c?.rules?.find(r => r.id === ev.ruleId);
+			if (!c || !rule) continue;
+			const who = this.nm(enc, c);
+			this.pushPrompt({
+				id: `rule-${c.id}-${rule.id}-${ev.reason}`,
+				kind: 'rule',
+				creatureId: c.id,
+				ruleId: rule.id,
+				ruleReason: ev.reason,
+				attackerId: ev.attackerId,
+				hitAmount: ev.hitAmount,
+				title: ev.reason === 'save-ends' ? `${who}: ${rule.name} (save ends)` : `${who}: ${rule.name}`,
+				text: describeRule(rule, NIMBLE_RULE_EFFECTS),
+			});
+		}
+		this.render();
+	}
+
+	private renderCreatureRules(card: HTMLElement, enc: Encounter, c: EncounterCreature): void {
+		const list = c.rules ?? [];
+		const box = card.createDiv({ cls: 'nimble-card-rules' });
+		for (const r of list) {
+			const row = box.createDiv({ cls: 'nimble-card-rule-row' });
+			const info = row.createDiv({ cls: 'nimble-card-rule-info' });
+			info.createSpan({ cls: 'nimble-card-rule-name', text: r.name });
+			const meta = r.state?.left !== undefined ? ` (${r.state.left} left)` : '';
+			info.createSpan({ cls: 'nimble-card-rule-desc', text: `${describeRule(r, NIMBLE_RULE_EFFECTS)}${meta}` });
+			const btns = row.createDiv({ cls: 'nimble-card-rule-btns' });
+			if (r.when === 'manual') {
+				const fire = pill(btns, { tag: 'button', text: 'Fire', cls: 'nimble-rule-fire-btn' });
+				fire.onclick = () => this.store.fireRule(enc.id, c.id, r.id);
+			} else if (r.when === 'forced-move') {
+				const moved = pill(btns, { tag: 'button', text: 'Moved', cls: 'nimble-rule-fire-btn' });
+				moved.onclick = () => this.store.triggerForcedMove(enc.id, c.id);
+			}
+			const edit = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Edit ${r.name}` } });
+			setIcon(edit, 'pencil');
+			edit.onclick = () => new RuleEditModal(this.app, this.plugin, `Edit rule — ${this.nm(enc, c)}`, r, (next) => this.store.updateCreatureRule(enc.id, c.id, next)).open();
+			const del = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Remove ${r.name}` } });
+			setIcon(del, evIcon('x'));
+			del.onclick = () => this.store.removeCreatureRule(enc.id, c.id, r.id);
+		}
+		const add = pill(box, { tag: 'button', icon: evIcon('plus'), text: 'Rule', cls: 'nimble-card-rule-add' });
+		add.onclick = () => new RuleEditModal(this.app, this.plugin, `Add rule — ${this.nm(enc, c)}`, null, (next) => this.store.addCreatureRule(enc.id, c.id, next)).open();
+	}
+
 	private renderPrompts(container: HTMLElement, enc: Encounter): void {
 		this.prompts = this.prompts.filter(p => !p.creatureId || enc.creatures.some(c => c.id === p.creatureId));
+		// Turning creatureRules off mid-fight dismisses open rule prompts without applying anything.
+		if (!this.plugin.settings.creatureRules) this.prompts = this.prompts.filter(p => p.kind !== 'rule');
+		this.prompts = this.prompts.filter(p => p.kind !== 'rule' || !!enc.creatures.find(c => c.id === p.creatureId)?.rules?.some(r => r.id === p.ruleId));
 		// A Last Stand already played (from the card's own button, or another tracker pane) needs no prompt.
 		this.prompts = this.prompts.filter(p => p.kind !== 'laststand' || !enc.creatures.find(c => c.id === p.creatureId)?.lastStand);
 		for (const p of this.prompts) {
 			const box = container.createDiv({ cls: `tracker-prompt ev-moment prompt-${p.kind}` });
-			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : 'crown'));
+			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : p.kind === 'rule' ? 'sparkle' : 'crown'));
 			const main = box.createDiv({ cls: 'ev-moment-body' });
 			const head = main.createDiv({ cls: 'prompt-head' });
 			head.createSpan({ cls: 'prompt-title', text: p.title });
@@ -880,11 +957,77 @@ export class EncounterTrackerView extends TrackerView {
 				const ul = main.createEl('ul', { cls: 'prompt-lines' });
 				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, landed);
 			}
-			if (p.action) {
+			if (p.kind === 'rule' && creature && p.ruleId) {
+				const rule = creature.rules?.find(r => r.id === p.ruleId);
+				if (rule) this.renderRulePromptControls(main, enc, creature, rule, p);
+			} else if (p.action) {
 				const b = main.createEl('button', { cls: 'mod-cta prompt-action', text: p.action.label });
 				b.onclick = () => { p.action!.run(); this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 			}
 		}
+	}
+
+	private renderRulePromptControls(main: HTMLElement, enc: Encounter, c: EncounterCreature, rule: NonNullable<EncounterCreature['rules']>[number], p: Prompt): void {
+		if (p.ruleReason === 'save-ends') {
+			const row = main.createDiv({ cls: 'prompt-rule-actions' });
+			const pass = row.createEl('button', { cls: 'mod-cta prompt-action', text: 'Passed (remove)' });
+			pass.onclick = () => { this.store.endRule(enc.id, c.id, rule.id); this.prompts = this.prompts.filter(q => q !== p); this.render(); };
+			const fail = row.createEl('button', { cls: 'prompt-skip', text: 'Failed (keep)' });
+			fail.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
+			return;
+		}
+		const amounts: Record<number, number> = {};
+		const edits = main.createDiv({ cls: 'prompt-rule-edits' });
+		for (const [i, eff] of rule.effects.entries()) {
+			if (eff.kind === 'damage-mod' || eff.kind === 'crit-mod' || eff.kind === 'adapt-resist' || eff.kind === 'act-first') continue;
+			const val = eff.kind === 'reflect'
+				? (eff.amount && eff.amount > 0 ? eff.amount : p.hitAmount)
+				: eff.kind === 'summon'
+					? Math.max(1, eff.amount ?? 1) * (eff.perHero ? this.store.partySize(enc) : 1)
+					: eff.amount;
+			if (val === undefined) continue;
+			amounts[i] = val;
+			const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });
+			lbl.createSpan({ text: eff.kind === 'condition' ? 'Rounds' : eff.kind === 'temp-hp' ? 'Temp HP' : eff.kind === 'reflect' ? 'Reflect' : eff.kind === 'summon' ? 'Count' : 'HP' });
+			const inp = lbl.createEl('input', { type: 'number', value: String(val), cls: 'prompt-rule-num' });
+			inp.oninput = () => { amounts[i] = Number(inp.value) || 0; };
+		}
+		let heroId: string | undefined;
+		const needsHero = rule.effects.some(e => e.target === 'hero' || e.kind === 'reflect');
+		if (needsHero) {
+			const heroes = enc.creatures.filter(isHero);
+			if (heroes.length) {
+				heroId = (p.attackerId && heroes.some(h => h.id === p.attackerId)) ? p.attackerId : heroes[0].id;
+				const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });
+				lbl.createSpan({ text: 'Hero' });
+				const sel = lbl.createEl('select', { attr: { 'aria-label': 'Hero' } });
+				for (const h of heroes) {
+					const opt = sel.createEl('option', { value: h.id, text: this.nm(enc, h) });
+					opt.selected = h.id === heroId;
+				}
+				sel.onchange = () => { heroId = sel.value; };
+			}
+		}
+		if (!edits.childElementCount) edits.remove();
+
+		const row = main.createDiv({ cls: 'prompt-rule-actions' });
+		const applyBtn = row.createEl('button', { cls: 'mod-cta prompt-action', text: 'Apply' });
+		applyBtn.onclick = () => {
+			const msg = this.store.applyRule(enc.id, c.id, rule.id, {
+				amounts,
+				heroId,
+				hitAmount: p.hitAmount,
+				resolveMonster: name => {
+					const e = nimble().index.get(name);
+					return e ? { monster: e.monster, sourceFile: e.filePath || undefined } : undefined;
+				},
+			});
+			if (msg) new Notice(msg);
+			this.prompts = this.prompts.filter(q => q !== p);
+			this.render();
+		};
+		const skipBtn = row.createEl('button', { cls: 'prompt-skip', text: 'Skip' });
+		skipBtn.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 	}
 
 	/** Rules text with clickable dice and condition names. */
@@ -1046,10 +1189,10 @@ export class EncounterTrackerView extends TrackerView {
 		return true;
 	}
 
-	private applyCmd(enc: Encounter, c: EncounterCreature, cmd: HpCommand, react: HeroReaction = {}): void {
+	private applyCmd(enc: Encounter, c: EncounterCreature, cmd: HpCommand, react: HeroReaction = {}, hit?: HitDetails): void {
 		const r: HpResult = isHero(c) && cmd.kind === 'damage' && (react.defend || react.interpose)
 			? this.store.heroHit(enc.id, c.id, cmd, react)
-			: this.store.applyHp(enc.id, c.id, cmd);
+			: this.store.applyHp(enc.id, c.id, cmd, hit);
 		const after = this.store.creature(enc.id, c.id);
 		if (r.breakdown) {
 			this.flash.set(c.id, r.breakdown);
@@ -1076,7 +1219,14 @@ export class EncounterTrackerView extends TrackerView {
 	private openHp(anchor: HTMLElement, enc: Encounter, c: EncounterCreature, start: 'damage' | 'heal'): void {
 		if (isPopoverOpenFor(anchor)) { closePopover(); return; }
 		const friends = isHero(c) ? enc.creatures.filter(x => isHero(x) && x.id !== c.id && !isDown(x)) : [];
-		openHpCalculator(anchor, c, this.plugin.settings.autoArmor, (cmd, react) => this.applyCmd(enc, c, cmd, react), { start, friends, label: this.nm(enc, c) });
+		const heroes = !isHero(c) ? enc.creatures.filter(isHero) : [];
+		openHpCalculator(
+			anchor,
+			c,
+			this.plugin.settings.autoArmor,
+			(cmd, react, hit) => this.applyCmd(enc, c, cmd, react, hit),
+			{ start, friends, heroes, label: this.nm(enc, c), creatureRules: this.plugin.settings.creatureRules, round: enc.round ?? 1 },
+		);
 	}
 
 	// ------------------------------------------------------------------------

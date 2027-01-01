@@ -263,6 +263,190 @@
 								],
 								"description": "Legendary: its Last Stand."
 							},
+							"rules": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": [
+												"string",
+												"number"
+											]
+										},
+										"name": {
+											"type": [
+												"string",
+												"number"
+											]
+										},
+										"description": {
+											"type": [
+												"string",
+												"number"
+											]
+										},
+										"when": {
+											"type": [
+												"string",
+												"number"
+											],
+											"enum": [
+												"bloodied",
+												"zero-hp",
+												"turn-start",
+												"turn-end",
+												"round-start",
+												"fight-start",
+												"hit",
+												"crit",
+												"forced-move",
+												"manual"
+											]
+										},
+										"match": {
+											"type": "object",
+											"properties": {
+												"hitNumber": {
+													"type": "integer",
+													"minimum": 1
+												},
+												"perRound": {
+													"type": "boolean"
+												},
+												"parity": {
+													"type": [
+														"string",
+														"number"
+													],
+													"enum": [
+														"even",
+														"odd"
+													]
+												},
+												"parityOf": {
+													"type": [
+														"string",
+														"number"
+													],
+													"enum": [
+														"hit",
+														"die"
+													]
+												},
+												"minDamage": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"exactDamage": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"primaryDie": {
+													"type": "integer",
+													"minimum": 1
+												},
+												"damageType": {
+													"type": [
+														"string",
+														"number"
+													]
+												},
+												"weapon": {
+													"type": [
+														"string",
+														"number"
+													]
+												},
+												"notMatch": {
+													"type": "boolean"
+												}
+											}
+										},
+										"effects": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"kind": {
+														"type": [
+															"string",
+															"number"
+														]
+													},
+													"amount": {
+														"type": "integer"
+													},
+													"text": {
+														"type": [
+															"string",
+															"number"
+														]
+													},
+													"target": {
+														"type": [
+															"string",
+															"number"
+														],
+														"enum": [
+															"self",
+															"hero"
+														]
+													},
+													"perHero": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"kind"
+												]
+											}
+										},
+										"lasts": {
+											"type": "object",
+											"properties": {
+												"kind": {
+													"type": [
+														"string",
+														"number"
+													],
+													"enum": [
+														"removed",
+														"rounds",
+														"next-turn",
+														"round",
+														"uses",
+														"save",
+														"permanent"
+													]
+												},
+												"n": {
+													"type": "integer",
+													"minimum": 1
+												},
+												"ability": {
+													"type": [
+														"string",
+														"number"
+													]
+												},
+												"dc": {
+													"type": "integer",
+													"minimum": 1
+												}
+											},
+											"required": [
+												"kind"
+											]
+										}
+									},
+									"required": [
+										"name",
+										"when"
+									]
+								},
+								"description": "Custom rules the tracker prompts on triggers."
+							},
 							"flavor": {
 								"type": [
 									"string",

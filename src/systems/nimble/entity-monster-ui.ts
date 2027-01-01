@@ -18,6 +18,7 @@ import {
 	removeButton, reviewNotesView, reviewRows, section, segmented, StepDef, suggestField, textArea, textButton, textInput, wordSuggestions,
 } from './entity-builder';
 import { nimble } from './runtime';
+import { renderRulesSection } from './rule-editor';
 
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 
@@ -377,23 +378,28 @@ class MonsterBuilder implements KindBuilder {
 			// Bloodied is a legendary rule (GM Guide p.39); Monsters & More gives one to a few tough regulars (giants, golems, hags).
 			if (d.bloodied === undefined && !this.bloodiedOpen) {
 				textButton(add, 'droplet', 'Add a Bloodied phase', () => { this.bloodiedOpen = true; ui.rebuild(); window.setTimeout(() => ui.nudge('abilities', 'Bloodied'), 0); });
-				return;
+			} else {
+				const f = field(panel, 'Bloodied', { wide: true, help: 'At half HP. A few tough regular monsters have one.' });
+				textInput(f.control, { value: d.bloodied ?? '', placeholder: 'At half HP it goes berserk: +2 damage.', labelledBy: f.labelId, label: 'Bloodied', onInput: v => { this.d.bloodied = v; ui.changed(); } });
 			}
-			const f = field(panel, 'Bloodied', { wide: true, help: 'At half HP. A few tough regular monsters have one.' });
-			textInput(f.control, { value: d.bloodied ?? '', placeholder: 'At half HP it goes berserk: +2 damage.', labelledBy: f.labelId, label: 'Bloodied', onInput: v => { this.d.bloodied = v; ui.changed(); } });
-			return;
+		} else {
+			const phases = grid(panel, 2);
+			const bl = field(phases, 'Bloodied');
+			const blText = textArea(bl.control, { value: d.bloodied ?? '', placeholder: suggestedBloodied(d), labelledBy: bl.labelId, label: 'Bloodied', rows: 3, onInput: v => { this.d.bloodied = v; ui.changed(); } });
+			bl.help.removeClass('is-empty');
+			ui.live(() => {
+				blText.placeholder = suggestedBloodied(this.d);
+				bl.help.setText(`At half HP: ${Math.round(effectiveHp(this.d) * this.d.partySize / 2)} for ${this.d.partySize} heroes.`);
+			});
+			const ls = field(phases, 'Last Stand', { help: 'Say "regains N HP per hero" and the tracker applies it.' });
+			const lsText = textArea(ls.control, { value: d.lastStand ?? '', placeholder: suggestedLastStand(d), labelledBy: ls.labelId, label: 'Last Stand', rows: 3, onInput: v => { this.d.lastStand = v; ui.changed(); } });
+			ui.live(() => { lsText.placeholder = suggestedLastStand(this.d); });
 		}
-		const phases = grid(panel, 2);
-		const bl = field(phases, 'Bloodied');
-		const blText = textArea(bl.control, { value: d.bloodied ?? '', placeholder: suggestedBloodied(d), labelledBy: bl.labelId, label: 'Bloodied', rows: 3, onInput: v => { this.d.bloodied = v; ui.changed(); } });
-		bl.help.removeClass('is-empty');
-		ui.live(() => {
-			blText.placeholder = suggestedBloodied(this.d);
-			bl.help.setText(`At half HP: ${Math.round(effectiveHp(this.d) * this.d.partySize / 2)} for ${this.d.partySize} heroes.`);
-		});
-		const ls = field(phases, 'Last Stand', { help: 'Say "regains N HP per hero" and the tracker applies it.' });
-		const lsText = textArea(ls.control, { value: d.lastStand ?? '', placeholder: suggestedLastStand(d), labelledBy: ls.labelId, label: 'Last Stand', rows: 3, onInput: v => { this.d.lastStand = v; ui.changed(); } });
-		ui.live(() => { lsText.placeholder = suggestedLastStand(this.d); });
+		if (this.plugin.settings.creatureRules) {
+			section(panel, 'Rules');
+			this.d.rules ??= [];
+			renderRulesSection(panel, this.plugin, this.d.rules, () => ui.changed());
+		}
 	}
 
 	// ------------------------------------------------------------------------
@@ -428,6 +434,7 @@ class MonsterBuilder implements KindBuilder {
 			['Toughness', 'tough', () => toughnessLine(this.d)],
 			['Attacks', 'attacks', () => this.d.attacks.map((a, i) => `${attackName(this.d, a, i)} ${dice(a)}`.trim()).join(' · ')],
 			['Abilities', 'abilities', () => this.d.abilities.filter(a => a.name.trim()).map(a => a.name.trim()).join(', ') || 'None'],
+			...(this.plugin.settings.creatureRules ? [['Rules', 'abilities', () => this.d.rules?.map(r => r.name).join(', ') || 'None'] as [string, string, () => string]] : []),
 		]);
 		reviewNotesView(panel, ui, () => reviewNotes(this.d).map(n => ({ ...n, fixes: n.fixes.map(f => ({ label: f.label, run: () => this.fix(f.fix, ui) })) })));
 	}
