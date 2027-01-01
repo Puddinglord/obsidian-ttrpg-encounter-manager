@@ -386,6 +386,7 @@ export function draftFromMonster(m: NimbleMonster, party: Party, copyName = true
 		...d,
 		name: copyName ? m.name : '',
 		level,
+		hp: role === 'trap' && m.hp > 0 ? m.hp : undefined,
 		size: m.size ?? 'Medium',
 		type: m.type ?? '',
 		armor: m.armor ?? 'none',

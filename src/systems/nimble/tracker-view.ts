@@ -415,7 +415,7 @@ export class EncounterTrackerView extends TrackerView {
 			}
 			const legendary = (c: EncounterCreature) => monsterRole(c.monster) === 'legendary';
 			const toGo = monsters.filter(c => !c.done && !isDown(c) && !legendary(c) && c.id !== cur?.id);
-			const nxt = cur ? nextMonster(enc, cur.id) : undefined;
+			const nxt = cur ? nextMonster(enc, cur.id, !!this.plugin.settings.creatureRules) : undefined;
 			flowSection(el, 'Monsters still to act', { small: `${toGo.length} · any order` });
 			const list = el.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			if (toGo.length) for (const c of toGo) this.renderRow(list, enc, c, { mark: c.id === nxt?.id ? 'next' : 'todo' });
@@ -859,7 +859,7 @@ export class EncounterTrackerView extends TrackerView {
 			else if (c.currentHp <= 0 && c.maxHp > 0) auto.push('Dying');
 		} else if (!isMinionGroup(c)) {
 			if (awaitingLastStand(c)) auto.push('Last Stand ready');
-			else if (c.currentHp <= 0) auto.push(monsterRole(c.monster) === 'legendary' && c.lastStand ? 'Last Stand' : 'Defeated');
+			else if (c.maxHp > 0 && c.currentHp <= 0) auto.push(monsterRole(c.monster) === 'legendary' && c.lastStand ? 'Last Stand' : 'Defeated');
 			else if (c.currentHp <= c.maxHp / 2 && monsterRole(c.monster) !== 'legendary') auto.push('Bloodied');
 		}
 		return auto;
@@ -912,7 +912,7 @@ export class EncounterTrackerView extends TrackerView {
 			}
 			else primary = { text: "Monsters' turn", icon: evIcon('next'), run: next };
 		} else {
-			const nxt = nextMonster(enc, cur?.id);
+			const nxt = nextMonster(enc, cur?.id, !!this.plugin.settings.creatureRules);
 			primary = cur && nxt ? { text: `Next: ${this.nm(enc, nxt)}`, icon: evIcon('next'), run: next } : { text: `Round ${round + 1}`, icon: evIcon('next'), run: () => cur ? next() : this.nextRound(enc) };
 		}
 		trackerFoot(container, { back, primary: { ...primary, cls: 'round-action' } });
@@ -1033,6 +1033,12 @@ export class EncounterTrackerView extends TrackerView {
 		this.prompts = this.prompts.filter(p => p.kind !== 'rule' || !!enc.creatures.find(c => c.id === p.creatureId)?.rules?.some(r => r.id === p.ruleId));
 		// A Last Stand already played (from the card's own button, or another tracker pane) needs no prompt.
 		this.prompts = this.prompts.filter(p => p.kind !== 'laststand' || !enc.creatures.find(c => c.id === p.creatureId)?.lastStand);
+		// Prune stale trap-ready prompts once the trap is triggered, disarmed, destroyed, or re-armed with a timer.
+		this.prompts = this.prompts.filter(p => {
+			if (p.kind !== 'trap') return true;
+			const c = enc.creatures.find(x => x.id === p.creatureId);
+			return !!c && !c.trapSpent && !c.trapDisarmed && !isDown(c) && c.trapTimerLeft === 0;
+		});
 		for (const p of this.prompts) {
 			const box = container.createDiv({ cls: `tracker-prompt ev-moment prompt-${p.kind}` });
 			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : p.kind === 'rule' || p.kind === 'trap' ? 'sparkle' : 'crown'));

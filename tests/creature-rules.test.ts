@@ -755,5 +755,46 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		expect(store.creature(enc.id, dart.id)!.trapDisarmed).toBe(true);
 		expect(store.creature(enc.id, dart.id)!.trapSpent).toBe(true);
 	});
+
+	it('guards spent/disarmed/destroyed traps, preserves trap HP in draftFromMonster, keeps trap state across end/resume, and includes traps in turn order when setting is off', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Vault');
+		const hero = store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id)!;
+		const [trap] = store.add({
+			name: 'Spike Wall', role: 'trap', armor: 'none', hp: 10, movement: '6',
+			trapTrigger: 'Lever', trapReset: 'once', trapTimer: 2,
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		// Triggering once spends it; a second trigger is rejected and deals no damage
+		expect(store.triggerTrap(enc.id, trap.id, { heroId: hero.id, damage: 4 })).toContain('Spike Wall triggered');
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(16);
+		expect(store.triggerTrap(enc.id, trap.id, { heroId: hero.id, damage: 4 })).toBeNull();
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(16);
+
+		// end() + resume() preserves spent state; start() resets it
+		store.end(enc.id);
+		expect(store.creature(enc.id, trap.id)!.trapSpent).toBe(true);
+		store.resume(enc.id);
+		expect(store.creature(enc.id, trap.id)!.trapSpent).toBe(true);
+
+		// Destroying a trap with HP prevents triggering
+		store.rearmTrap(enc.id, trap.id);
+		store.applyHp(enc.id, trap.id, { kind: 'damage', amount: 10 });
+		expect(store.triggerTrap(enc.id, trap.id, { heroId: hero.id, damage: 4 })).toBeNull();
+
+		// draftFromMonster preserves destructible trap HP (> 0)
+		const reloaded = draftFromMonster({ name: 'Spike Wall', role: 'trap', armor: 'none', hp: 10, movement: '6' }, { level: 2, size: 4 }, false, false);
+		expect(reloaded.hp).toBe(10);
+		expect(toMonster(reloaded).hp).toBe(10);
+
+		// With creatureRules off, traps participate in normal monster turn order
+		const off = makeStore(false);
+		const enc2 = off.store.create('Legacy');
+		const [t2] = off.store.add({ name: 'Old Trap', role: 'trap', armor: 'none', hp: 10, movement: '6' }, undefined, 1, enc2.id);
+		off.store.start(enc2.id);
+		off.store.setPhase(enc2.id, 'monsters');
+		expect(off.store.find(enc2.id)!.acting).toBe(t2.id);
+	});
 });
 

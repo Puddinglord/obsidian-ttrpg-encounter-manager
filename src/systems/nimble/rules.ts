@@ -15,10 +15,6 @@ export function monsterRole(m: NimbleMonster): MonsterRole {
 	return 'regular';
 }
 
-export function isTrap(m: NimbleMonster): boolean {
-	return monsterRole(m) === 'trap';
-}
-
 /** "1/2" → 0.5, "3" → 3, "3x" → 3, "" or "min" → null. */
 export function levelValue(level: number | string | undefined): number | null {
 	if (level === undefined || level === null) return null;

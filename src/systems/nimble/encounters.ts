@@ -173,8 +173,8 @@ export function legendaryUp(enc: Encounter): EncounterCreature | undefined {
 }
 
 /** The monsters' side's next: the first monster still to act, in the list's order (a legendary has no turn of its own there). */
-export function nextMonster(enc: Encounter, except?: string): EncounterCreature | undefined {
-	return enc.creatures.find(c => !isHero(c) && !isTrapCreature(c) && !c.done && !isDown(c) && c.id !== except && monsterRole(c.monster) !== 'legendary');
+export function nextMonster(enc: Encounter, except?: string, skipTraps = true): EncounterCreature | undefined {
+	return enc.creatures.find(c => !isHero(c) && (!skipTraps || !isTrapCreature(c)) && !c.done && !isDown(c) && c.id !== except && monsterRole(c.monster) !== 'legendary');
 }
 
 /** Heroes who haven't gone this round (and can). */
@@ -763,7 +763,7 @@ export class EncounterStore extends Events {
 		this.pendingEffects.push(...r.prompts);
 		this.recording?.push(r);
 		const actor = enc.creatures.find(c => c.id === creatureId);
-		if (actor && !isHero(actor) && !isDown(actor)) {
+		if (actor && !isHero(actor) && !isTrapCreature(actor) && !isDown(actor)) {
 			if (when === 'start') {
 				this.queueRules(enc, actor, 'turn-start');
 			} else {
@@ -784,7 +784,7 @@ export class EncounterStore extends Events {
 	/** The start of a side's turn: every creature on it that's still up and hasn't already acted. */
 	private sideStarts(enc: Encounter, side: 'heroes' | 'monsters'): void {
 		for (const c of enc.creatures) {
-			if (side === 'monsters' && isTrapCreature(c)) continue;
+			if (side === 'monsters' && this.s.creatureRules && isTrapCreature(c)) continue;
 			if ((side === 'heroes') === isHero(c) && !isDown(c) && !c.done) this.boundary(enc, c.id, 'start');
 		}
 	}
@@ -911,7 +911,7 @@ export class EncounterStore extends Events {
 	): string | null {
 		const enc = this.find(encId);
 		const c = enc?.creatures.find(x => x.id === creatureId);
-		if (!enc || !c || !isTrapCreature(c)) return null;
+		if (!enc || !c || !isTrapCreature(c) || c.trapSpent || c.trapDisarmed || isDown(c)) return null;
 		const hero = opts.heroId ? enc.creatures.find(x => x.id === opts.heroId) : undefined;
 		const heroLabel = hero ? shownLabel(hero, enc.creatures) : undefined;
 		const changes: string[] = [];
@@ -1163,7 +1163,7 @@ export class EncounterStore extends Events {
 				if (!cur || !heroesToAct(enc).length) this.monstersStart(enc);
 				return;
 			}
-			const nxt = nextMonster(enc);
+			const nxt = nextMonster(enc, undefined, !!this.s.creatureRules);
 			if (nxt) enc.acting = nxt.id;
 			else {
 				const expired = this.newRound(enc);
@@ -1209,7 +1209,7 @@ export class EncounterStore extends Events {
 		delete enc.beat;
 		this.log(enc, `Round ${enc.round ?? 1}: monsters' turn`, false);
 		this.sideStarts(enc, 'monsters');
-		const first = nextMonster(enc);
+		const first = nextMonster(enc, undefined, !!this.s.creatureRules);
 		if (first) enc.acting = first.id; else delete enc.acting;
 	}
 
@@ -1273,7 +1273,7 @@ export class EncounterStore extends Events {
 				this.log(enc, `Round ${enc.round ?? 1}: monsters' turn`, false);
 				this.sideStarts(enc, phase);
 				const cur = actingCreature(enc);
-				if (!cur || isHero(cur) || cur.done) { const first = nextMonster(enc); if (first) enc.acting = first.id; else delete enc.acting; }
+				if (!cur || isHero(cur) || cur.done) { const first = nextMonster(enc, undefined, !!this.s.creatureRules); if (first) enc.acting = first.id; else delete enc.acting; }
 			}
 		});
 		this.commitTurn(enc);
@@ -1289,7 +1289,7 @@ export class EncounterStore extends Events {
 		delete enc.paused;
 		delete enc.acting;
 		delete enc.beat;
-		if (enc.phase === 'monsters') { const first = nextMonster(enc); if (first) enc.acting = first.id; }
+		if (enc.phase === 'monsters') { const first = nextMonster(enc, undefined, !!this.s.creatureRules); if (first) enc.acting = first.id; }
 		this.log(enc, `Combat resumes. Round ${enc.round}: ${enc.phase === 'heroes' ? 'heroes\'' : 'monsters\''} turn`, false);
 		this.commit();
 		return true;
@@ -1328,15 +1328,7 @@ export class EncounterStore extends Events {
 		delete enc.beat;
 		this.forgetSteps(enc.id);
 		enc.round = 1;
-		for (const c of enc.creatures) {
-			c.done = false;
-			if (isTrapCreature(c)) {
-				c.trapSpent = false;
-				c.trapDisarmed = false;
-				if (c.monster.trapTimer && c.monster.trapTimer > 0) c.trapTimerLeft = c.monster.trapTimer;
-				else delete c.trapTimerLeft;
-			}
-		}
+		for (const c of enc.creatures) c.done = false;
 		enc.phase = 'heroes';
 		const first = this.s.creatureRules ? nextActFirst(enc) : undefined;
 		if (first) {
@@ -1366,15 +1358,7 @@ export class EncounterStore extends Events {
 		delete enc.acting;
 		delete enc.beat;
 		this.forgetSteps(enc.id);
-		for (const c of enc.creatures) {
-			c.done = false;
-			if (isTrapCreature(c)) {
-				c.trapSpent = false;
-				c.trapDisarmed = false;
-				if (c.monster.trapTimer && c.monster.trapTimer > 0) c.trapTimerLeft = c.monster.trapTimer;
-				else delete c.trapTimerLeft;
-			}
-		}
+		for (const c of enc.creatures) c.done = false;
 		this.log(enc, `Combat ends after ${rounds} round${rounds === 1 ? '' : 's'}`, false);
 		this.commit();
 		return rounds;
@@ -1394,7 +1378,7 @@ export class EncounterStore extends Events {
 			// Once every hero has gone, it's the monsters' turn.
 			const heroes = enc.creatures.filter(isHero).filter(h => !isDown(h));
 			if (enc.phase === 'heroes' && heroes.length && heroes.every(h => h.done)) this.monstersStart(enc);
-			else if (enc.phase === 'monsters' && !enc.acting) { const nxt = nextMonster(enc); if (nxt) enc.acting = nxt.id; }
+			else if (enc.phase === 'monsters' && !enc.acting) { const nxt = nextMonster(enc, undefined, !!this.s.creatureRules); if (nxt) enc.acting = nxt.id; }
 		});
 		this.commitTurn(enc);
 		return expired;
