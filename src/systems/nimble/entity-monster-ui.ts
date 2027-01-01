@@ -5,7 +5,7 @@
 import { setIcon } from 'obsidian';
 import { gameIcon } from '../../core/icons';
 import type EmberVaultPlugin from '../../../main';
-import { ArmorType, NimbleMonster } from './types';
+import { ArmorType, NimbleMonster, TrapReset } from './types';
 import { describeMonster, searchMonsters } from './suggest';
 import { diceAverage, expectedRegular, FLAVOR_ABILITIES, formatDiceParts, levelLabel, LEVELS, minionDie, parseDiceParts, stepLevel, ARMOR_FROM, LEGENDARY_ARMOR_FROM } from './builder-math';
 import {
@@ -120,11 +120,13 @@ class MonsterBuilder implements KindBuilder {
 
 		const mid = grid(panel, 2);
 		const role = field(mid, 'Role');
-		segmented<BuildRole>(role.control, [
+		const roleOpts: { value: BuildRole; label: string; icon: string }[] = [
 			{ value: 'regular', label: 'Regular', icon: 'skull' },
 			{ value: 'solo', label: 'Solo', icon: 'crown' },
 			{ value: 'minion', label: 'Minion', icon: 'users' },
-		], () => d.role, v => { if (v !== d.role) { this.d = setRole(d, v); ui.rebuild(); } }, { label: 'Role', labelledBy: role.labelId, ui, key: 'monster-role' });
+			...(this.plugin.settings.creatureRules || d.role === 'trap' ? [{ value: 'trap' as const, label: 'Trap', icon: 'flame' }] : []),
+		];
+		segmented<BuildRole>(role.control, roleOpts, () => d.role, v => { if (v !== d.role) { this.d = setRole(d, v); ui.rebuild(); } }, { label: 'Role', labelledBy: role.labelId, ui, key: 'monster-role' });
 
 		const lvl = field(mid, d.role === 'minion' ? 'Party level' : 'Level');
 		if (d.role === 'minion') {
@@ -138,6 +140,23 @@ class MonsterBuilder implements KindBuilder {
 		segmented(size.control, SIZES.map(s => ({ value: s, label: s })), () => this.d.size, v => { this.d.size = v; }, { label: 'Size', labelledBy: size.labelId, ui, cls: 'is-wrap is-compact' });
 		const type = field(bottom, 'Type');
 		this.wordField(type.control, type, 'type', { value: d.type, placeholder: 'Goblin, Undead, Beast…', set: v => { this.d.type = v; }, ui });
+
+		if (d.role === 'trap') {
+			section(panel, 'Trap', 'Shown in the tracker\'s Traps strip instead of turn order.');
+			const tTop = grid(panel, 2);
+			const trig = field(tTop, 'Trigger');
+			textInput(trig.control, { value: d.trapTrigger ?? '', placeholder: 'Moves within Reach 1, steps on plate…', labelledBy: trig.labelId, label: 'Trigger', onInput: v => { this.d.trapTrigger = v; ui.changed(); } });
+			const reset = field(tTop, 'Reset');
+			segmented<TrapReset>(reset.control, [
+				{ value: 'once', label: 'One-shot' },
+				{ value: 'rearm', label: 'Re-arms' },
+			], () => this.d.trapReset ?? 'once', v => { this.d.trapReset = v; ui.changed(); }, { label: 'Reset', labelledBy: reset.labelId, ui, key: 'trap-reset' });
+			const tBot = grid(panel, 2);
+			const timer = field(tBot, 'Timer (rounds)', { help: 'Blank for trigger-only.' });
+			numberInput(timer.control, { get: () => this.d.trapTimer, placeholder: () => '—', set: v => { this.d.trapTimer = v && v > 0 ? v : undefined; }, min: 1, max: 20, label: 'Timer (rounds)', labelledBy: timer.labelId, ui });
+			const disarm = field(tBot, 'Disarm / Avoid');
+			textInput(disarm.control, { value: d.trapDisarm ?? '', placeholder: 'DC 13 DEX to disarm', labelledBy: disarm.labelId, label: 'Disarm / Avoid', onInput: v => { this.d.trapDisarm = v; ui.changed(); } });
+		}
 	}
 
 	private levelControl(f: ReturnType<typeof field>, ui: BuilderUI): void {
@@ -198,8 +217,8 @@ class MonsterBuilder implements KindBuilder {
 		const top = grid(panel, 2);
 		if (d.role !== 'minion') {
 			const hp = field(top, d.role === 'solo' ? 'HP per hero' : 'HP');
-			numberInput(hp.control, { get: () => this.d.hp, placeholder: () => String(effectiveHp({ ...this.d, hp: undefined })), set: v => { this.d.hp = v; this.settle(); }, min: 1, label: 'HP', labelledBy: hp.labelId, ui });
-			bookTag(hp.aside, { text: () => this.d.hp === undefined ? null : `Book: ${d.role === 'solo' ? expected(this.d).perHero : expected(this.d).hp}`, use: () => { this.d.hp = undefined; this.settle(); }, ui });
+			numberInput(hp.control, { get: () => this.d.hp, placeholder: () => String(effectiveHp({ ...this.d, hp: undefined })), set: v => { this.d.hp = v; this.settle(); }, min: d.role === 'trap' ? 0 : 1, label: 'HP', labelledBy: hp.labelId, ui });
+			if (d.role !== 'trap') bookTag(hp.aside, { text: () => this.d.hp === undefined ? null : `Book: ${d.role === 'solo' ? expected(this.d).perHero : expected(this.d).hp}`, use: () => { this.d.hp = undefined; this.settle(); }, ui });
 			ui.live(() => {
 				const text = this.d.role === 'solo' ? `${effectiveHp(this.d) * this.d.partySize} HP for ${this.d.partySize} heroes.` : this.d.template && this.d.hp === undefined ? `Re-levelled from ${this.d.template.name}.` : '';
 				hp.help.setText(text);
@@ -430,7 +449,7 @@ class MonsterBuilder implements KindBuilder {
 		folderPill(head, { app: this.plugin.app, get: () => this.folder, set: (p) => { this.folder = p; } });
 		const dice = (a: AttackDraft) => { const p = parseDiceParts(attackBody(this.d, a)); return p ? formatDiceParts(p).replace(/^d/, '1d') : ''; };
 		reviewRows(panel, ui, [
-			['Role and level', 'start', () => this.d.role === 'minion' ? `Minion, party level ${this.d.partyLevel}` : `${this.d.role === 'solo' ? 'Solo' : 'Regular'}, level ${levelLabel(this.d.level)}`],
+			['Role and level', 'start', () => this.d.role === 'minion' ? `Minion, party level ${this.d.partyLevel}` : this.d.role === 'trap' ? `Trap, level ${levelLabel(this.d.level)}` : `${this.d.role === 'solo' ? 'Solo' : 'Regular'}, level ${levelLabel(this.d.level)}`],
 			['Toughness', 'tough', () => toughnessLine(this.d)],
 			['Attacks', 'attacks', () => this.d.attacks.map((a, i) => `${attackName(this.d, a, i)} ${dice(a)}`.trim()).join(' · ')],
 			['Abilities', 'abilities', () => this.d.abilities.filter(a => a.name.trim()).map(a => a.name.trim()).join(', ') || 'None'],
@@ -458,8 +477,8 @@ class MonsterBuilder implements KindBuilder {
 	renderCheck(el: HTMLElement, ui: BuilderUI): void {
 		const c = levelCheck(this.d);
 		if (!c) {
-			el.createDiv({ cls: 'eb-check-title', text: 'Minions' });
-			el.createDiv({ cls: 'eb-check-text', text: `Two a hero count as one level ${this.d.partyLevel} monster; three or four, as two.` });
+			el.createDiv({ cls: 'eb-check-title', text: this.d.role === 'trap' ? 'Trap' : 'Minions' });
+			el.createDiv({ cls: 'eb-check-text', text: this.d.role === 'trap' ? 'Traps run from the tracker\'s Traps strip instead of turn order.' : `Two a hero count as one level ${this.d.partyLevel} monster; three or four, as two.` });
 			return;
 		}
 		const head = el.createDiv({ cls: 'eb-check-head' });
