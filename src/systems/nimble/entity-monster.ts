@@ -3,7 +3,7 @@
 // follows the level; a typed one is kept and the level check says how far it
 // is from expected. Pure, so it's unit-tested.
 
-import { ArmorType, NimbleMonster } from './types';
+import { ArmorType, CreatureRule, NimbleMonster, normalizeRules } from './types';
 import { toStatblockSource } from './parser';
 import { lastStandEffect, levelValue, monsterRole, monsterSaves } from './rules';
 import {
@@ -52,6 +52,7 @@ export interface MonsterDraft {
 	abilities: { name: string; text: string; legendary?: boolean }[];
 	bloodied?: string;
 	lastStand?: string;
+	rules?: CreatureRule[];
 	description?: string;
 	easier?: string;
 	harder?: string;
@@ -268,6 +269,7 @@ export function toMonster(d: MonsterDraft): NimbleMonster {
 		abilities: d.abilities.filter(a => a.name.trim() || a.text.trim()).map(a => ({ name: a.name.trim() || 'Ability', description: a.text.trim(), ...(a.legendary ? { isLegendary: true } : {}) })),
 		bloodied: d.role === 'solo' ? (d.bloodied?.trim() || suggestedBloodied(d)) : d.bloodied?.trim() || undefined,
 		lastStand: d.role === 'solo' ? (d.lastStand?.trim() || suggestedLastStand(d)) : undefined,
+		rules: d.rules?.length ? d.rules.map(({ state: _s, ...r }) => r) : undefined,
 		description: d.description?.trim() || undefined,
 		group: d.group?.trim() || undefined,
 		habitat: d.habitat?.trim() || undefined,
@@ -391,6 +393,7 @@ export function draftFromMonster(m: NimbleMonster, party: Party, copyName = true
 		abilities: (m.abilities ?? []).map(a => ({ name: a.name, text: a.description, ...(a.isLegendary ? { legendary: true } : {}) })),
 		bloodied: m.bloodied,
 		lastStand: m.lastStand,
+		rules: m.rules?.length ? normalizeRules(m.rules).map(({ state: _s, ...r }) => r) : undefined,
 		description: m.description,
 		easier: m.tactics?.easier,
 		harder: m.tactics?.harder,

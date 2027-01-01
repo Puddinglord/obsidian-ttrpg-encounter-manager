@@ -10,8 +10,11 @@ import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
 import { AppliedCondition, Encounter, EncounterCreature, MonsterIndexEntry } from './types';
 import {
-	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, shownLabel,
+	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextMonster, RulePromptEvent, shownLabel,
 } from './encounters';
+import { describeRule } from '../../core/tracker/rules';
+import { NIMBLE_RULE_EFFECTS } from './rule-effects';
+import { RuleEditModal } from './rule-editor';
 import { formatLevel, groupAttack, lastStandEffect, minionDie, monsterRole, parseHpCommand, pipStep } from './rules';
 import { appendRichText } from '../../core/markdown';
 import { closePopover, isPopoverOpenFor, openPopover } from '../../core/popover';
@@ -58,13 +61,15 @@ export function rollsDamage(dice: HTMLElement): boolean {
 
 interface Prompt {
 	id: string;
-	kind: 'bloodied' | 'laststand' | 'info';
+	kind: 'bloodied' | 'laststand' | 'info' | 'rule';
 	title: string;
 	/** Rules text with clickable dice. */
 	text?: string;
 	/** Action lines (legendary choices) with clickable dice. */
 	lines?: string[];
 	creatureId?: string;
+	ruleId?: string;
+	ruleReason?: 'trigger' | 'save-ends';
 	label?: string;
 	monsterName?: string;
 	action?: { label: string; run: () => void };
@@ -122,7 +127,11 @@ export class EncounterTrackerView extends TrackerView {
 	getIcon(): string { return 'swords'; }
 
 	protected watch(changed: () => void) {
-		return [nimble().encounters.on('changed', changed), this.plugin.events.on('roll-log-changed', () => this.renderRollLog())];
+		return [
+			nimble().encounters.on('changed', changed),
+			nimble().encounters.on('rules', (encId: string, events: RulePromptEvent[]) => this.onRulesDue(encId, events)),
+			this.plugin.events.on('roll-log-changed', () => this.renderRollLog()),
+		];
 	}
 
 	protected keys() {
@@ -561,6 +570,7 @@ export class EncounterTrackerView extends TrackerView {
 		const flash = this.flash.get(c.id);
 		if (flash) card.createDiv({ cls: 'creature-flash', text: flash });
 		this.renderConditions(card, enc, c);
+		if (!hero && this.plugin.settings.creatureRules) this.renderCreatureRules(card, enc, c);
 		if (c.note) card.createDiv({ cls: 'creature-note', text: c.note });
 
 		cardActions(card, {
@@ -859,13 +869,63 @@ export class EncounterTrackerView extends TrackerView {
 
 	private scrollToPrompts = false;
 
+	private onRulesDue(encId: string, events: RulePromptEvent[]): void {
+		if (!this.plugin.settings.creatureRules) return;
+		const enc = this.store.active;
+		if (!enc || enc.id !== encId) return;
+		for (const ev of events) {
+			const c = enc.creatures.find(x => x.id === ev.creatureId);
+			const rule = c?.rules?.find(r => r.id === ev.ruleId);
+			if (!c || !rule) continue;
+			const who = this.nm(enc, c);
+			this.pushPrompt({
+				id: `rule-${c.id}-${rule.id}-${ev.reason}`,
+				kind: 'rule',
+				creatureId: c.id,
+				ruleId: rule.id,
+				ruleReason: ev.reason,
+				title: ev.reason === 'save-ends' ? `${who}: ${rule.name} (save ends)` : `${who}: ${rule.name}`,
+				text: describeRule(rule, NIMBLE_RULE_EFFECTS),
+			});
+		}
+		this.render();
+	}
+
+	private renderCreatureRules(card: HTMLElement, enc: Encounter, c: EncounterCreature): void {
+		const list = c.rules ?? [];
+		const box = card.createDiv({ cls: 'nimble-card-rules' });
+		for (const r of list) {
+			const row = box.createDiv({ cls: 'nimble-card-rule-row' });
+			const info = row.createDiv({ cls: 'nimble-card-rule-info' });
+			info.createSpan({ cls: 'nimble-card-rule-name', text: r.name });
+			const meta = r.state?.left !== undefined ? ` (${r.state.left} left)` : '';
+			info.createSpan({ cls: 'nimble-card-rule-desc', text: `${describeRule(r, NIMBLE_RULE_EFFECTS)}${meta}` });
+			const btns = row.createDiv({ cls: 'nimble-card-rule-btns' });
+			if (r.when === 'manual') {
+				const fire = pill(btns, { tag: 'button', text: 'Fire', cls: 'nimble-rule-fire-btn' });
+				fire.onclick = () => this.store.fireRule(enc.id, c.id, r.id);
+			}
+			const edit = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Edit ${r.name}` } });
+			setIcon(edit, 'pencil');
+			edit.onclick = () => new RuleEditModal(this.app, this.plugin, `Edit rule — ${this.nm(enc, c)}`, r, (next) => this.store.updateCreatureRule(enc.id, c.id, next)).open();
+			const del = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Remove ${r.name}` } });
+			setIcon(del, evIcon('x'));
+			del.onclick = () => this.store.removeCreatureRule(enc.id, c.id, r.id);
+		}
+		const add = pill(box, { tag: 'button', icon: evIcon('plus'), text: 'Rule', cls: 'nimble-card-rule-add' });
+		add.onclick = () => new RuleEditModal(this.app, this.plugin, `Add rule — ${this.nm(enc, c)}`, null, (next) => this.store.addCreatureRule(enc.id, c.id, next)).open();
+	}
+
 	private renderPrompts(container: HTMLElement, enc: Encounter): void {
 		this.prompts = this.prompts.filter(p => !p.creatureId || enc.creatures.some(c => c.id === p.creatureId));
+		// Turning creatureRules off mid-fight dismisses open rule prompts without applying anything.
+		if (!this.plugin.settings.creatureRules) this.prompts = this.prompts.filter(p => p.kind !== 'rule');
+		this.prompts = this.prompts.filter(p => p.kind !== 'rule' || !!enc.creatures.find(c => c.id === p.creatureId)?.rules?.some(r => r.id === p.ruleId));
 		// A Last Stand already played (from the card's own button, or another tracker pane) needs no prompt.
 		this.prompts = this.prompts.filter(p => p.kind !== 'laststand' || !enc.creatures.find(c => c.id === p.creatureId)?.lastStand);
 		for (const p of this.prompts) {
 			const box = container.createDiv({ cls: `tracker-prompt ev-moment prompt-${p.kind}` });
-			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : 'crown'));
+			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : p.kind === 'rule' ? 'sparkle' : 'crown'));
 			const main = box.createDiv({ cls: 'ev-moment-body' });
 			const head = main.createDiv({ cls: 'prompt-head' });
 			head.createSpan({ cls: 'prompt-title', text: p.title });
@@ -880,11 +940,60 @@ export class EncounterTrackerView extends TrackerView {
 				const ul = main.createEl('ul', { cls: 'prompt-lines' });
 				for (const l of p.lines) this.rich(ul.createEl('li'), l, name, 'attack', undefined, landed);
 			}
-			if (p.action) {
+			if (p.kind === 'rule' && creature && p.ruleId) {
+				const rule = creature.rules?.find(r => r.id === p.ruleId);
+				if (rule) this.renderRulePromptControls(main, enc, creature, rule, p);
+			} else if (p.action) {
 				const b = main.createEl('button', { cls: 'mod-cta prompt-action', text: p.action.label });
 				b.onclick = () => { p.action!.run(); this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 			}
 		}
+	}
+
+	private renderRulePromptControls(main: HTMLElement, enc: Encounter, c: EncounterCreature, rule: NonNullable<EncounterCreature['rules']>[number], p: Prompt): void {
+		if (p.ruleReason === 'save-ends') {
+			const row = main.createDiv({ cls: 'prompt-rule-actions' });
+			const pass = row.createEl('button', { cls: 'mod-cta prompt-action', text: 'Passed (remove)' });
+			pass.onclick = () => { this.store.endRule(enc.id, c.id, rule.id); this.prompts = this.prompts.filter(q => q !== p); this.render(); };
+			const fail = row.createEl('button', { cls: 'prompt-skip', text: 'Failed (keep)' });
+			fail.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
+			return;
+		}
+		const amounts: Record<number, number> = {};
+		const edits = main.createDiv({ cls: 'prompt-rule-edits' });
+		for (const [i, eff] of rule.effects.entries()) {
+			if (eff.amount === undefined) continue;
+			amounts[i] = eff.amount;
+			const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });
+			lbl.createSpan({ text: eff.kind === 'condition' ? 'Rounds' : eff.kind === 'temp-hp' ? 'Temp HP' : 'HP' });
+			const inp = lbl.createEl('input', { type: 'number', value: String(eff.amount), cls: 'prompt-rule-num' });
+			inp.oninput = () => { amounts[i] = Number(inp.value) || 0; };
+		}
+		let heroId: string | undefined;
+		const needsHero = rule.effects.some(e => e.target === 'hero');
+		if (needsHero) {
+			const heroes = enc.creatures.filter(isHero);
+			if (heroes.length) {
+				heroId = heroes[0].id;
+				const lbl = edits.createEl('label', { cls: 'prompt-rule-edit' });
+				lbl.createSpan({ text: 'Hero' });
+				const sel = lbl.createEl('select', { attr: { 'aria-label': 'Hero' } });
+				for (const h of heroes) sel.createEl('option', { value: h.id, text: this.nm(enc, h) });
+				sel.onchange = () => { heroId = sel.value; };
+			}
+		}
+		if (!edits.childElementCount) edits.remove();
+
+		const row = main.createDiv({ cls: 'prompt-rule-actions' });
+		const applyBtn = row.createEl('button', { cls: 'mod-cta prompt-action', text: 'Apply' });
+		applyBtn.onclick = () => {
+			const msg = this.store.applyRule(enc.id, c.id, rule.id, { amounts, heroId });
+			if (msg) new Notice(msg);
+			this.prompts = this.prompts.filter(q => q !== p);
+			this.render();
+		};
+		const skipBtn = row.createEl('button', { cls: 'prompt-skip', text: 'Skip' });
+		skipBtn.onclick = () => { this.prompts = this.prompts.filter(q => q !== p); this.render(); };
 	}
 
 	/** Rules text with clickable dice and condition names. */

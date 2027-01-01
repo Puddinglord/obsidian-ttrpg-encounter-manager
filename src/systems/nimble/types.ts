@@ -2,11 +2,11 @@
 // pure modules that use it stay unit-testable in plain Node.
 import { CORE_DEFAULTS, EmberVaultSettings, migrateSettings as migrateCore } from '../../core/settings';
 import { NIMBLE_DEFAULTS, NIMBLE_SETTINGS } from './settings';
-import { AppliedCondition, ConditionDef } from '../../core/types';
+import { AppliedCondition, ConditionDef, CreatureRule } from '../../core/types';
 
 // The shared types live in core; re-exported so Nimble modules keep one import.
-export { handEnteredLeft, isSheetMember, mergeParty, normalizeConditions, uid } from '../../core/types';
-export type { AppliedCondition, ConditionDef, PartyMember, RollLogEntry } from '../../core/types';
+export { handEnteredLeft, isSheetMember, mergeParty, normalizeConditions, normalizeRules, RULE_LASTS, RULE_WHEN, uid } from '../../core/types';
+export type { AppliedCondition, ConditionDef, CreatureRule, PartyMember, RollLogEntry, RuleEffect, RuleLasts, RuleWhen } from '../../core/types';
 /** Nimble's name for a condition definition. */
 export type NimbleCondition = ConditionDef;
 
@@ -61,6 +61,8 @@ export interface NimbleMonster {
 	languages?: string;
 	bloodied?: string;
 	lastStand?: string;
+	/** Custom trigger/effect rules (opt-in via settings.creatureRules). */
+	rules?: CreatureRule[];
 	description?: string;
 	tactics?: { easier?: string; harder?: string };
 	/** "Monsters & More p.6". */
@@ -98,6 +100,8 @@ export interface EncounterCreature {
 	tempHp?: number;
 	sourceFile?: string;
 	conditions: AppliedCondition[];
+	/** This creature's own copy of its monster's rules, plus any added mid-fight. */
+	rules?: CreatureRule[];
 	/** Has taken its turn this round. */
 	done?: boolean;
 	/** Minion groups: how many there were and how many are still up. */

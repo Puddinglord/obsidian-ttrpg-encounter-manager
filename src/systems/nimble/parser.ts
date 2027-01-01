@@ -1,6 +1,6 @@
 // Stat block parsing. Pure functions, no Obsidian imports.
 
-import { ArmorType, MonsterRole, NimbleAbility, NimbleAttack, NimbleMonster } from './types';
+import { ArmorType, MonsterRole, NimbleAbility, NimbleAttack, NimbleMonster, normalizeRules } from './types';
 import { editDistance } from '../../core/compendium/query';
 
 const DEFAULT_HP = 10;
@@ -44,16 +44,17 @@ const FIELDS = new Set([
 ]);
 
 /** List headings ("attacks:" on its own line), and the list each one fills. */
-const LISTS: Record<string, 'attacks' | 'abilities' | 'resistances' | 'immunities' | 'vulnerabilities'> = {
+const LISTS: Record<string, 'attacks' | 'abilities' | 'resistances' | 'immunities' | 'vulnerabilities' | 'rules'> = {
 	attacks: 'attacks', attack: 'attacks', actions: 'attacks', action: 'attacks', legendaryactions: 'attacks',
 	abilities: 'abilities', ability: 'abilities', traits: 'abilities', trait: 'abilities', features: 'abilities', specialabilities: 'abilities',
 	resistances: 'resistances', resistance: 'resistances', immunities: 'immunities', immunity: 'immunities',
 	vulnerabilities: 'vulnerabilities', vulnerability: 'vulnerabilities',
+	rules: 'rules', rule: 'rules',
 };
 
 /** How the guide writes each field, for "did you mean" (the fields people actually use). */
 const FIELD_NAMES = ['name', 'level', 'role', 'size', 'type', 'hp', 'armor', 'movement', 'saves', 'actionText', 'attacks', 'abilities',
-	'bloodied', 'lastStand', 'easier', 'harder', 'description', 'source', 'group', 'habitat', 'minion die', 'senses', 'languages',
+	'bloodied', 'lastStand', 'rules', 'easier', 'harder', 'description', 'source', 'group', 'habitat', 'minion die', 'senses', 'languages',
 	'resistances', 'immunities', 'vulnerabilities'];
 
 const isBullet = (t: string) => t.startsWith('-') || /^[*+]\s/.test(t);
@@ -417,6 +418,12 @@ function processSection(monster: Partial<NimbleMonster>, section: string, items:
 		case 'vulnerabilities':
 			monster.vulnerabilities = [...monster.vulnerabilities ?? [], ...items];
 			break;
+		case 'rules': {
+			const parsed = items.map(s => { try { return JSON.parse(s) as unknown; } catch { return null; } }).filter(Boolean);
+			const norm = normalizeRules(parsed);
+			if (norm.length) monster.rules = [...monster.rules ?? [], ...norm];
+			break;
+		}
 	}
 }
 
@@ -536,6 +543,13 @@ export function toStatblockSource(m: NimbleMonster): string {
 	list('resistances', m.resistances);
 	list('immunities', m.immunities);
 	list('vulnerabilities', m.vulnerabilities);
+	if (m.rules?.length) {
+		lines.push('rules:');
+		for (const r of m.rules) {
+			const { state: _state, ...saved } = r;
+			lines.push(`- ${JSON.stringify(saved)}`);
+		}
+	}
 	return lines.join('\n');
 }
 
