@@ -453,6 +453,125 @@
 											],
 											"description": "Legendary: its Last Stand."
 										},
+										"rules": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": [
+															"string",
+															"number"
+														]
+													},
+													"name": {
+														"type": [
+															"string",
+															"number"
+														]
+													},
+													"description": {
+														"type": [
+															"string",
+															"number"
+														]
+													},
+													"when": {
+														"type": [
+															"string",
+															"number"
+														],
+														"enum": [
+															"bloodied",
+															"zero-hp",
+															"turn-start",
+															"turn-end",
+															"round-start",
+															"fight-start",
+															"manual"
+														]
+													},
+													"effects": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"kind": {
+																	"type": [
+																		"string",
+																		"number"
+																	]
+																},
+																"amount": {
+																	"type": "integer"
+																},
+																"text": {
+																	"type": [
+																		"string",
+																		"number"
+																	]
+																},
+																"target": {
+																	"type": [
+																		"string",
+																		"number"
+																	],
+																	"enum": [
+																		"self",
+																		"hero"
+																	]
+																}
+															},
+															"required": [
+																"kind"
+															]
+														}
+													},
+													"lasts": {
+														"type": "object",
+														"properties": {
+															"kind": {
+																"type": [
+																	"string",
+																	"number"
+																],
+																"enum": [
+																	"removed",
+																	"rounds",
+																	"next-turn",
+																	"round",
+																	"uses",
+																	"save",
+																	"permanent"
+																]
+															},
+															"n": {
+																"type": "integer",
+																"minimum": 1
+															},
+															"ability": {
+																"type": [
+																	"string",
+																	"number"
+																]
+															},
+															"dc": {
+																"type": "integer",
+																"minimum": 1
+															}
+														},
+														"required": [
+															"kind"
+														]
+													}
+												},
+												"required": [
+													"name",
+													"when"
+												]
+											},
+											"description": "Custom rules the tracker prompts on triggers."
+										},
 										"flavor": {
 											"type": [
 												"string",
