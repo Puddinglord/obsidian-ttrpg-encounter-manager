@@ -87,6 +87,7 @@ Numbers you type are never overwritten. A **Book: 52 · Use** tag beside a chang
 - **Minions** take the party's level and the book's minion die for it.
 - **Attacks** start at the book's damage. Each attack's dice sit in one field, `1 d8 + 6`: type the numbers or step them with the arrows, and pick the die from its menu. Beside it is the average against the book; when you've changed the dice, click the book's figure to put its dice back. Each attack has its own die (d8 unless you pick another from its menu, which lists the GM Guide's themes: d4 for undead, d6 goblins, d8 humans, d10 beasts, d12 giants, d20 the mightiest). Removing an attack or ability asks first.
 - **Abilities**: the book assumes every monster has one simple ability. **Roll an ability** picks one from the GM Guide's table of flavourful abilities. Bloodied is a solo's phase in the GM Guide; a regular monster can have one too (**Add a Bloodied phase**), as a few tough Monsters & More monsters do.
+- **Rules** (opt-in under **Settings → Nimble encounters → Creature rules**): attach custom triggers, effects and durations to a monster, pick from shipped presets or save your own presets to reuse on other monsters.
 - **From a template**: start from any monster, a Goblin or one of your own. Move the level and its HP and attacks move with it along the book's tables, so a fragile hard-hitter stays one. Going down, armor the book holds back at that level drops a step.
 
 ## Review

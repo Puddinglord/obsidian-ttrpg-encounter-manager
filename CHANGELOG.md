@@ -6,6 +6,12 @@ New work goes under `## [Unreleased]`, sorted into Added, Changed and Fixed. A l
 
 ## [Unreleased]
 
+Custom creature rules for Nimble monsters, off by default
+
+### Added
+
+- **Creature rules** (opt-in under **Settings → Nimble encounters → Creature rules**, off by default): add custom trigger-and-effect rules to Nimble monsters in the monster builder or mid-fight in the tracker. Supports Bloodied, 0 HP, start/end of turn, start of round, fight start and manual triggers; armor, HP, temp HP, regeneration, condition and reminder effects; durations (rounds, uses, end of next turn, this round, save ends); shipped presets and your own saved presets. Rules prompt under the card with editable numbers, **Apply** and **Skip**. Saved rules stay in your notes while the setting is off. See the [tracker guide](docs/tracker.md#creature-rules) and [builder guide](docs/builder.md#monsters).
+
 ## [2.6.1] - 2026-12-31
 
 ### Fixed

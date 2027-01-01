@@ -57,6 +57,14 @@ To bring it in only when you want it, turn off **Legendary monsters act after ea
 - Its HP is scaled to the party. The card marks where it's **Bloodied** and what its **Last Stand** does ("Last Stand at 0: +24 HP").
 - Bloodied and Last Stand appear as prompts under the card when they happen. **Apply** handles Last Stand HP (regain per hero, or a final damage pool) and any armor or Defense it gains or loses, and **Trigger Last Stand** on the card does it by hand.
 
+## Creature rules
+
+Turn on **Creature rules** in **Settings → Nimble encounters** (off by default). While it is off, the rules strip, prompts and builder section are hidden, and rules already saved in your notes stay untouched.
+
+- Rules saved on a monster are copied into each creature when it joins a fight. You can also add, edit or remove rules on one creature mid-fight from its card without changing its note.
+- When a rule's trigger happens (Bloodied, 0 HP, start or end of its turn, start of a round, fight start, or pressing **Fire** on a manual rule), a prompt appears under the card with editable numbers, **Apply** and **Skip**.
+- Timed rules count down across rounds or uses and end automatically, restoring temporary armor changes.
+
 ## HP: the keypad
 
 ![The HP keypad on a Quicksilver Hound: 9 damage with Vulnerable on, the sum shown before it's applied](images/hp-calculator.png)
