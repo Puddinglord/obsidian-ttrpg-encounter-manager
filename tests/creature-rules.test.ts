@@ -619,5 +619,41 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		off.store.start(enc2.id);
 		expect(off.store.find(enc2.id)!.acting).toBeUndefined();
 	});
+
+	it('summon log avoids duplicate monster name, ignores 0/NaN counts, and act-first honors trigger & expiration', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Tower');
+		store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id);
+		const [m] = store.add({
+			name: 'Warlock', armor: 'none', hp: 30, movement: '6',
+			rules: [
+				{ id: 'r-sum', name: 'Summon', when: 'manual', effects: [{ kind: 'summon', text: 'Imp', amount: 2 }] },
+				{ id: 'r-ambush', name: 'First Strike', when: 'fight-start', effects: [{ kind: 'act-first' }], lasts: { kind: 'round' } },
+				{ id: 'r-blood-fast', name: 'Frenzy', when: 'bloodied', effects: [{ kind: 'act-first' }] },
+			],
+		}, undefined, 1, enc.id);
+
+		// Summon logs cleanly without duplicating raw monster name; 0 and NaN summon nothing
+		const msg = store.applyRule(enc.id, m.id, 'r-sum');
+		expect(msg).toBe('Warlock — Summon: summoned 2 × Imp');
+		const zeroMsg = store.applyRule(enc.id, m.id, 'r-sum', { amounts: { 0: 0 } });
+		expect(zeroMsg).toBe('Warlock — Summon');
+		store.applyRule(enc.id, m.id, 'r-sum', { amounts: { 0: Number.NaN } });
+		expect(store.find(enc.id)!.creatures.filter(c => c.monster.name === 'Imp')).toHaveLength(2);
+
+		// Round 1: fight-start act-first (lasts: round) acts first; bloodied act-first is NOT active yet
+		store.start(enc.id);
+		expect(store.find(enc.id)!.acting).toBe(m.id);
+
+		// Round 2: First Strike expired BEFORE nextActFirst, and Frenzy isn't applied -> heroes go first
+		store.nextRound(enc.id);
+		expect(store.find(enc.id)!.acting).toBeUndefined();
+		expect(store.creature(enc.id, m.id)!.rules?.some(r => r.id === 'r-ambush')).toBe(false);
+
+		// Applying Frenzy activates bloodied act-first for Round 3
+		store.applyRule(enc.id, m.id, 'r-blood-fast');
+		store.nextRound(enc.id);
+		expect(store.find(enc.id)!.acting).toBe(m.id);
+	});
 });
 

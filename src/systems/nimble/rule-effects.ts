@@ -383,6 +383,8 @@ function applyOne(
 		case 'damage-mod':
 		case 'crit-mod':
 		case 'adapt-resist':
+		case 'summon':
+		case 'act-first':
 			return [];
 		case 'hp': {
 			const delta = Math.round(amount ?? 0);

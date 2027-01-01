@@ -145,9 +145,12 @@ export function eligibleHeroTargets(creatures: readonly EncounterCreature[]): En
 	return creatures.filter(c => isHero(c) && !isDown(c));
 }
 
-/** True when a living monster has an `act-first` rule (acts before heroes at round start). */
+/** True when a living monster has an active `act-first` rule (acts before heroes at round start). */
 export function hasActFirst(c: EncounterCreature): boolean {
-	return !isHero(c) && !isDown(c) && !!c.rules?.some(r => r.effects.some(e => e.kind === 'act-first'));
+	return !isHero(c) && !isDown(c) && !!c.rules?.some(r =>
+		r.effects.some(e => e.kind === 'act-first')
+		&& (r.when === 'fight-start' || r.when === 'round-start' || !!r.state?.applied),
+	);
 }
 
 /** The next living monster with `act-first` that hasn't acted this round. */
@@ -364,36 +367,37 @@ export class EncounterStore extends Events {
 		};
 	}
 
-	/** Adds `count` of a monster to an encounter (the active one by default). Minions join one group. */
-	add(monster: NimbleMonster, sourceFile?: string, count = 1, encId?: string): EncounterCreature[] {
-		const enc = encId ? this.find(encId) : this.ensureActive();
-		if (!enc || count <= 0) return [];
-		const added: EncounterCreature[] = [];
+	/** Insert `count` of `monster` at `pos` (minions join an existing group or create one at `pos`). */
+	private insertMonsters(enc: Encounter, monster: NimbleMonster, sourceFile: string | undefined, count: number, pos = enc.creatures.length): EncounterCreature[] {
+		if (!Number.isFinite(count) || count <= 0) return [];
 		if (monsterRole(monster) === 'minion') {
 			let group = enc.creatures.find(c => isMinionGroup(c) && c.monster.name === monster.name);
 			if (group) {
 				group.count = (group.count ?? 0) + count;
 				group.alive = (group.alive ?? 0) + count;
 			} else {
-				group = {
-					...this.newMonster(enc, monster, sourceFile),
-					label: monster.name,
-					count,
-					alive: count,
-				};
-				enc.creatures.push(group);
+				group = { ...this.newMonster(enc, monster, sourceFile), label: monster.name, count, alive: count };
+				enc.creatures.splice(pos, 0, group);
 			}
 			group.currentHp = group.alive!;
 			group.maxHp = group.count!;
+			return [group];
+		}
+		const added: EncounterCreature[] = [];
+		for (let i = 0; i < count; i++) added.push(this.newMonster(enc, monster, sourceFile));
+		enc.creatures.splice(pos, 0, ...added);
+		return added;
+	}
+
+	/** Adds `count` of a monster to an encounter (the active one by default). Minions join one group. */
+	add(monster: NimbleMonster, sourceFile?: string, count = 1, encId?: string): EncounterCreature[] {
+		const enc = encId ? this.find(encId) : this.ensureActive();
+		if (!enc || !Number.isFinite(count) || count <= 0) return [];
+		const added = this.insertMonsters(enc, monster, sourceFile, count);
+		if (monsterRole(monster) === 'minion') {
 			this.log(enc, `${count} × ${monster.name} join${count === 1 ? 's' : ''} the fight`, false);
-			added.push(group);
-		} else {
-			for (let i = 0; i < count; i++) {
-				const c = this.newMonster(enc, monster, sourceFile);
-				enc.creatures.push(c);
-				added.push(c);
-			}
-			if (enc.phase && enc.phase !== 'setup') this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
+		} else if (enc.phase && enc.phase !== 'setup') {
+			this.log(enc, joinLine(added.map(c => shownLabel(c, enc.creatures))), false);
 		}
 		this.commit();
 		return added;
@@ -782,7 +786,10 @@ export class EncounterStore extends Events {
 	private queueRules(enc: Encounter, c: EncounterCreature, when: RuleWhen): void {
 		if (!this.s.creatureRules || !c.rules?.length) return;
 		for (const r of dueRules(c.rules, when, enc.round ?? 1)) {
-			if (r.effects.length && r.effects.every(e => e.kind === 'act-first')) continue;
+			if (r.effects.length && r.effects.every(e => e.kind === 'act-first')) {
+				if (!r.state?.applied) markRuleApplied(r);
+				continue;
+			}
 			this.pendingRules.push({ creatureId: c.id, ruleId: r.id, reason: 'trigger' });
 		}
 	}
@@ -819,25 +826,8 @@ export class EncounterStore extends Events {
 
 	/** Insert summoned creatures immediately after `afterId` (minions join or create their group). */
 	private summonAfter(enc: Encounter, afterId: string, monster: NimbleMonster, sourceFile: string | undefined, count: number): void {
-		if (count <= 0) return;
 		const idx = enc.creatures.findIndex(x => x.id === afterId);
-		const pos = idx >= 0 ? idx + 1 : enc.creatures.length;
-		if (monsterRole(monster) === 'minion') {
-			let group = enc.creatures.find(c => isMinionGroup(c) && c.monster.name === monster.name);
-			if (group) {
-				group.count = (group.count ?? 0) + count;
-				group.alive = (group.alive ?? 0) + count;
-			} else {
-				group = { ...this.newMonster(enc, monster, sourceFile), label: monster.name, count, alive: count };
-				enc.creatures.splice(pos, 0, group);
-			}
-			group.currentHp = group.alive!;
-			group.maxHp = group.count!;
-			return;
-		}
-		const created: EncounterCreature[] = [];
-		for (let i = 0; i < count; i++) created.push(this.newMonster(enc, monster, sourceFile));
-		enc.creatures.splice(pos, 0, ...created);
+		this.insertMonsters(enc, monster, sourceFile, count, idx >= 0 ? idx + 1 : enc.creatures.length);
 	}
 
 	/** Apply a fired rule's effects, record its use/duration, and remove it if spent. */
@@ -871,7 +861,7 @@ export class EncounterStore extends Events {
 			const n = opts.amounts?.[i] !== undefined
 				? Math.max(0, Math.round(opts.amounts[i]))
 				: Math.max(1, eff.amount ?? 1) * (eff.perHero ? this.partySize(enc) : 1);
-			if (n <= 0) continue;
+			if (!Number.isFinite(n) || n <= 0) continue;
 			const found = opts.resolveMonster?.(name);
 			const monster: NimbleMonster = found?.monster ?? { name, hp: 10, armor: 'none', movement: '6' };
 			this.summonAfter(enc, c.id, monster, found?.sourceFile, n);
@@ -1151,20 +1141,20 @@ export class EncounterStore extends Events {
 		enc.phase = 'heroes';
 		delete enc.acting;
 		delete enc.beat;
-		const first = this.s.creatureRules ? nextActFirst(enc) : undefined;
-		if (first) {
-			enc.acting = first.id;
-			this.log(enc, `Round ${enc.round} begins: ${shownLabel(first, enc.creatures)} acts before the heroes${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
-		} else {
-			this.log(enc, `Round ${enc.round} begins${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
-		}
 		for (const c of enc.creatures) {
 			if (!isHero(c) && !isDown(c)) {
 				this.expireCreatureRules(enc, c, 'round-start');
 				this.queueRules(enc, c, 'round-start');
 			}
 		}
-		if (first) this.boundary(enc, first.id, 'start');
+		const first = this.s.creatureRules ? nextActFirst(enc) : undefined;
+		if (first) {
+			enc.acting = first.id;
+			this.log(enc, `Round ${enc.round} begins: ${shownLabel(first, enc.creatures)} acts before the heroes${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
+			this.boundary(enc, first.id, 'start');
+		} else {
+			this.log(enc, `Round ${enc.round} begins${expiredAll.length ? `; wore off: ${expiredAll.join(', ')}` : ''}`, false);
+		}
 		this.sideStarts(enc, 'heroes');
 		return expiredAll;
 	}
