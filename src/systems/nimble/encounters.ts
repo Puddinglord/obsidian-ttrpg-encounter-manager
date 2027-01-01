@@ -3,7 +3,7 @@
 
 import { Events } from 'obsidian';
 import {
-	CreatureRule, Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, RuleWhen, Side, uid,
+	ArmorType, CreatureRule, Encounter, EncounterCreature, EncounterPhase, NimbleMonster, NimbleStatblocksSettings, PartyMember, RuleWhen, Side, uid,
 } from './types';
 import {
 	DamageMod, HpCommand, heroDamage, lastStandEffect, minionDie, minionKills, monsterDamage, monsterRole, parseHpCommand, scaledHp,
@@ -166,7 +166,16 @@ export function defendedDamage(amount: number, armor: number | undefined, crit: 
 /** One step of the turn flow, kept in memory so Back can undo it. */
 interface FlowStep {
 	encId: string;
-	prev: { round?: number; phase?: EncounterPhase; acting?: string; beat?: { after: string }; done: Record<string, boolean>; actions: Record<string, number | undefined> };
+	prev: {
+		round?: number;
+		phase?: EncounterPhase;
+		acting?: string;
+		beat?: { after: string };
+		done: Record<string, boolean>;
+		actions: Record<string, number | undefined>;
+		rules: Record<string, CreatureRule[] | undefined>;
+		armor: Record<string, { armor: ArmorType; defense?: number }>;
+	};
 	results: TurnEventResult[];
 }
 
@@ -705,7 +714,11 @@ export class EncounterStore extends Events {
 			} else {
 				this.expireCreatureRules(enc, actor, 'turn-end');
 				if (this.s.creatureRules) {
-					for (const rule of saveEnds(actor.rules)) this.pendingRules.push({ creatureId: actor.id, ruleId: rule.id, reason: 'save-ends' });
+					for (const rule of saveEnds(actor.rules)) {
+						// Condition effects already carry their own save-ends prompt on the target.
+						if (rule.effects.some(e => e.kind === 'condition') && !rule.state?.undo) continue;
+						this.pendingRules.push({ creatureId: actor.id, ruleId: rule.id, reason: 'save-ends' });
+					}
 				}
 				this.queueRules(enc, actor, 'turn-end');
 			}
@@ -815,8 +828,14 @@ export class EncounterStore extends Events {
 		if (!enc || !c?.rules) return;
 		const i = c.rules.findIndex(r => r.id === rule.id);
 		if (i < 0) return;
-		const prev = c.rules[i].state;
-		c.rules[i] = { ...(JSON.parse(JSON.stringify(rule)) as CreatureRule), ...(prev ? { state: prev } : {}) };
+		const cur = c.rules[i];
+		const nextRule = JSON.parse(JSON.stringify(rule)) as CreatureRule;
+		if (cur.state) {
+			const state = { ...cur.state };
+			if (cur.lasts?.kind !== nextRule.lasts?.kind || cur.lasts?.n !== nextRule.lasts?.n) delete state.left;
+			if (Object.keys(state).length) nextRule.state = state;
+		}
+		c.rules[i] = nextRule;
 		this.commit();
 	}
 
@@ -847,6 +866,8 @@ export class EncounterStore extends Events {
 			round: enc.round, phase: enc.phase, acting: enc.acting, beat: enc.beat ? { ...enc.beat } : undefined,
 			done: Object.fromEntries(enc.creatures.map(c => [c.id, !!c.done])),
 			actions: Object.fromEntries(enc.creatures.map(c => [c.id, c.actions])),
+			rules: Object.fromEntries(enc.creatures.map(c => [c.id, c.rules ? JSON.parse(JSON.stringify(c.rules)) as CreatureRule[] : undefined])),
+			armor: Object.fromEntries(enc.creatures.map(c => [c.id, { armor: c.monster.armor, defense: c.monster.defense }])),
 		};
 		const outer = this.recording;
 		const results: TurnEventResult[] = [];
@@ -883,6 +904,15 @@ export class EncounterStore extends Events {
 		for (const c of enc.creatures) {
 			if (c.id in st.prev.done) c.done = st.prev.done[c.id];
 			if (c.id in st.prev.actions) c.actions = st.prev.actions[c.id];
+			if (c.id in st.prev.rules) {
+				if (st.prev.rules[c.id]) c.rules = st.prev.rules[c.id];
+				else delete c.rules;
+			}
+			if (c.id in st.prev.armor) {
+				c.monster.armor = st.prev.armor[c.id].armor;
+				if (st.prev.armor[c.id].defense !== undefined) c.monster.defense = st.prev.armor[c.id].defense;
+				else delete c.monster.defense;
+			}
 		}
 		const bearers: EffectBearer[] = enc.creatures.map(c => ({ id: c.id, conditions: c.conditions }));
 		for (const r of [...st.results].reverse()) undoTurnEvent(bearers, r);

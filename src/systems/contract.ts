@@ -21,7 +21,6 @@ import type { NeutralCreature } from '../core/import/creature';
 import type { SettingsPart } from '../core/settings';
 import type { SettingsSection } from '../core/settings-ui';
 import type { CombatTokens } from '../core/tracker/tokens';
-import type { RuleEffectDef } from '../core/tracker/rules';
 import type { TrackerPlace } from '../core/tracker/follow';
 import type { OmnisearchSource } from '../core/omnisearch-source';
 import type { GameActions } from '../core/game-commands';
@@ -174,8 +173,6 @@ export interface GameSystem {
 	 * character). Core adds the ones every game shares (bundles, content packs, maps).
 	 */
 	readonly importers?: readonly Importer[];
-	/** Effect kinds this game supports in custom creature rules (core/tracker/rules.ts). */
-	readonly ruleEffects?: readonly RuleEffectDef[];
 }
 
 /** A game's content: the kinds packs and blocks hold, how it writes them as blocks, and how a block's entry looks. */

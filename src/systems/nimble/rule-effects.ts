@@ -88,7 +88,7 @@ export interface ApplyRuleOptions {
  */
 export function applyNimbleRuleEffects(creature: EncounterCreature, rule: CreatureRule, opts: ApplyRuleOptions = {}): string[] {
 	const changes: string[] = [];
-	const tempDuration = rule.lasts && (rule.lasts.kind === 'rounds' || rule.lasts.kind === 'round' || rule.lasts.kind === 'next-turn' || rule.lasts.kind === 'save');
+	const tempDuration = rule.lasts?.kind !== 'permanent' && rule.lasts?.kind !== 'uses';
 
 	for (const [i, eff] of rule.effects.entries()) {
 		const amount = opts.amounts && i in opts.amounts ? opts.amounts[i] : eff.amount;

@@ -261,5 +261,59 @@ describe('EncounterStore rule wiring and opt-in gate', () => {
 		store.removeCreatureRule(enc.id, c.id, 'mid-1');
 		expect(store.creature(enc.id, c.id)!.rules).toHaveLength(4);
 	});
+
+	it('restores armor when an Until-removed rule is removed and restores expired rules on Back', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Keep');
+		const [c] = store.add({
+			name: 'Knight', armor: 'none', hp: 20, movement: '6',
+			rules: [
+				{ id: 'r-rem', name: 'Bloodied Mail', when: 'bloodied', effects: [{ kind: 'armor', text: 'medium' }] },
+				{ id: 'r-tmp', name: 'Temp Plate', when: 'manual', effects: [{ kind: 'armor', text: 'heavy' }], lasts: { kind: 'rounds', n: 1 } },
+			],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		store.applyRule(enc.id, c.id, 'r-rem');
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('medium');
+		store.removeCreatureRule(enc.id, c.id, 'r-rem');
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('none');
+
+		store.applyRule(enc.id, c.id, 'r-tmp');
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('heavy');
+		store.nextRound(enc.id);
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('none');
+		expect(store.creature(enc.id, c.id)!.rules?.some(r => r.id === 'r-tmp')).toBe(false);
+
+		expect(store.back(enc.id)).toBe(true);
+		expect(store.creature(enc.id, c.id)!.monster.armor).toBe('heavy');
+		expect(store.creature(enc.id, c.id)!.rules?.some(r => r.id === 'r-tmp')).toBe(true);
+	});
+
+	it('skips duplicate save-ends rule prompt when condition owns the save, and resets stale left on duration edit', () => {
+		const { store, events } = makeStore(true);
+		const enc = store.create('Crypt');
+		const [c] = store.add({
+			name: 'Ghoul', armor: 'none', hp: 20, movement: '6',
+			rules: [
+				{ id: 'r-cond', name: 'Stun', when: 'manual', effects: [{ kind: 'condition', text: 'Dazed' }], lasts: { kind: 'save', ability: 'STR', dc: 12 } },
+				{ id: 'r-dur', name: 'Shell', when: 'manual', effects: [{ kind: 'armor', text: 'medium' }], lasts: { kind: 'rounds', n: 3 } },
+			],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+		store.applyRule(enc.id, c.id, 'r-cond');
+		store.setPhase(enc.id, 'monsters');
+		store.setActing(enc.id, c.id);
+		events.length = 0;
+		store.next(enc.id);
+		expect(events.filter(e => e.ruleId === 'r-cond' && e.reason === 'save-ends')).toHaveLength(0);
+
+		store.applyRule(enc.id, c.id, 'r-dur');
+		expect(store.creature(enc.id, c.id)!.rules?.find(r => r.id === 'r-dur')?.state?.left).toBe(3);
+		store.updateCreatureRule(enc.id, c.id, {
+			id: 'r-dur', name: 'Shell', when: 'manual', effects: [{ kind: 'armor', text: 'medium' }], lasts: { kind: 'rounds', n: 5 },
+		});
+		expect(store.creature(enc.id, c.id)!.rules?.find(r => r.id === 'r-dur')?.state?.left).toBeUndefined();
+	});
 });
 
