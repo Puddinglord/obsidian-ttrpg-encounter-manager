@@ -10,7 +10,7 @@ import { openGameSettings } from '../../core/settings-ui';
 import type EmberVaultPlugin from '../../../main';
 import { AppliedCondition, Encounter, EncounterCreature, HitDetails, MonsterIndexEntry } from './types';
 import {
-	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, hasActFirst, heroesToAct, HpResult, isDown, isHero, isMinionGroup, legendaryUp, nextActFirst, nextMonster, RulePromptEvent, shownLabel,
+	actingCreature, awaitingLastStand, defendedDamage, eligibleHeroTargets, hasActFirst, heroesToAct, HpResult, isDown, isHero, isMinionGroup, isTrapCreature, legendaryUp, nextActFirst, nextMonster, RulePromptEvent, shownLabel,
 } from './encounters';
 import { describeRule } from '../../core/tracker/rules';
 import { NIMBLE_RULE_EFFECTS } from './rule-effects';
@@ -61,7 +61,7 @@ export function rollsDamage(dice: HTMLElement): boolean {
 
 interface Prompt {
 	id: string;
-	kind: 'bloodied' | 'laststand' | 'info' | 'rule';
+	kind: 'bloodied' | 'laststand' | 'info' | 'rule' | 'trap';
 	title: string;
 	/** Rules text with clickable dice. */
 	text?: string;
@@ -119,6 +119,8 @@ export class EncounterTrackerView extends TrackerView {
 	private lastTurn: number | undefined;
 	/** Pip counts as last drawn, so the one that changed animates. */
 	private pipMem = new Map<string, number>();
+	/** Trap row currently showing its inline trigger bar. */
+	private trapOpenId: string | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: EmberVaultPlugin) {
 		super(leaf, plugin, { system: 'nimble', cls: 'nimble-encounter-tracker' });
@@ -132,6 +134,7 @@ export class EncounterTrackerView extends TrackerView {
 		return [
 			nimble().encounters.on('changed', changed),
 			nimble().encounters.on('rules', (encId: string, events: RulePromptEvent[]) => this.onRulesDue(encId, events)),
+			nimble().encounters.on('trap-ready', (encId: string, ids: string[]) => this.onTrapsReady(encId, ids)),
 			this.plugin.events.on('roll-log-changed', () => this.renderRollLog()),
 		];
 	}
@@ -300,8 +303,9 @@ export class EncounterTrackerView extends TrackerView {
 	// Before the fight: heroes' Initiative (it sets their first-turn actions), then the monsters
 
 	private renderSetup(body: HTMLElement, enc: Encounter): void {
+		const rulesOn = !!this.plugin.settings.creatureRules;
 		const heroes = enc.creatures.filter(isHero);
-		const monsters = enc.creatures.filter(c => !isHero(c));
+		const monsters = enc.creatures.filter(c => !isHero(c) && (!rulesOn || !isTrapCreature(c)));
 		renderTicker(body, {
 			round: enc.paused ? `Ended in round ${enc.paused.round}` : 'Setting up',
 			turn: sidesText(heroes.length, monsters.length),
@@ -322,6 +326,7 @@ export class EncounterTrackerView extends TrackerView {
 			const list = body.createDiv({ cls: 'ev-row-list creature-list side-monster' });
 			for (const c of shown) this.renderRow(list, enc, c, { mark: isDown(c) ? 'out' : 'todo', setup: true });
 		}
+		this.renderTraps(body, enc);
 	}
 
 	/** A hero before the fight: what they rolled for Initiative, and the actions it gives them. */
@@ -371,8 +376,9 @@ export class EncounterTrackerView extends TrackerView {
 		else this.renderEmptyCard(body, enc);
 		this.renderPrompts(body, enc);
 
+		const rulesOn = !!this.plugin.settings.creatureRules;
 		const heroes = enc.creatures.filter(isHero);
-		const monsters = enc.creatures.filter(c => !isHero(c));
+		const monsters = enc.creatures.filter(c => !isHero(c) && (!rulesOn || !isTrapCreature(c)));
 		const heroBlock = (el: HTMLElement) => {
 			if (!heroes.length) return;
 			if (heroSide) {
@@ -425,13 +431,82 @@ export class EncounterTrackerView extends TrackerView {
 			}
 		};
 		if (heroSide) { heroBlock(body); monsterBlock(body); } else { monsterBlock(body); heroBlock(body); }
+		this.renderTraps(body, enc);
+	}
+
+	private renderTraps(body: HTMLElement, enc: Encounter): void {
+		if (!this.plugin.settings.creatureRules) return;
+		const traps = enc.creatures.filter(isTrapCreature);
+		if (!traps.length) return;
+		const armedCount = traps.filter(t => !t.trapSpent && !t.trapDisarmed && !isDown(t)).length;
+		flowSection(body, 'Traps', { small: `${armedCount} armed` });
+		const list = body.createDiv({ cls: 'ev-row-list nimble-trap-list' });
+		const heroes = enc.creatures.filter(isHero);
+		const cur = actingCreature(enc);
+		for (const t of traps) {
+			const destroyed = isDown(t);
+			const armed = !t.trapSpent && !t.trapDisarmed && !destroyed;
+			const row = list.createDiv({ cls: `nimble-trap-row${armed ? '' : ' is-spent'}` });
+			row.dataset.creatureId = t.id;
+			const info = row.createDiv({ cls: 'nimble-trap-info' });
+			info.onclick = () => this.store.setActing(enc.id, t.id);
+			const head = info.createDiv({ cls: 'nimble-trap-head' });
+			head.createSpan({ cls: 'nimble-trap-name', text: this.nm(enc, t) });
+			const status = destroyed ? 'Destroyed'
+				: t.trapDisarmed ? 'Disarmed'
+					: t.trapSpent ? 'Spent'
+						: t.trapTimerLeft === 0 ? 'Ready!'
+							: t.trapTimerLeft !== undefined ? `${t.trapTimerLeft}r`
+								: 'Armed';
+			head.createSpan({ cls: `nimble-trap-status${t.trapTimerLeft === 0 && armed ? ' is-ready' : ''}`, text: status });
+			const sub = [t.monster.trapTrigger, t.monster.trapDisarm].filter(Boolean).join(' · ');
+			if (sub) info.createDiv({ cls: 'nimble-trap-sub', text: sub });
+			const btns = row.createDiv({ cls: 'nimble-trap-btns' });
+			if (armed) {
+				const trig = pill(btns, { tag: 'button', text: 'Trigger', cls: 'nimble-trap-btn' });
+				trig.onclick = () => { this.trapOpenId = this.trapOpenId === t.id ? null : t.id; this.render(); };
+				const dis = pill(btns, { tag: 'button', text: 'Disarm', cls: 'nimble-trap-btn' });
+				dis.onclick = () => { if (this.trapOpenId === t.id) this.trapOpenId = null; this.store.disarmTrap(enc.id, t.id); };
+			} else if (!destroyed) {
+				const re = pill(btns, { tag: 'button', text: 'Re-arm', cls: 'nimble-trap-btn' });
+				re.onclick = () => this.store.rearmTrap(enc.id, t.id);
+			}
+			if (this.trapOpenId === t.id && armed) {
+				const bar = list.createDiv({ cls: 'nimble-trap-trigger' });
+				let heroId = (cur && isHero(cur) ? cur.id : heroes.find(h => !isDown(h))?.id ?? heroes[0]?.id) ?? '';
+				if (heroes.length) {
+					const sel = bar.createEl('select', { cls: 'nimble-trap-hero', attr: { 'aria-label': 'Target hero' } });
+					sel.createEl('option', { value: '', text: 'No target' });
+					for (const h of heroes) {
+						const opt = sel.createEl('option', { value: h.id, text: this.nm(enc, h) });
+						opt.selected = h.id === heroId;
+					}
+					sel.onchange = () => { heroId = sel.value; };
+				}
+				let dmg = 0;
+				const dmgIn = bar.createEl('input', { type: 'number', cls: 'nimble-trap-dmg', attr: { min: '0', placeholder: 'Damage', 'aria-label': 'Trap damage' } });
+				dmgIn.oninput = () => { dmg = Math.max(0, Number(dmgIn.value) || 0); };
+				const fire = bar.createEl('button', { cls: 'mod-cta nimble-trap-fire', text: 'Fire' });
+				fire.onclick = () => {
+					this.trapOpenId = null;
+					this.store.triggerTrap(enc.id, t.id, {
+						heroId: heroId || undefined,
+						damage: dmg > 0 ? dmg : undefined,
+						resolveMonster: (name) => { const e = nimble().index.get(name); return e ? { monster: e.monster, sourceFile: e.filePath || undefined } : undefined; },
+					});
+				};
+				const cancel = bar.createEl('button', { cls: 'nimble-trap-cancel', text: 'Cancel' });
+				cancel.onclick = () => { this.trapOpenId = null; this.render(); };
+			}
+		}
 	}
 
 	/** The side switch: the sheet's charcoal bar. Tap a side to move to it (nothing is enforced). */
 	private renderSides(body: HTMLElement, enc: Encounter): void {
 		const seg = body.createDiv({ cls: 'turn-segmented nimble-sides', attr: { role: 'radiogroup', 'aria-label': 'Whose side' } });
+		const rulesOn = !!this.plugin.settings.creatureRules;
 		const heroes = enc.creatures.filter(isHero).filter(c => !isDown(c));
-		const monsters = enc.creatures.filter(c => !isHero(c) && !isDown(c) && monsterRole(c.monster) !== 'legendary');
+		const monsters = enc.creatures.filter(c => !isHero(c) && (!rulesOn || !isTrapCreature(c)) && !isDown(c) && monsterRole(c.monster) !== 'legendary');
 		// The count in words, and short ("2/4") for a narrow sidebar.
 		const side = (phase: 'heroes' | 'monsters', text: string, count: string, short: string) => {
 			const on = enc.phase === phase;
@@ -905,6 +980,24 @@ export class EncounterTrackerView extends TrackerView {
 		this.render();
 	}
 
+	private onTrapsReady(encId: string, ids: string[]): void {
+		const enc = this.store.active;
+		if (!enc || enc.id !== encId || !this.plugin.settings.creatureRules) return;
+		for (const id of ids) {
+			const c = enc.creatures.find(x => x.id === id);
+			if (!c) continue;
+			this.pushPrompt({
+				id: `trap-${c.id}`,
+				kind: 'trap',
+				creatureId: c.id,
+				title: `Trap ready: ${this.nm(enc, c)}`,
+				text: c.monster.trapTrigger || 'Timer reached 0.',
+				action: { label: 'Trigger…', run: () => { this.trapOpenId = c.id; } },
+			});
+		}
+		this.render();
+	}
+
 	private renderCreatureRules(card: HTMLElement, enc: Encounter, c: EncounterCreature): void {
 		const list = c.rules ?? [];
 		const box = card.createDiv({ cls: 'nimble-card-rules' });
@@ -935,14 +1028,14 @@ export class EncounterTrackerView extends TrackerView {
 
 	private renderPrompts(container: HTMLElement, enc: Encounter): void {
 		this.prompts = this.prompts.filter(p => !p.creatureId || enc.creatures.some(c => c.id === p.creatureId));
-		// Turning creatureRules off mid-fight dismisses open rule prompts without applying anything.
-		if (!this.plugin.settings.creatureRules) this.prompts = this.prompts.filter(p => p.kind !== 'rule');
+		// Turning creatureRules off mid-fight dismisses open rule/trap prompts without applying anything.
+		if (!this.plugin.settings.creatureRules) this.prompts = this.prompts.filter(p => p.kind !== 'rule' && p.kind !== 'trap');
 		this.prompts = this.prompts.filter(p => p.kind !== 'rule' || !!enc.creatures.find(c => c.id === p.creatureId)?.rules?.some(r => r.id === p.ruleId));
 		// A Last Stand already played (from the card's own button, or another tracker pane) needs no prompt.
 		this.prompts = this.prompts.filter(p => p.kind !== 'laststand' || !enc.creatures.find(c => c.id === p.creatureId)?.lastStand);
 		for (const p of this.prompts) {
 			const box = container.createDiv({ cls: `tracker-prompt ev-moment prompt-${p.kind}` });
-			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : p.kind === 'rule' ? 'sparkle' : 'crown'));
+			setIcon(box.createSpan({ cls: 'ev-moment-icon', attr: { 'aria-hidden': 'true' } }), evIcon(p.kind === 'laststand' ? 'skull' : p.kind === 'rule' || p.kind === 'trap' ? 'sparkle' : 'crown'));
 			const main = box.createDiv({ cls: 'ev-moment-body' });
 			const head = main.createDiv({ cls: 'prompt-head' });
 			head.createSpan({ cls: 'prompt-title', text: p.title });

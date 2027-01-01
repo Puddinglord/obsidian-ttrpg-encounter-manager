@@ -252,4 +252,22 @@
 .ev-hp-pad .hp-pad-hit-fields.is-hidden { display: none; }
 .ev-hp-pad .hp-pad-hit-input { height: 26px; padding: 0 6px; font-size: 12px; min-width: 0; }
 
+/* Traps strip (shown only when creatureRules is on and the fight has traps) */
+.nimble-encounter-tracker .nimble-trap-list { display: grid; gap: 6px; }
+.nimble-encounter-tracker .nimble-trap-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.nimble-encounter-tracker .nimble-trap-row.is-spent { opacity: 0.6; }
+.nimble-encounter-tracker .nimble-trap-info { display: grid; gap: 2px; min-width: 0; flex: 1; cursor: pointer; }
+.nimble-encounter-tracker .nimble-trap-head { display: flex; align-items: center; gap: 6px; }
+.nimble-encounter-tracker .nimble-trap-name { font: 600 13px/16px var(--ev-font-ui); color: var(--ev-text); }
+.nimble-encounter-tracker .nimble-trap-status { font: 600 11px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-encounter-tracker .nimble-trap-status.is-ready { color: var(--ev-accent); }
+.nimble-encounter-tracker .nimble-trap-sub { font: 500 11.5px/15px var(--ev-font-ui); color: var(--ev-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nimble-encounter-tracker .nimble-trap-btns { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.nimble-encounter-tracker .nimble-trap-btn { height: 24px; padding: 0 8px; font-size: 12px; }
+.nimble-encounter-tracker .nimble-trap-trigger { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.nimble-encounter-tracker .nimble-trap-hero { flex: 1; min-width: 110px; height: 26px; }
+.nimble-encounter-tracker .nimble-trap-dmg { width: 72px; height: 26px; padding: 0 6px; }
+.nimble-encounter-tracker .nimble-trap-fire,
+.nimble-encounter-tracker .nimble-trap-cancel { height: 26px; padding: 0 10px; font-size: 12px; }
+
 
