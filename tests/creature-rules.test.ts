@@ -528,5 +528,96 @@ describe('Hit details, hit triggers, and damage/crit modifiers', () => {
 		expect(store.applyRule(enc.id, m.id, 'r-ref')).toBeNull();
 		expect(store.creature(enc.id, m.id)!.rules?.find(r => r.id === 'r-ref')?.state?.left).toBeUndefined();
 	});
+
+	it('Summon inserts creatures after the summoner, scales per hero, and joins minion groups', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Crypt');
+		store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id);
+		store.addHero({ id: 'h2', name: 'Lyra', level: 3, maxHp: 18 }, enc.id);
+		const [boss] = store.add({
+			name: 'Necromancer', armor: 'none', hp: 40, movement: '6',
+			rules: [
+				{ id: 'r-fixed', name: 'Raise Skeleton', when: 'manual', effects: [{ kind: 'summon', text: 'Skeleton', amount: 2 }] },
+				{ id: 'r-hero', name: 'Call Imps', when: 'manual', effects: [{ kind: 'summon', text: 'Imp', amount: 1, perHero: true }] },
+				{ id: 'r-minion', name: 'Swarm', when: 'manual', effects: [{ kind: 'summon', text: 'Rat', amount: 3 }] },
+			],
+		}, undefined, 1, enc.id);
+		const [tail] = store.add({ name: 'Guard', armor: 'none', hp: 15, movement: '6' }, undefined, 1, enc.id);
+
+		// Fixed count resolved from bestiary inserts right after Necromancer, before Guard
+		store.applyRule(enc.id, boss.id, 'r-fixed', {
+			resolveMonster: (name) => name === 'Skeleton' ? { monster: { name: 'Skeleton', armor: 'none', hp: 12, movement: '6' } } : undefined,
+		});
+		const afterFixed = store.find(enc.id)!.creatures.map(c => c.monster.name);
+		expect(afterFixed).toEqual(['Bram', 'Lyra', 'Necromancer', 'Skeleton', 'Skeleton', 'Guard']);
+		expect(store.find(enc.id)!.creatures[3].maxHp).toBe(12);
+		expect(tail.id).toBe(store.find(enc.id)!.creatures[5].id);
+
+		// Per-hero (2 heroes * 1 = 2) with fallback minimal monster when unresolved
+		store.applyRule(enc.id, boss.id, 'r-hero');
+		const imps = store.find(enc.id)!.creatures.filter(c => c.monster.name === 'Imp');
+		expect(imps).toHaveLength(2);
+		expect(imps[0].maxHp).toBe(10);
+
+		// Minion summon creates a group after Necromancer, then increments it on second call
+		const ratResolver = (name: string) => name === 'Rat' ? { monster: { name: 'Rat', armor: 'none' as const, hp: 1, movement: '6', role: 'minion' as const } } : undefined;
+		store.applyRule(enc.id, boss.id, 'r-minion', { resolveMonster: ratResolver });
+		store.applyRule(enc.id, boss.id, 'r-minion', { resolveMonster: ratResolver });
+		const rats = store.find(enc.id)!.creatures.filter(c => c.monster.name === 'Rat');
+		expect(rats).toHaveLength(1);
+		expect(rats[0].count).toBe(6);
+		expect(rats[0].alive).toBe(6);
+	});
+
+	it('Acts Before Heroes puts monsters first at fight/round start without double turn-start, and respects setting off', () => {
+		const { store, events } = makeStore(true);
+		const enc = store.create('Ambush');
+		store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id);
+		const [a1] = store.add({
+			name: 'Assassin', armor: 'none', hp: 20, movement: '6',
+			rules: [preset('acts-first'), preset('regen')],
+		}, undefined, 1, enc.id);
+		const [a2] = store.add({
+			name: 'Scout', armor: 'none', hp: 15, movement: '6',
+			rules: [preset('acts-first')],
+		}, undefined, 1, enc.id);
+		const [slow] = store.add({ name: 'Ogre', armor: 'none', hp: 40, movement: '6' }, undefined, 1, enc.id);
+
+		store.start(enc.id);
+		// Assassin goes first; pure act-first does not emit a prompt, but regen (turn-start) does once
+		expect(store.find(enc.id)!.phase).toBe('heroes');
+		expect(store.find(enc.id)!.acting).toBe(a1.id);
+		expect(events.map(e => e.ruleId)).toEqual(['preset:regen']);
+
+		// Next advances from Assassin -> Scout -> Heroes (acting cleared)
+		store.next(enc.id);
+		expect(store.creature(enc.id, a1.id)!.done).toBe(true);
+		expect(store.find(enc.id)!.acting).toBe(a2.id);
+
+		store.next(enc.id);
+		expect(store.creature(enc.id, a2.id)!.done).toBe(true);
+		expect(store.find(enc.id)!.acting).toBeUndefined();
+		expect(store.find(enc.id)!.phase).toBe('heroes');
+
+		// Finishing heroes moves to monsters: Assassin is already done so regen does NOT fire a second time
+		events.length = 0;
+		store.next(enc.id); // nobody on card -> monstersStart
+		expect(store.find(enc.id)!.phase).toBe('monsters');
+		expect(store.find(enc.id)!.acting).toBe(slow.id);
+		expect(events).toEqual([]);
+
+		// Round 2 starts with Assassin again
+		store.nextRound(enc.id);
+		expect(store.find(enc.id)!.round).toBe(2);
+		expect(store.find(enc.id)!.acting).toBe(a1.id);
+
+		// With creatureRules disabled, act-first does not alter turn order
+		const off = makeStore(false);
+		const enc2 = off.store.create('Normal');
+		off.store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc2.id);
+		off.store.add({ name: 'Assassin', armor: 'none', hp: 20, movement: '6', rules: [preset('acts-first')] }, undefined, 1, enc2.id);
+		off.store.start(enc2.id);
+		expect(off.store.find(enc2.id)!.acting).toBeUndefined();
+	});
 });
 

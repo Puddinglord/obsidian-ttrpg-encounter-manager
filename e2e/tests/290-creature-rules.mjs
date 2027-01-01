@@ -124,3 +124,59 @@ test('rules: HP pad shows hit details and overridable modifier chips when enable
 		await plugin.saveSettings();
 	});
 });
+
+test('rules: summon inserts creature after summoner and act-first starts before heroes', async (o) => {
+	await resetEncounter(o);
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = true;
+		await plugin.saveSettings();
+		const nb = plugin.runtime('nimble');
+		const enc = nb.encounters.ensureActive();
+		nb.encounters.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id);
+		nb.encounters.add({
+			name: 'Ambush', armor: 'none', hp: 20, movement: '6',
+			rules: [{ id: 'r-first', name: 'Acts Before Heroes', when: 'fight-start', effects: [{ kind: 'act-first' }], lasts: { kind: 'permanent' } }],
+		}, undefined, 1, enc.id);
+		nb.encounters.add({
+			name: 'Necromancer', armor: 'none', hp: 30, movement: '6',
+			rules: [{ id: 'r-sum', name: 'Summon Creature', when: 'manual', effects: [{ kind: 'summon', text: 'Goblin', amount: 1 }] }],
+		}, undefined, 1, enc.id);
+		nb.encounters.add({ name: 'Guard', armor: 'none', hp: 15, movement: '6' }, undefined, 1, enc.id);
+	});
+	await o.page.waitForTimeout(200);
+
+	// Setup button shows "Ambush goes first"
+	const startBtn = o.page.locator(`${T} .round-action`);
+	assert.match(await startBtn.textContent(), /Ambush goes first/);
+	await startBtn.click();
+	await o.page.waitForTimeout(200);
+
+	// Ambush is on the card first, button says Done · Heroes go next
+	assert.match(await o.page.locator(`${T} .nimble-card`).textContent(), /Ambush/);
+	assert.match(await o.page.locator(`${T} .round-action`).textContent(), /Done/);
+	await o.page.locator(`${T} .round-action`).click();
+	await o.page.waitForTimeout(150);
+	const actingAfter = await o.eval((_app, plugin) => plugin.runtime('nimble').encounters.active.acting ?? null);
+	assert.equal(actingAfter, null);
+
+	// Fire Necromancer's manual summon rule and click Apply -> Goblin inserted right after Necromancer
+	await o.eval((_app, plugin) => {
+		const nb = plugin.runtime('nimble');
+		const enc = nb.encounters.active;
+		const nec = enc.creatures.find(c => c.monster.name === 'Necromancer');
+		nb.encounters.fireRule(enc.id, nec.id, 'r-sum');
+	});
+	await o.page.waitForTimeout(150);
+	assert.equal(await o.page.locator(`${T} .prompt-rule-num`).count(), 1);
+	await o.page.locator(`${T} .prompt-action:has-text("Apply")`).click();
+	await o.page.waitForTimeout(150);
+
+	const names = await o.eval((_app, plugin) => plugin.runtime('nimble').encounters.active.creatures.map(c => c.monster.name));
+	assert.deepEqual(names, ['Bram', 'Ambush', 'Necromancer', 'Goblin', 'Guard']);
+
+	// Clean up setting
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = false;
+		await plugin.saveSettings();
+	});
+});

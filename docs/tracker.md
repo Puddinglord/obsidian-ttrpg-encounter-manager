@@ -64,6 +64,7 @@ Turn on **Creature rules** in **Settings → Nimble encounters** (off by default
 - Rules saved on a monster are copied into each creature when it joins a fight. You can also add, edit or remove rules on one creature mid-fight from its card without changing its note.
 - When a rule's trigger happens (Bloodied, 0 HP, start or end of its turn, start of a round, fight start, an incoming hit or crit, forced movement, or pressing **Fire** on a manual rule), a prompt appears under the card with editable numbers, **Apply** and **Skip**.
 - On a monster's Damage keypad, **Hit details** lets you enter damage type, weapon, Primary Die and attacker. Active damage or crit modifiers (Barrier, Resonant Carapace, Layered Defense, Phased, Rule of Three, Impenetrable) appear as toggleable chips on the keypad so you can override any rule for that hit.
+- **Summon** rules prompt with an editable count (fixed or per hero) and insert the bestiary or custom creature right after the summoner when applied. **Act before heroes** lets a living monster take its turn before the heroes at the start of each round.
 - Timed rules count down across rounds or uses and end automatically, restoring temporary armor changes.
 
 ## HP: the keypad
