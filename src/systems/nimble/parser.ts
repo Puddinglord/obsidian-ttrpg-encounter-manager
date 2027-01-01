@@ -41,6 +41,7 @@ const FIELDS = new Set([
 	'saves', 'save', 'str', 'dex', 'int', 'will', 'wil', 'miniondie', 'die', 'source', 'group', 'family', 'habitat', 'easier', 'harder',
 	'movement', 'speed', 'move', 'cr', 'senses', 'languages', 'multiattack', 'description', 'desc', 'flavor', 'flavour', 'bloodied',
 	'laststand', 'actiontext', 'actionsintro', 'resistances', 'resistance', 'immunities', 'immunity', 'vulnerabilities', 'vulnerability',
+	'traptrigger', 'trigger', 'trapreset', 'reset', 'traptimer', 'timer', 'trapdisarm', 'disarm',
 ]);
 
 /** List headings ("attacks:" on its own line), and the list each one fills. */
@@ -54,7 +55,7 @@ const LISTS: Record<string, 'attacks' | 'abilities' | 'resistances' | 'immunitie
 
 /** How the guide writes each field, for "did you mean" (the fields people actually use). */
 const FIELD_NAMES = ['name', 'level', 'role', 'size', 'type', 'hp', 'armor', 'movement', 'saves', 'actionText', 'attacks', 'abilities',
-	'bloodied', 'lastStand', 'rules', 'easier', 'harder', 'description', 'source', 'group', 'habitat', 'minion die', 'senses', 'languages',
+	'bloodied', 'lastStand', 'rules', 'trapTrigger', 'trapReset', 'trapTimer', 'trapDisarm', 'easier', 'harder', 'description', 'source', 'group', 'habitat', 'minion die', 'senses', 'languages',
 	'resistances', 'immunities', 'vulnerabilities'];
 
 const isBullet = (t: string) => t.startsWith('-') || /^[*+]\s/.test(t);
@@ -261,7 +262,7 @@ export function readStatblock(content: string): StatblockReading {
 		if (!monster.name) return { monster: null, issues };
 
 		monster.armor = monster.armor || 'none';
-		if (monster.hp === undefined) monster.hp = monster.hpPerHero ? monster.hpPerHero * 4 : DEFAULT_HP;
+		if (monster.hp === undefined) monster.hp = monster.hpPerHero ? monster.hpPerHero * 4 : monster.role === 'trap' ? 0 : DEFAULT_HP;
 		monster.movement = monster.movement || '6';
 		if (!monster.role && monster.monsterType === 'solo') monster.role = 'legendary';
 		if (monster.tactics && !monster.tactics.easier && !monster.tactics.harder) delete monster.tactics;
@@ -310,14 +311,14 @@ function checkValue(issues: StatblockIssue[], line: number, text: string, key: s
 	} else if ((key === 'armor' || key === 'armour' || key === 'ac') && !/^(none|n|no|-|m|medium|h|heavy)$/i.test(v)) {
 		add(`“${v}” isn't one of Nimble's armor types, so it shows as no armor.`, 'Use none, medium (or M) or heavy (or H).');
 	} else if ((key === 'role' || key === 'kind') && !normalizeRole(v)) {
-		add(`“${v}” isn't a role, so it's a regular monster.`, 'Use regular, minion, solo or legendary.');
+		add(`“${v}” isn't a role, so it's a regular monster.`, 'Use regular, minion, solo, legendary or trap.');
 	} else if ((key === 'level' || key === 'lvl') && !/^(\d+(\s*\/\s*\d+)?|\d*\.\d+|[½¼⅓⅛]|\d*x)$/i.test(v)) {
 		add(`“${v}” isn't a level, so encounter difficulty can't count this monster.`, 'Write a number like 3, or a fraction like 1/2.');
 	}
 }
 
 /** Fields that hold a sentence or a name, where " # " may be part of the text. */
-const FREE_TEXT = new Set(['name', 'description', 'desc', 'flavor', 'flavour', 'bloodied', 'laststand', 'actiontext', 'actionsintro', 'easier', 'harder', 'multiattack', 'senses', 'languages', 'source']);
+const FREE_TEXT = new Set(['name', 'description', 'desc', 'flavor', 'flavour', 'bloodied', 'laststand', 'actiontext', 'actionsintro', 'easier', 'harder', 'multiattack', 'senses', 'languages', 'source', 'traptrigger', 'trigger', 'trapdisarm', 'disarm']);
 
 /** "fire, cold" → ["fire", "cold"], for a defence list written on one line. */
 const inlineList = (value: string) => value.split(/[,;]/).map(s => s.trim()).filter(Boolean);
@@ -397,6 +398,19 @@ function processKeyValue(monster: Partial<NimbleMonster>, key: string, value: st
 		case 'bloodied': monster.bloodied = value; break;
 		case 'laststand': monster.lastStand = value; break;
 		case 'actiontext': case 'actionsintro': monster.actionText = value; break;
+		case 'traptrigger': case 'trigger': monster.trapTrigger = value; break;
+		case 'trapreset': case 'reset': {
+			const r = value.toLowerCase().trim();
+			if (r === 'rearm' || r === 're-arm' || r === 'rearms' || r === 're-arms') monster.trapReset = 'rearm';
+			else if (r === 'once' || r === 'one-shot' || r === 'oneshot') monster.trapReset = 'once';
+			break;
+		}
+		case 'traptimer': case 'timer': {
+			const n = parseInt(value, 10);
+			if (Number.isFinite(n) && n > 0) monster.trapTimer = n;
+			break;
+		}
+		case 'trapdisarm': case 'disarm': monster.trapDisarm = value; break;
 	}
 }
 
@@ -471,6 +485,7 @@ export function normalizeRole(value: string): MonsterRole | null {
 	const v = value.toLowerCase();
 	if (/solo|legendary|boss/.test(v)) return 'legendary';
 	if (/minion/.test(v)) return 'minion';
+	if (/trap/.test(v)) return 'trap';
 	if (/regular|normal|standard/.test(v)) return 'regular';
 	return null;
 }
@@ -516,7 +531,7 @@ export function toStatblockSource(m: NimbleMonster): string {
 	kv('type', m.type);
 	if (m.armor !== 'none') kv('armor', m.armor);
 	if (m.hpPerHero) kv('hp', `${m.hpPerHero}/hero`);
-	else if (m.role !== 'minion') kv('hp', m.hp);
+	else if (m.role !== 'minion' && (m.role !== 'trap' || m.hp > 0)) kv('hp', m.hp);
 	kv('cr', m.cr);
 	if (m.minionDie) kv('minion die', `d${m.minionDie}`);
 	if (m.movement && m.movement !== '6') kv('movement', m.movement);
@@ -527,6 +542,10 @@ export function toStatblockSource(m: NimbleMonster): string {
 	kv('actionText', m.actionText);
 	kv('bloodied', m.bloodied);
 	kv('lastStand', m.lastStand);
+	kv('trapTrigger', m.trapTrigger);
+	kv('trapReset', m.trapReset);
+	if (m.trapTimer && m.trapTimer > 0) kv('trapTimer', m.trapTimer);
+	kv('trapDisarm', m.trapDisarm);
 	kv('description', m.description);
 	kv('easier', m.tactics?.easier);
 	kv('harder', m.tactics?.harder);

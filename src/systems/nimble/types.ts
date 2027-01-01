@@ -12,7 +12,8 @@ export type NimbleCondition = ConditionDef;
 
 export type ArmorType = 'none' | 'medium' | 'heavy';
 /** How a monster plays at the table. Solo is the Monsters & More name for a legendary monster. */
-export type MonsterRole = 'regular' | 'minion' | 'legendary';
+export type MonsterRole = 'regular' | 'minion' | 'legendary' | 'trap';
+export type TrapReset = 'once' | 'rearm';
 
 export interface NimbleAttack {
 	raw: string;
@@ -63,6 +64,11 @@ export interface NimbleMonster {
 	lastStand?: string;
 	/** Custom trigger/effect rules (opt-in via settings.creatureRules). */
 	rules?: CreatureRule[];
+	/** Traps (role === 'trap'): what triggers it, one-shot vs re-arming, optional round timer, disarm/avoid note. */
+	trapTrigger?: string;
+	trapReset?: TrapReset;
+	trapTimer?: number;
+	trapDisarm?: string;
 	description?: string;
 	tactics?: { easier?: string; harder?: string };
 	/** "Monsters & More p.6". */
@@ -124,6 +130,10 @@ export interface EncounterCreature {
 	init?: number;
 	/** Legendary: the action it used after the last hero, so the next beat suggests the other one. */
 	lastAction?: string;
+	/** Traps: runtime state (one-shot spent, disarmed, remaining rounds on timer). */
+	trapSpent?: boolean;
+	trapDisarmed?: boolean;
+	trapTimerLeft?: number;
 }
 
 export type EncounterPhase = 'setup' | 'heroes' | 'monsters';

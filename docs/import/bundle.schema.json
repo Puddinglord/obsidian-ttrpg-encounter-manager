@@ -260,7 +260,8 @@
 												"regular",
 												"minion",
 												"legendary",
-												"solo"
+												"solo",
+												"trap"
 											],
 											"description": "Regular if left out. Solo is the Monsters & More word for legendary."
 										},
@@ -452,6 +453,36 @@
 												"number"
 											],
 											"description": "Legendary: its Last Stand."
+										},
+										"trapTrigger": {
+											"type": [
+												"string",
+												"number"
+											],
+											"description": "Traps: what sets it off."
+										},
+										"trapReset": {
+											"type": [
+												"string",
+												"number"
+											],
+											"enum": [
+												"once",
+												"rearm"
+											],
+											"description": "Traps: one-shot or re-arms."
+										},
+										"trapTimer": {
+											"type": "integer",
+											"minimum": 1,
+											"description": "Traps: rounds before it fires."
+										},
+										"trapDisarm": {
+											"type": [
+												"string",
+												"number"
+											],
+											"description": "Traps: how to disarm or avoid it."
 										},
 										"rules": {
 											"type": "array",

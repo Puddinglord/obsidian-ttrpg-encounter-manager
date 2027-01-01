@@ -162,7 +162,7 @@ export const KINDS_NIMBLE: KindSpec[] = [
 		fields: named({
 			statblock: text('The whole stat block in the ```nimble block format, instead of the fields below.'),
 			level: text('"3", "1/2". Minions can leave it out.'),
-			role: { type: 'string', enum: ['regular', 'minion', 'legendary', 'solo'], description: 'Regular if left out. Solo is the Monsters & More word for legendary.' },
+			role: { type: 'string', enum: ['regular', 'minion', 'legendary', 'solo', 'trap'], description: 'Regular if left out. Solo is the Monsters & More word for legendary.' },
 			size: text('Tiny, Small, Medium, Large, Huge or Gargantuan.'), type: text('"Undead", "Goblin".'),
 			group: text('The family heading in a bestiary: "Goblins".'), habitat: text(),
 			armor: { type: 'string', enum: ['none', 'medium', 'heavy'], description: 'None if left out.' },
@@ -174,6 +174,10 @@ export const KINDS_NIMBLE: KindSpec[] = [
 			senses: text(), languages: text(),
 			traits: { type: 'list', of: feature }, actionsIntro: text('The line over the actions: "Choose 1:".'), actions: { type: 'list', of: feature },
 			bloodied: text('What happens when it\'s Bloodied.'), lastStand: text('Legendary: its Last Stand.'),
+			trapTrigger: text('Traps: what sets it off.'),
+			trapReset: { type: 'string', enum: ['once', 'rearm'], description: 'Traps: one-shot or re-arms.' },
+			trapTimer: int({ min: 1, description: 'Traps: rounds before it fires.' }),
+			trapDisarm: text('Traps: how to disarm or avoid it.'),
 			rules: {
 				type: 'list',
 				description: 'Custom rules the tracker prompts on triggers.',
@@ -218,7 +222,7 @@ export const KINDS_NIMBLE: KindSpec[] = [
 			if (typeof v.statblock === 'string') return parseStatblock(v.statblock) ? [] : ['"statblock" isn\'t a Nimble stat block: it starts with "name: …"'];
 			const out: string[] = [];
 			if (v.level !== undefined && levelValue(v.level as string) === null) out.push(`"level" should be a level, like "3" or "1/2" (it says "${str(v.level) ?? ''}")`);
-			if (v.role !== 'minion' && v.hp === undefined && v.hpPerHero === undefined) out.push('Give "statblock", or "hp" ("hpPerHero" for a legendary monster)');
+			if (v.role !== 'minion' && v.role !== 'trap' && v.hp === undefined && v.hpPerHero === undefined) out.push('Give "statblock", or "hp" ("hpPerHero" for a legendary monster)');
 			return out;
 		},
 	},
@@ -386,6 +390,10 @@ export function packMonster(v: Record<string, unknown>, pack: string): NimbleMon
 		resistances: list(v.resist), vulnerabilities: list(v.vuln), immunities: list(v.immune),
 		senses: str(v.senses), languages: str(v.languages),
 		bloodied: str(v.bloodied), lastStand: str(v.lastStand),
+		...(str(v.trapTrigger) ? { trapTrigger: str(v.trapTrigger) } : {}),
+		...(v.trapReset === 'once' || v.trapReset === 'rearm' ? { trapReset: v.trapReset } : {}),
+		...(typeof v.trapTimer === 'number' && v.trapTimer > 0 ? { trapTimer: v.trapTimer } : {}),
+		...(str(v.trapDisarm) ? { trapDisarm: str(v.trapDisarm) } : {}),
 		...(Array.isArray(v.rules) && v.rules.length ? { rules: normalizeRules(v.rules) } : {}),
 		description: str(v.flavor),
 		tactics: tactics && (tactics.easier || tactics.harder) ? { easier: tactics.easier || undefined, harder: tactics.harder || undefined } : undefined,
