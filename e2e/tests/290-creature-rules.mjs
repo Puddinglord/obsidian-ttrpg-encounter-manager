@@ -48,7 +48,7 @@ test('rules: prompt applies and skips, toggle off dismisses, mid-fight edit leav
 	assert.equal(tempAfterSkip, 0);
 
 	// Drop to half HP -> Bloodied rule prompts -> Apply sets Medium armor
-	await typeHp(o, '10');
+	await typeHp(o, 'Iron Troll', '10');
 	await o.page.waitForTimeout(150);
 	assert.equal(await o.page.locator(`${T} .prompt-rule`).count(), 1);
 	await o.page.locator(`${T} .prompt-rule .prompt-action`).click();
