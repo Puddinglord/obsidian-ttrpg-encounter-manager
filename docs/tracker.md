@@ -62,7 +62,8 @@ To bring it in only when you want it, turn off **Legendary monsters act after ea
 Turn on **Creature rules** in **Settings → Nimble encounters** (off by default). While it is off, the rules strip, prompts and builder section are hidden, and rules already saved in your notes stay untouched.
 
 - Rules saved on a monster are copied into each creature when it joins a fight. You can also add, edit or remove rules on one creature mid-fight from its card without changing its note.
-- When a rule's trigger happens (Bloodied, 0 HP, start or end of its turn, start of a round, fight start, or pressing **Fire** on a manual rule), a prompt appears under the card with editable numbers, **Apply** and **Skip**.
+- When a rule's trigger happens (Bloodied, 0 HP, start or end of its turn, start of a round, fight start, an incoming hit or crit, forced movement, or pressing **Fire** on a manual rule), a prompt appears under the card with editable numbers, **Apply** and **Skip**.
+- On a monster's Damage keypad, **Hit details** lets you enter damage type, weapon, Primary Die and attacker. Active damage or crit modifiers (Barrier, Resonant Carapace, Layered Defense, Phased, Rule of Three, Impenetrable) appear as toggleable chips on the keypad so you can override any rule for that hit.
 - Timed rules count down across rounds or uses and end automatically, restoring temporary armor changes.
 
 ## HP: the keypad

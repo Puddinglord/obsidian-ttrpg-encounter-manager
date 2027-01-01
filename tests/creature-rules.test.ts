@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { migrateSettings } from '../src/core/settings';
 import { CreatureRule, normalizeRules } from '../src/core/types';
-import { applied, dueRules, expiredRules, saveEnds } from '../src/core/tracker/rules';
+import { applied, dueHitRules, dueRules, expiredRules, matchHit, saveEnds } from '../src/core/tracker/rules';
 import { parseStatblock, toStatblockSource } from '../src/systems/nimble/parser';
 import { NIMBLE_SETTINGS } from '../src/systems/nimble/settings';
-import { applyNimbleRuleEffects, NIMBLE_RULE_EFFECTS, undoNimbleRule } from '../src/systems/nimble/rule-effects';
+import { applyNimbleRuleEffects, evaluateHitModifiers, NIMBLE_RULE_EFFECTS, undoNimbleRule } from '../src/systems/nimble/rule-effects';
 import { NIMBLE_RULE_PRESETS } from '../src/systems/nimble/rule-presets';
 import { EncounterStore, RulePromptEvent } from '../src/systems/nimble/encounters';
 import { DEFAULT_SETTINGS, EncounterCreature, NimbleMonster } from '../src/systems/nimble/types';
@@ -331,6 +331,131 @@ describe('EncounterStore rule wiring and opt-in gate', () => {
 		expect(rule).toBeDefined();
 		expect(rule?.state?.applied).toBeUndefined();
 		expect(rule?.state?.left).toBeUndefined();
+	});
+});
+
+describe('Hit details, hit triggers, and damage/crit modifiers', () => {
+	function makeStore(creatureRules: boolean) {
+		const s = { ...DEFAULT_SETTINGS, encounters: [], activeEncounterId: null, creatureRules };
+		const store = new EncounterStore(() => s, async () => {});
+		const events: RulePromptEvent[] = [];
+		store.on('rules', (_encId: string, evs: RulePromptEvent[]) => events.push(...evs));
+		return { s, store, events };
+	}
+
+	const preset = (id: string) => structuredClone(NIMBLE_RULE_PRESETS.find(p => p.rule.id === `preset:${id}`)!.rule);
+
+	it('matchHit and dueHitRules filter by hit number, parity, damage, die, type, weapon, and override', () => {
+		const barrier = preset('barrier');
+		expect(matchHit(barrier, { amount: 10 }, 1, 1)).toBe(true);
+		expect(matchHit(barrier, { amount: 10 }, 2, 2)).toBe(false);
+		expect(matchHit(barrier, { amount: 10 }, 3, 1)).toBe(true); // round 2, 1st hit
+
+		const spec = preset('specific-damage'); // not fire -> 0
+		expect(matchHit(spec, { amount: 10, damageType: 'cold' }, 1, 1)).toBe(true);
+		expect(matchHit(spec, { amount: 10, damageType: 'Fire' }, 1, 1)).toBe(false);
+
+		expect(dueHitRules([barrier], { amount: 10, overriddenRuleIds: [barrier.id] }, 1, 1)).toEqual([]);
+	});
+
+	it('Barrier ignores 1st hit each round, prompts reminder, and can be overridden', () => {
+		const { store, events } = makeStore(true);
+		const enc = store.create('Keep');
+		const [c] = store.add({ name: 'Mage', armor: 'none', hp: 30, movement: '6', rules: [preset('barrier')] }, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		// 1st hit in round 1: 0 damage + reminder prompt
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 12 });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(30);
+		expect(events).toHaveLength(1);
+		events.length = 0;
+
+		// 2nd hit in round 1: full damage
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 10 });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(20);
+		expect(events).toHaveLength(0);
+
+		// Round 2, 1st hit with override: full damage
+		store.nextRound(enc.id);
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 8 }, { amount: 8, overriddenRuleIds: ['preset:barrier'] });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(12);
+	});
+
+	it('Resonant Carapace resists last damage type until hit by a different type', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Vault');
+		const [c] = store.add({ name: 'Beetle', armor: 'none', hp: 50, movement: '6', rules: [preset('resonant-carapace')] }, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		// 1st Fire hit: full 15, remembers Fire
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 15 }, { amount: 15, damageType: 'Fire' });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(35);
+
+		// 2nd Fire hit: Resisted (-10) -> 5 damage
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 15 }, { amount: 15, damageType: 'fire' });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(30);
+
+		// Cold hit: full 15, switches resistance to Cold
+		store.applyHp(enc.id, c.id, { kind: 'damage', amount: 15 }, { amount: 15, damageType: 'Cold' });
+		expect(store.creature(enc.id, c.id)!.currentHp).toBe(15);
+		expect(evaluateHitModifiers(store.creature(enc.id, c.id)!, { amount: 15, damageType: 'Cold' }, 1).mod).toBe('resisted');
+	});
+
+	it('Layered Defense, Phased, Rule of Three, and Impenetrable evaluate accurately', () => {
+		const { store } = makeStore(true);
+		const enc = store.create('Tower');
+
+		// Layered Defense: 1st = 0, 2nd = half, 3rd = double
+		const [lay] = store.add({ name: 'Golem', armor: 'none', hp: 100, movement: '6', rules: [preset('layered-defense')] }, undefined, 1, enc.id);
+		store.start(enc.id);
+		store.applyHp(enc.id, lay.id, { kind: 'damage', amount: 10 });
+		expect(store.creature(enc.id, lay.id)!.currentHp).toBe(100);
+		store.applyHp(enc.id, lay.id, { kind: 'damage', amount: 10 });
+		expect(store.creature(enc.id, lay.id)!.currentHp).toBe(95);
+		store.applyHp(enc.id, lay.id, { kind: 'damage', amount: 10 });
+		expect(store.creature(enc.id, lay.id)!.currentHp).toBe(75);
+
+		// Phased: even die = 0, odd die = double
+		const [ph] = store.add({ name: 'Wraith', armor: 'none', hp: 50, movement: '6', rules: [preset('phased')] }, undefined, 1, enc.id);
+		store.applyHp(enc.id, ph.id, { kind: 'damage', amount: 10 }, { amount: 10, primaryDie: 4 });
+		expect(store.creature(enc.id, ph.id)!.currentHp).toBe(50);
+		store.applyHp(enc.id, ph.id, { kind: 'damage', amount: 10 }, { amount: 10, primaryDie: 5 });
+		expect(store.creature(enc.id, ph.id)!.currentHp).toBe(30);
+
+		// Rule of Three: crit ignored unless Primary Die === 3
+		const [r3] = store.add({ name: 'Fae', armor: 'medium', hp: 50, movement: '6', rules: [preset('rule-of-three')] }, undefined, 1, enc.id);
+		expect(evaluateHitModifiers(r3, { amount: 15, crit: true, primaryDie: 6 }, 1).crit).toBe(false);
+		expect(evaluateHitModifiers(r3, { amount: 15, crit: false, primaryDie: 3 }, 1).crit).toBe(true);
+
+		// Impenetrable: ignores crits (so Medium armor still applies)
+		const [imp] = store.add({ name: 'Tank', armor: 'medium', hp: 50, movement: '6', rules: [preset('impenetrable')] }, undefined, 1, enc.id);
+		store.applyHp(enc.id, imp.id, { kind: 'damage', amount: 15, crit: true });
+		expect(store.creature(enc.id, imp.id)!.currentHp).toBe(45); // 15 - 10 medium armor
+	});
+
+	it('Armor Stripping strips Heavy -> Medium -> None and Reflect damages attacking hero', () => {
+		const { store, events } = makeStore(true);
+		const enc = store.create('Pit');
+		const hero = store.addHero({ id: 'h1', name: 'Bram', level: 3, maxHp: 20 }, enc.id)!;
+		const [m] = store.add({
+			name: 'Knight', armor: 'heavy', hp: 50, movement: '6',
+			rules: [preset('armor-strip'), preset('reflect')],
+		}, undefined, 1, enc.id);
+		store.start(enc.id);
+
+		store.applyHp(enc.id, m.id, { kind: 'damage', amount: 25 }, { amount: 25, attackerId: hero.id });
+		expect(events.map(e => e.ruleId)).toEqual(['preset:armor-strip', 'preset:reflect']);
+		expect(events[1].attackerId).toBe(hero.id);
+
+		store.applyRule(enc.id, m.id, 'preset:armor-strip');
+		expect(store.creature(enc.id, m.id)!.monster.armor).toBe('medium');
+		store.applyRule(enc.id, m.id, 'preset:reflect', { heroId: hero.id });
+		expect(store.creature(enc.id, hero.id)!.currentHp).toBe(15);
+
+		// Second hit strips Medium -> None and spends Armor Stripping
+		store.applyRule(enc.id, m.id, 'preset:armor-strip');
+		expect(store.creature(enc.id, m.id)!.monster.armor).toBe('none');
+		expect(store.creature(enc.id, m.id)!.rules?.some(r => r.id === 'preset:armor-strip')).toBe(false);
 	});
 });
 

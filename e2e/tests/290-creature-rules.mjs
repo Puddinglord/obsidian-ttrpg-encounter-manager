@@ -69,3 +69,58 @@ test('rules: prompt applies and skips, toggle off dismisses, mid-fight edit leav
 	assert.equal(await o.page.locator(`${T} .prompt-rule`).count(), 0);
 	assert.equal(await o.page.locator(`${T} .nimble-card-rules`).count(), 0);
 });
+
+test('rules: HP pad shows hit details and overridable modifier chips when enabled', async (o) => {
+	await resetEncounter(o);
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = true;
+		await plugin.saveSettings();
+		const nb = plugin.runtime('nimble');
+		const enc = nb.encounters.ensureActive();
+		nb.encounters.add({
+			name: 'Barrier Mage',
+			armor: 'none',
+			hp: 30,
+			movement: '6',
+			rules: [
+				{
+					id: 'r-barrier',
+					name: 'Barrier',
+					when: 'hit',
+					match: { hitNumber: 1, perRound: true },
+					effects: [
+						{ kind: 'damage-mod', text: 'zero' },
+						{ kind: 'reminder', text: 'Next attack has advantage.' },
+					],
+				},
+			],
+		}, undefined, 1, enc.id);
+		nb.encounters.start(enc.id);
+		nb.encounters.setPhase(enc.id, 'monsters');
+	});
+	await o.page.waitForTimeout(200);
+
+	// Open Damage HP pad: hit details + Barrier chip should appear, 12 damage previews as 0
+	await o.page.locator(`${T} .nimble-card button:has-text("Damage")`).click();
+	await o.page.waitForTimeout(150);
+	assert.equal(await o.page.locator('.ev-hp-pad .hp-pad-hit-fields').count(), 1);
+	assert.equal(await o.page.locator('.ev-hp-pad .hp-pad-rule-chip').count(), 1);
+	await o.page.keyboard.type('12');
+	await o.page.waitForTimeout(100);
+	assert.equal(await o.page.locator('.ev-hp-pad .hp-pad-display').textContent(), '0');
+
+	// Override the Barrier chip -> display changes to 12, Apply deals 12 damage
+	await o.page.locator('.ev-hp-pad .hp-pad-rule-chip').click();
+	await o.page.waitForTimeout(100);
+	assert.equal(await o.page.locator('.ev-hp-pad .hp-pad-display').textContent(), '12');
+	await o.page.locator('.ev-hp-pad .hp-pad-apply').click();
+	await o.page.waitForTimeout(150);
+	const hp = await o.eval((_app, plugin) => plugin.runtime('nimble').encounters.active.creatures[0].currentHp);
+	assert.equal(hp, 18);
+
+	// Clean up setting
+	await o.eval(async (_app, plugin) => {
+		plugin.settings.creatureRules = false;
+		await plugin.saveSettings();
+	});
+});
