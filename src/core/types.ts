@@ -83,6 +83,74 @@ export function normalizeConditions(list: unknown): AppliedCondition[] {
 		.filter((c): c is AppliedCondition => !!c);
 }
 
+/** When a creature rule fires (core/tracker/rules.ts). */
+export const RULE_WHEN = ['bloodied', 'zero-hp', 'turn-start', 'turn-end', 'round-start', 'fight-start', 'manual'] as const;
+export type RuleWhen = typeof RULE_WHEN[number];
+
+/** One thing a rule does. The game says what each `kind` means; unknown kinds read as a reminder. */
+export interface RuleEffect {
+	kind: string;
+	/** HP and temp HP: a number (negative loses HP). A condition: its rounds. */
+	amount?: number;
+	/** Armor, condition or reminder: the armor type, the condition's name, the text. */
+	text?: string;
+	/** A condition: on the creature itself, or on a hero the GM picks. */
+	target?: 'self' | 'hero';
+}
+
+export const RULE_LASTS = ['removed', 'rounds', 'next-turn', 'round', 'uses', 'save', 'permanent'] as const;
+
+/** How long a rule stays once it has been applied: until the GM removes it, N rounds, and so on. */
+export interface RuleLasts {
+	kind: typeof RULE_LASTS[number];
+	/** Rounds, or uses. */
+	n?: number;
+	/** `save`: the ability and DC that end it. */
+	ability?: string;
+	dc?: number;
+}
+
+/** A custom rule on a monster: when it fires, what it does, how long it lasts. */
+export interface CreatureRule {
+	id: string;
+	name: string;
+	description?: string;
+	when: RuleWhen;
+	effects: RuleEffect[];
+	lasts?: RuleLasts;
+	/** Only in a fight (a creature's own copy of the monster); never written to a note. */
+	state?: { fired?: string; left?: number; applied?: boolean; undo?: { armor?: string; defense?: number } };
+}
+
+/** Rules as read from a note or a save: junk dropped, missing ids made, a `when` this build doesn't know becomes manual. */
+export function normalizeRules(list: unknown): CreatureRule[] {
+	if (!Array.isArray(list)) return [];
+	const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+	return list.filter((r): r is Record<string, unknown> => !!r && typeof r === 'object').map((r): CreatureRule => {
+		const l = r.lasts && typeof r.lasts === 'object' ? r.lasts as Record<string, unknown> : null;
+		const lasts = l && (RULE_LASTS as readonly unknown[]).includes(l.kind)
+			? { kind: l.kind as RuleLasts['kind'], n: num(l.n), ability: typeof l.ability === 'string' ? l.ability : undefined, dc: num(l.dc) } : undefined;
+		if (lasts) for (const k of Object.keys(lasts) as (keyof RuleLasts)[]) if (lasts[k] === undefined) delete lasts[k];
+		const state = r.state && typeof r.state === 'object' ? r.state as CreatureRule['state'] : undefined;
+		return {
+			id: typeof r.id === 'string' && r.id ? r.id : uid(),
+			name: typeof r.name === 'string' && r.name.trim() ? r.name.trim() : 'Rule',
+			...(typeof r.description === 'string' && r.description ? { description: r.description } : {}),
+			when: (RULE_WHEN as readonly unknown[]).includes(r.when) ? r.when as RuleWhen : 'manual',
+			effects: (Array.isArray(r.effects) ? (r.effects as unknown[]) : [])
+				.filter((e): e is Record<string, unknown> => !!e && typeof e === 'object' && typeof (e as Record<string, unknown>).kind === 'string')
+				.map((e): RuleEffect => ({
+					kind: e.kind as string,
+					...(num(e.amount) !== undefined ? { amount: num(e.amount) } : {}),
+					...(typeof e.text === 'string' ? { text: e.text } : {}),
+					...(e.target === 'self' || e.target === 'hero' ? { target: e.target } : {}),
+				})),
+			...(lasts ? { lasts } : {}),
+			...(state ? { state } : {}),
+		};
+	});
+}
+
 export interface PartyMember {
 	id: string;
 	name: string;
