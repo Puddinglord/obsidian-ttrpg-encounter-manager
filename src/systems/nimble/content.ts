@@ -11,7 +11,7 @@ import type { PackEntry } from '../../core/content/packs';
 import { intField as int, namedFields as named, textField as text, type FieldSpec, type KindSpec } from '../../core/content/spec';
 import { BlockSpec, contentTag, HOMEBREW } from '../../core/content/blocks';
 import { mergeLists, onTop as onTopOf, putBy, putByName } from '../../core/content/merge';
-import type { ConditionDef } from '../../core/types';
+import { normalizeRules, RULE_LASTS, RULE_WHEN, type ConditionDef } from '../../core/types';
 import type { Ancestry, Background, Boon, ClassEntry, ClassOption, CompendiumData, CompendiumHit, Item, OptionGroup, Property, Spell, Subclass } from './compendium';
 import { Compendium, STATS } from './compendium';
 import { nameKey } from '../../core/compendium/query';
@@ -174,6 +174,43 @@ export const KINDS_NIMBLE: KindSpec[] = [
 			senses: text(), languages: text(),
 			traits: { type: 'list', of: feature }, actionsIntro: text('The line over the actions: "Choose 1:".'), actions: { type: 'list', of: feature },
 			bloodied: text('What happens when it\'s Bloodied.'), lastStand: text('Legendary: its Last Stand.'),
+			rules: {
+				type: 'list',
+				description: 'Custom rules the tracker prompts on triggers.',
+				of: {
+					id: text(), name: text(undefined, true), description: text(),
+					when: { type: 'string', enum: [...RULE_WHEN], required: true },
+					match: {
+						type: 'object',
+						fields: {
+							hitNumber: int({ min: 1 }),
+							perRound: { type: 'boolean' },
+							parity: { type: 'string', enum: ['even', 'odd'] },
+							parityOf: { type: 'string', enum: ['hit', 'die'] },
+							minDamage: int({ min: 0 }),
+							exactDamage: int({ min: 0 }),
+							primaryDie: int({ min: 1 }),
+							damageType: text(),
+							weapon: text(),
+							notMatch: { type: 'boolean' },
+						},
+					},
+					effects: {
+						type: 'list',
+						of: {
+							kind: text(undefined, true), amount: int(), text: text(),
+							target: { type: 'string', enum: ['self', 'hero'] },
+						},
+					},
+					lasts: {
+						type: 'object',
+						fields: {
+							kind: { type: 'string', enum: [...RULE_LASTS], required: true },
+							n: int({ min: 1 }), ability: text(), dc: int({ min: 1 }),
+						},
+					},
+				},
+			},
 			flavor: text('Lore.'), tactics: { type: 'object', fields: { easier: text(), harder: text() } }, page,
 		}),
 		check: (v) => {
@@ -348,6 +385,7 @@ export function packMonster(v: Record<string, unknown>, pack: string): NimbleMon
 		resistances: list(v.resist), vulnerabilities: list(v.vuln), immunities: list(v.immune),
 		senses: str(v.senses), languages: str(v.languages),
 		bloodied: str(v.bloodied), lastStand: str(v.lastStand),
+		...(Array.isArray(v.rules) && v.rules.length ? { rules: normalizeRules(v.rules) } : {}),
 		description: str(v.flavor),
 		tactics: tactics && (tactics.easier || tactics.harder) ? { easier: tactics.easier || undefined, harder: tactics.harder || undefined } : undefined,
 		source: typeof v.page === 'number' ? `${pack} p.${v.page}` : pack,

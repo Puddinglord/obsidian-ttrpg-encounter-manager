@@ -81,6 +81,7 @@ Each line is a field, a colon, then its value. Lists (attacks, abilities) are a 
 | `abilities:` | A heading, then one ability per line, name then colon. | `- Keen Nose: Can't be surprised.` |
 | `actionText:` | A solo's line above its attacks. | `actionText: After each hero's turn, choose one:` |
 | `bloodied:`, `lastStand:` | What a solo does at half HP and at 0 HP. | `bloodied: Its bite deals 2d8.` |
+| `rules:` | Custom trigger/effect rules written by the monster builder (opt-in). | `rules:` followed by one JSON rule per line |
 | `easier:`, `harder:` | Tactics to tune the fight. | `harder: Focus the weakest hero.` |
 | `description:` | A line of flavour. | `description: It smells honey for miles.` |
 | `resistances:`, `immunities:`, `vulnerabilities:` | A list, or on one line. | `resistances: fire, cold` |

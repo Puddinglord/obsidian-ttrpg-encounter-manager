@@ -67,6 +67,10 @@ export interface HpPadSpec {
 	dealt?: (amount: number, crit: boolean, mod: DamageMod | undefined, picks: HpPadPicks) => number;
 	/** The tracker the keypad sits beside. */
 	sideOf?: HTMLElement | null;
+	/** Optional game-specific extra controls shown while dealing damage (e.g. hit details + rule chips). */
+	renderExtra?: (host: HTMLElement, onChange: () => void) => {
+		update: (mode: Mode, amount: number, crit: boolean, mod: DamageMod | undefined) => void;
+	};
 	apply: (cmd: HpCommand, picks: HpPadPicks) => void;
 }
 
@@ -168,6 +172,9 @@ export function openHpPad(anchor: HTMLElement, s: HpPadSpec): void {
 			toggle(mods.resisted, () => mod === 'resisted', () => { mod = mod === 'resisted' ? undefined : 'resisted'; });
 		}
 
+		const extraHost = s.renderExtra ? el.createDiv({ cls: 'hp-pad-extra' }) : null;
+		const extra = extraHost && s.renderExtra ? s.renderExtra(extraHost, () => refresh()) : null;
+
 		// The keys, as a phone lays them out; Crit where the game has crits (else Clear), and delete.
 		const keys = el.createDiv({ cls: 'hp-pad-keys' });
 		let critKey: HTMLButtonElement | null = null;
@@ -253,6 +260,8 @@ export function openHpPad(anchor: HTMLElement, s: HpPadSpec): void {
 				t.b.setAttr('aria-pressed', String(on));
 			}
 			const v = n();
+			extraHost?.toggleClass('is-off', mode !== 'damage');
+			extra?.update(mode, v, crit, mod);
 			const cmd = command();
 			// What lands, when the game's rules change it: the screen, the button and the sum say the same number.
 			const landed = cmd?.kind === 'damage' && amount && s.dealt ? s.dealt(cmd.amount, crit, mod, picks) : undefined;
@@ -270,6 +279,12 @@ export function openHpPad(anchor: HTMLElement, s: HpPadSpec): void {
 		const onKey = (e: KeyboardEvent) => {
 			if (!el.isConnected) { doc.removeEventListener('keydown', onKey, true); return; }
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			// Let typing in extra inputs (damage type, weapon, primary die) work normally; Enter still submits.
+			const tag = (e.target as HTMLElement | null)?.tagName;
+			if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+				if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submit(); }
+				return;
+			}
 			let handled = true;
 			if (/^\d$/.test(e.key)) key(e.key);
 			else if (e.key === 'Backspace') key('⌫');

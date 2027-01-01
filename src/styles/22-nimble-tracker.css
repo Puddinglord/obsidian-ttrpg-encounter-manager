@@ -204,3 +204,52 @@
 	.ev-popover.nimble-roll-damage .nimble-rd-hero { min-height: 48px; padding: 10px 12px; }
 }
 
+/* Creature rules: card strip, prompts and shared rule editor */
+.nimble-encounter-tracker .nimble-card-rules { display: grid; gap: 6px; margin-top: 10px; }
+.nimble-encounter-tracker .nimble-card-rule-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.nimble-encounter-tracker .nimble-card-rule-info { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.nimble-encounter-tracker .nimble-card-rule-name { font: 600 12.5px/16px var(--ev-font-ui); color: var(--ev-text); }
+.nimble-encounter-tracker .nimble-card-rule-desc { font: 500 11.5px/15px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-encounter-tracker .nimble-card-rule-btns { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.nimble-encounter-tracker .nimble-rule-fire-btn,
+.nimble-encounter-tracker .nimble-card-rule-add { height: 24px; padding: 0 8px; font-size: 12px; }
+.nimble-encounter-tracker .nimble-card-rule-add { justify-self: start; }
+.nimble-encounter-tracker .prompt-rule-edits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.nimble-encounter-tracker .prompt-rule-edit { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-encounter-tracker .prompt-rule-num { width: 58px; height: 26px; padding: 0 6px; }
+.nimble-encounter-tracker .prompt-rule-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+.nimble-rules-editor { display: grid; gap: 10px; }
+.nimble-rule-card { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--ev-r-md); background: var(--ev-surface); box-shadow: inset 0 0 0 1px var(--ev-line-strong); }
+.nimble-rule-head { display: flex; align-items: center; gap: 6px; }
+.nimble-rule-name { flex: 1; min-width: 0; font-weight: 600; }
+.nimble-rule-tools { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.nimble-rule-save-preset { height: 24px; padding: 0 8px; font-size: 11.5px; }
+.nimble-rule-summary { font: 500 12px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-rule-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nimble-rule-field { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+.nimble-rule-lasts-extra { display: inline-flex; align-items: center; gap: 6px; }
+.nimble-rule-num { width: 64px; }
+.nimble-rule-short { width: 110px; }
+.nimble-rule-text { flex: 1; min-width: 140px; }
+.nimble-rule-effects { display: grid; gap: 6px; }
+.nimble-rule-eff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nimble-rule-add-eff { justify-self: start; }
+.nimble-rules-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nimble-rule-add { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.nimble-rule-modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.nimble-rule-match { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--ev-line-strong); }
+.nimble-rule-check { display: inline-flex; align-items: center; gap: 4px; font: 600 11.5px/16px var(--ev-font-ui); color: var(--ev-text-2); }
+
+/* HP pad: hit details & active rule modifier chips (shown only when creatureRules is on) */
+.ev-hp-pad .hp-pad-extra { display: grid; gap: 6px; margin-top: 6px; }
+.ev-hp-pad .hp-pad-extra.is-off { display: none; }
+.ev-hp-pad .hp-pad-rule-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ev-hp-pad .hp-pad-rule-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; font: 600 11.5px/1 var(--ev-font-ui); background: var(--ev-accent-soft, var(--ev-surface)); color: var(--ev-text); border: 1px solid var(--ev-line-strong); cursor: pointer; }
+.ev-hp-pad .hp-pad-rule-chip.is-overridden { opacity: 0.55; text-decoration: line-through; }
+.ev-hp-pad .hp-pad-hit-toggle { justify-self: start; padding: 2px 4px; border: 0; background: transparent; color: var(--ev-text-2); font: 600 11.5px/16px var(--ev-font-ui); cursor: pointer; }
+.ev-hp-pad .hp-pad-hit-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.ev-hp-pad .hp-pad-hit-fields.is-hidden { display: none; }
+.ev-hp-pad .hp-pad-hit-input { height: 26px; padding: 0 6px; font-size: 12px; min-width: 0; }
+
+

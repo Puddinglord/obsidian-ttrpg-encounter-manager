@@ -4,7 +4,7 @@
 // were. Pure: no Obsidian imports.
 
 import type { SettingsPart } from '../../core/settings';
-import { normalizeConditions } from '../../core/types';
+import { normalizeConditions, normalizeRules } from '../../core/types';
 import type { Encounter } from './types';
 
 declare module '../../core/settings' {
@@ -76,6 +76,7 @@ export const NIMBLE_SETTINGS: SettingsPart = {
 			enc.log = Array.isArray(enc.log) ? enc.log : [];
 			for (const c of enc.creatures) {
 				c.conditions = normalizeConditions(c.conditions).map(x => ({ ...x, name: renamed[x.name] ?? x.name }));
+				if (c.rules !== undefined) c.rules = normalizeRules(c.rules);
 				c.side = c.side || 'monster';
 				delete (c as { lrUsed?: number }).lrUsed;
 			}
